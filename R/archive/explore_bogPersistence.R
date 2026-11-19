@@ -126,6 +126,14 @@ cent <- centroids(lyngstad) |> crds()
 block <- cutree(hclust(dist(cent[two, ]), method = "complete"), h = 20000)
 blocks_tbl <- tibble(block, y) |> count(block, y)
 write_csv(blocks_tbl, file.path(OUT, "cv_blocks.csv"), append = FALSE)
+sets <- list(
+  static = list(pnow[STATIC]),
+  current_climate = list(pnow[DYN]),
+  future_climate = list(pfut[DYN]),
+  climate_change = list(setNames(pdel[DYN], paste0("d_", DYN))),
+  static_plus_future = list(pfut[PRED]),
+  static_plus_current = list(pnow[PRED])
+)
 sep <- imap_dfr(sets, function(s, nm) {
   d <- as.data.frame(s[[1]])[two, , drop = FALSE]
   d$y <- factor(y)
