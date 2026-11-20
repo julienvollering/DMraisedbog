@@ -352,6 +352,41 @@ stopifnot(
   "the strict cut is below 0.5 (the prose places it above the steep part of the sweep)" = ref_p10 >
     0.5
 )
+## Which bogs persist under SSP1-2.6 (R/archive/explore_bogPersistence.R) ####
+# Not a pipeline script: run by hand, outside RUNALL and the manifest guard above.
+EXP <- file.path(OUT, "explore_persistence")
+pers_sep <- rd(EXP, "separability_auc.csv")
+ps <- function(set, km) {
+  pers_sep$block_cv_auc[pers_sep$set == set & pers_sep$block_km == km]
+}
+PS_KM <- sort(unique(pers_sep$block_km))
+pers_uni <- rd(EXP, "univariate_differences.csv") |> filter(what == "current")
+pu <- function(v) {
+  a <- pers_uni$auc[pers_uni$variable == v]
+  max(a, 1 - a)
+}
+pers_nn <- rd(EXP, "nearest_neighbour.csv")
+pers_n <- rd(EXP, "cv_blocks.csv") |>
+  filter(block_km == min(block_km)) |>
+  group_by(y) |>
+  summarise(n = sum(n))
+stopifnot(
+  # GUARDS: claims the persistence prose relies on
+  "persisting polygons in the exploration differ from the class-flip count" = pers_n$n[
+    pers_n$y
+  ] ==
+    S("n_bog_kept_mild"),
+  "gdd10 alone no longer separates persist from lost across the largest blocks" = ps(
+    "gdd10_only",
+    max(PS_KM)
+  ) >=
+    0.9,
+  "static predictors keep their separation across the largest blocks" = ps(
+    "static",
+    max(PS_KM)
+  ) <
+    ps("static", min(PS_KM)) - 0.15
+)
 part <- rd("tables", "tbl_partitions.csv")
 wts <- rd(OUT, "pl2", "weights_feature_data_partitioning.csv") |>
   filter(method == "Balanced Random Forest")
@@ -755,6 +790,20 @@ the cross-validated recall and false-positive rate for raised bog interpolated f
 offset bins to the cell's offset; cells beyond the last bin inherit that bin's values, and
 cells beyond the applicability threshold are flagged.
 
+## Which raised bogs persist under the milder scenario
+
+To ask whether the polygons still predicted raised bog under SSP1-2.6 differ systematically
+from those lost, we compared them (`r n0(pers_n$n[pers_n$y])` polygons) with the polygons that become non-peat
+(`r n0(pers_n$n[!pers_n$y])`; the few that become other peat were left out), each represented by the means of its
+predictors. Separation was measured by the AUC of each predictor alone and by the
+cross-validated AUC of a balanced random forest (500 trees) trained on one predictor set at
+a time: growing degree days above 10 °C (gdd10) alone, current climate, future climate,
+the change between them, and the static predictors (terrain and palaeoclimate).
+Neighbouring polygons mostly share their fate, so a forest can separate the groups by
+recognising places; we therefore held out spatial blocks of polygons (complete-linkage
+clusters of centroids cut at `r paste(PS_KM, collapse = ", ")` km) and read the separation from the largest
+blocks.
+
 ## Software
 
 All analyses were run in R [TODO cite: R Core Team, R 4.6.x (no DOI); version as in the pipeline sessionInfo] with the packages sf and terra for
@@ -1014,9 +1063,13 @@ threshold, against `r f1(rl("future", "pct_outside_aoa"), 1)`%.
 The loss is smaller but remains the rule (@tbl-transitions, @fig-scenarios). Of the
 `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, `r n0(S("n_bog_kept_mild"))` (`r pc(S("n_bog_kept_mild") / S("n_bog_today_polygons"))`) are still predicted raised bog under
 SSP1-2.6, and none under SSP3-7.0. These are the sites whose climate stays within the
-raised-bog class if warming stays near SSP1-2.6. They are not a distinct set: they are somewhat
-cooler today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("lost_bio10_current_median"))` °C) and lie further north (median `r f1(S("kept_lat_median"))`
-against `r f1(S("lost_lat_median"))` °N), but the two groups overlap (the map is @fig-scenarios B). The raised-bog score still falls at
+raised-bog class if warming stays near SSP1-2.6. They are cooler today (median bio10 `r f1(S("kept_bio10_current_median"))`
+against `r f1(S("lost_bio10_current_median"))` °C) and lie further north (median `r f1(S("kept_lat_median"))` against `r f1(S("lost_lat_median"))` °N), but on the map the two
+groups are interleaved (@fig-scenarios B). In climate they nonetheless separate almost
+completely: current gdd10 alone ranks them with an AUC of `r f2(pu("gdd10"))`, and a forest given only
+gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out, whereas terrain
+and palaeoclimate fall from `r f2(ps("static", min(PS_KM)))` with `r min(PS_KM)` km blocks to `r f2(ps("static", max(PS_KM)))` (S9 Table). The raised bogs that
+persist are those at the cool end of today's raised-bog climate. The raised-bog score still falls at
 `r pc(S("polygon_share_declining_mild"))` of all polygons (mean change `r f2(S("polygon_pbog_change_mean_mild"))`, against `r f2(S("polygon_pbog_change_mean_harsh"))` under SSP3-7.0), so
 the milder scenario moves most polygons less far but not out of decline. Cell-level areas
 and the climate shift under each scenario are in S6 Table. The climate history places
@@ -1508,6 +1561,43 @@ bind_rows(
   }))
 ) |>
   kable(align = "lrrrr")
+```
+:::
+
+::: {.supp}
+## S9 Table. {#s9-table}
+
+How well each predictor set separates the polygons still predicted raised bog under
+SSP1-2.6 from those that become non-peat. Values are AUCs of a balanced random forest under
+leave-block-out cross-validation, by block size (complete-linkage clusters of polygon
+centroids; numbers of blocks in the header). A polygon's nearest neighbour is in the same
+group in `r pc(pers_nn$same_group_obs)` of cases against `r pc(pers_nn$same_group_perm_mean)` under random labels (median distance
+`r f1(pers_nn$median_nn_dist_km)` km), so small blocks still let the forest recognise places. Change: future minus
+current value of each climate predictor. Static: terrain and palaeoclimate.
+
+```{r}
+#| label: tbl-persistence
+#| echo: false
+set_lab <- c(
+  gdd10_only = "gdd10 alone",
+  current_climate = "Current climate",
+  future_climate = "Future climate (SSP1-2.6)",
+  climate_change = "Climate change",
+  static = "Static",
+  static_plus_current = "Static and current climate",
+  static_plus_future = "Static and future climate"
+)
+nb <- pers_sep |> distinct(block_km, n_blocks)
+pers_sep |>
+  mutate(
+    Predictors = factor(set_lab[set], set_lab),
+    block = sprintf("%s km (%s)", block_km, nb$n_blocks[match(block_km, nb$block_km)]),
+    auc = f2(block_cv_auc)
+  ) |>
+  arrange(Predictors, block_km) |>
+  select(Predictors, Variables = n_var, block, auc) |>
+  pivot_wider(names_from = block, values_from = auc) |>
+  kable(align = paste0("lr", strrep("r", length(PS_KM))))
 ```
 :::
 
