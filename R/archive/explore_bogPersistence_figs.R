@@ -50,6 +50,8 @@ ggsave(file.path(OUT, "gdd10_space.png"), p2 + p3 + plot_layout(guides = "collec
   width = 8, height = 3.5, dpi = 200)
 
 ## Shapley ####
+# Only when explore_bogPersistence.R was run with RUN_SHAPLEY <- TRUE.
+if (file.exists(file.path(OUT, "shapley_A_population.csv"))) {
 long <- function(df, cols_id) {
   df |>
     pivot_longer(any_of(GROUP_ORDER), names_to = "pgroup", values_to = "phi") |>
@@ -79,6 +81,7 @@ pC <- ggplot(C, aes(phi, pgroup, fill = group)) +
   theme_bw(9)
 ggsave(file.path(OUT, "shapley.png"), pA / pB / pC + plot_layout(guides = "collect"),
   width = 6, height = 9, dpi = 200)
+}
 
 # sessionInfo ####
 sessionInfo()

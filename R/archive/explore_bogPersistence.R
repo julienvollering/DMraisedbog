@@ -121,12 +121,19 @@ write_csv(smd, file.path(OUT, "univariate_differences.csv"), append = FALSE)
 # from each predictor set alone, under leave-block-out CV. Neighbouring polygons share
 # their group (see the nearest-neighbour test below), so OOB AUC is ~1 for every set,
 # static terrain included: the forest recognises places. Blocks are complete-linkage
-# clusters of polygon centroids cut at 20 km.
+# clusters of polygon centroids, cut at a sweep of block sizes: at 20 km static terrain
+# alone still reached AUC 0.95, so the question is which sets keep their separation as
+# blocks grow beyond the scale of the local clusters. gdd10 alone is the reference: the
+# single strongest univariate separator, which a forest can only use as a threshold.
 cent <- centroids(lyngstad) |> crds()
-block <- cutree(hclust(dist(cent[two, ]), method = "complete"), h = 20000)
-blocks_tbl <- tibble(block, y) |> count(block, y)
+tree_cent <- hclust(dist(cent[two, ]), method = "complete")
+BLOCK_KM <- c(20, 50, 100, 200)
+blocks <- map(set_names(BLOCK_KM), \(km) cutree(tree_cent, h = km * 1000))
+blocks_tbl <- imap_dfr(blocks, \(b, km) tibble(block_km = as.numeric(km), block = b, y)) |>
+  count(block_km, block, y)
 write_csv(blocks_tbl, file.path(OUT, "cv_blocks.csv"), append = FALSE)
 sets <- list(
+  gdd10_only = list(pnow["gdd10"]),
   static = list(pnow[STATIC]),
   current_climate = list(pnow[DYN]),
   future_climate = list(pfut[DYN]),
@@ -134,17 +141,23 @@ sets <- list(
   static_plus_future = list(pfut[PRED]),
   static_plus_current = list(pnow[PRED])
 )
-sep <- imap_dfr(sets, function(s, nm) {
-  d <- as.data.frame(s[[1]])[two, , drop = FALSE]
-  d$y <- factor(y)
+block_cv_auc <- function(d, block) {
   p <- numeric(nrow(d))
   for (b in unique(block)) {
     tr <- block != b
-    f <- rfsrc(y ~ ., d[tr, ], ntree = 500,
+    f <- rfsrc(y ~ ., d[tr, , drop = FALSE], ntree = 500,
       case.wt = randomForestSRC:::make.wt(d$y[tr]), seed = -1)
-    p[!tr] <- predict(f, d[!tr, ])$predicted[, "TRUE"]
+    p[!tr] <- predict(f, d[!tr, , drop = FALSE])$predicted[, "TRUE"]
   }
-  tibble(set = nm, n_var = ncol(d) - 1, block_cv_auc = auc1(p, y))
+  auc1(p, y)
+}
+sep <- imap_dfr(sets, function(s, nm) {
+  d <- as.data.frame(s[[1]])[two, , drop = FALSE]
+  d$y <- factor(y)
+  imap_dfr(blocks, \(block, km) tibble(
+    set = nm, n_var = ncol(d) - 1, block_km = as.numeric(km),
+    n_blocks = n_distinct(block), block_cv_auc = block_cv_auc(d, block)
+  ))
 })
 write_csv(sep, file.path(OUT, "separability_auc.csv"), append = FALSE)
 
@@ -173,6 +186,11 @@ saveRDS(
 )
 
 ## 2. In what ways? Exact group-Shapley decompositions of P(bog) ####
+
+# Off by default (~40 min): section 1 is enough to judge whether the separation is
+# plausible at a high level; Shapley is not planned for the manuscript.
+RUN_SHAPLEY <- FALSE
+if (RUN_SHAPLEY) {
 
 # The 32 climate predictors are strongly collinear, so per-variable attributions would
 # split one signal arbitrarily between near-duplicates. Shapley values are computed
@@ -259,6 +277,7 @@ shapC <- bind_cols(tibble(ID = cells_fut$ID), as_tibble(phiC),
   summarise(across(everything(), mean)) |>
   left_join(poly |> select(ID, group), by = "ID")
 write_csv(shapC, file.path(OUT, "shapley_C_change.csv"), append = FALSE)
+}
 
 # sessionInfo ####
 sessionInfo()
