@@ -352,21 +352,20 @@ stopifnot(
   "the strict cut is below 0.5 (the prose places it above the steep part of the sweep)" = ref_p10 >
     0.5
 )
-## Which bogs persist under SSP1-2.6 (R/archive/explore_bogPersistence.R) ####
-# Not a pipeline script: run by hand, outside RUNALL and the manifest guard above.
-EXP <- file.path(OUT, "explore_persistence")
-pers_sep <- rd(EXP, "separability_auc.csv")
+## Which bogs persist under SSP1-2.6 (pl2_persistenceSeparation.R) ####
+pers_sep <- rd(OUT, "pl2", "persistence_separability.csv")
 ps <- function(set, km) {
   pers_sep$block_cv_auc[pers_sep$set == set & pers_sep$block_km == km]
 }
 PS_KM <- sort(unique(pers_sep$block_km))
-pers_uni <- rd(EXP, "univariate_differences.csv") |> filter(what == "current")
+pers_uni <- rd(OUT, "pl2", "persistence_univariate.csv") |>
+  filter(what == "current")
 pu <- function(v) {
   a <- pers_uni$auc[pers_uni$variable == v]
   max(a, 1 - a)
 }
-pers_nn <- rd(EXP, "nearest_neighbour.csv")
-pers_n <- rd(EXP, "cv_blocks.csv") |>
+pers_nn <- rd(OUT, "pl2", "persistence_nearest_neighbour.csv")
+pers_n <- rd(OUT, "pl2", "persistence_blocks.csv") |>
   filter(block_km == min(block_km)) |>
   group_by(y) |>
   summarise(n = sum(n))
