@@ -117,6 +117,13 @@ predictor. The hierarchical `rf_global` covariate was retired — see
   good workflow comments.
 - **sessionInfo**: every script ends with a `# sessionInfo ####` top-level heading so it
   is documented when RUNALL.R knits to HTML.
+- **Manuscript prose (`ms/*.qmd`): one sentence per line**, no fixed-width wrapping.
+  Inline R and citations change line length on every rerun, so hard wrapping decays into
+  ragged lines; with one sentence per line an edit touches only its own line and diffs
+  read sentence by sentence. A run-in heading (`*Norway.*`) or caption title stays on the
+  line of the sentence it introduces. When editing, put a new sentence on a new line
+  rather than reflowing the paragraph. `tools/semantic_linebreaks.py <file>` reflows a
+  file this way (it leaves YAML, code chunks, chunk options and HTML comments alone).
 
 ## Deliverables
 
