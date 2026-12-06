@@ -1,0 +1,258 @@
+---
+title: "Audit digest"
+subtitle: "What the last pipeline run left under output/, checked"
+date: now
+date-format: "YYYY-MM-DD HH:mm"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    page-layout: full
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+<!--
+Render from the repository root, after R/RUNALL.R (which does this at the end of a full run):
+  quarto render tools/audit_digest.qmd
+The HTML is written next to this file and RUNALL copies it to output/audit_digest.html.
+Read-only over output/; the checks themselves are in tools/audit_checks.R.
+From a worktree, point at the shared outputs by setting AUDIT_DATA_ROOT to the main checkout's path.
+Plan: plan_qualityControl.md, Part B.
+-->
+
+```{r}
+#| label: setup
+# Quarto runs this from tools/; the checks read R/, ms/, review/ and output/ relative to
+# the repository root unless AUDIT_CODE_ROOT / AUDIT_DATA_ROOT say otherwise.
+if (!nzchar(Sys.getenv("AUDIT_CODE_ROOT"))) Sys.setenv(AUDIT_CODE_ROOT = normalizePath(".."))
+source(file.path(Sys.getenv("AUDIT_CODE_ROOT"), "tools/audit_checks.R"))
+library(gt)
+
+status_colours <- c(pass = "#e6f4ea", warn = "#fff4ce", fail = "#fde2e1", error = "#e8e0f5")
+style_status <- function(g, col = "status") {
+  for (s in names(status_colours)) {
+    g <- tab_style(
+      g,
+      style = cell_fill(color = status_colours[[s]]),
+      locations = cells_body(rows = .data[[col]] == s)
+    )
+  }
+  g
+}
+tbl <- function(df, ...) {
+  gt(df, ...) |>
+    tab_options(table.font.size = px(13), data_row.padding = px(2), table.align = "left")
+}
+```
+
+## Summary
+
+```{r}
+#| label: summary
+counts <- table(factor(checks$status, levels = names(status_colours)))
+```
+
+**`r counts[["pass"]]` pass, `r counts[["warn"]]` warn, `r counts[["fail"]]` fail, `r counts[["error"]]` could not be evaluated**, over `output/` of `r if (identical(data_root, code_root)) "this checkout" else "the checkout named in AUDIT_DATA_ROOT"`.
+Fail: an invariant of the design is broken, or a number does not carry from one step to the next.
+Warn: something that needs a reason, which the detail or the section below should give.
+If everything here is green there is nothing else to read.
+
+```{r}
+#| label: summary-table
+checks |>
+  mutate(status = factor(status, levels = c("fail", "error", "warn", "pass"))) |>
+  arrange(status) |>
+  mutate(status = as.character(status)) |>
+  tbl(groupname_col = NULL) |>
+  cols_label(section = "", id = "", check = "Check", status = "", detail = "Detail") |>
+  style_status() |>
+  cols_width(check ~ px(430), detail ~ px(520))
+```
+
+## 1 Provenance
+
+The last successful run of each script in `RUNALL.R` order, from `output/run_manifest.csv`.
+A script without a successful run has outputs on disk with no record of the code that wrote them.
+
+```{r}
+#| label: provenance
+provenance |>
+  mutate(
+    status = case_when(
+      is.na(last_ok_end) ~ "fail",
+      last_status != "ok" ~ "warn",
+      script %in% stale$script ~ "warn",
+      TRUE ~ "pass"
+    ),
+    across(c(last_ok_end, last_attempt_end), ~ format(.x, "%Y-%m-%d %H:%M"))
+  ) |>
+  select(order, script, last_ok_end, minutes, n_files, last_attempt_end, last_status, status) |>
+  tbl() |>
+  style_status() |>
+  cols_hide(status) |>
+  sub_missing(missing_text = "never")
+```
+
+**Stale inputs.** Files a script names literally under `output/` (excluding its own outputs) that changed after its last successful run started.
+A rewrite can leave content unchanged, so each row needs a reason: the notebook entry for that date, or a rerun.
+Inputs built with `paste()` are not seen, so an empty table is a lower bound.
+
+```{r}
+#| label: stale
+if (nrow(stale) == 0) {
+  cat("None.")
+} else {
+  stale |>
+    mutate(across(c(last_ok_start, input_modified), ~ format(.x, "%Y-%m-%d %H:%M"))) |>
+    tbl()
+}
+```
+
+## 2 Settings
+
+Settings recorded by more than one script.
+The four the design needs equal across the blocks are checked in the summary; the others may differ by intent (seeds, tree counts).
+
+```{r}
+#| label: settings-shared
+settings_shared |>
+  mutate(status = if_else(agree, "pass", if_else(setting %in% MUST_AGREE, "fail", "warn"))) |>
+  tbl() |>
+  style_status() |>
+  cols_hide(c(agree, status))
+```
+
+<details><summary>The full settings registry (`output/pipeline_settings.csv`)</summary>
+
+```{r}
+#| label: settings-all
+settings |>
+  mutate(script = basename(script)) |>
+  tbl(groupname_col = "script")
+```
+
+</details>
+
+## 3 Lineage
+
+Row counts at each handoff, from the raw blocks to the production model.
+Every change between consecutive lines should have a stated reason.
+
+```{r}
+#| label: lineage
+tbl(lineage)
+```
+
+```{r}
+#| label: frame-counts
+frame_counts |>
+  pivot_wider(names_from = response, values_from = rows) |>
+  select(dataset, all_of(RESPONSE_LEVELS)) |>
+  tbl() |>
+  tab_caption("Current-climate training frame, rows by block and class")
+```
+
+## 4 Invariants
+
+```{r}
+#| label: invariants
+checks |>
+  filter(section == "Invariants") |>
+  tbl() |>
+  cols_hide(section) |>
+  style_status() |>
+  cols_width(check ~ px(430), detail ~ px(520))
+```
+
+Bog rows of each partition on the partition axis (`r PARTITION_AXIS`); every other row is assigned by the midpoint cuts between adjacent partitions.
+
+```{r}
+#| label: axis-by-partition
+axis_by_partition |>
+  mutate(across(c(min, median, max), ~ round(.x, 2))) |>
+  pivot_wider(names_from = response, values_from = c(n, min, median, max), names_glue = "{response}_{.value}") |>
+  select(partition, starts_with("bog"), starts_with("otherpeat"), starts_with("nonpeat")) |>
+  tbl() |>
+  tab_spanner_delim(delim = "_")
+```
+
+## 5 Distributions
+
+Median [5th, 95th percentile] of every predictor, by block and class (current climate), beside the future climate of all Norwegian cells (`r FUTURE_SCENARIO`).
+Rows marked ● enter the DI metric.
+
+```{r}
+#| label: distributions
+distributions |>
+  mutate(predictor = paste(as.character(predictor), if_else(metric, "●", ""))) |>
+  select(-metric) |>
+  tbl() |>
+  tab_style(style = cell_text(font = "monospace", size = px(12)), locations = cells_body())
+```
+
+```{r}
+#| label: na-counts
+if (nrow(na_counts) == 0) {
+  cat("No missing predictor values in any scenario or block.")
+} else {
+  tbl(na_counts) |> tab_caption("Missing predictor values")
+}
+```
+
+```{r}
+#| label: weight-mass
+weight_mass |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  tbl() |>
+  tab_caption("Importance-weight mass by predictor status (output/pl2/ruler_weight_mass.csv)")
+```
+
+## 6 Manuscript
+
+**Stated parameters against the registry.**
+Each parameter the manuscript states, as listed by the spec diff (`review/ms_parameters.csv`), with the value the registry holds now.
+
+```{r}
+#| label: ms-params
+if (is.null(ms_params)) {
+  cat("review/ms_parameters.csv is not on this branch yet: it is produced by the spec diff (plan Part A).")
+} else {
+  ms_params |>
+    mutate(status = case_when(is.na(agrees_now) ~ "warn", agrees_now ~ "pass", TRUE ~ "fail")) |>
+    select(parameter, ms_line, ms_value, registry_setting, registry_now, status) |>
+    tbl() |>
+    style_status()
+}
+```
+
+**Numbers typed into the prose.**
+Lines of `ms/ms.qmd` (outside YAML, code chunks, comments, inline R, citations and cross-references) that still contain a digit after years, SSP codes, predictor names and S-numbers are removed.
+A design constant typed by hand is fine if it matches the registry; a *result* typed by hand will not follow the pipeline when it changes.
+
+```{r}
+#| label: typed-numbers
+typed_numbers |>
+  tbl() |>
+  cols_width(line ~ px(50), numbers ~ px(160)) |>
+  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = text))
+```
+
+## 7 Change since the previous run
+
+The summary tables against their copies in `output/_previous/`, taken by `RUNALL.R` before its last run.
+
+```{r}
+#| label: previous-diff
+tbl(previous_diff)
+```
+
+# sessionInfo
+
+```{r}
+#| label: session
+sessionInfo()
+```

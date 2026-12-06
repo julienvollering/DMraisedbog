@@ -1,0 +1,793 @@
+# Audit checks over the pipeline's outputs ####
+
+# Read-only: this file computes checks and small tables from what the last pipeline run
+# left under output/, and writes nothing. tools/audit_digest.qmd sources it and displays
+# the result; it can also be run on its own (Rscript --vanilla tools/audit_checks.R) for
+# the pass/fail table alone. Plan: plan_qualityControl.md, Part B.
+#
+# Two roots, because a worktree has the code but not the (gitignored, shared) outputs:
+#   AUDIT_CODE_ROOT  where R/, ms/ and review/ are read from   (default ".")
+#   AUDIT_DATA_ROOT  where output/ is read from               (default: the code root)
+#
+# Every check is one row of `checks`: pass, warn, fail, or error (the check itself could
+# not be evaluated, e.g. a missing file). A check never stops the digest.
+
+suppressPackageStartupMessages({
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(terra)
+})
+
+code_root <- Sys.getenv("AUDIT_CODE_ROOT", ".")
+data_root <- Sys.getenv("AUDIT_DATA_ROOT", code_root)
+out <- function(...) file.path(data_root, "output", ...)
+
+# RESPONSE_LEVELS, PARTITION_AXIS, MAX_PLAUSIBLE, SUMMARY_FILES, diff_summary(), and the
+# land-use screen helper with its thresholds.
+source(file.path(code_root, "R/config.R"))
+source(file.path(code_root, "R/functions.R"))
+
+## Check registry ####
+
+checks <- tibble(
+  section = character(),
+  id = character(),
+  check = character(),
+  status = character(),
+  detail = character()
+)
+
+# `expr` must evaluate to list(ok = <logical>, detail = <string>). It is evaluated inside
+# tryCatch, so a check that cannot run is reported as "error" with the message.
+run_check <- function(section, id, description, expr, fail_as = "fail") {
+  res <- tryCatch(
+    expr,
+    error = function(e) list(ok = NA, detail = paste("ERROR:", conditionMessage(e)))
+  )
+  status <- if (is.na(res$ok)) "error" else if (isTRUE(res$ok)) "pass" else fail_as
+  checks <<- add_row(
+    checks,
+    section = section,
+    id = id,
+    check = description,
+    status = status,
+    detail = as.character(res$detail)
+  )
+  invisible(res$ok)
+}
+
+fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+
+## Inputs ####
+
+# The scripts in RUNALL order, read from its source rather than by running it.
+runall_src <- readLines(file.path(code_root, "R/RUNALL.R"), warn = FALSE)
+runall_src <- runall_src[!grepl("^\\s*#", runall_src)]
+pipeline_scripts <- unique(gsub(
+  '"',
+  "",
+  unlist(regmatches(runall_src, gregexpr('"R/pl[0-9]_[^"]+\\.R"', runall_src)))
+))
+
+# Read the times as text: RUNALL writes local wall-clock time, and readr would parse it
+# as UTC, shifting it against file modification times by the UTC offset.
+manifest <- read_csv(
+  out("run_manifest.csv"),
+  col_types = cols(.default = "c", minutes = "d", n_files = "i")
+) |>
+  mutate(
+    start = as.POSIXct(start, tz = ""),
+    end = as.POSIXct(end, tz = "")
+  )
+settings <- read_csv(
+  out("pipeline_settings.csv"),
+  col_types = "ccc"
+)
+setting <- function(script, name) {
+  v <- settings$value[settings$script == script & settings$setting == name]
+  if (length(v) != 1) stop("setting not found: ", script, " / ", name)
+  v
+}
+
+frame_all <- read_csv(out("pl2/modeling_frame_regional.csv"), show_col_types = FALSE)
+frame <- filter(frame_all, scenario == "current")
+frame_future <- filter(frame_all, scenario != "current")
+part <- read_csv(
+  out("pl2/modeling_frame_regional_partitioned_topfeature.csv"),
+  show_col_types = FALSE
+) |>
+  filter(scenario == "current")
+cvp <- read_csv(out("pl2/predictions_cv_topfeature.csv"), show_col_types = FALSE)
+ruler <- readRDS(out("pl2/di_ruler_production.rds"))
+profiles <- readRDS(out("pl2/error_profiles.rds"))
+weights_tbl <- read_csv(
+  out("pl2/weights_feature_data_partitioning.csv"),
+  show_col_types = FALSE
+)
+importance <- read_csv(out("pl2/variable_importance_brf.csv"), show_col_types = FALSE)
+no_summary <- read_csv(out("pl0/no_block_summary.csv"), show_col_types = FALSE)
+eu_mask_summary <- read_csv(out("pl0/eu_mask_summary.csv"), show_col_types = FALSE)
+oob <- read_csv(out("pl2/oob_metrics_production.csv"), show_col_types = FALSE)
+
+# Columns that are bookkeeping, never predictors.
+BOOKKEEPING <- c("scenario", "response", "dataset", "x", "y", "partition", "envelope_side")
+predictors <- setdiff(names(frame), BOOKKEEPING)
+quantity <- function(tbl, q) tbl$value[tbl$quantity == q]
+
+## 1 Provenance ####
+
+last_ok <- manifest |>
+  filter(status == "ok") |>
+  group_by(script) |>
+  slice_max(end, n = 1, with_ties = FALSE) |>
+  ungroup()
+last_attempt <- manifest |>
+  group_by(script) |>
+  slice_max(end, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+provenance <- tibble(order = seq_along(pipeline_scripts), script = pipeline_scripts) |>
+  left_join(
+    select(last_ok, script, last_ok_end = end, minutes, n_files, files),
+    by = "script"
+  ) |>
+  left_join(
+    select(last_attempt, script, last_attempt_end = end, last_status = status),
+    by = "script"
+  )
+
+run_check(
+  "Provenance",
+  "P1",
+  "Every RUNALL script has a successful run in the manifest",
+  {
+    miss <- provenance$script[is.na(provenance$last_ok_end)]
+    list(ok = length(miss) == 0, detail = paste(c(miss, "none missing")[1:max(1, length(miss))], collapse = ", "))
+  }
+)
+run_check(
+  "Provenance",
+  "P2",
+  "The latest attempt of every script succeeded",
+  {
+    bad <- provenance$script[!is.na(provenance$last_status) & provenance$last_status != "ok"]
+    list(ok = length(bad) == 0, detail = if (length(bad)) paste(bad, collapse = ", ") else "all ok")
+  },
+  fail_as = "warn"
+)
+
+# Stale inputs. For each script: the output/ paths written literally in its source, minus
+# the files it writes itself (per its manifest row). An input modified after the script's
+# last successful run started means the script has not seen the current version of it.
+# Literal paths only, so inputs built with paste() are missed: a lower bound on staleness.
+script_inputs <- function(script) {
+  src <- readLines(file.path(code_root, script), warn = FALSE)
+  src <- sub("#.*$", "", src)
+  p <- unique(unlist(regmatches(src, gregexpr('"output/[^"*]+\\.[A-Za-z0-9]+"', src))))
+  sub("^output/", "", gsub('"', "", p))
+}
+stale <- bind_rows(lapply(seq_len(nrow(provenance)), function(i) {
+  s <- provenance$script[i]
+  row <- last_ok[last_ok$script == s, ]
+  if (nrow(row) == 0) return(NULL)
+  own <- strsplit(coalesce(row$files, ""), ";")[[1]]
+  inp <- setdiff(script_inputs(s), own)
+  inp <- inp[file.exists(out(inp))]
+  if (length(inp) == 0) return(NULL)
+  mt <- file.mtime(out(inp))
+  newer <- inp[mt > row$start]
+  if (length(newer) == 0) return(NULL)
+  tibble(
+    script = s,
+    last_ok_start = row$start,
+    input = newer,
+    input_modified = mt[mt > row$start]
+  )
+}))
+# A warning, not a failure: an input can be rewritten with unchanged content (a partial
+# rerun that touched other rows or layers). The table in the digest names the files, so
+# the notebook entry for that date can confirm the rewrite was harmless, or not.
+run_check(
+  "Provenance",
+  "P3",
+  "No script's literal inputs were modified after its last successful run started",
+  list(
+    ok = nrow(stale) == 0,
+    detail = if (nrow(stale) == 0) "no stale inputs found" else
+      sprintf("%d script(s) with newer inputs: %s", n_distinct(stale$script),
+              paste(basename(unique(stale$script)), collapse = ", "))
+  ),
+  fail_as = "warn"
+)
+
+## 2 Settings ####
+
+settings_shared <- settings |>
+  group_by(setting) |>
+  filter(n_distinct(script) > 1) |>
+  arrange(setting, script) |>
+  summarise(
+    scripts = paste(basename(script), collapse = "; "),
+    values = paste(value, collapse = " | "),
+    agree = n_distinct(value) == 1,
+    .groups = "drop"
+  )
+
+# Settings that the design requires to be equal across the two blocks.
+MUST_AGREE <- c(
+  "absences_per_bog_per_class",
+  "landuse_max_human_pct",
+  "landuse_max_nonland_pct",
+  "bio10_stratum_width"
+)
+for (s in MUST_AGREE) {
+  # Recorded by only one block: agreement cannot be verified, which is a gap in the
+  # registry rather than a disagreement.
+  n_rec <- sum(settings$setting == s)
+  run_check(
+    "Settings",
+    paste0("S-", s),
+    sprintf("`%s` is recorded by more than one script and agrees", s),
+    {
+      v <- settings$value[settings$setting == s]
+      list(
+        ok = length(v) >= 2 && n_distinct(v) == 1,
+        detail = sprintf(
+          "%s: %s",
+          paste(basename(settings$script[settings$setting == s]), collapse = ", "),
+          paste(unique(v), collapse = " | ")
+        )
+      )
+    },
+    fail_as = if (n_rec < 2) "warn" else "fail"
+  )
+}
+run_check(
+  "Settings",
+  "S-other",
+  "Any other setting name shared by several scripts has one value",
+  {
+    d <- filter(settings_shared, !agree, !setting %in% MUST_AGREE)
+    list(ok = nrow(d) == 0, detail = if (nrow(d)) paste(d$setting, collapse = ", ") else "all agree")
+  },
+  fail_as = "warn"
+)
+
+## 3 Lineage ####
+
+frame_counts <- frame |> count(dataset, response, name = "rows")
+n_of <- function(ds, resp) frame_counts$rows[frame_counts$dataset == ds & frame_counts$response == resp]
+n_part <- part |> count(dataset, response, name = "rows_partitioned")
+
+lineage <- tibble(
+  step = c(
+    "NO: bog cells (pl0_labelNorwayBlock.R)",
+    "NO: absences drawn per class (pl0_labelNorwayBlock.R)",
+    "EU: presence cells, before screen (pl0_collateEuropeanRaisedBog.R)",
+    "Frame: NO bog / otherpeat / nonpeat",
+    "Frame: EU bog / otherpeat / nonpeat",
+    "Frame: current rows, total",
+    "Partitioned frame: current rows",
+    "DI ruler: training rows",
+    "CV predictions: LOPO rows",
+    "CV predictions: pairwise rows",
+    "Production OOB: rows (sum of n_true)"
+  ),
+  value = c(
+    quantity(no_summary, "bog cells"),
+    quantity(no_summary, "absences drawn per class"),
+    quantity(eu_mask_summary, "presences total"),
+    paste(n_of("NO", "bog"), n_of("NO", "otherpeat"), n_of("NO", "nonpeat"), sep = " / "),
+    paste(n_of("EU", "bog"), n_of("EU", "otherpeat"), n_of("EU", "nonpeat"), sep = " / "),
+    fmt(nrow(frame)),
+    fmt(nrow(part)),
+    fmt(ruler$n_train),
+    fmt(sum(cvp$arm == "lopo")),
+    fmt(sum(cvp$arm == "pairwise")),
+    fmt(sum(oob$n_true))
+  )
+)
+
+k_part <- n_distinct(part$partition)
+run_check(
+  "Lineage",
+  "L1",
+  "NO bog rows in the frame equal the bog cells of the Norway block",
+  list(
+    ok = n_of("NO", "bog") == as.numeric(quantity(no_summary, "bog cells")),
+    detail = sprintf("frame %s, block %s", n_of("NO", "bog"), quantity(no_summary, "bog cells"))
+  )
+)
+for (ds in c("NO", "EU")) {
+  script <- if (ds == "NO") "R/pl0_labelNorwayBlock.R" else "R/pl0_sampleEUabsences.R"
+  run_check(
+    "Lineage",
+    paste0("L2-", ds),
+    sprintf("%s absences per class = absences_per_bog_per_class x %s bog rows", ds, ds),
+    {
+      per <- as.numeric(setting(script, "absences_per_bog_per_class"))
+      target <- per * n_of(ds, "bog")
+      got <- c(n_of(ds, "otherpeat"), n_of(ds, "nonpeat"))
+      list(
+        ok = all(got == target),
+        detail = sprintf("target %s; otherpeat %s, nonpeat %s", fmt(target), fmt(got[1]), fmt(got[2]))
+      )
+    }
+  )
+}
+run_check(
+  "Lineage",
+  "L3",
+  "EU bog rows in the frame vs EU presence cells before the screen (drop must be explained)",
+  {
+    a <- as.numeric(quantity(eu_mask_summary, "presences total"))
+    b <- n_of("EU", "bog")
+    list(ok = a == b, detail = sprintf("%s presence cells -> %s frame rows (%s dropped)", a, b, a - b))
+  },
+  fail_as = "warn"
+)
+run_check(
+  "Lineage",
+  "L4",
+  "Partitioning keeps every current row, per dataset x class",
+  {
+    j <- full_join(frame_counts, n_part, by = c("dataset", "response"))
+    list(ok = all(j$rows == j$rows_partitioned, na.rm = FALSE), detail = sprintf("%s -> %s rows", fmt(nrow(frame)), fmt(nrow(part))))
+  }
+)
+run_check(
+  "Lineage",
+  "L5",
+  "DI ruler was frozen on the full current frame",
+  list(ok = ruler$n_train == nrow(frame), detail = sprintf("ruler %s, frame %s", fmt(ruler$n_train), fmt(nrow(frame))))
+)
+run_check(
+  "Lineage",
+  "L6",
+  "CV predictions: each row once under LOPO, (k-1) times under pairwise",
+  {
+    lo <- sum(cvp$arm == "lopo")
+    pw <- sum(cvp$arm == "pairwise")
+    list(
+      ok = lo == nrow(part) && pw == (k_part - 1) * nrow(part),
+      detail = sprintf("k = %d; LOPO %s, pairwise %s, frame %s", k_part, fmt(lo), fmt(pw), fmt(nrow(part)))
+    )
+  }
+)
+run_check(
+  "Lineage",
+  "L7",
+  "Production OOB counts per class equal the frame's class totals",
+  {
+    tot <- frame |> count(response)
+    j <- inner_join(tot, select(oob, response = class, n_true), by = "response")
+    list(ok = nrow(j) == 3 && all(j$n == j$n_true), detail = paste(sprintf("%s %s/%s", j$response, j$n_true, j$n), collapse = "; "))
+  }
+)
+
+## 4 Invariants ####
+
+run_check(
+  "Invariants",
+  "I1",
+  "No bookkeeping column (dataset, x, y, partition, ...) is a model predictor",
+  {
+    bad <- intersect(ruler$predictor_names, BOOKKEEPING)
+    list(ok = length(bad) == 0, detail = sprintf("%d predictors; offending: %s", length(ruler$predictor_names), if (length(bad)) paste(bad, collapse = ", ") else "none"))
+  }
+)
+run_check(
+  "Invariants",
+  "I2",
+  "The production model's importance table covers exactly the ruler's predictor set",
+  {
+    a <- importance$variable
+    b <- ruler$predictor_names
+    list(ok = setequal(a, b), detail = sprintf("only in model: %s; only in ruler: %s",
+      paste(c(setdiff(a, b), "-")[1], collapse = ","), paste(c(setdiff(b, a), "-")[1], collapse = ",")))
+  }
+)
+run_check(
+  "Invariants",
+  "I3",
+  "The frame's predictor columns equal the model's predictor set",
+  list(
+    ok = setequal(predictors, ruler$predictor_names),
+    detail = sprintf("frame %d, model %d", length(predictors), length(ruler$predictor_names))
+  )
+)
+run_check(
+  "Invariants",
+  "I4",
+  "DI metric uses dynamic predictors only (no terrain, no paleo)",
+  {
+    dyn <- weights_tbl |> distinct(feature, dynamic) |> filter(dynamic) |> pull(feature)
+    bad <- setdiff(ruler$metric_names, dyn)
+    static_named <- grep("^(paleo_|elevation$|slope$)", ruler$metric_names, value = TRUE)
+    list(
+      ok = length(bad) == 0 && length(static_named) == 0,
+      detail = sprintf("%d metric variables; non-dynamic: %s", length(ruler$metric_names),
+                       if (length(c(bad, static_named))) paste(unique(c(bad, static_named)), collapse = ", ") else "none")
+    )
+  }
+)
+run_check(
+  "Invariants",
+  "I5",
+  "Partition axis and skill-curve axis are both PARTITION_AXIS",
+  list(
+    ok = identical(profiles$axis_feature, PARTITION_AXIS) && PARTITION_AXIS %in% ruler$predictor_names,
+    detail = sprintf("config %s; error profiles %s", PARTITION_AXIS, profiles$axis_feature)
+  )
+)
+run_check(
+  "Invariants",
+  "I6",
+  "The skill curves used the frozen ruler (same normalisation constant)",
+  list(
+    ok = isTRUE(all.equal(profiles$ruler_train_avg_dist, ruler$train_avg_dist)),
+    detail = sprintf("ruler %.6f; error profiles %.6f", ruler$train_avg_dist, profiles$ruler_train_avg_dist)
+  )
+)
+run_check(
+  "Invariants",
+  "I7",
+  "Response classes are exactly RESPONSE_LEVELS, all present, in frame and CV predictions",
+  {
+    a <- sort(unique(frame$response))
+    b <- sort(unique(cvp$response))
+    pc <- grep("^prob_", names(cvp), value = TRUE)
+    list(
+      ok = setequal(a, RESPONSE_LEVELS) && setequal(b, RESPONSE_LEVELS) &&
+        identical(pc, paste0("prob_", RESPONSE_LEVELS)),
+      detail = sprintf("frame {%s}; prob columns {%s}", paste(a, collapse = ","), paste(pc, collapse = ","))
+    )
+  }
+)
+run_check(
+  "Invariants",
+  "I8",
+  "No missing predictor values in the current frame",
+  {
+    na <- colSums(is.na(frame[predictors]))
+    list(ok = all(na == 0), detail = if (all(na == 0)) "0 NA" else paste(sprintf("%s %d", names(na)[na > 0], na[na > 0]), collapse = "; "))
+  }
+)
+run_check(
+  "Invariants",
+  "I9",
+  "No missing predictor values in the future rows of the frame",
+  {
+    na <- colSums(is.na(frame_future[predictors]))
+    list(ok = all(na == 0), detail = if (all(na == 0)) sprintf("0 NA in %s rows", fmt(nrow(frame_future))) else paste(sprintf("%s %d", names(na)[na > 0], na[na > 0]), collapse = "; "))
+  },
+  fail_as = "warn"
+)
+run_check(
+  "Invariants",
+  "I10",
+  "No CHELSA sentinel survives (values below MAX_PLAUSIBLE), current and future",
+  {
+    v <- names(MAX_PLAUSIBLE)
+    mx <- sapply(v, function(k) max(frame_all[[k]], na.rm = TRUE))
+    list(ok = all(mx < MAX_PLAUSIBLE[v]), detail = paste(sprintf("max %s = %s", v, fmt(round(mx))), collapse = "; "))
+  }
+)
+run_check(
+  "Invariants",
+  "I11",
+  "One row per 250 m cell per block (no cell is both presence and absence)",
+  {
+    d <- frame |> count(dataset, x, y) |> filter(n > 1)
+    list(ok = nrow(d) == 0, detail = sprintf("%d duplicated cells", nrow(d)))
+  }
+)
+run_check(
+  "Invariants",
+  "I12",
+  "Every training row passes the land-use / water screen",
+  {
+    keep <- landuse_screen_keep(
+      frame[, c("x", "y")],
+      screen_path = out("pl0/landuse_screen_250m.tif"),
+      verbose = FALSE
+    )
+    list(ok = all(keep), detail = sprintf("%s of %s rows fail", fmt(sum(!keep)), fmt(length(keep))))
+  }
+)
+run_check(
+  "Invariants",
+  "I13",
+  "No EU absence lies in the exclusion mask M",
+  {
+    eu_abs <- filter(frame, dataset == "EU", response != "bog")
+    m <- terra::extract(rast(out("pl0/eu_exclusion_mask_250m.tif")), as.matrix(eu_abs[, c("x", "y")]))[, 1]
+    list(ok = all(!is.na(m) & m == 0), detail = sprintf("%d in M, %d off the mask grid", sum(m == 1, na.rm = TRUE), sum(is.na(m))))
+  }
+)
+
+# Partition rule (partition_by_presence_sorting in R/functions.R): bog rows sorted on the
+# axis and split into k equal groups; every other row assigned by midpoint cuts between
+# adjacent groups' bog extremes, the end intervals open.
+bog_part <- part |>
+  filter(response == "bog") |>
+  group_by(partition) |>
+  summarise(n = n(), lo = min(.data[[PARTITION_AXIS]]), hi = max(.data[[PARTITION_AXIS]]), .groups = "drop") |>
+  arrange(partition)
+run_check(
+  "Invariants",
+  "I14",
+  "Partitions hold equal numbers of bog rows (differ by at most 1)",
+  list(ok = diff(range(bog_part$n)) <= 1, detail = paste(bog_part$n, collapse = " / "))
+)
+run_check(
+  "Invariants",
+  "I15",
+  "Bog rows are ordered along the axis across partitions",
+  list(
+    ok = all(head(bog_part$hi, -1) <= tail(bog_part$lo, -1)),
+    detail = paste(sprintf("%.2f-%.2f", bog_part$lo, bog_part$hi), collapse = " | ")
+  )
+)
+run_check(
+  "Invariants",
+  "I16",
+  "Non-bog rows fall in the partition their axis value implies (midpoint cuts)",
+  {
+    cuts <- (head(bog_part$hi, -1) + tail(bog_part$lo, -1)) / 2
+    nb <- filter(part, response != "bog")
+    implied <- bog_part$partition[findInterval(nb[[PARTITION_AXIS]], cuts) + 1L]
+    list(ok = all(implied == nb$partition), detail = sprintf("%s of %s misassigned; cuts %s", fmt(sum(implied != nb$partition)), fmt(nrow(nb)), paste(round(cuts, 3), collapse = ", ")))
+  }
+)
+run_check(
+  "Invariants",
+  "I17",
+  "CV class probabilities sum to 1",
+  {
+    s <- cvp$prob_nonpeat + cvp$prob_otherpeat + cvp$prob_bog
+    list(ok = max(abs(s - 1)) < 1e-6, detail = sprintf("max |sum - 1| = %.2g", max(abs(s - 1))))
+  }
+)
+run_check(
+  "Invariants",
+  "I18",
+  "CV predicted class is the argmax of the class probabilities",
+  {
+    pm <- as.matrix(cvp[paste0("prob_", RESPONSE_LEVELS)])
+    mx <- apply(pm, 1, max)
+    tie <- rowSums(pm == mx) > 1
+    am <- RESPONSE_LEVELS[max.col(pm, ties.method = "first")]
+    bad <- !tie & am != cvp$pred_class
+    list(ok = !any(bad), detail = sprintf("%s mismatches; %s rows with tied maxima not judged", fmt(sum(bad)), fmt(sum(tie))))
+  }
+)
+run_check(
+  "Invariants",
+  "I19",
+  "Each test row is predicted once per CV fold",
+  {
+    d <- cvp |> count(arm, train_partition, test_partition, dataset, x, y) |> filter(n > 1)
+    list(ok = nrow(d) == 0, detail = sprintf("%d duplicated fold x cell rows", nrow(d)))
+  }
+)
+run_check(
+  "Invariants",
+  "I20",
+  "CV test rows sit in the test partition, never in the training partition",
+  {
+    j <- cvp |>
+      filter(arm == "pairwise") |>
+      left_join(distinct(part, dataset, x, y, partition), by = c("dataset", "x", "y"))
+    list(ok = all(j$partition == j$test_partition) && all(j$partition != j$train_partition),
+         detail = sprintf("%s pairwise rows checked", fmt(nrow(j))))
+  }
+)
+
+# Projection rasters: probability layers, checked on a regular sample of cells.
+pred_files <- c(
+  current_and_primary = "pl2/rf_local_pred_brf.tif",
+  mild = "pl2/rf_local_pred_brf_ssp126.tif"
+)
+ref_grid <- rast(out("pl2/scenario_future.tif"))
+for (nm in names(pred_files)) {
+  f <- pred_files[[nm]]
+  run_check(
+    "Invariants",
+    paste0("I21-", nm),
+    sprintf("%s: EPSG:3035, 250 m, on the scenario grid; layers in RESPONSE_LEVELS order", basename(f)),
+    {
+      r <- rast(out(f))
+      lv <- sub("^.*_", "", names(r))
+      ok_order <- all(matrix(lv, nrow = 3) == RESPONSE_LEVELS)
+      ok_geom <- isTRUE(compareGeom(r, ref_grid, stopOnError = FALSE))
+      list(
+        ok = crs(r, describe = TRUE)$code == "3035" && all(res(r) == 250) && ok_geom && ok_order,
+        detail = sprintf("layers %s", paste(names(r), collapse = ","))
+      )
+    }
+  )
+  run_check(
+    "Invariants",
+    paste0("I22-", nm),
+    sprintf("%s: class probabilities sum to 1 (regular sample of cells)", basename(f)),
+    {
+      r <- rast(out(f))
+      smp <- spatSample(r, 1e6, method = "regular", na.rm = TRUE)
+      groups <- split(names(r), ceiling(seq_along(names(r)) / 3))
+      dev <- max(sapply(groups, function(g) max(abs(rowSums(smp[g]) - 1))))
+      list(ok = dev < 1e-4, detail = sprintf("%s cells; max |sum - 1| = %.2g", fmt(nrow(smp)), dev))
+    }
+  )
+}
+
+## 5 Distributions ####
+
+summ <- function(v) {
+  q <- quantile(v, c(0, 0.05, 0.5, 0.95, 1), na.rm = TRUE)
+  sprintf("%s [%s, %s]", signif(q[3], 3), signif(q[2], 3), signif(q[4], 3))
+}
+dist_groups <- bind_rows(
+  frame |> mutate(group = paste(dataset, response)),
+  frame_future |> filter(dataset == "NO") |> mutate(group = "NO future (all cells)")
+)
+group_order <- c(paste(rep(c("NO", "EU"), each = 3), RESPONSE_LEVELS), "NO future (all cells)")
+distributions <- dist_groups |>
+  select(group, all_of(predictors)) |>
+  pivot_longer(-group, names_to = "predictor") |>
+  group_by(predictor, group) |>
+  summarise(v = summ(value), .groups = "drop") |>
+  mutate(group = factor(group, levels = group_order)) |>
+  arrange(group) |>
+  pivot_wider(names_from = group, values_from = v) |>
+  mutate(
+    metric = predictor %in% ruler$metric_names,
+    predictor = factor(predictor, levels = predictors)
+  ) |>
+  arrange(predictor)
+
+na_counts <- frame_all |>
+  group_by(scenario, dataset) |>
+  summarise(across(all_of(predictors), ~ sum(is.na(.x))), rows = n(), .groups = "drop") |>
+  pivot_longer(all_of(predictors), names_to = "predictor", values_to = "n_na") |>
+  filter(n_na > 0)
+
+axis_by_partition <- part |>
+  group_by(partition, response) |>
+  summarise(
+    n = n(),
+    min = min(.data[[PARTITION_AXIS]]),
+    median = median(.data[[PARTITION_AXIS]]),
+    max = max(.data[[PARTITION_AXIS]]),
+    .groups = "drop"
+  )
+
+weight_mass <- read_csv(out("pl2/ruler_weight_mass.csv"), show_col_types = FALSE)
+
+## 6 Manuscript tie ####
+
+ms_path <- file.path(code_root, "ms/ms.qmd")
+ms_params_path <- file.path(code_root, "review/ms_parameters.csv")
+
+# The spec diff (review/ms_parameters.csv) lists every parameter the manuscript states
+# and the registry entry it should equal. Re-checked here against the current registry,
+# so a setting changed after the manuscript was written shows up.
+ms_params <- if (file.exists(ms_params_path)) {
+  read_csv(ms_params_path, col_types = cols(.default = "c")) |>
+    left_join(
+      rename(settings, registry_script = script, registry_setting = setting, registry_now = value),
+      by = c("registry_script", "registry_setting")
+    ) |>
+    mutate(
+      agrees_now = case_when(
+        is.na(registry_setting) | registry_setting == "" ~ NA,
+        TRUE ~ ms_value == registry_now
+      )
+    )
+} else {
+  NULL
+}
+run_check(
+  "Manuscript",
+  "M1",
+  "Parameters stated in the manuscript equal the settings registry",
+  {
+    if (is.null(ms_params)) stop("review/ms_parameters.csv not found (produced by the spec diff)")
+    d <- filter(ms_params, agrees_now %in% FALSE)
+    list(
+      ok = nrow(d) == 0,
+      detail = sprintf("%d with a registry entry, %d disagree: %s",
+                       sum(!is.na(ms_params$agrees_now)), nrow(d), paste(head(d$parameter, 8), collapse = ", "))
+    )
+  },
+  fail_as = "warn"
+)
+
+# Numbers typed into the prose. The prose is ms.qmd outside YAML, code chunks, HTML
+# comments, inline R, citations and cross-references. What remains with a digit and is not
+# obviously a label (years, SSP codes, predictor names, S-numbers) is listed for review:
+# such a number is not read from the pipeline and will not follow it when it changes.
+ms_lines <- readLines(ms_path, warn = FALSE, encoding = "UTF-8")
+yaml_end <- which(ms_lines == "---")[2]
+in_yaml <- seq_along(ms_lines) <= yaml_end
+fence <- grepl("^```", ms_lines)
+in_chunk <- (cumsum(fence) %% 2 == 1) | fence
+prose <- ms_lines
+prose[in_yaml | in_chunk] <- ""
+# HTML comments, which may span lines: blanked line by line so numbering still matches.
+in_comment <- FALSE
+for (i in seq_along(prose)) {
+  s <- prose[i]
+  kept <- ""
+  repeat {
+    if (in_comment) {
+      e <- regexpr("-->", s, fixed = TRUE)
+      if (e < 0) break
+      s <- substring(s, e + 3)
+      in_comment <- FALSE
+    } else {
+      b <- regexpr("<!--", s, fixed = TRUE)
+      if (b < 0) {
+        kept <- paste0(kept, s)
+        break
+      }
+      kept <- paste0(kept, substring(s, 1, b - 1), " ")
+      s <- substring(s, b + 4)
+      in_comment <- TRUE
+    }
+  }
+  prose[i] <- kept
+}
+strip <- function(s) {
+  s <- gsub("`r [^`]*`", " ", s, perl = TRUE)
+  s <- gsub("\\[[^]]*@[^]]*\\]", " ", s, perl = TRUE)
+  s <- gsub("@(fig|tbl|sec|eq)-[A-Za-z0-9_-]+", " ", s, perl = TRUE)
+  s <- gsub("\\{#[^}]*\\}", " ", s, perl = TRUE)
+  s <- gsub("\\]\\([^)]*\\)", "]", s, perl = TRUE)
+  s <- gsub("\\b(SSP|ssp)[0-9.-]+", " ", s, perl = TRUE)
+  s <- gsub("\\b(bio|gdd|ngd|paleo_bio)[0-9]+", " ", s, perl = TRUE)
+  s <- gsub("\\bS[0-9]+\\b", " ", s, perl = TRUE)
+  s <- gsub("\\b(1[89][0-9]{2}|20[0-9]{2})(-+(1[89][0-9]{2}|20[0-9]{2}))?\\b", " ", s, perl = TRUE)
+  s <- gsub("^#+ .*", " ", s, perl = TRUE)
+  s <- gsub("^\\s*[0-9]+\\. ", " ", s, perl = TRUE) # numbered-list markers
+  s <- gsub("\\^[0-9-]+\\^", " ", s, perl = TRUE) # superscripts (km^2^)
+  s
+}
+stripped <- vapply(prose, strip, character(1), USE.NAMES = FALSE)
+hit <- grepl("[0-9]", stripped)
+typed_numbers <- tibble(
+  line = which(hit),
+  numbers = vapply(regmatches(stripped[hit], gregexpr("[0-9][0-9.,]*%?", stripped[hit])), paste, character(1), collapse = " "),
+  text = substr(trimws(ms_lines[hit]), 1, 160)
+)
+run_check(
+  "Manuscript",
+  "M2",
+  "Numbers typed into the prose (listed for review; not read from the pipeline)",
+  list(ok = FALSE, detail = sprintf("%d lines", nrow(typed_numbers))),
+  fail_as = "warn"
+)
+
+## 7 Change since the previous run ####
+
+previous_diff <- tibble(
+  file = SUMMARY_FILES,
+  diff = vapply(
+    SUMMARY_FILES,
+    function(f) trimws(sub("^\\S+\\s+", "", diff_summary(
+      file.path(data_root, f),
+      prev_dir = out("_previous"),
+      label = f
+    ))),
+    character(1),
+    USE.NAMES = FALSE
+  )
+)
+
+## Run standalone ####
+
+if (sys.nframe() == 0) {
+  print(checks, n = Inf, width = 200)
+  quit(status = if (any(checks$status %in% c("fail", "error"))) 1 else 0)
+}
