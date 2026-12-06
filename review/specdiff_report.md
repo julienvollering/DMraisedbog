@@ -10,7 +10,7 @@ The R-severity findings were also re-checked by hand in the code (and P1 against
 
 39 findings: **7 change results (R)**, 10 change interpretation (I), 22 are wording or precision (W).
 By class: 16 mismatch, 13 unstated but material, 8 code defects, 1 text-only, 1 guessed wrong.
-In addition, 66 code-only "possible defects" from the readers were checked and rejected; reasons are in `specdiff/align_*.md`, so they need not be re-investigated.
+In addition, 48 code-only "possible defects" from the readers were checked and rejected; reasons are in `specdiff/align_*.md`, so they need not be re-investigated.
 
 The R findings fall into three groups:
 
