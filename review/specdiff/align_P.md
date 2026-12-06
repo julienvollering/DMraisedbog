@@ -1,0 +1,100 @@
+## Findings
+
+| id | class | sev | ms line(s) | code (file:line) | finding (what the text says vs what the code does, concrete values) | suggested fix (ms / code / both, one line) |
+|---|---|---|---|---|---|---|
+| P1 | DEFECT | R | 515; S1 Table (tblS_predictors.csv) | R/pl0_prepareCHELSATrace.R:231-235, :255-260, :361-362 | The ms describes five of the nine palaeo predictors as "time since deglaciation" and "climate over the ice-free period". In the code a cell whose present TraCE slice is not "ice-free land" gets `paleo_years_icefreeland = 0` and `paleo_{bio01,bio12}_{mean,sum}_icefree = 0`, not NA. In the frame this applies to **68 % of NO non-peat and 65 % of NO other-peat cells, 3.0 % of NO bogs, 5-7 % of EU absences and 0 % of EU bogs**. The cause is that TraCE `glz` at t=20 is > 10 at every such cell (3,000-cell sample: 1,933/1,933, median glz 721), so upland Norway (median 972 m) is coded "never deglaciated". bio01 is stored in Kelvin (frame range 265-284) and is never converted, so the 0 fill means 0 K. Bilinear blending of 0 with ~275 K then gives fabricated intermediate values (0-250 K) in 1,594 NO and 1,389 EU training rows. The result is a static flag that tracks elevation and label, inside 5 of the 43 predictors (two of them in the top 15 by VI). | code: treat not-ice-free cells as NA or drop the *_icefree layers, check what glz means, convert K to °C; ms: define the 9 layers in S1 Table |
+| P2 | MISMATCH | R | 516; S1 Text 880-882 | R/functions.R:182-221 (extract at :208, claim at :210-214) vs R/pl0_collatePredictors.R:255-260, :277-282 | The ms says both blocks are "bilinear samples of the same native field" and implies one no-data rule. That is not true under terra 1.9-34, the version used in the run. `project(…, "bilinear")` (Norway) returns NaN wherever the target centre falls in an NA native cell, and that NaN is then zero-filled. `extract(…, method="bilinear")` (EU) interpolates from the non-NA neighbours, including at points inside an NA cell, and returns NA only if all four neighbours are NA (confirmed on a toy raster). As a result, EU rows in native cells where a threshold variable is undefined get a positive interpolated value instead of 0. Verified for gst: 139 EU rows sit in NA native cells, 114 of them carry gst > 0 in the frame (median 3.4 °C) and only 25 were zero-filled. swe (3,573 EU rows zero-filled), gdd10 and gsp sentinel cells are affected in the same way. Their counts could not be measured because the native files are OneDrive online-only. The same mechanism keeps EU coastal points that project() would drop. The code comment at functions.R:210-214 claims the opposite. | code: in the EU path, set to NA any value whose `method="simple"` read is NA before `fill_threshold_na_rows()` (or zero-fill on the native grid in both paths); ms: state the rule |
+| P3 | UNSTATED-MATERIAL | I | 529, 683-684 (Results) | R/pl2_exploreOccupancy.R:198-207 | "Observed prevalence" is `n_bog / n_train` in the training frame. That frame's class mix is set by design: 25 absences per bog per class per block, spread evenly over 1 °C bio10 strata, with strata warmer than 17.15 °C guaranteed a minimum share. The > 18 °C row is 100 % EU, so its prevalence (0.36 % wet, against 3.63 % at 16-18 °C) depends on how the EU absences were allocated across strata and does not measure landscape occupancy. The "10-fold drop" is therefore partly a design quantity. The ms note at l. 865 (vii) already recognises this, but the Methods do not say it. | ms: call it "share of raised bog among sampled training cells" and state that the absence design sets its level across bands |
+| P4 | DEFECT | W | 549-550; S2 908-909 | R/pl0_prepareCHELSATrace.R:265-286; R/pl2_exploreClimateHistory.R:132-134, :291-294 | The ms says "a bog is never credited with a climate from before its ground was free of ice". In the code the years-since-deglaciation value equals the age of the last ice-covered slice, one 500-yr interval too old (first ice-free at 10 ka → 10.5). It saturates at 16 ka for both k=1 and k=2. The t0 window cap (`age ≤ min(t0, icefree_ka)`) therefore admits up to 5 TraCE centennial slices (or 1 EPOCH-2 slice) from before deglaciation. It binds at few pixels: icefree_ka is 3 (3 pixels), 7.5-8.5 (7 pixels) or 0 (18 pixels) out of 614. | code: use `years_bp[k]` (first ice-free slice); or ms: say the cap is resolved to 0.5 ka |
+| P5 | MISMATCH | W | S1 Text 881-883 | R/config.R:61; R/functions.R:109-135, :140-156 | The ms lists the zero-filled variables as "growing-degree, growing-season-temperature and snow variables". The code fills gdd5, gdd10, gst, swe **and gsp**: the gsp sentinel is first masked to NA, then set to 0 (Norway current: 293,479 cells; EU: 25 rows). gdd0, ngd* and scd are not filled. The ms says that no cell "carries the code", but omits that those cells carry gsp = 0. Filling happens after resampling or extraction, not on the native grid. | ms: list the five variables, say the gsp sentinel becomes 0 and that the fill follows resampling |
+| P6 | GUESSED-WRONG | W | S1 Text 881-882 | R/pl0_collatePredictors.R:277-282; R/pl2_createModelingFrame.R:175-179 | The methods reader guessed that the zero fill comes before resampling, on the native grid, and that bilinear interpolation returns NA if any neighbour is NA. The code fills after resampling, and terra's bilinear uses whichever neighbours are non-NA. A re-implementation from the text would give interpolated small values where the pipeline has 0 (Norway) and the reverse in some EU rows (see P2). | ms: one sentence in S1 Text (order of fill and resampling, terra behaviour) |
+| P7 | UNSTATED-MATERIAL | W | 532; Results 680 | R/functions.R:331-381 (`shift_sd`), via R/pl2_weightFeaturesDataPartitioning.R:321 | The gsp shift (0.98 SD) is computed as the mean future-minus-current change over **all 56,916 Norwegian training cells** (all classes), divided by the SD of gsp over the **pooled NO+EU current frame**. It is not computed over the raised-bog cells, yet the ms uses it to argue that the grid reads prevalence "at the moisture the future brings" for raised bogs. The reader guessed the bog cells. | ms: name the reference population, or report the shift at the 1,116 bog cells (from occupancy_quantiles_by_group.csv) |
+| P8 | UNSTATED-MATERIAL | W | 538, 541 | R/pl2_exploreClimateHistory.R:357-362 (`weighted.mean(inside, w)`, w = 1) | The ms asks "what share of today's Norwegian raised bogs" face an unprecedented climate. The shares are unweighted over 614 pixels, not over the 1,116 cells: a pixel holding 10 bog cells counts the same as one holding 1. "Unit of analysis = pixel" is stated at l. 541, but the question at l. 538 reads as a share of bogs. | ms: say "share of raised-bog pixels" in l. 538 and in the Results |
+
+## Answers to the methods reader's questions
+
+- **Q4 (predictor list).** There are 43 predictors in the frame (modeling_frame_regional.csv columns 4-46; `artype_60` is dropped at R/pl2_createModelingFrame.R:84-85):
+  - 19 bio (bio01-bio19)
+  - 13 BIOCLIM+: fcf, gdd0, gdd5, gdd10, gsl, gsp, gst, ngd0, ngd5, ngd10, npp, scd, swe (pl0_downloadCHELSA.R:82-97; all 32 present on disk)
+  - elevation and slope
+  - 9 palaeo: paleo_years_icefreeland and paleo_{bio01,bio12}_{mean,sum}_{icefree,16ka}. These are means or sums of 500-yr TraCE slices from 16 ka to 0 ka, either over all slices or over the contiguous ice-free run ending at present (pl0_prepareCHELSATrace.R:343-438). bio01 is in Kelvin, the "sums" are plain sums over slices, and see P1.
+
+  This matches tblS_predictors.csv (43 rows, the same names). Should the ms say it: S1 Table, adding the definitions and the 0-fill.
+- **Q18 (window rule).** The window is `age ≤ min(t0, icefree_ka)`, so the slice at exactly t0 is included, and the youngest slice is always in (pl2_exploreClimateHistory.R:291-294). At t0 = 0 the window holds only the youngest slice: the TraCE t=20 (1900-1990) slice, delta-corrected, or EPOCH-2's 100 BP slice, which is the window for every t0 < 1 ka. Boundary points count as inside the hull (tolerance 1e-9·max\|cross\|, :311-313). Shares are over pixels, unweighted (see P8). Should the ms say it: S2 Text, one line.
+- **Q19 (deglaciation).** The cap is the length of the contiguous run of slices, ending at present, that are "ice-free land", defined as `(glz ≤ 10 or NA) & orog > 0` on the 500-yr TraCE slices, so it includes the sea-level test (pl0_prepareCHELSATrace.R:231-286). Its value is one interval too old (P4). The same `icefree_ka` caps EPOCH-2 (window_mask uses `pixels$icefree_ka` for every record). The 18 pixels with no date (value 0) keep only the youngest slice of each record (TraCE 1900-1990, EPOCH-2 100 BP). Should the ms say it: S2 Text (that the sea-level test is part of it, and the off-by-one or its fix).
+- **Q20 (Berkeley Earth).** The product is Complete_TAVG_LatLong1.nc (land, 1°, monthly anomalies). The offset is the difference between JJA period means, inclusive (pl0_prepareBaselineOffsets.R:31-83). It reaches the pixels by bilinear extraction (pl2_exploreClimateHistory.R:212-214) and is applied to bio10 only (:247). There is no precipitation or bio06 correction. Should the ms say it: S2 Text already says "bio10"; add "bilinear".
+- **Q21 (no-data).** gdd5, gdd10, gst, swe and gsp are zero-filled (config.R:61). The fill comes after resampling (Norway: after `project`, pl0_collatePredictors.R:277-282; EU: after the bilinear extract, pl2_createModelingFrame.R:175-179), and only where every other predictor is non-NA. The gsp no-data value is the uint32 4294967295 × 0.1 = 4.29e8 mm, masked as > 1e5 on the native grid (config.R:62-71, functions.R:86-91). At NA neighbours terra's bilinear uses the non-NA neighbours, and the two paths differ (P2). Should the ms say it: yes, S1 Text (P5/P2).
+- **Q25 (occupancy grid).** Prevalence is reported raw from the designed frame (pl2_exploreOccupancy.R:198-207; P3). Bins are right-closed, e.g. ≤ 14 and (14,16] (`cut` default, :183-193). The gsp shift is the mean change over the NO training cells divided by the SD of the pooled current frame (P7). Should the ms say it: yes (P3, P7).
+- **Q26 (Q1 comparison).** ms/make_figures.R:200-227 reports the median, min and max of future bio10 at the 1,116 NO bog cells (250 m future stack) and the share above the warmest pooled training bog (NO+EU). pl2_exploreOccupancy.R:105-136 adds 5-95 % quantiles by group (diagnostic only). Should the ms say it: no (the Results sentence already says it).
+- **Q28 (sensitivities).** The KDE is a weighted Gaussian product kernel. Bandwidth = `MASS::bandwidth.nrd`/4 per axis. The axes are divided by the SD of current bio10 and bio12 at the pixels, which cancels because the bandwidth is computed from the rescaled data. Density is evaluated on a 120×120 grid and read at the nearest node (pl2_exploreClimateHistory.R:317-337). All sensitivities are computed at every t0 on the 0-10 ka grid. bio06 is a per-pixel exceedance over the warmest bio06 in the pixel's own window, delta without the D offset (:399-407). The reference hull uses the 250 m frame values of NO+EU bogs against the 30" future pixel values (:440-454). The code also computes a 90 % GCM-cell bootstrap (N_BOOT = 200, :415-432), which the ms does not use. Should the ms say it: S2 Text (bandwidth rule, all-t0).
+- **Q31 (GCM).** The code uses one GCM, `FUTURE_GCM = "GFDL-ESM4"` (config.R:22). The code gives no rationale. Should the ms say it: yes (open TODO at ms l. 518-519).
+- **Q32 (TraCE anomaly form).** bio18 is a ratio and bio06 a difference without D (pl2_exploreClimateHistory.R:243-251). Should the ms say it: S2 Text, one clause.
+
+## Parameters
+
+```csv
+parameter,ms_line,ms_value,code_value,code_location,registry_script,registry_setting,registry_value,status
+n_predictors,509,43,43 (32+2+9; artype_60 dropped),R/pl2_createModelingFrame.R:84-87,,,,not_in_registry
+n_climate_predictors,510,32,32 files per period,R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+n_bioclim_standard,510,19,19,R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+n_bioclim_plus,510,13,13 (fcf gdd0 gdd5 gdd10 gsl gsp gst ngd0 ngd5 ngd10 npp scd swe),R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+current_period,511,1981-2010,1981-2010,R/pl0_downloadCHELSA.R:33,R/pl0_downloadCHELSA.R,current_period,1981-2010,match
+future_period,511,2071-2100,2071-2100,R/pl0_downloadCHELSA.R:34,R/pl0_downloadCHELSA.R,future_period,2071-2100,match
+gcm,511,GFDL-ESM4,GFDL-ESM4,R/config.R:22,R/pl0_downloadCHELSA.R,gcm_model,GFDL-ESM4,match
+scenarios,511,SSP3-7.0 (focus); SSP1-2.6,ssp370 primary; ssp126 mild,R/config.R:21-30,R/pl0_collatePredictors.R,future_scenario;mild_scenario,ssp370;ssp126,match
+n_terrain,512,2 (elevation; slope),2,R/pl0_collatePredictors.R:187-203,,,,not_in_registry
+terrain_resolution,512,250 m,250 m (DTM50 aggregated x5),R/pl0_collatePredictors.R:195,R/pl0_collatePredictors.R,norway_grid_m,250,match
+norway_elevation_source,512,DTM50,DTM50,R/pl0_collatePredictors.R:187,R/pl0_collatePredictors.R,norway_elevation_source,DTM50,match
+n_palaeo,513,9,9 (n_consecutive excluded),R/functions.R:56-68,,,,not_in_registry
+palaeo_depth,S1 Table,16 ka,-140..20 hundred-yr (16-0 ka; 500-yr step),R/pl0_downloadCHELSA.R:300-304,R/pl0_downloadCHELSA.R,paleo_slices_hundreds;paleo_interval_years,-140;20 / 500,match
+extraction_method,516/880,bilinear at 250 m cell centre (both blocks),project bilinear (NO) / extract bilinear (EU) - differ at NA cells,R/functions.R:208; R/pl0_collatePredictors.R:258,,,,mismatch
+zero_fill_vars,881-882,growing-degree; growing-season temperature; snow,gdd5;gdd10;gst;swe;gsp,R/config.R:61,R/pl0_collatePredictors.R,threshold_vars,gdd5;gdd10;gst;swe;gsp,mismatch
+gsp_plausibility_bound,883,100000 mm,1e5,R/config.R:71,R/pl0_collatePredictors.R,gsp_sentinel_bound_mm,1e+05,match
+occupancy_temp_var,529,bio10,bio10,R/pl2_exploreOccupancy.R:52,R/pl2_exploreOccupancy.R,temp_var,bio10,match
+occupancy_bio10_breaks,529,<14;14-16;16-18;>18 C,-Inf;14;16;18;Inf (right-closed),R/pl2_exploreOccupancy.R:53,R/pl2_exploreOccupancy.R,temp_breaks,-Inf;14;16;18;Inf,match
+occupancy_moist_var,529,gsp,gsp,R/pl2_exploreOccupancy.R:54,R/pl2_exploreOccupancy.R,moist_var,gsp,match
+occupancy_gsp_breaks,529,<500;500-650;>650 mm,-Inf;500;650;Inf (right-closed),R/pl2_exploreOccupancy.R:55,R/pl2_exploreOccupancy.R,moist_breaks,-Inf;500;650;Inf,match
+occupancy_scenario,526,SSP3-7.0 only,ssp370 frame future rows,R/pl2_createModelingFrame.R:81,,,,not_in_registry
+ch_axes,543,bio10 x bio12,bio10;bio12,R/pl2_exploreClimateHistory.R:379-382,R/pl2_exploreClimateHistory.R,axes_primary,bio10;bio12,match
+trace_series_resolution,544/895,centennial; 10 ka to present,-80..20 by 1 hundred-yr,R/pl0_prepareCHELSATraceSeries.R:41,R/pl0_prepareCHELSATraceSeries.R,series_times;series_step_hundreds,-80;20 / 1,match
+trace_series_vars,895,bio10;bio12;bio18;bio06,bio10;bio12;bio18;bio06,R/pl0_prepareCHELSATraceSeries.R:36,R/pl0_prepareCHELSATraceSeries.R,series_vars,bio10;bio12;bio18;bio06,match
+htm_window,545,8-6 ka,6<=age<=8,R/pl2_exploreClimateHistory.R:184,,,,not_in_registry
+htm_pollen_reference,545,+1.5 C,literature value (not computed),-,,,,not_in_registry
+epoch2_grid,546/900,1 deg; 12 slices 12-1 ka + 100 cal BP,13 layers a12000..a1000;a100,R/pl0_prepareEPOCH2.R:27,R/pl0_prepareEPOCH2.R,epoch2_ages_bp,100;12000,match
+epoch2_precip_conversion,902,mm/d x 365; floor 1 mm,365*panom; pmax(.,1),R/pl2_exploreClimateHistory.R:256,,,,not_in_registry
+epoch2_interp_to_pixels,901,bilinear,bilinear,R/pl2_exploreClimateHistory.R:219,,,,not_in_registry
+be_baseline_period,906,1981-2010,1981-2010,R/pl0_prepareBaselineOffsets.R:35,R/pl0_prepareBaselineOffsets.R,period_baseline,1981;2010,match
+be_trace_period,906,1900-1990,1900-1990,R/pl0_prepareBaselineOffsets.R:37,R/pl0_prepareBaselineOffsets.R,period_trace,1900;1990,match
+be_epoch2_period,906,1850-1900,1850-1900,R/pl0_prepareBaselineOffsets.R:36,R/pl0_prepareBaselineOffsets.R,period_epoch2,1850;1900,match
+be_months,906,June-August,6;7;8,R/pl0_prepareBaselineOffsets.R:38,R/pl0_prepareBaselineOffsets.R,months,6;7;8,match
+offset_applies_to,907,bio10 only,bio10 only,R/pl2_exploreClimateHistory.R:247,,,,not_in_registry
+trace_anomaly_form,897,bio10 difference; bio12 ratio,bio10/bio06 difference; bio12/bio18 ratio,R/pl2_exploreClimateHistory.R:243-251,,,,not_in_registry
+b2k_vs_bp,896,50-yr difference ignored,ages_ka=(20-t)/10 b2k,R/pl2_exploreClimateHistory.R:99,,,,not_in_registry
+t0_range,553,0-10 ka,seq(0;10),R/pl2_exploreClimateHistory.R:46,R/pl2_exploreClimateHistory.R,t0_grid,0;10,match
+t0_step,553,0.5 ka,0.5,R/pl2_exploreClimateHistory.R:46,R/pl2_exploreClimateHistory.R,t0_step,0.5,match
+window_cap,549/909,cut at deglaciation,age<=min(t0;icefree_ka) with icefree_ka one 500-yr step too old,R/pl2_exploreClimateHistory.R:291-294,,,,mismatch
+hdr_level,917,95%,0.95,R/pl2_exploreClimateHistory.R:53,R/pl2_exploreClimateHistory.R,hdr_level,0.95,match
+scenarios_ch,893,SSP1-2.6 and SSP3-7.0,ssp370;ssp126,R/config.R:30,R/pl2_exploreClimateHistory.R,scenarios,ssp370;ssp126,match
+n_pixels,541,inline (ch_n_pixels),614 (no pixel dropped; 1116 cells),R/pl2_exploreClimateHistory.R:104-136,,,,ms_inline
+n_gcm_cells,561,inline (ch_n_gcm_cells),6 (approx. 3.75 x 3.71 deg grid),R/pl2_exploreClimateHistory.R:59-60,R/pl2_exploreClimateHistory.R,gcm_cell_deg,3.75;3.71,ms_inline
+t0_band,559,inline (2-6 ka; outer 1-8 ka),study_numbers ch_t0_band_*,ms/make_figures.R,,,,ms_inline
+```
+
+## Rejected defect claims
+
+- B2-1 (`timeout = 300` ignored) and B2-2/3 (failed downloads not fatal; availability test on ssp370 only): all 32 variables exist for current, ssp370 and ssp126, and the window-read gate passed. This does not affect the reported results.
+- B2-4, 5, 6, 7, 16, 25, 26 (duplicated slice 0, slice-label comments, unused objects, hard-coded extents, unused outputs, `dir.create`): cosmetic, with no effect on data.
+- B2-8 (paleo_derived directory not created): a fresh-checkout ordering issue only; the outputs exist.
+- B2-9 (comment≠code: NA glz counted as ice-free): the code is right, since NA glz means no ice; only the comment is incomplete. The real problem lies elsewhere (P1: non-NA glz > 10 over most of upland Norway).
+- B2-13 ("sum" not multiplied by 500 yr): a constant factor, and invariant for RF splits. Immaterial.
+- B2-14, 15 (stale caches, no settings record for the TraCE script): provenance only.
+- B2-17, 19 (EPOCH-2 and Berkeley Earth time order assumed by position): not wrong for the files used. The a100 = 0 check passes, and the offsets are plausible (median D_trace 0.41 °C, D_epoch2 0.52 °C).
+- B2-21 (ssp126 scale/offset not checked): same CHELSA release and same layer names (asserted at pl0_collatePredictors.R:315). Immaterial.
+- B2-22, 23 (threshold fill depends on artype_60 and terrain): checked. No Norway row was lost (56,916 of 56,916 complete), and artype_60 has full coverage relative to the maximum. Immaterial.
+- B2-20, 24 (Cyprus/Natural Earth, AR50 aggregation): outside scope P.
+- B5-2, 3, 4, 5, 7, 12 (comment≠code on bootstrap scope, series output, t* definitions, "17 materially shifting", hard-coded constants, unused outputs): diagnostics only, and nothing reaches the ms.
+- B5-6 (literal "1,116" in a figure subtitle): it equals the current count, and the figure is not used in the ms.
+- B5-8 (silent loss in the joins): checked. All 1,116 NO bog cells are carried to the future, and all 614 pixels are complete (none dropped).
+- B5-13 (KDE standardisation cancels): true, but it has no effect on any result. Listed under Q28 only.
+- B5-14, 15 (missing na.rm, division by zero in the precipitation ratio): no NAs occur, and the TraCE bio12 last slice is > 0 at every pixel (median ratio to CHELSA 0.82).
+- Note for the caller: most native CHELSA and palaeo GeoTIFFs under data/ are currently OneDrive online-only placeholders, and GDAL cannot open them without hydration. The P2 measurement was therefore limited to gst. Any rerun of pl0/pl2 will fail until the files are made available offline.

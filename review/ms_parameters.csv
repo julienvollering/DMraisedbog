@@ -1,0 +1,143 @@
+parameter,ms_line,ms_value,code_value,code_location,registry_script,registry_setting,registry_value,status
+raised-bog mire-massif type,443,type A,"grepl('A', M_TYPE) -> A,A1,A3,A33,A34,A37,A4,A47,A5,A57,AB",pl0_collateLyngstad.R:72,,,,not_in_registry
+modelling grid resolution,455,250 m,250 m,pl0_rasterizePresenceAbsence.R:10-17; pl0_buildLandUseScreen.R:55,R/pl0_buildLandUseScreen.R,target_res_m,250,match
+modelling CRS,455,EPSG:3035,EPSG:3035,pl0_buildLandUseScreen.R:54,,,,not_in_registry
+presence cell rule (Norway),456,cell centre in polygon,touches = FALSE,pl0_rasterizePresenceAbsence.R:24,,,,not_in_registry
+absence candidate rule (Norway),456,centre in footprint and not in polygon,footprint - presence == 1,pl0_rasterizePresenceAbsence.R:30-36,,,,not_in_registry
+Natura 2000 version,461,TODO: version 2021 rev. 1,end2021_rev1,pl0_collateEuropeanRaisedBog.R:61,,,,not_in_registry
+Natura presence habitat codes,461,7110;7120,7110;7120,pl0_collateEuropeanRaisedBog.R:75,R/pl0_collateEuropeanRaisedBog.R,natura_presence_codes,7110;7120,match
+small-site threshold,464,1 km2 (site),1 km2 (polygon part),pl0_collateEuropeanRaisedBog.R:139-140,R/pl0_collateEuropeanRaisedBog.R,large_polygon_km2,1,match
+EUNIS presence-locating habitat,465,Q11,Q11,pl0_collateEuropeanRaisedBog.R:130,,,,not_in_registry
+Natura data quality,466,good,DATAQUALITY == G,pl0_collateEuropeanRaisedBog.R:76,,,,not_in_registry
+Natura representativity excluded,466,D,!= D (NA kept),pl0_collateEuropeanRaisedBog.R:77,,,,not_in_registry
+EU domain region,461/470,region IV,region == IV,pl0_buildEUdomain.R:61,,,,not_in_registry
+EU domain member states,470,EU-27,27 ADM0_A3 codes,pl0_buildEUdomain.R:77-81,,,,not_in_registry
+AR50 peat class,486,class 60,artype_60,pl0_collatePredictors.R:234,,,,not_in_registry
+AR50 rasterisation resolution,486,50 m,50 m aggregated x5 (mean; na.rm=FALSE),pl0_collatePredictors.R:234-235,,,,not_in_registry
+other-peatland fraction threshold,487,>= 0.5,>= 0.5,pl0_labelNorwayBlock.R:54,R/pl0_labelNorwayBlock.R,otherpeat_min_artype60,0.5,match
+non-peat fraction threshold,487,< 0.1,< 0.1,pl0_labelNorwayBlock.R:55,R/pl0_labelNorwayBlock.R,nonpeat_max_artype60,0.1,match
+EPM resampling,489,majority,gdalwarp -r mode,pl0_buildEPMmask.R:133,,,,not_in_registry
+EPM category -> non-peat,490,0,0,pl0_sampleEUabsences.R:79,,,,not_in_registry
+EPM category -> other peatland,490,1,1,pl0_sampleEUabsences.R:79,,,,not_in_registry
+EPM category excluded,490,2,2,pl0_sampleEUabsences.R:70-72,,,,not_in_registry
+mask Natura codes,493,raised- and blanket-bog sites (any quality),7110;7120;7130,pl0_collateEuropeanRaisedBog.R:67,R/pl0_collateEuropeanRaisedBog.R,natura_mask_codes,7110;7120;7130,match
+mask vegetation plots,493,raised- and blanket-bog plots,"Q11;Q12, buffered 250 m",pl0_collateEuropeanRaisedBog.R:131, 211,R/pl0_collateEuropeanRaisedBog.R,plot_buffer_m,250,match
+mask EPM bog polygons,493,mapped bog peatland polygons,peatl_type LIKE '%bog%' (no Austria),pl0_collateEuropeanRaisedBog.R:243,R/pl0_collateEuropeanRaisedBog.R,epm_bog_predicate,peatl_type LIKE '%bog%',match
+mask dilation,493,one cell,3x3 focal max,pl0_collateEuropeanRaisedBog.R:328,,,,not_in_registry
+WorldCover product,496,10 m 2021,v200 2021,pl0_buildLandUseScreen.R:60-61,R/pl0_buildLandUseScreen.R,worldcover_version;worldcover_year,v200;2021,match
+max cropland+built-up,496,50%,<= 50 kept,functions.R:256,R/pl0_labelNorwayBlock.R; R/pl0_sampleEUabsences.R,landuse_max_human_pct,50,match
+max water+unmapped,496,50%,<= 50 kept,functions.R:257,R/pl0_labelNorwayBlock.R; R/pl0_sampleEUabsences.R,landuse_max_nonland_pct,50,match
+screen removal Norway bog,497,about 2%,1.8% (code comment),functions.R:249-250,,,,not_in_registry
+screen removal EU bog,497,about 5%,4.8% (25 of 524 cells),functions.R:249-250,,,,not_in_registry
+absences per bog per class,502,25,25,functions.R:875,R/pl0_labelNorwayBlock.R; R/pl0_sampleEUabsences.R,absences_per_bog_per_class,25,match
+stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R:867,R/pl0_labelNorwayBlock.R,bio10_stratum_width,1,match
+stratification variable,502,bio10,bio10 (NO 250 m; EU 5 km nearest),pl0_labelNorwayBlock.R:85; pl0_sampleEUabsences.R:62-63,,,,mismatch
+warm-stratum guarantee,504,minimum share first,floor 0.5 x equal share added before water-filling,functions.R:882-896,,,,mismatch
+warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),max screened NO candidate pool bio10 = 17.1,pl0_labelNorwayBlock.R:140,,,,ms_inline
+EU DEM resolution,885,about 90 m,elevatr z = 9 (~150-200 m),pl0_buildEUterrain.R:32,,,,mismatch
+EU DEM aggregation,885,aggregated to 250 m before slope,"fact = max(1, round(250/res)) (1-2)",pl0_buildEUterrain.R:115-117,,,,mismatch
+EU predictor extraction,881-883,bilinear at 250 m cell centres,bilinear from native grid; terrain cell value,pl2_createModelingFrame.R:177-180,,,,not_in_registry
+5 km working grid role,875,domain and temperature strata only,EU strata only; Norway strata from 250 m,pl0_sampleEUabsences.R:62; pl0_labelNorwayBlock.R:85,R/pl0_collatePredictors.R,eu_working_grid_m,5000,mismatch
+n_predictors,509,43,43 (32+2+9; artype_60 dropped),R/pl2_createModelingFrame.R:84-87,,,,not_in_registry
+n_climate_predictors,510,32,32 files per period,R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+n_bioclim_standard,510,19,19,R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+n_bioclim_plus,510,13,13 (fcf gdd0 gdd5 gdd10 gsl gsp gst ngd0 ngd5 ngd10 npp scd swe),R/pl0_downloadCHELSA.R:82-97,,,,not_in_registry
+current_period,511,1981-2010,1981-2010,R/pl0_downloadCHELSA.R:33,R/pl0_downloadCHELSA.R,current_period,1981-2010,match
+future_period,511,2071-2100,2071-2100,R/pl0_downloadCHELSA.R:34,R/pl0_downloadCHELSA.R,future_period,2071-2100,match
+gcm,511,GFDL-ESM4,GFDL-ESM4,R/config.R:22,R/pl0_downloadCHELSA.R,gcm_model,GFDL-ESM4,match
+scenarios,511,SSP3-7.0 (focus); SSP1-2.6,ssp370 primary; ssp126 mild,R/config.R:21-30,R/pl0_collatePredictors.R,future_scenario;mild_scenario,ssp370;ssp126,match
+n_terrain,512,2 (elevation; slope),2,R/pl0_collatePredictors.R:187-203,,,,not_in_registry
+terrain_resolution,512,250 m,250 m (DTM50 aggregated x5),R/pl0_collatePredictors.R:195,R/pl0_collatePredictors.R,norway_grid_m,250,match
+norway_elevation_source,512,DTM50,DTM50,R/pl0_collatePredictors.R:187,R/pl0_collatePredictors.R,norway_elevation_source,DTM50,match
+n_palaeo,513,9,9 (n_consecutive excluded),R/functions.R:56-68,,,,not_in_registry
+palaeo_depth,S1 Table,16 ka,-140..20 hundred-yr (16-0 ka; 500-yr step),R/pl0_downloadCHELSA.R:300-304,R/pl0_downloadCHELSA.R,paleo_slices_hundreds;paleo_interval_years,-140;20 / 500,match
+extraction_method,516/880,bilinear at 250 m cell centre (both blocks),project bilinear (NO) / extract bilinear (EU) - differ at NA cells,R/functions.R:208; R/pl0_collatePredictors.R:258,,,,mismatch
+zero_fill_vars,881-882,growing-degree; growing-season temperature; snow,gdd5;gdd10;gst;swe;gsp,R/config.R:61,R/pl0_collatePredictors.R,threshold_vars,gdd5;gdd10;gst;swe;gsp,mismatch
+gsp_plausibility_bound,883,100000 mm,1e5,R/config.R:71,R/pl0_collatePredictors.R,gsp_sentinel_bound_mm,1e+05,match
+occupancy_temp_var,529,bio10,bio10,R/pl2_exploreOccupancy.R:52,R/pl2_exploreOccupancy.R,temp_var,bio10,match
+occupancy_bio10_breaks,529,<14;14-16;16-18;>18 C,-Inf;14;16;18;Inf (right-closed),R/pl2_exploreOccupancy.R:53,R/pl2_exploreOccupancy.R,temp_breaks,-Inf;14;16;18;Inf,match
+occupancy_moist_var,529,gsp,gsp,R/pl2_exploreOccupancy.R:54,R/pl2_exploreOccupancy.R,moist_var,gsp,match
+occupancy_gsp_breaks,529,<500;500-650;>650 mm,-Inf;500;650;Inf (right-closed),R/pl2_exploreOccupancy.R:55,R/pl2_exploreOccupancy.R,moist_breaks,-Inf;500;650;Inf,match
+occupancy_scenario,526,SSP3-7.0 only,ssp370 frame future rows,R/pl2_createModelingFrame.R:81,,,,not_in_registry
+ch_axes,543,bio10 x bio12,bio10;bio12,R/pl2_exploreClimateHistory.R:379-382,R/pl2_exploreClimateHistory.R,axes_primary,bio10;bio12,match
+trace_series_resolution,544/895,centennial; 10 ka to present,-80..20 by 1 hundred-yr,R/pl0_prepareCHELSATraceSeries.R:41,R/pl0_prepareCHELSATraceSeries.R,series_times;series_step_hundreds,-80;20 / 1,match
+trace_series_vars,895,bio10;bio12;bio18;bio06,bio10;bio12;bio18;bio06,R/pl0_prepareCHELSATraceSeries.R:36,R/pl0_prepareCHELSATraceSeries.R,series_vars,bio10;bio12;bio18;bio06,match
+htm_window,545,8-6 ka,6<=age<=8,R/pl2_exploreClimateHistory.R:184,,,,not_in_registry
+htm_pollen_reference,545,+1.5 C,literature value (not computed),-,,,,not_in_registry
+epoch2_grid,546/900,1 deg; 12 slices 12-1 ka + 100 cal BP,13 layers a12000..a1000;a100,R/pl0_prepareEPOCH2.R:27,R/pl0_prepareEPOCH2.R,epoch2_ages_bp,100;12000,match
+epoch2_precip_conversion,902,mm/d x 365; floor 1 mm,365*panom; pmax(.,1),R/pl2_exploreClimateHistory.R:256,,,,not_in_registry
+epoch2_interp_to_pixels,901,bilinear,bilinear,R/pl2_exploreClimateHistory.R:219,,,,not_in_registry
+be_baseline_period,906,1981-2010,1981-2010,R/pl0_prepareBaselineOffsets.R:35,R/pl0_prepareBaselineOffsets.R,period_baseline,1981;2010,match
+be_trace_period,906,1900-1990,1900-1990,R/pl0_prepareBaselineOffsets.R:37,R/pl0_prepareBaselineOffsets.R,period_trace,1900;1990,match
+be_epoch2_period,906,1850-1900,1850-1900,R/pl0_prepareBaselineOffsets.R:36,R/pl0_prepareBaselineOffsets.R,period_epoch2,1850;1900,match
+be_months,906,June-August,6;7;8,R/pl0_prepareBaselineOffsets.R:38,R/pl0_prepareBaselineOffsets.R,months,6;7;8,match
+offset_applies_to,907,bio10 only,bio10 only,R/pl2_exploreClimateHistory.R:247,,,,not_in_registry
+trace_anomaly_form,897,bio10 difference; bio12 ratio,bio10/bio06 difference; bio12/bio18 ratio,R/pl2_exploreClimateHistory.R:243-251,,,,not_in_registry
+b2k_vs_bp,896,50-yr difference ignored,ages_ka=(20-t)/10 b2k,R/pl2_exploreClimateHistory.R:99,,,,not_in_registry
+t0_range,553,0-10 ka,seq(0;10),R/pl2_exploreClimateHistory.R:46,R/pl2_exploreClimateHistory.R,t0_grid,0;10,match
+t0_step,553,0.5 ka,0.5,R/pl2_exploreClimateHistory.R:46,R/pl2_exploreClimateHistory.R,t0_step,0.5,match
+window_cap,549/909,cut at deglaciation,age<=min(t0;icefree_ka) with icefree_ka one 500-yr step too old,R/pl2_exploreClimateHistory.R:291-294,,,,mismatch
+hdr_level,917,95%,0.95,R/pl2_exploreClimateHistory.R:53,R/pl2_exploreClimateHistory.R,hdr_level,0.95,match
+scenarios_ch,893,SSP1-2.6 and SSP3-7.0,ssp370;ssp126,R/config.R:30,R/pl2_exploreClimateHistory.R,scenarios,ssp370;ssp126,match
+n_pixels,541,inline (ch_n_pixels),614 (no pixel dropped; 1116 cells),R/pl2_exploreClimateHistory.R:104-136,,,,ms_inline
+n_gcm_cells,561,inline (ch_n_gcm_cells),6 (approx. 3.75 x 3.71 deg grid),R/pl2_exploreClimateHistory.R:59-60,R/pl2_exploreClimateHistory.R,gcm_cell_deg,3.75;3.71,ms_inline
+t0_band,559,inline (2-6 ka; outer 1-8 ka),study_numbers ch_t0_band_*,ms/make_figures.R,,,,ms_inline
+learner package,564,randomForestSRC,randomForestSRC rfsrc(),pl2_predict.R:84,,,,not_in_registry
+production trees,564,1000,1000,pl2_predict.R:31,R/pl2_predict.R,ntree,1000,match
+CV trees (same learner),580,same learner,1000,pl2_evaluate.R:41,R/pl2_evaluate.R,ntree,1000,match
+class balancing,564,class-balanced bootstrap sample,make.wt + make.size; swor subsample of 3 x n_min,pl2_predict.R:88-89,,,,mismatch
+bog share of frame,564,inline,1615/82365,ms setup fr()/n_all,,,,ms_inline
+class rule,565,argmax,max.col ties first,pl2_evaluate.R:216; pl2_predict.R:115-118,,,,not_in_registry
+mtry / nodesize,566,package defaults,defaults (7 / 1; nsplit 10),pl2_predict.R:84-92,,,,not_in_registry
+dataset as predictor,567,never,excluded,pl2_predict.R:57; pl2_evaluate.R:84-87,,,,not_in_registry
+partition axis,577,bio10,bio10 (pinned),config.R:45; pl2_partitionDataByTopFeature.R,R/pl2_partitionDataByTopFeature.R,axis_rule,pinned: bio10,match
+number of partitions,578,5,5,pl2_partitionDataByTopFeature.R:25,R/pl2_partitionDataByTopFeature.R,k_partitions,5,match
+bogs per partition,578,inline,323,functions.R:737-747,,,,ms_inline
+cut rule,578,midway between adjacent bog groups; ends open,midpoint cuts; -Inf/Inf,functions.R:776-790,,,,not_in_registry
+LOPO folds,581,5,5,pl2_evaluate.R:390-399,R/pl2_evaluate.R,arms,pairwise;lopo,match
+pairwise pairs,582,20,20 (20 separate fits on 5 training sets),pl2_evaluate.R:361-383,R/pl2_evaluate.R,arms,pairwise;lopo,match
+calibrating arm,584,pairwise,pairwise,pl2_fitErrorProfiles.R:118,R/pl2_fitErrorProfiles.R,cv_arm,pairwise,match
+production-skill arm,581,LOPO,lopo (compare arm),pl2_fitErrorProfiles.R:119,R/pl2_fitErrorProfiles.R,compare_arm,lopo,match
+per-fold metrics,586,macro AUC; bog recall; bog FPR; bog OvR AUC,macro AUC; recall_*; fpr_* (per-class AUC not saved per fold),pl2_evaluate.R:246-258,,,,mismatch
+offset reference,592,median bio10 of training-fold bogs,median bio10 of bog rows in training partitions (NO+EU),pl2_fitErrorProfiles.R:226-235,R/pl2_fitErrorProfiles.R,profile_axis,offset,match
+number of bins,596,8,8,pl2_fitErrorProfiles.R:131,R/pl2_fitErrorProfiles.R,n_bins,8,match
+bog rows per bin,596,about 800,761-854 (6460/8),output/pl2/error_profiles_by_bin.csv,,,,match
+bootstrap unit,597,20 folds,folds of pairwise arm (20),pl2_fitErrorProfiles.R:357-360,,,,match
+bootstrap resamples,597,500,500,pl2_fitErrorProfiles.R:133,R/pl2_fitErrorProfiles.R,n_boot,500,match
+DI distance,603,Euclidean NN / mean training distance,weighted Euclidean NN (k=1) / mean anchor-to-all distance,functions.R:440-581,R/pl2_freezeDIRuler.R,norm_sample,2000,match
+DI frozen from,604,production fit,median VI of 5x500-tree fits; pooled-frame scaling,pl2_freezeDIRuler.R:81-100,R/pl2_freezeDIRuler.R,weights_method,Balanced Random Forest,mismatch
+DI predictors,605,32 climate predictors,32 dynamic (all climate),pl2_freezeDIRuler.R:81-88; di_ruler_summary.csv,R/pl2_freezeDIRuler.R,metric_predictors,projection-dynamic only,match
+static importance share,606,inline,sum static median VI / total (rfsrc),ms setup static_share,,,,ms_inline
+AOA threshold rule,606,Tukey upper fence of pairwise held-out DI,Q75+1.5 IQR of pairwise held-out DI (1.976),pl2_fitErrorProfiles.R:271-272,R/pl2_fitErrorProfiles.R,aoa_rule,Tukey upper fence of held-out DI,match
+skill axis for map,607,signed temperature offset,offset on bio10,pl2_fitErrorProfiles.R:122,R/pl2_fitErrorProfiles.R,axis_feature,bio10,match
+projection grid resolution,611,250 m,250,pl0_collatePredictors.R:226,R/pl0_collatePredictors.R,norway_grid_m,250,match
+projection extent,611,mainland Norway land cells,AR50 non-sea non-unmapped cell-centre mask; NA-predictor cells dropped,pl0_collatePredictors.R:232; pl2_predict.R:160,,,,not_in_registry
+future period,611,2071-2100,2071-2100,pl0_downloadCHELSA.R,R/pl0_downloadCHELSA.R,future_period,2071-2100,match
+scenarios projected,611,current + each 2071-2100 scenario (SSP1-2.6; SSP3-7.0),current; ssp370; ssp126,pl2_predict.R:155-192,R/pl2_compareScenarios.R,scenarios,current;ssp370;ssp126,match
+probability layers per scenario,611,3,3 (nonpeat/otherpeat/bog),pl2_predict.R:150-153,,,,not_in_registry
+production forest training set,611,all n_all cells,all current rows NO+EU,pl2_predict.R:44-48,,,,ms_inline
+polygon summary of layers,613,mean over polygon's cells,unweighted terra::extract mean (cell centre in polygon),pl2_interpret.R:56-61,,,,not_in_registry
+polygon class,800 (caption) / 613,argmax of polygon-mean probabilities,argmax of polygon means (ties first),pl2_compareScenarios.R:192-198,R/pl2_compareScenarios.R,persistence_reference,argmax class at current climate,match
+class decision rule,616,equal priors (argmax),argmax of balanced probabilities,pl2_calibrationCheck.R:125-127,,,,not_in_registry
+strict criterion percentile,618,10th percentile,0.10 (quantile type 7),pl2_calibrationCheck.R:59; 434,R/pl2_calibrationCheck.R,ref_percentile,0.1,match
+strict criterion comparison,618,at least,>=,pl2_calibrationCheck.R:477,,,,not_in_registry
+strict reference population,618,mapped raised bogs under current climate,1137 mapped bog cells in footprint,pl2_calibrationCheck.R:431,,,,not_in_registry
+strict reference value,618,ref_p10,0.568,output/pl2/scenario_comparison_criteria.csv,,,,ms_inline
+reference forest trees,621,cal_ref$ntree,13000,pl2_calibrationCheck.R:75,R/pl2_calibrationCheck.R,reference_ntree,13000,ms_inline
+reference forest settings,621,same data and settings as production,same rfsrc call (make.wt/make.size) seed -4242 forest=FALSE,pl2_calibrationCheck.R:153-174,R/pl2_calibrationCheck.R,reference_seed,-4242,match
+bog OOB rate,620,bog_oob_rate,1.55% (200-tree diagnostic fit),pl2_calibrationCheck.R:168-169,R/pl2_calibrationCheck.R,diagnostic_ntree,200,ms_inline
+OOB trees per bog cell,621,cal_ref$oob_trees_per_bog_row,201,pl2_calibrationCheck.R:460,,,,ms_inline
+S8 cut sweep,623,other cuts,0.30-0.70 by 0.05,pl2_calibrationCheck.R:70,R/pl2_calibrationCheck.R,persistence_cuts,0.30;...;0.70,ms_inline
+offset reference,625,median bio10 of production training bogs,median bio10 of all 1615 NO+EU training bogs,pl2_fitErrorProfiles.R:235,,,,ms_inline
+skill quantities mapped,625,recall and FPR for raised bog,recall_bog; fpr_bog (+ auc_bog; macro_auc; recall band),pl2_mapReliability.R:67-72,R/pl2_mapReliability.R,profile_layers,exp_auc_bog;exp_recall_bog;exp_fpr_bog;exp_macro_auc,match
+beyond-bin rule,625,beyond the last bin inherit that bin,clamped at both ends (rule=2),pl2_mapReliability.R:133,R/pl2_mapReliability.R,beyond_last_bin,clamped to the terminal bin (rule = 2),mismatch
+AOA flag,625,cells beyond threshold flagged,aoa layer = DI <= threshold; skill not masked,pl2_mapReliability.R:212,,,,not_in_registry
+persistence scenario,629,SSP1-2.6,ssp126,pl2_persistenceSeparation.R:37,R/pl2_persistenceSeparation.R,scenario,ssp126,match
+persistence groups,629,still bog vs become non-peat (other peat left out),persist = bog; lost = nonpeat; otherpeat excluded,pl2_persistenceSeparation.R:60-64; 97-98,R/pl2_persistenceSeparation.R,groups,persist = argmax bog today and under the scenario; lost = bog today non-peat under the scenario,match
+polygon predictor summary,629,means of its predictors,equal-weight mean over polygon cells,pl2_persistenceSeparation.R:91,R/pl2_persistenceSeparation.R,polygon_summary,equal-weight mean of each predictor over the polygon's 250 m cells,match
+separability forest trees,630,500,500,pl2_persistenceSeparation.R:41,R/pl2_persistenceSeparation.R,separability_ntree,500,match
+separability forest balancing,630,balanced,case.wt=make.wt only (no make.size),pl2_persistenceSeparation.R:192-193,,,,not_in_registry
+predictor sets,630,gdd10; current; future; change; static,same five + static_plus_future + static_plus_current,pl2_persistenceSeparation.R:179-187,,,,not_in_registry
+block method,631,complete-linkage clusters of centroids,hclust complete on EPSG:3035 centroids,pl2_persistenceSeparation.R:173,R/pl2_persistenceSeparation.R,block_method,complete-linkage clusters of polygon centroids (EPSG:3035),match
+block cut distances,631,PS_KM,20;50;100;200 km,pl2_persistenceSeparation.R:40,R/pl2_persistenceSeparation.R,block_km,20;50;100;200,ms_inline
+software packages,635,sf; terra; randomForestSRC; tidyverse,also FNN; elevatr; MASS; rnaturalearth; foreign; (diag.) randomForest; glmnet; MIAmaxent,RUNALL scripts,,,,mismatch
