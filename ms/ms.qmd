@@ -1,5 +1,5 @@
 ---
-title: "Where will the climate still support raised bogs? Projecting the loss of climatic suitability for Norway's typical raised bogs with a three-class distribution model and warm-flank evidence from Europe"
+title: "Projecting the loss of climatic suitability for Norway's typical raised bogs with warm-flank evidence from Europe"
 # TODO(JV): working title only.
 format:
   plos-pdf:
@@ -1249,7 +1249,11 @@ nb <- pers_sep |> distinct(block_km, n_blocks)
 pers_sep |>
   mutate(
     Predictors = factor(set_lab[set], set_lab),
-    block = sprintf("%s km (%s)", block_km, nb$n_blocks[match(block_km, nb$block_km)]),
+    block = sprintf(
+      "%s km (%s)",
+      block_km,
+      nb$n_blocks[match(block_km, nb$block_km)]
+    ),
     auc = f2(block_cv_auc)
   ) |>
   arrange(Predictors, block_km) |>
