@@ -214,7 +214,8 @@ weight_mass |>
 ## 6 Manuscript
 
 **Stated parameters against the registry.**
-Each parameter the manuscript states, as listed by the spec diff (`review/ms_parameters.csv`), with the value the registry holds now.
+Each parameter the manuscript states, as listed by the spec diff (`review/ms_parameters.csv`), with the code's value, the registry value the spec diff saw and the one it holds now.
+Red: the registry has changed since the spec diff. Yellow: the spec diff found text and code disagree (see `review/specdiff_report.md`).
 
 ```{r}
 #| label: ms-params
@@ -222,8 +223,8 @@ if (is.null(ms_params)) {
   cat("review/ms_parameters.csv is not on this branch yet: it is produced by the spec diff (plan Part A).")
 } else {
   ms_params |>
-    mutate(status = case_when(is.na(agrees_now) ~ "warn", agrees_now ~ "pass", TRUE ~ "fail")) |>
-    select(parameter, ms_line, ms_value, registry_setting, registry_now, status) |>
+    mutate(status = case_when(drifted ~ "fail", status == "mismatch" ~ "warn", status == "match" ~ "pass", TRUE ~ "none")) |>
+    select(parameter, ms_line, ms_value, code_value, registry_setting, registry_value, registry_now, status) |>
     tbl() |>
     style_status()
 }

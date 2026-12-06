@@ -507,6 +507,26 @@ run_check(
   }
 )
 
+# Physically plausible predictor values. TraCE21k bio01 summaries are in Kelvin; a 0 there
+# is a fill value standing in for "no ice-free period", not a climate (spec diff P1), and
+# because it falls on absences far more than on bogs it acts as a label proxy.
+run_check(
+  "Invariants",
+  "I13b",
+  "Palaeo temperature summaries are physically plausible (bio01 in K above 200)",
+  {
+    v <- grep("^paleo_bio01_", predictors, value = TRUE)
+    bad <- frame |>
+      mutate(implausible = if_any(all_of(v), ~ .x < 200)) |>
+      group_by(dataset, response) |>
+      summarise(share = mean(implausible), .groups = "drop")
+    list(
+      ok = all(bad$share == 0),
+      detail = paste(sprintf("%s %s %.1f%%", bad$dataset, bad$response, 100 * bad$share), collapse = "; ")
+    )
+  }
+)
+
 # Partition rule (partition_by_presence_sorting in R/functions.R): bog rows sorted on the
 # axis and split into k equal groups; every other row assigned by midpoint cuts between
 # adjacent groups' bog extremes, the end intervals open.
@@ -673,6 +693,10 @@ ms_params_path <- file.path(code_root, "review/ms_parameters.csv")
 # The spec diff (review/ms_parameters.csv) lists every parameter the manuscript states
 # and the registry entry it should equal. Re-checked here against the current registry,
 # so a setting changed after the manuscript was written shows up.
+# Prose and registry values are written differently ("250 m" vs "250"), so the
+# comparison of meaning was made once, by the spec diff, and recorded in `status`. What
+# this check adds is drift: a registry value that has changed since the spec diff read it,
+# which means the manuscript sentence may now be wrong.
 ms_params <- if (file.exists(ms_params_path)) {
   read_csv(ms_params_path, col_types = cols(.default = "c")) |>
     left_join(
@@ -680,10 +704,10 @@ ms_params <- if (file.exists(ms_params_path)) {
       by = c("registry_script", "registry_setting")
     ) |>
     mutate(
-      agrees_now = case_when(
-        is.na(registry_setting) | registry_setting == "" ~ NA,
-        TRUE ~ ms_value == registry_now
-      )
+      in_registry = !is.na(registry_setting) & registry_setting != "",
+      # format() in record_settings() pads vector elements; compare without whitespace.
+      drifted = in_registry &
+        coalesce(gsub("[[:space:]]", "", registry_now) != gsub("[[:space:]]", "", registry_value), TRUE)
     )
 } else {
   NULL
@@ -691,15 +715,25 @@ ms_params <- if (file.exists(ms_params_path)) {
 run_check(
   "Manuscript",
   "M1",
-  "Parameters stated in the manuscript equal the settings registry",
+  "Registry values behind stated parameters are unchanged since the spec diff",
   {
     if (is.null(ms_params)) stop("review/ms_parameters.csv not found (produced by the spec diff)")
-    d <- filter(ms_params, agrees_now %in% FALSE)
+    d <- filter(ms_params, drifted)
     list(
       ok = nrow(d) == 0,
-      detail = sprintf("%d with a registry entry, %d disagree: %s",
-                       sum(!is.na(ms_params$agrees_now)), nrow(d), paste(head(d$parameter, 8), collapse = ", "))
+      detail = sprintf("%d stated parameters with a registry entry; changed: %s",
+                       sum(ms_params$in_registry), if (nrow(d)) paste(d$parameter, collapse = ", ") else "none")
     )
+  }
+)
+run_check(
+  "Manuscript",
+  "M1b",
+  "Stated parameters the spec diff found to disagree with the code",
+  {
+    if (is.null(ms_params)) stop("review/ms_parameters.csv not found (produced by the spec diff)")
+    d <- filter(ms_params, status == "mismatch")
+    list(ok = nrow(d) == 0, detail = sprintf("%d: %s", nrow(d), paste(d$parameter, collapse = "; ")))
   },
   fail_as = "warn"
 )
