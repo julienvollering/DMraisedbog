@@ -14,8 +14,18 @@ library(terra)
 # - Mean bio01 and bio12 during entire 16ka period
 # - Sum bio01 and bio12 during entire 16ka period
 #
-# Ice-free definition: glz <= 10m AND orog > 0
+# Ice-free definition: (glz NA OR glz <= present-day orog) AND orog of the slice > 0
 # Output: Native CHELSA resolution (~1km), cropped to European extent
+#
+# WHY glz IS COMPARED WITH THE TERRAIN. glz is the "surface elevation of the glaciers
+# above sea level" (CHELSA-TraCE21k technical specification), not an ice thickness.
+# Karger et al. (2023, Clim. Past 19:439, p. 448) call a cell glaciated where the
+# simulated glacier height lies above the paleo-terrain, i.e. today's terrain corrected
+# for sea level. Present-day orog stands in for that terrain; the sea-level term is left
+# out (it moves only the coastal margin by tens of metres). The orog of the slice itself
+# cannot serve: it already includes the ice surface, so glz never exceeds it. The former
+# rule (glz <= 10 m) read glz as a thickness and coded 45% of Norwegian land, mostly
+# the uplands, as glaciated today (spec diff P1, review/specdiff_report.md).
 
 ## Setup ####
 
@@ -25,10 +35,14 @@ dir.create("output/pl0", showWarnings = FALSE, recursive = TRUE)
 # Matches extent used in pl0_collatePredictors.R
 eu_extent_wgs84 <- ext(c(xmin = -10, xmax = 35, ymin = 35, ymax = 72))
 
-# Ice-free: ice sheet surface altitude <= 10m (tolerance for data uncertainty)
-ice_threshold <- 10
 # Above sea level: surface altitude > 0m
 sea_threshold <- 0
+# TraCE stores temperatures in Kelvin; the paleo_bio01_* predictors are written in degC.
+KELVIN_OFFSET <- 273.15
+
+# Tag of the rules behind the cached ice-free layers. The cache below is reused only if
+# its tag matches, so a change of rule cannot silently fall back to stale layers.
+ICEFREE_RULE <- "v2: (glz NA | glz <= orog_present) & orog_t > 0; age = first ice-free slice"
 
 ## Data loading ####
 
@@ -173,7 +187,8 @@ crop_and_stack <- function(files, var_name, time_values) {
 }
 
 cat("  Processing bio01 (temperature)...\n")
-bio01_stack <- crop_and_stack(bio01_df$file, "bio01", time_slices)
+bio01_stack <- crop_and_stack(bio01_df$file, "bio01", time_slices) - KELVIN_OFFSET
+names(bio01_stack) <- paste0("bio01_", time_slices)
 
 cat("  Processing bio12 (precipitation)...\n")
 bio12_stack <- crop_and_stack(bio12_df$file, "bio12", time_slices)
@@ -209,10 +224,14 @@ n_consecutive_icefree_file <- file.path(
   output_dir,
   "paleo_icefree_n_consecutive_EUextent_EPSG4326.tif"
 )
+icefree_rule_file <- file.path(output_dir, "paleo_icefree_rule.txt")
 
-# Check if both output files already exist
+# Reuse the cached layers only if they exist and were built by the current rule
 if (
-  file.exists(years_icefreeland_file) && file.exists(n_consecutive_icefree_file)
+  file.exists(years_icefreeland_file) &&
+    file.exists(n_consecutive_icefree_file) &&
+    file.exists(icefree_rule_file) &&
+    identical(readLines(icefree_rule_file, warn = FALSE), ICEFREE_RULE)
 ) {
   cat("Loading existing ice-free land calculations from", output_dir, "\n")
 
@@ -227,8 +246,11 @@ if (
 } else {
   cat("Calculating ice-free land masks...\n")
 
-  # For each time slice: ice-free land = glz <= 10 AND orog > 0
-  ice_free_land_stack <- ((glz_stack <= ice_threshold) | (is.na(glz_stack))) &
+  # For each time slice: ice-free land = no glacier surface above today's terrain, and
+  # the slice's surface above its sea level (see the header for why)
+  stopifnot(max(time_slices) == 20)
+  orog_present <- orog_stack[[which.max(time_slices)]]
+  ice_free_land_stack <- (is.na(glz_stack) | (glz_stack <= orog_present)) &
     (orog_stack > sea_threshold)
   names(ice_free_land_stack) <- paste0("icefreeland_", time_slices)
 
@@ -242,50 +264,34 @@ if (
   # Present is time = 20
   years_bp <- (max(time_slices) - time_slices) * 100
 
-  # Create function to calculate years since deglaciation for each cell
-  # Working backward from present to past
-  # Count consecutive years where cell is ice-free
+  # Years since deglaciation for each cell: the age of the oldest slice in the unbroken
+  # ice-free run that ends at present. That is the earliest slice at which the cell is
+  # known to be ice-free, so no cell is credited with time before its ground was free of
+  # ice; the true date lies up to one slice interval earlier (spec diff P4). A cell
+  # ice-free in every slice gets the age of the oldest slice (16 ka), i.e. ">= 16 ka".
+  # A cell that is not ice-free land today (glacier, or at or below sea level in TraCE)
+  # has no deglaciation history and gets NA, not 0: a 0 would stand for "deglaciated
+  # this year" and, carried into the climate means, for 0 K.
   calc_years_since_deglac <- function(ice_free_values) {
     # ice_free_values: vector of TRUE/FALSE from oldest to most recent
     # Return: c(years since deglaciation, number of consecutive ice-free slices)
 
     n <- length(ice_free_values)
 
-    # If currently has missing data, return NA for both
-    if (is.na(ice_free_values[n])) {
+    if (is.na(ice_free_values[n]) || !ice_free_values[n]) {
       return(c(NA_real_, NA_real_))
     }
 
-    # If currently ice-covered or below sea level, return 0 for both
-    if (!ice_free_values[n]) {
-      return(c(0, 0))
-    }
-
-    # Count consecutive ice-free periods from present backward
-    years_free <- 0
-    n_consecutive <- 0
+    # Walk back from present; an NA slice breaks the run like an ice-covered one
+    first_free <- n
     for (i in n:1) {
-      # Handle NA values as break points (treat as ice-covered)
-      if (is.na(ice_free_values[i])) {
+      if (is.na(ice_free_values[i]) || !ice_free_values[i]) {
         break
       }
-
-      if (ice_free_values[i]) {
-        n_consecutive <- n_consecutive + 1
-        # Add the interval this observation represents
-        if (i > 1) {
-          # Interval from previous (older) time to current time
-          time_step <- years_bp[i - 1] - years_bp[i]
-          years_free <- years_free + time_step
-        }
-        # Note: for i=1 (oldest observation), we don't add extra time
-        # since we've already counted all intervals between observations
-      } else {
-        break # Stop at first ice-covered period
-      }
+      first_free <- i
     }
 
-    return(c(years_free, n_consecutive))
+    return(c(years_bp[first_free], n - first_free + 1))
   }
 
   # Apply function across all cells (returns 2 layers: years and count)
@@ -322,6 +328,8 @@ if (
     overwrite = TRUE,
     names = "paleo_icefree_n_consecutive"
   )
+
+  writeLines(ICEFREE_RULE, icefree_rule_file)
 }
 
 ## Prepare climate data ####
@@ -337,7 +345,7 @@ if (
 # One builder for all eight statistics, so mean and sum, ice-free and whole-period, are
 # the same code with two switches. `stat` is mean or sum. With `consecutive = TRUE` the
 # LAST column of the matrix terra::app() passes is the per-cell count of consecutive
-# ice-free slices (NA -> NA, 0 -> 0) and the statistic runs over only the most recent
+# ice-free slices (NA -> NA; 0 cannot occur since v2 of the ice-free rule) and the statistic runs over only the most recent
 # that many slices; with `consecutive = FALSE` it runs over every slice, NA only where
 # all slices are NA. Works whether app() hands over a matrix (cells as rows) or a vector.
 calc_paleo <- function(stat, consecutive) {
@@ -359,7 +367,7 @@ calc_paleo <- function(stat, consecutive) {
         return(NA_real_)
       }
       if (n == 0) {
-        return(0)
+        return(NA_real_)
       }
       stat(climate[i, (n_times - n + 1):n_times], na.rm = TRUE)
     }, numeric(1))
