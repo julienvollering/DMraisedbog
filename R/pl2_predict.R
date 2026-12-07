@@ -55,6 +55,7 @@ cat("\n")
 # beyond section 1.5's: the prediction rasters carry no such layer, so a model that
 # split on it could not be applied to them at all.
 predictor_names <- setdiff(names(train_data), c("response", "dataset"))
+assert_no_bookkeeping(predictor_names)
 
 # Load scenario rasters for spatial prediction
 current_rasters <- rast("output/pl2/scenario_current.tif")
@@ -149,7 +150,9 @@ cat("Generating spatial predictions...\n")
 # what make the bog layer interpretable as an intermediate.
 predfun <- function(model, data) {
   pred <- predict.rfsrc(model, newdata = data, importance = FALSE)
-  pred$predicted[, RESPONSE_LEVELS, drop = FALSE]
+  p <- pred$predicted[, RESPONSE_LEVELS, drop = FALSE]
+  assert_simplex(p, "projection block")
+  p
 }
 
 cat("Predicting current...\n")
