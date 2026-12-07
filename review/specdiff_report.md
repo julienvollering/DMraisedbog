@@ -50,10 +50,10 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 |---|---|---|---|---|
 | P1 | R | Palaeo ice-free layers were 0 (0 K) for ~2/3 of NO absences, 3% of NO bogs; `glz` misread | pl0 (TraCE) | **fix code**, done: `fix-paleo-icefree` (see note). ms: define the 9 layers in S1 Table; cite Stroeven et al. 2016 and Seguinot et al. 2018 |
 | D1 | R | Presence units differ: NO every cell centre in a polygon, EU one cell per geometry (701 → 524 cells) | pl0 | **both** (see note): 1 km² rule on whole sites; small sites by the centre rule as in Norway; Q11 in large sites one cell each (524 → 766 cells). ms: site polygons delimit protected areas, not habitats |
-| D2 | R | Warm-stratum "minimum share" is a bonus added on top, not a floor | pl0 (absences) |  |
-| D3 | R | Blocks stratified on different bio10 fields (NO 250 m, EU 5 km nearest); 27% of EU absences in another stratum | pl0 (EU absences) |  |
+| D2 | R | Warm-stratum "minimum share" is a bonus added on top, not a floor | pl0 (absences) | **both** implement a simpler climate-stratified absence draw that maintains the warm edge. I struggle to understand the current implementation and description. |
+| D3 | R | Blocks stratified on different bio10 fields (NO 250 m, EU 5 km nearest); 27% of EU absences in another stratum | pl0 (EU absences) | **fix code**, with P2 (see note): stratify EU on bio10 from `extract_native_predictors()`; add a path-equivalence assertion; demote the 5 km stack |
 | D4 | R | EU DEM fetched at zoom 9 (~150-200 m), not ~90 m as stated | pl0 (EU terrain) |  |
-| P2 | R | No-data rule differs: `project()` (NO) vs `extract()` (EU) bilinear; EU gets interpolated values in NA cells | pl0 (predictors) |  |
+| P2 | R | No-data rule differs: `project()` (NO) vs `extract()` (EU) bilinear; EU gets interpolated values in NA cells | pl0 (predictors) | **fix code**, with D3 (see note): EU path takes the `project()` no-data rule; ms: state the rule |
 | J1 | R | Polygon "bog today" 544/564 rests on in-bag scores; 487/564 with OOB | pl2 interpret / compareScenarios |  |
 | D6 | I | 701 EU geometries → 524 cells → 499 rows: lineage not stated | — |  |
 | D7 | I | EU absences kept one cell away from any bog; Norway has no such buffer | pl0 (if code) |  |
@@ -99,9 +99,20 @@ EPM maps 66% of the current presence cells (`st_point_on_surface`) as non-peat.
 Most of the "small" polygons are fragments of large sites: 356 of the 445 parts belong to sites of at least 1 km² in total (up to 383 km²).
 Decision: apply the 1 km² rule to whole sites (sum of part areas per `SITECODE`) and rasterise the 67 small sites (89 parts) by the centre rule, as in Norway; Q11 points in the 416 large sites stay at one cell each.
 That gives 675 + 91 = 766 presence cells instead of 524, with EPM non-peat falling from 58% to 28%.
-Labels were chosen for accuracy, not coverage: the EU bog bio10 range narrows from 9.5-19.1 to 13.3-18.0 °C.
+Labels were chosen for accuracy, not coverage: the EU bog bio10 range narrows from 9.5-19.1 to 13.3-18.0 °C (read from the 5 km stack, as in D3: comparable between options, not training-scale values).
 Rejected: EPM peat cells inside large sites (48,272 cells; EPM says peat, not bog, so these would be other-peat labelled bog), and a lower site cutoff (0.25 km² keeps 8 sites, 26 cells, 27% non-peat; the remaining non-peat share does not fall with site size).
 Checks: `review/specdiff/checks/d1_natura_contents.R`, `d1_presence_options.R`. Needs the pl0 rerun; EU absences scale with presences (25 per cell).
+
+**Note on D3 and P2** (2026-12-07): both are symptoms of one root.
+The training values of both blocks already come from the same native CHELSA files, sampled bilinearly at a 250 m cell centre; the regional 250 m stack is current (it is the Norway modelling surface and the source of the Norwegian rows).
+But the rule is implemented twice: `project()` for Norway (`pl0_collatePredictors.R`) and `extract_native_predictors()` for the EU (`R/functions.R`).
+The two have drifted: the EU stratification reads the 5 km stack instead (D3), and the two paths treat no-data differently (P2).
+Fix, on one branch:
+1. D3: the EU absence pool gets its bio10 from `extract_native_predictors()`, the function that gives the EU training values, so a row's stratum and its training bio10 cannot disagree. No new 250 m EU raster (that would be a third path).
+2. P2: the EU path applies the `project()` no-data rule (NA where the target centre lies in an NA native cell, then zero fill), as in the finding.
+3. Assertion: run `extract_native_predictors()` on the Norwegian training coordinates and require agreement with the regional stack, layer by layer, within a small tolerance. This tests "both blocks are the same field" directly and catches any later drift; it belongs with the audit digest's phase-2 assertions.
+4. Demote the 5 km stack (`predictors_global_5km_EUNorway_EPSG3035.tif`) to a working grid: after step 1 it serves only the domain template (`pl0_buildEUdomain.R`) and descriptive summaries. Take bio10 for the summaries in `pl0_collateEuropeanRaisedBog.R` from the native extract too, and rename the file and its header as a working grid. The D9 claim rests on those summaries and is re-read after the change.
+Terrain (D4) is not part of this root: DTM50 and elevatr are different sources by necessity; only their grain can match.
 
 ## Findings
 
