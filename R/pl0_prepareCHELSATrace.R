@@ -15,7 +15,7 @@ source("R/config.R")
 #   TraCE slices no older than the cell's deglaciation
 # - mean and sum of bio01 and bio12 over all slices, 16 ka to present
 #
-# WHY DEGLACIATION COMES FROM STROEVEN ET AL. 2016, NOT FROM TraCE. CHELSA-TraCE21k
+# WHY DEGLACIATION COMES FROM TWO ICE-SHEET RECONSTRUCTIONS, NOT FROM TraCE. CHELSA-TraCE21k
 # encodes ice only as glz, the surface elevation of the glaciers, interpolated from
 # ICE-6G (~1 degree). Karger et al. (2023, p. 448) call a cell glaciated where glz lies
 # above the terrain, but at 1 km that comparison follows today's topography: summits
@@ -30,6 +30,15 @@ source("R/config.R")
 # 11.6 to 9.7 ka; Karger et al. validate CHELSA-TraCE21k against the same lines.
 # Data: data/Stroeven2016/ (Elsevier supplementary mmc2.zip, licence CC BY-NC-ND 4.0:
 # analysis only, do not redistribute derived layers).
+# The Alps lie outside the Fennoscandian Ice Sheet but were glaciated too, and the TraCE
+# rule does still worse there (1 degree ice against Alpine relief; checked 2026-12-07:
+# Spearman 0.32 with the simulation below, 23% of glaciated rows given Holocene ages).
+# For the Alpine ice field the age comes from the reference simulation of Seguinot et al.
+# (2018, The Cryosphere 12:3265; 1 km, EPICA forcing, palaeo-precipitation reduction):
+# its deglaciation age inside its 29-14 ka glaciated footprint. Data: data/Seguinot2018/
+# (Zenodo 1423160, CC BY 4.0). The simulation deglaciates the foreland lobes at 22-24 ka,
+# earlier than the dated 19-18 ka; this changes neither the order against Norway nor the
+# TraCE window, which starts at 16 ka.
 #
 # HOW THE AGE IS INTERPOLATED. Each isochrone is turned into the ice polygon of its time
 # (closed rings directly; open arcs, which end offshore, are closed through the centre of
@@ -37,10 +46,13 @@ source("R/config.R")
 # polygon still covers it (a_in) and the next younger one (a_out); the age is interpolated
 # by distance to the two lines, a_in - (a_in - a_out) * d_in / (d_in + d_out). Taking the
 # youngest covering polygon credits a Younger Dryas readvance correctly. Cells inside the
-# 9.7 ka remnant (Swedish Lappland, no training rows) get 9.7 ka. Cells never covered
-# (outside the ice sheet's 22 ka extent, which includes the Alps and France) get
-# DEGLAC_CAP_KA: the forest uses ranks only, and every such cell is older than any
-# Norwegian one.
+# 9.7 ka remnant (Swedish Lappland, no training rows) get 9.7 ka.
+#
+# COMBINING. Alpine cells take the simulation's age; cells covered by neither ice sheet
+# (e.g. France, Czechia, Austria north of the Danube) get DEGLAC_CAP_KA, the oldest
+# Stroeven isochrone, and older Alpine ages are truncated to it: the forest uses ranks
+# only, and every such cell is older than any Norwegian one. Cells still ice-covered at
+# present in the simulation have no deglaciation history and get NA.
 
 ## Setup ####
 
@@ -54,6 +66,7 @@ eu_extent_wgs84 <- ext(c(xmin = -10, xmax = 35, ymin = 35, ymax = 72))
 KELVIN_OFFSET <- 273.15
 
 STROEVEN_FILE <- "data/Stroeven2016/shp/Fenno_degl_isochr_Stroeven_et_al.shp"
+SEGUINOT_FILE <- "data/Seguinot2018/alpcyc.1km.epic.pp.agg.nc"
 # Age for cells outside the ice sheet's 22 ka extent ("22 ka or older")
 DEGLAC_CAP_KA <- 22
 # Resolution of the projected grid the age is interpolated on (m), before resampling to
@@ -63,14 +76,16 @@ DEGLAC_RES_M <- 1000
 # Tag of the rules behind the cached deglaciation layers. The cache below is reused only
 # if its tag matches, so a change of rule cannot silently fall back to stale layers.
 ICEFREE_RULE <- sprintf(
-  "v3: Stroeven 2016 isochrones, distance-interpolated at %d m, cap %g ka",
+  "v4: Stroeven 2016 isochrones (distance-interpolated at %d m) + Seguinot 2018 Alps (%s), cap %g ka",
   DEGLAC_RES_M,
+  basename(SEGUINOT_FILE),
   DEGLAC_CAP_KA
 )
 
 record_settings(
   "R/pl0_prepareCHELSATrace.R",
-  deglaciation_source = "Stroeven et al. 2016 isochrones",
+  deglaciation_source = "Stroeven et al. 2016 isochrones; Seguinot et al. 2018 (Alps)",
+  deglaciation_alps_file = basename(SEGUINOT_FILE),
   deglaciation_cap_ka = DEGLAC_CAP_KA,
   deglaciation_res_m = DEGLAC_RES_M,
   paleo_temperature_unit = "degC"
@@ -246,6 +261,27 @@ isochrone_polygons <- function(lines, centre) {
   st_sf(age = ages, geometry = do.call(c, polys))
 }
 
+# Deglaciation age (years) and the 29-14 ka glaciated footprint of the Seguinot et al.
+# 2018 simulation. The file's x/y variables carry no CF attributes, so GDAL leaves it
+# without georeference; the extent is set from x/y here, and rows, stored south to
+# north, are flipped.
+read_seguinot <- function(file) {
+  h <- hdf5r::H5File$new(file, "r")
+  x <- h[["x"]][]
+  y <- h[["y"]][]
+  h$close_all()
+  s <- sds(file)
+  r <- c(s["deglacage"], s["mis2print"])
+  half <- (x[2] - x[1]) / 2
+  ext(r) <- ext(min(x) - half, max(x) + half, min(y) - half, max(y) + half)
+  crs(r) <- "EPSG:32632" # proj4 in the global attributes: UTM zone 32, WGS84
+  if (y[2] > y[1]) {
+    r <- flip(r, "vertical")
+  }
+  names(r) <- c("deglacage", "mis2print")
+  r
+}
+
 # Deglaciation age (ka) on a projected template raster; see the header for the rule
 deglaciation_age <- function(lines, polys, template, cap) {
   ages <- polys$age
@@ -312,7 +348,15 @@ if (
     project(bio01_stack[[1]], method = "bilinear")
   age_ka <- ifel(is.na(age_ka), DEGLAC_CAP_KA, age_ka)
 
-  plot(age_ka, main = "Deglaciation age (ka), Stroeven et al. 2016")
+  # Alps: the simulation's age inside its 29-14 ka footprint; 0 = still ice-covered at
+  # present in the simulation -> NA. Nearest neighbour, as both grids are ~1 km.
+  alps <- read_seguinot(SEGUINOT_FILE)
+  alps_ka <- ifel(alps$mis2print == 1, alps$deglacage / 1000, NA) |>
+    project(bio01_stack[[1]], method = "near")
+  age_ka <- ifel(is.na(alps_ka), age_ka, ifel(alps_ka == 0, NA, alps_ka))
+  age_ka <- ifel(age_ka > DEGLAC_CAP_KA, DEGLAC_CAP_KA, age_ka)
+
+  plot(age_ka, main = "Deglaciation age (ka): Stroeven et al. 2016 + Seguinot et al. 2018")
 
   years_icefreeland <- age_ka * 1000
   names(years_icefreeland) <- "paleo_years_icefreeland"
