@@ -61,6 +61,7 @@ record_settings(
   nonpeat_max_artype60 = nonpeat_max,
   absences_per_bog_per_class = ABSENCES_PER_BOG_PER_CLASS,
   bio10_stratum_width = unique(diff(BIO10_BREAKS)),
+  absence_allocation = ABSENCE_ALLOCATION_RULE,
   landuse_max_human_pct = LANDUSE_MAX_HUMAN_PCT,
   landuse_max_nonland_pct = LANDUSE_MAX_NONLAND_PCT
 )
@@ -133,19 +134,6 @@ SCREEN_EFFECT <- bind_rows(
 )
 presence <- presence[keep_pres, ]
 
-## Warm flank ####
-
-# Norway's own current maximum: the point beyond which the Norwegian training data say
-# nothing, and the reason the EU block exists at all.
-warm_threshold <- max(pool$bio10)
-warm_strata <- which(BIO10_BREAKS[-1] > warm_threshold)
-cat(
-  "Norway current max bio10:", round(warm_threshold, 1),
-  "-- warm strata above it:",
-  if (length(warm_strata)) paste(warm_strata, collapse = ", ") else "none (by definition)",
-  "\n"
-)
-
 ## Budget ####
 
 n_bog <- nrow(presence)
@@ -160,9 +148,7 @@ cat(
 
 ## Draw ####
 
-# warm_strata is empty for Norway by construction (the threshold IS Norway's maximum),
-# so the floor pass is inert here and the draw is plain equal-per-stratum water-filling.
-drawn <- draw_stratified_absences(as.data.frame(pool), targets, warm_strata)
+drawn <- draw_stratified_absences(as.data.frame(pool), targets)
 
 absences <- drawn$rows |>
   as_tibble() |>
@@ -204,21 +190,17 @@ print(as.data.frame(shortfall))
 
 ## Save ####
 
-# The warm-flank threshold is published HERE, not in pl0_buildEUdomain.R, because it is a
-# property of the Norway TRAINING POPULATION: the point beyond which Norwegian data say
-# nothing. Reading it off the full 250 m raster instead pulls in unsurveyed terrain and
-# overstates Norway's coverage, which moves every cut in the section 1.3 sweep.
+# The training bio10 envelope is reported from the Norway TRAINING POPULATION, not from the
+# full 250 m raster, which includes terrain Lyngstad never surveyed.
 no_block_summary <- tibble(
   quantity = c(
     "bog cells",
     "absences drawn per class",
-    "warm-flank threshold (Norway training max bio10)",
     "Norway training bio10 min/med/q95/q99/max"
   ),
   value = c(
     format(n_bog),
     format(target),
-    sprintf("%.1f", warm_threshold),
     {
       q <- quantile(norway_block$bio10, c(0, 0.5, 0.95, 0.99, 1), names = FALSE)
       sprintf("%.1f / %.1f / %.1f / %.1f / %.1f", q[1], q[2], q[3], q[4], q[5])
@@ -247,8 +229,7 @@ BLOCK_SCREEN_PNG <- "output/pl0/no_landuse_screen.png"
 
 alloc_plot <- as_tibble(drawn$allocation) |>
   mutate(
-    bio10_lower = BIO10_BREAKS[stratum],
-    warm = stratum %in% warm_strata
+    bio10_lower = BIO10_BREAKS[stratum]
   ) |>
   filter(available > 0)
 
@@ -277,7 +258,7 @@ alloc_plot |>
   arrange(desc(stratum)) |>
   head(12) |>
   transmute(stratum, bio10_lower, response, available, drawn,
-            fill_pct = round(100 * drawn / available, 1), warm) |>
+            fill_pct = round(100 * drawn / available, 1)) |>
   as.data.frame() |>
   print(row.names = FALSE)
 

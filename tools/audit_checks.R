@@ -219,7 +219,8 @@ MUST_AGREE <- c(
   "absences_per_bog_per_class",
   "landuse_max_human_pct",
   "landuse_max_nonland_pct",
-  "bio10_stratum_width"
+  "bio10_stratum_width",
+  "absence_allocation"
 )
 for (s in MUST_AGREE) {
   # Recorded by only one block: agreement cannot be verified, which is a gap in the

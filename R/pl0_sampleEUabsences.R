@@ -38,6 +38,8 @@ record_settings(
   "R/pl0_sampleEUabsences.R",
   seed = seed,
   absences_per_bog_per_class = ABSENCES_PER_BOG_PER_CLASS,
+  bio10_stratum_width = unique(diff(BIO10_BREAKS)),
+  absence_allocation = ABSENCE_ALLOCATION_RULE,
   landuse_max_human_pct = LANDUSE_MAX_HUMAN_PCT,
   landuse_max_nonland_pct = LANDUSE_MAX_NONLAND_PCT
 )
@@ -108,30 +110,6 @@ pool <- pool |>
 cat("Candidate absence cells:", nrow(pool), "\n")
 print(count(pool, response))
 
-## Warm flank ####
-
-# Read from the Norway block, not from eu_domain_summary.csv: the threshold is a
-# property of the Norway TRAINING POPULATION, and the domain script can only see the full
-# 250 m raster, which includes terrain Lyngstad never surveyed and so overstates what
-# Norway actually covers.
-warm_threshold <- read_csv(
-  "output/pl0/no_block_summary.csv",
-  show_col_types = FALSE
-) |>
-  filter(quantity == "warm-flank threshold (Norway training max bio10)") |>
-  pull(value) |>
-  as.numeric()
-
-warm_strata <- which(BIO10_BREAKS[-1] > warm_threshold)
-cat(
-  "Warm-flank threshold:", warm_threshold,
-  "-- strata above it:", paste(warm_strata, collapse = ", "), "\n"
-)
-cat(
-  "EU candidate cells beyond Norway's envelope:",
-  sum(pool$bio10 > warm_threshold), "of", nrow(pool), "\n"
-)
-
 ## Budget ####
 
 # Scaled to the block's own presence support, so neither block's absences swamp the
@@ -177,7 +155,7 @@ cat(
 
 ## Draw ####
 
-drawn <- draw_stratified_absences(as.data.frame(pool), targets, warm_strata)
+drawn <- draw_stratified_absences(as.data.frame(pool), targets)
 
 absences <- drawn$rows |>
   as_tibble() |>
@@ -195,10 +173,6 @@ write_csv(
 
 cat("\nDrawn absences by class:\n")
 print(as.data.frame(count(absences, response)))
-cat(
-  "On the warm flank (bio10 >", warm_threshold, "):",
-  sum(absences$bio10 > warm_threshold), "of", nrow(absences), "\n"
-)
 
 shortfall <- drawn$allocation |>
   as_tibble() |>
@@ -228,8 +202,7 @@ BLOCK_SCREEN_PNG <- "output/pl0/eu_landuse_screen.png"
 
 alloc_plot <- as_tibble(drawn$allocation) |>
   mutate(
-    bio10_lower = BIO10_BREAKS[stratum],
-    warm = stratum %in% warm_strata
+    bio10_lower = BIO10_BREAKS[stratum]
   ) |>
   filter(available > 0)
 
@@ -258,7 +231,7 @@ alloc_plot |>
   arrange(desc(stratum)) |>
   head(12) |>
   transmute(stratum, bio10_lower, response, available, drawn,
-            fill_pct = round(100 * drawn / available, 1), warm) |>
+            fill_pct = round(100 * drawn / available, 1)) |>
   as.data.frame() |>
   print(row.names = FALSE)
 

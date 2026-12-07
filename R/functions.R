@@ -929,27 +929,17 @@ BIO10_BREAKS <- seq(0, 25, by = 1)
 # side to carry the contrast. This is stated, symmetric and swept -- not silent.
 ABSENCES_PER_BOG_PER_CLASS <- 25
 
-# Water-filling allocation across strata: an equal target per stratum, capped by what the
-# stratum actually holds, with the remainder redistributed over strata that still have
-# room. One-shot proportional allocation would let a scarce warm stratum quietly absorb
-# the rounding error of the whole class budget.
-allocate_across_strata <- function(available, total, floor_idx = integer(0),
-                                   floor_frac = 0.5) {
+# Equal allocation across strata, by water-filling: every stratum that holds cells gets
+# the same share of the class budget; a stratum with fewer cells than its share gives all
+# it has, and the shortfall is redistributed equally over the strata that still have room.
+# No stratum is favoured -- there is no warm-stratum floor (spec diff D2, decided
+# 2026-12-07). Equal allocation already over-samples the scarce warm strata
+# relative to their area, which is what puts labelled rows on the warm flank; a floor on
+# top of it was undocumented and is gone. One-shot proportional allocation would instead
+# let a scarce warm stratum quietly absorb the rounding error of the whole class budget.
+allocate_across_strata <- function(available, total) {
   alloc <- rep(0L, length(available))
   remaining <- total
-  open <- available > 0
-
-  # Floor pass: secure the warm strata before general water-filling, because they are
-  # the scarce ones and the reason the block exists.
-  if (length(floor_idx) > 0 && any(open)) {
-    want <- floor(floor(total / sum(open)) * floor_frac)
-    for (i in intersect(floor_idx, which(open))) {
-      take <- min(want, available[i], remaining)
-      alloc[i] <- alloc[i] + take
-      remaining <- remaining - take
-    }
-  }
-
   while (remaining > 0 && any(available - alloc > 0)) {
     room <- which(available - alloc > 0)
     per <- max(1, floor(remaining / length(room)))
@@ -963,25 +953,29 @@ allocate_across_strata <- function(available, total, floor_idx = integer(0),
   alloc
 }
 
+# Settings string recorded by both block scripts, so the audit can check that the two
+# blocks use the same rule (tools/audit_checks.R, MUST_AGREE).
+ABSENCE_ALLOCATION_RULE <- "equal per 1 C bio10 stratum, capped by availability, shortfall redistributed equally; no floor"
+
 # pool: data frame with columns `response` (class label) and `stratum` (index into
 #       BIO10_BREAKS), plus whatever else should travel with the drawn rows.
 # targets: named vector of per-class draw targets.
-# warm_strata: stratum indices above the warm-flank threshold, guaranteed a floor.
-draw_stratified_absences <- function(pool, targets, warm_strata,
-                                     floor_frac = 0.5) {
+draw_stratified_absences <- function(pool, targets) {
   n_strata <- length(BIO10_BREAKS) - 1L
 
   per_class <- lapply(names(targets), function(cls) {
     sub <- pool[pool$response == cls, , drop = FALSE]
     available <- tabulate(sub$stratum, nbins = n_strata)
-    alloc <- allocate_across_strata(available, targets[[cls]], warm_strata, floor_frac)
+    alloc <- allocate_across_strata(available, targets[[cls]])
 
     rows <- do.call(rbind, lapply(seq_len(n_strata), function(s) {
       if (alloc[s] == 0) {
         return(NULL)
       }
       idx <- which(sub$stratum == s)
-      sub[sample(idx, alloc[s]), , drop = FALSE]
+      # Not sample(idx, n): with a single index, sample() draws from 1:idx instead
+      # (spec diff D5).
+      sub[idx[sample.int(length(idx), alloc[s])], , drop = FALSE]
     }))
 
     list(
@@ -991,7 +985,6 @@ draw_stratified_absences <- function(pool, targets, warm_strata,
         stratum = seq_len(n_strata),
         bio10_from = BIO10_BREAKS[-(n_strata + 1L)],
         bio10_to = BIO10_BREAKS[-1L],
-        warm = seq_len(n_strata) %in% warm_strata,
         available = available,
         drawn = alloc
       )

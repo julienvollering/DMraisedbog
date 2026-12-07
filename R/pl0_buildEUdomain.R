@@ -167,12 +167,8 @@ bio10_domain <- as.numeric(values(mask(bio10, domain_mask_5km), na.rm = TRUE))
 # Norway's envelope here comes from the 250 m regional stacks. This is a DIAGNOSTIC
 # figure only: the stacks cover terrain Lyngstad never surveyed, so their maximum
 # overstates what Norway's training data actually cover.
-#
-# The OPERATIVE warm-flank threshold is published by pl0_labelNorwayBlock.R, computed
-# over the Norway training population (the survey footprint), and is what
-# pl0_sampleEUabsences.R consumes. That script runs later in the pipeline because it
-# needs the presence/absence rasterization; this one cannot see it, and must not pretend
-# otherwise.
+# No threshold here enters the absence draw: since 2026-12 (spec diff D2) both blocks
+# allocate equally across 1 C strata with no warm-flank floor.
 bio10_norway_cur <- as.numeric(values(
   rast("output/predictors_regional_250m_Norway_current_EPSG3035.tif")[["bio10"]],
   na.rm = TRUE

@@ -30,10 +30,10 @@ max water+unmapped,496,50%,<= 50 kept,functions.R:257,R/pl0_labelNorwayBlock.R,l
 screen removal Norway bog,497,about 2%,1.8% (code comment),functions.R:249-250,,,,not_in_registry
 screen removal EU bog,497,about 5%,4.8% (25 of 524 cells),functions.R:249-250,,,,not_in_registry
 absences per bog per class,502,25,25,functions.R:875,R/pl0_labelNorwayBlock.R,absences_per_bog_per_class,25,match
-stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R:867,R/pl0_labelNorwayBlock.R,bio10_stratum_width,1,match
+stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R BIO10_BREAKS,R/pl0_labelNorwayBlock.R,bio10_stratum_width,1,match
 stratification variable,502,bio10,bio10 (NO 250 m; EU 5 km nearest),pl0_labelNorwayBlock.R:85; pl0_sampleEUabsences.R:62-63,,,,mismatch
-warm-stratum guarantee,504,minimum share first,floor 0.5 x equal share added before water-filling,functions.R:882-896,,,,mismatch
-warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),max screened NO candidate pool bio10 = 17.1,pl0_labelNorwayBlock.R:140,,,,ms_inline
+warm-stratum guarantee,504,minimum share first,"none: equal per stratum, water-filled, no floor (D2, 2026-12-07)",functions.R allocate_across_strata,R/pl0_labelNorwayBlock.R,absence_allocation,"equal per 1 C bio10 stratum, capped by availability, shortfall redistributed equally; no floor",mismatch
+warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),"removed from code (D2, 2026-12-07)",,,,,mismatch
 EU DEM resolution,885,about 90 m,elevatr z = 9 (~150-200 m),pl0_buildEUterrain.R:32,,,,mismatch
 EU DEM aggregation,885,aggregated to 250 m before slope,"fact = max(1, round(250/res)) (1-2)",pl0_buildEUterrain.R:115-117,,,,mismatch
 EU predictor extraction,881-883,bilinear at 250 m cell centres,bilinear from native grid; terrain cell value,pl2_createModelingFrame.R:177-180,,,,not_in_registry

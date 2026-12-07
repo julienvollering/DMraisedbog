@@ -49,8 +49,8 @@ library(rmarkdown)
 #  - the two block scripts must follow pl0_rasterizePresenceAbsence.R, which establishes
 #    the Norwegian survey footprint, and pl0_buildLandUseScreen.R, whose screen decides
 #    absence eligibility in both;
-#  - Norway runs before Europe, because it publishes the warm-flank threshold (the maximum
-#    bio10 its *training* data reach) against which the EU draw is defined.
+#  - Norway runs before Europe by convention only: since 2026-12 (spec diff D2) the EU
+#    draw no longer reads a warm-flank threshold from the Norway block.
 scripts_pl0 <- c(
   # Survey data
   "R/pl0_collateLyngstad.R", # merge the raw Lyngstad raised-bog polygons
