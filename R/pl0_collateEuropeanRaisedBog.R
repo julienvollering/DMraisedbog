@@ -31,6 +31,7 @@ library(dplyr)
 library(readr)
 library(ggplot2)
 
+source("R/functions.R")
 source("R/config.R")
 
 dir.create("output/pl0", showWarnings = FALSE, recursive = TRUE)
@@ -221,13 +222,19 @@ write_csv(presence_lineage, "output/pl0/eu_presence_lineage.csv", append = FALSE
 # rather than trust the table -- it is the evidence that the loss costs power, not
 # coverage, and it is the first thing a reviewer will probe.
 large_with_q11 <- large$SITECODE %in% q11_large$SITECODE # whole site, any part
-bio10 <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")[["bio10"]]
 
+# bio10 as the training rows will see it: native CHELSA through
+# extract_native_predictors() at the 250 m cell centre (spec diff D3), not the 5 km
+# working grid. Retained sets are read at their presence cells; discarded sites, which
+# have no cells, at one point on the surface of each part.
 bio10_at <- function(g) {
   if (nrow(g) == 0) {
     return(numeric(0))
   }
-  v <- terra::extract(bio10, vect(st_point_on_surface(st_geometry(g))), ID = FALSE)[[1]]
+  xy <- st_coordinates(st_point_on_surface(st_geometry(g)))
+  xy <- data.frame(x = xy[, "X"], y = xy[, "Y"])
+  xy <- xy[!is.na(cellFromXY(grid_250m, as.matrix(xy))), ]
+  v <- extract_native_predictors(xy, grid_250m, label = "EU presence audit", vars = "bio10")$bio10
   v[!is.na(v)]
 }
 
@@ -254,8 +261,8 @@ presence_audit <- tibble(
     sum(large$part_km2[!large_with_q11])
   ),
   bio10_min_q25_med_q75_max = c(
-    envelope(bio10_at(small)),
-    envelope(bio10_at(large[large_with_q11, ])),
+    envelope(bio10_at(filter(presences, source == "natura_small_site"))),
+    envelope(bio10_at(filter(presences, source == "eunis_q11_in_large_site"))),
     envelope(bio10_at(large[!large_with_q11, ]))
   )
 )

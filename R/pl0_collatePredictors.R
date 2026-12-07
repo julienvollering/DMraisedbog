@@ -5,15 +5,17 @@
 
 # TWO GRIDS, AND WHY THEY ARE DIFFERENT RESOLUTIONS. The 250 m Norway stack is a
 # modelling surface: the projection runs over it and the Norwegian training rows are read
-# off it. The 5 km EU grid is NOT a modelling surface and nothing is ever trained on it --
-# it is a coarse working grid, and its only consumers want it that way:
+# off it. The 5 km EU grid is NOT a modelling surface and nothing is ever trained,
+# stratified or summarised for training on it -- it is a coarse working grid with one
+# consumer:
 #
-#   pl0_buildEUdomain.R           rasterize template + extent for delimiting the domain
-#   pl0_collateEuropeanRaisedBog.R  bio10 at Natura 2000 polygon centroids
-#   pl0_sampleEUabsences.R        bio10 as the absence stratification axis
+#   pl0_buildEUdomain.R           rasterize template + extent for delimiting the domain,
+#                                 and the domain-wide bio10 envelope it reports
 #
-# All three read bio10 and nothing else, at a grain where 5 km is the right answer: a
-# domain polygon does not become more correct when rasterized 400x finer.
+# A domain polygon does not become more correct when rasterized 400x finer. Until 2026-12
+# the EU absence stratification and the EU presence summaries also read bio10 here; both
+# now read native CHELSA through extract_native_predictors(), the same function that
+# gives the EU rows their training values (spec diff D3).
 #
 # WHAT THE EU BLOCK'S TRAINING ROWS USE INSTEAD. Not this grid. They are point-extracted
 # from the native CHELSA and paleo files by extract_native_predictors() in R/functions.R,
@@ -170,7 +172,7 @@ predictors_eu <- fill_threshold_na(predictors_eu, THRESHOLD_VARS, "EU working gr
 
 writeRaster(
   predictors_eu,
-  filename = "output/predictors_global_5km_EUNorway_EPSG3035.tif",
+  filename = "output/eu_working_grid_5km_EPSG3035.tif",
   overwrite = TRUE,
   names = names(predictors_eu),
   gdal = c("COMPRESS=LZW", "TILED=YES")
@@ -205,8 +207,8 @@ cat("Terrain derived at 250 m in UTM33\n")
 ## Template aligned to the EU grid origin ####
 
 # Same origin as template_5km so the two grids nest exactly: a 5 km cell boundary is
-# always also a 250 m cell boundary, which is what lets pl0_sampleEUabsences.R resample
-# 5 km bio10 onto the 250 m EU grid without introducing a half-cell shift.
+# always also a 250 m cell boundary. The EU 250 m grid (pl0_buildEPMmask.R, gdalwarp -tap)
+# has the same (0, 0) origin, so a coordinate snaps to the same cell centre on both grids.
 norway_ext_3035 <- project(
   ext(dtm_mosaic_utm33),
   from = crs(dtm_mosaic_utm33),
@@ -298,7 +300,7 @@ writeRaster(
 )
 
 cat("Predictor stacks written:\n")
-cat("  - output/predictors_global_5km_EUNorway_EPSG3035.tif\n")
+cat("  - output/eu_working_grid_5km_EPSG3035.tif\n")
 cat("  - output/predictors_regional_250m_Norway_current_EPSG3035.tif\n")
 cat("  - output/predictors_regional_250m_Norway_future_EPSG3035.tif\n")
 

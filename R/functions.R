@@ -219,8 +219,11 @@ fill_threshold_na_rows <- function(df, vars, label) {
 #
 # `xy`   data frame / matrix of EPSG:3035 coordinates, columns x and y
 # `grid` the EU 250 m reference grid the coordinates are snapped to
+# `vars` optional subset of layer names. pl0_sampleEUabsences.R reads bio10 alone for
+#        ~5M pool cells through this same function, so an absence's stratum and its
+#        training bio10 are one value (spec diff D3).
 extract_native_predictors <- function(xy, grid, scenario = "current",
-                                      label = "EU block") {
+                                      label = "EU block", vars = NULL) {
   xy <- as.data.frame(xy)[c("x", "y")]
 
   # Snap to 250 m cell centres so the sample location matches how a Norway row is read.
@@ -238,11 +241,23 @@ extract_native_predictors <- function(xy, grid, scenario = "current",
   # wider than the 30 arcsec native cell, so every bilinear neighbourhood stays inside.
   box <- terra::ext(pts) + 0.05
 
-  climate <- terra::crop(chelsa_native_stack(scenario), box) |> mask_sentinels()
-  assert_plausible(climate, paste0(label, ", CHELSA ", scenario, " crop"))
-  paleo <- terra::crop(paleo_native_stack(), box)
-
-  native <- c(climate, paleo)
+  climate <- chelsa_native_stack(scenario)
+  paleo <- paleo_native_stack()
+  keep_climate <- names(climate)
+  keep_paleo <- names(paleo)
+  if (!is.null(vars)) {
+    unknown <- setdiff(vars, c(keep_climate, keep_paleo))
+    if (length(unknown) > 0) stop(label, ": unknown native layers ", paste(unknown, collapse = ", "))
+    keep_climate <- intersect(keep_climate, vars)
+    keep_paleo <- intersect(keep_paleo, vars)
+  }
+  native <- list()
+  if (length(keep_climate) > 0) {
+    native$climate <- terra::crop(climate[[keep_climate]], box) |> mask_sentinels()
+    assert_plausible(native$climate, paste0(label, ", CHELSA ", scenario, " crop"))
+  }
+  if (length(keep_paleo) > 0) native$paleo <- terra::crop(paleo[[keep_paleo]], box)
+  native <- terra::rast(unname(native))
 
   out <- terra::extract(native, pts, method = "bilinear", ID = FALSE)
 

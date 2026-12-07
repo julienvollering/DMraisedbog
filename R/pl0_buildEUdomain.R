@@ -1,11 +1,11 @@
 # Build the EU training domain ####
 
-# PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the global stack, minus Norway).
+# PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the 5 km working grid, minus Norway).
 
 # Plan section 3 ("Domain") and section 5. The EU block is drawn from
 #
 #   Tanneberger mire region IV  n  EU-27  n  EPM2025 country coverage
-#                               n  global 5 km stack extent  -  Norway
+#                               n  5 km working grid extent  -  Norway
 #
 # The EU-27 clip is not optional: Natura 2000 exists only in member states, so an
 # unclipped Region IV would treat Russia, Belarus and Norway as absence domain where
@@ -31,7 +31,7 @@ crs_3035 <- "EPSG:3035"
 
 ## Reference grid ####
 
-grid_5km <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")
+grid_5km <- rast("output/eu_working_grid_5km_EPSG3035.tif")
 stopifnot(crs(grid_5km, describe = TRUE)$code == "3035")
 
 stack_extent <- st_as_sfc(st_bbox(

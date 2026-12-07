@@ -56,13 +56,6 @@ domain <- st_read("data/DMraisedbog.gpkg", layer = "EU_domain", quiet = TRUE)
 # domain, not merely touch it.
 domain_mask <- rasterize(vect(domain), map_cat, field = 1L)
 
-# bio10 is the stratification axis because it is also the axis the section 1.3 sweep cuts
-# along; stratifying on one axis and cutting on another would leave the warm end of the
-# sweep to chance.
-bio10_5km <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")[["bio10"]]
-bio10 <- resample(crop(bio10_5km, map_cat, snap = "out"), map_cat, method = "near")
-names(bio10) <- "bio10"
-
 ## Candidate pool ####
 
 # map_cat 2 dropped here, not later: it is an exclusion, not a class.
@@ -72,13 +65,9 @@ candidate <- ifel(
 )
 names(candidate) <- "map_cat"
 
-pool <- as.data.frame(c(candidate, bio10), xy = TRUE, na.rm = TRUE) |>
+pool <- as.data.frame(candidate, xy = TRUE, na.rm = TRUE) |>
   as_tibble() |>
-  filter(!is.na(bio10)) |>
-  mutate(
-    response = if_else(map_cat == 0, "nonpeat", "otherpeat"),
-    stratum = findInterval(bio10, BIO10_BREAKS, rightmost.closed = TRUE)
-  )
+  mutate(response = if_else(map_cat == 0, "nonpeat", "otherpeat"))
 
 rm(candidate)
 gc()
@@ -97,6 +86,24 @@ screen_pool <- tibble(
   tidyr::pivot_wider(names_from = keep, values_from = n, values_fill = 0) |>
   rename(kept = `TRUE`, dropped = `FALSE`)
 pool <- pool[keep_pool, ]
+
+## Stratification axis ####
+
+# bio10 is the stratification axis because it is also the axis the section 1.3 sweep cuts
+# along; stratifying on one axis and cutting on another would leave the warm end of the
+# sweep to chance.
+#
+# Read by extract_native_predictors(), the function that later gives these rows their
+# training values in pl2_createModelingFrame.R, so a row's stratum and its training bio10
+# are one number (spec diff D3). Until 2026-12 the pool read the 5 km working grid by
+# nearest neighbour, which put 27% of EU absences in a different 1 degree stratum from
+# their training bio10. Read after the screen, so only eligible cells are sampled.
+pool$bio10 <- extract_native_predictors(
+  pool, map_cat, scenario = "current", label = "EU absence pool", vars = "bio10"
+)$bio10
+pool <- pool |>
+  filter(!is.na(bio10)) |>
+  mutate(stratum = findInterval(bio10, BIO10_BREAKS, rightmost.closed = TRUE))
 
 cat("Candidate absence cells:", nrow(pool), "\n")
 print(count(pool, response))
