@@ -340,6 +340,12 @@ if (nrow(disjoint) > 0) {
   cat("\nNorwegian and European current ranges overlap for every predictor\n")
 }
 
+# The response must be exactly the three classes, all present in the training rows, and
+# absent from the projection rows.
+stopifnot(
+  setequal(unique(mf$response[mf$scenario == "current"]), RESPONSE_LEVELS),
+  all(is.na(mf$response[mf$scenario != "current"]))
+)
 write_csv(mf, "output/pl2/modeling_frame_regional.csv", append = FALSE)
 
 cat(

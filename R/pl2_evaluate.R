@@ -83,6 +83,7 @@ predictor_names <- setdiff(
     names(train_data),
     c("response", "partition", "envelope_side", "dataset", "x", "y")
 )
+assert_no_bookkeeping(predictor_names)
 cat("Number of predictors:", length(predictor_names), "\n\n")
 
 ## Load the frozen DI ruler ####
@@ -211,6 +212,7 @@ run_fold <- function(train_fold, test_fold, arm, train_label, test_label, seed) 
         dimnames = list(NULL, RESPONSE_LEVELS)
     )
     prob_matrix[, colnames(test_pred$predicted)] <- test_pred$predicted
+    assert_simplex(prob_matrix, "CV test fold")
 
     # No threshold: the balanced forest has already corrected the prior, so the label is
     # the argmax of the simplex.

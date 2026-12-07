@@ -87,6 +87,8 @@ weights <- weights_features |>
 
 weights <- weights[names(weights) %in% predictor_names]
 metric_names <- names(weights)
+assert_dynamic_only(metric_names)
+assert_no_bookkeeping(predictor_names)
 
 cat("Training rows:", nrow(train), "\n")
 cat(

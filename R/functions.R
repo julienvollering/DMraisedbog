@@ -23,6 +23,46 @@ assert_fresher <- function(newer, older) {
   invisible(TRUE)
 }
 
+# Design invariants ####
+
+# Stops at the point where an object is made, instead of leaving it to the audit digest
+# (tools/audit_checks.R) to find after the run. Each guards a failure that would otherwise
+# be silent: the run would finish and the numbers would read as results.
+
+# Bookkeeping columns describe where a row came from or which fold it sits in. A forest
+# allowed to split on one learns the design (EU = warm flank, partition = bio10 band)
+# instead of the climate.
+BOOKKEEPING_COLS <- c("scenario", "response", "dataset", "x", "y", "partition", "envelope_side")
+assert_no_bookkeeping <- function(predictor_names) {
+  bad <- intersect(predictor_names, BOOKKEEPING_COLS)
+  if (length(bad) > 0) {
+    stop("Bookkeeping column(s) in the predictor set: ", paste(bad, collapse = ", "))
+  }
+  invisible(TRUE)
+}
+
+# Class probabilities: columns are RESPONSE_LEVELS in order, and every row sums to 1.
+assert_simplex <- function(p, label = "", tol = 1e-6) {
+  p <- as.matrix(p)
+  if (!identical(colnames(p), RESPONSE_LEVELS)) {
+    stop(label, ": probability columns are {", paste(colnames(p), collapse = ","),
+         "}, not RESPONSE_LEVELS")
+  }
+  dev <- max(abs(rowSums(p) - 1), na.rm = TRUE)
+  if (dev > tol) stop(label, ": class probabilities do not sum to 1 (max deviation ", signif(dev, 3), ")")
+  invisible(TRUE)
+}
+
+# The DI ruler measures projected change, so only predictors that change under the
+# scenario may enter it. Terrain and palaeo layers are identical in both periods and would
+# only dilute the distance (memory/notebook: DI on dynamic predictors only).
+STATIC_PREDICTOR_PATTERN <- "^(paleo_|elevation$|slope$)"
+assert_dynamic_only <- function(metric_names) {
+  bad <- grep(STATIC_PREDICTOR_PATTERN, metric_names, value = TRUE)
+  if (length(bad) > 0) stop("Static predictor(s) in the DI metric: ", paste(bad, collapse = ", "))
+  invisible(TRUE)
+}
+
 # Native predictor sources ####
 
 # The CHELSA and paleo files, opened and named in ONE place. Two callers now need them:
