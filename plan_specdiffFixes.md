@@ -9,7 +9,7 @@ Finding ids (P1, D1, …) refer to that report; its notes on P1, D1, D3/P2 and P
 - **One full rerun, not several.** P1 already forces a rerun from `pl0_prepareCHELSATrace.R`, which sits upstream of `pl0_collatePredictors.R` and therefore of everything. Every other code fix is merged first, then the pipeline runs once.
 - **Code before ms, except where the text does not depend on numbers.** Ms edits that quote counts, shares or skill wait for the rerun; pure wording fixes can go in now.
 - **Empty decision cells:** ms fix where possible; code only for defects the ms cannot fix (rule from the Triage header). Applied below as M10, M11, J6 → code; the rest → ms.
-- **One task per branch.** Branches that touch the same files are sequenced, not run in parallel (noted per branch).
+- **Five branches, one commit per finding.** A branch is a review unit (one theme, one merge); its commits follow the findings, so each can be reviewed and reverted on its own. Work goes sequentially in the scratch worktree; the only other worktrees are the existing `fix-paleo-icefree` one (removed once it merges) and one for the rerun.
 
 ## Decision: the absence draw (D2 + P3)
 
@@ -22,46 +22,58 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-### pl0 code (all merged before the rerun)
-
-| # | branch | findings | scripts | depends on / conflicts |
+| # | branch | findings | when | worktree |
 |---|---|---|---|---|
-| 1 | `fix-paleo-icefree` | P1, P4 | `pl0_prepareCHELSATrace.R` | done; standalone run under way, check the 1 km Alpine ages, then merge |
-| 2 | `eu-presence-sites` | D1, D10 | `pl0_collateEuropeanRaisedBog.R`, `pl0_rasterizePresenceAbsence.R` (EU part) | — ; start from `review/specdiff/checks/d1_presence_options.R` (expected 766 cells) |
-| 3 | `eu-native-extract` | D3, P2 (+ assertion, demote 5 km stack) | `R/functions.R` (`extract_native_predictors`), `pl0_sampleEUabsences.R`, `pl0_collateEuropeanRaisedBog.R` (summaries), `pl0_buildEUdomain.R` (header only) | after 2 (same collate script); path-equivalence assertion joins the phase-2 assertions |
-| 4 | `eu-terrain-z10` | D4 | `pl0_buildEUterrain.R` | independent; invalidates `output/pl0/eu_terrain_parts` (rebuild is slow: start it early) |
-| 5 | `absence-draw` | D2, D5, D7 | `R/functions.R` (`allocate_across_strata`: drop the warm floor and `floor_frac`; `draw_stratified_absences`: D5 sampling fix), `pl0_labelNorwayBlock.R` (D7 ring), `config.R`/registry (remove `floor_frac` and the warm threshold if registered) | after 3 (both touch `functions.R`) |
-| 6 | `ar50-landmask-script` | J6 | new step in `pl0_collatePredictors.R` or its own pl0 script | independent; acceptance test: reproduces `output/ar50_250m_land_EPSG3035.tif` cell for cell before it overwrites it |
+| 1 | `fix-paleo-icefree` | P1, P4 | exists; standalone run under way | its own (exists) |
+| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | now | scratch |
+| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch |
+| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | any time; touches only `ms/` | scratch, between code branches |
+| 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch |
 
-### pl2 / figures code (merged before the rerun)
+### 1. `fix-paleo-icefree` (pl0, TraCE)
 
-| # | branch | findings | scripts | notes |
-|---|---|---|---|---|
-| 7 | `ruler-bog-vi` | M3, M11 | `pl2_weightFeaturesDataPartitioning.R`, `pl2_freezeDIRuler.R` | bog-class VI (or `perf.type = "gmean"`); M11 filters the diagnostic to rfsrc in the same file |
-| 8 | `cv-cluster-bootstrap` | M1 | `pl2_evaluate.R`, `pl2_fitErrorProfiles.R` | resample the 5 training partitions, not 20 folds |
-| 9 | `projection-landuse-screen` | J2 | `pl2_predict.R` (and anything that reads the projection extent: `pl2_calibrationCheck.R`) | apply `landuse_screen_keep` to the projection |
-| 10 | `occupancy-design-weights` | P3 (a) | `pl2_exploreOccupancy.R` | per-block design-weighted prevalence, drop the pooled cross-block contrast; port `review/specdiff/checks/p3_design_weighted_prevalence.R` |
-| 11 | `code-comments-figures` | M10, M4 | stale comments (list in M10); `ms/make_figures.R` partition axis from the registry `axis_rule` | M4 is make_figures only, no rerun needed |
+Done in code. Remaining: check the 1 km Alpine ages from the standalone run of `pl0_prepareCHELSATrace.R` against the 2 km test, then merge.
 
-Branches 7-11 touch disjoint scripts (7/8 both read the ruler but edit different files) and can be done in parallel worktrees.
+### 2. `training-blocks` (pl0): both blocks built the same way
+
+Everything behind the ms claim that the two blocks follow "the same labelling logic". Commits in this order (later ones depend on earlier ones in the same files):
+
+1. **D1, D10** – EU presences: 1 km² rule on whole sites (sum of part areas per `SITECODE`); small sites rasterised by the centre rule as in Norway; Q11 points in large sites one cell each. `pl0_collateEuropeanRaisedBog.R`, `pl0_rasterizePresenceAbsence.R` (EU part). Start from `review/specdiff/checks/d1_presence_options.R`; expected 766 cells.
+2. **D3, P2** – one native-extraction path: EU absence pool stratified on bio10 from `extract_native_predictors()`; EU path takes the `project()` no-data rule; path-equivalence assertion (Norwegian training coordinates through `extract_native_predictors()` agree with the regional stack) added to the phase-2 assertions; 5 km stack demoted to a working grid (summaries in `pl0_collateEuropeanRaisedBog.R` take native bio10; rename file and header). `R/functions.R`, `pl0_sampleEUabsences.R`, `pl0_collateEuropeanRaisedBog.R`, `pl0_buildEUdomain.R`.
+3. **D2, D5** – equal allocation per stratum without the warm floor (see Decision); `idx[sample.int(length(idx), n)]`. `R/functions.R` (`allocate_across_strata`, `draw_stratified_absences`), `config.R`/registry (remove `floor_frac` and the warm threshold).
+4. **D7** – drop the ring of cells adjacent to bog cells from the Norwegian absence pool, as in the EU block. `pl0_labelNorwayBlock.R`.
+5. **D4** – EU DEM at zoom 10, aggregated to exactly 250 m before slope; log the DEM resolution per chunk. `pl0_buildEUterrain.R`. Invalidates `output/pl0/eu_terrain_parts` (slow to rebuild; happens in the rerun).
+6. **J6** – restore the AR50 land mask construction (`output/ar50_250m_land_EPSG3035.tif`) as a step in `pl0_collatePredictors.R` or its own pl0 script. Acceptance test: reproduces the existing file cell for cell before it is allowed to overwrite it.
+
+### 3. `pl2-fixes`: model, evaluation, projection, figures
+
+1. **M3, M11** – DI ruler on bog-class VI (or `perf.type = "gmean"`); weight-mass diagnostic filtered to rfsrc. `pl2_weightFeaturesDataPartitioning.R`, `pl2_freezeDIRuler.R`.
+2. **M1** – cluster bootstrap over the 5 training partitions, not 20 folds. `pl2_evaluate.R`, `pl2_fitErrorProfiles.R`.
+3. **J2** – apply `landuse_screen_keep` to the projection. `pl2_predict.R`, and whatever reads the projection extent (`pl2_calibrationCheck.R`).
+4. **P3 (a)** – design-weighted prevalence per block, no pooled cross-block contrast. `pl2_exploreOccupancy.R`; port `review/specdiff/checks/p3_design_weighted_prevalence.R`.
+5. **M10** – stale comments (list in the M10 finding).
+6. **M4** – `ms/make_figures.R` takes the partition axis from the registry `axis_rule`.
 
 ### The rerun
 
-After 1-11 are merged: one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
-Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by branches 4 and 6 deleted deliberately, others kept.
+After 1-3 are merged: one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
+Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by D4 and J6 deleted deliberately, others kept.
 After: read `output/audit_digest.html` (expect the P1 and stale-input checks to pass), record the rerun in `notebook.md`, and diff the headline numbers (`diff_summary()`).
 
-### Manuscript (`ms/ms.qmd`, S1/S2 Text)
+### 4. `ms-specdiff-wording` (`ms/ms.qmd`, S1/S2 Text): can start now
 
-**Can start now** (wording, no numbers that the rerun changes), one branch `ms-specdiff-wording`:
-D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mapped bog peatland polygons"), D9 (remove l. 875), D13, M2 (drop "floor"), M5 (subsample without replacement), M6 (ruler weights from five fits; reword after M3), M7 (rfsrc version and defaults), J4 (clamped at both ends), J5 (state why the fence is on the pairwise scale), J7 (FNN, elevatr, … ; versions from sessionInfo after the rerun), M9 (move bog AUC to the per-bin sentence).
+Wording only, no numbers that the rerun changes:
+D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mapped bog peatland polygons"), D9 (remove l. 875), D13, M2 (drop "floor"), M5 (subsample without replacement), M6 (ruler weights from five fits; reword after M3), M7 (rfsrc version and defaults), M9 (move bog AUC to the per-bin sentence), J4 (clamped at both ends), J5 (state why the fence is on the pairwise scale), J7 (FNN, elevatr, … ; versions from sessionInfo after the rerun).
 
-**After the rerun** (they quote numbers or describe changed code), one branch `ms-specdiff-results`:
+### 5. `ms-specdiff-results`: after the rerun
+
+They quote numbers or describe changed code:
 P1 (S1 Table: define the 9 palaeo layers; cite Stroeven et al. 2016, Seguinot et al. 2018), D1/D6/D10 (site polygons delimit protected areas; lineage geometries → cells → rows; recount large sites), D2 (the new draw), D3/P2/P5/P6 (one no-data rule, the five zero-filled variables, fill after resampling), D4 (effective DEM resolution), D7 (same bog-edge buffer in both blocks), D11, D12, P7, P8, M1, M3, M8, J1 (ms only, decided 2026-12-07: l. 613 says scores at training cells are in-bag; l. 786 no longer read as fit; no OOB substitution in code), J2, J3, P3 ("model-free, design-corrected"; Table 2, Fig 2 B, Discussion (i) re-read against the weighted numbers).
+Start by re-reading Discussion (i) against P3 (a), before anything else in the Discussion.
 
 ## Order
 
-1. Now, in parallel: finish 1; branches 2, 4, 6, 7, 8, 9, 10, 11; `ms-specdiff-wording`.
-2. Then 3 (after 2), then 5 (after 3).
+1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches.
+2. 3, after 2 is merged.
 3. Rerun; audit digest; notebook entry.
-4. `ms-specdiff-results`; re-read Discussion (i) against P3 (a) before anything else in the Discussion.
+4. 5.
