@@ -34,7 +34,7 @@ stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R BIO10_BREAKS,R/pl0_la
 stratification variable,502,bio10,bio10 (NO 250 m; EU 5 km nearest),pl0_labelNorwayBlock.R:85; pl0_sampleEUabsences.R:62-63,,,,mismatch
 warm-stratum guarantee,504,minimum share first,"none: equal per stratum, water-filled, no floor (D2, 2026-12-07)",functions.R allocate_across_strata,R/pl0_labelNorwayBlock.R,absence_allocation,"equal per 1 C bio10 stratum, capped by availability, shortfall redistributed equally; no floor",mismatch
 warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),"removed from code (D2, 2026-12-07)",,,,,mismatch
-EU DEM resolution,885,about 90 m,elevatr z = 9 (~150-200 m),pl0_buildEUterrain.R:32,,,,mismatch
+EU DEM resolution,885,about 90 m,"elevatr z = 10 (tile ground res ~75-110 m, logged per chunk), mean to 250 m before slope",pl0_buildEUterrain.R dem_zoom,R/pl0_buildEUterrain.R,dem_zoom,10,mismatch
 EU DEM aggregation,885,aggregated to 250 m before slope,"fact = max(1, round(250/res)) (1-2)",pl0_buildEUterrain.R:115-117,,,,mismatch
 EU predictor extraction,881-883,bilinear at 250 m cell centres,bilinear from native grid; terrain cell value,pl2_createModelingFrame.R:177-180,,,,not_in_registry
 5 km working grid role,875,domain and temperature strata only,EU strata only; Norway strata from 250 m,pl0_sampleEUabsences.R:62; pl0_labelNorwayBlock.R:85,R/pl0_collatePredictors.R,eu_working_grid_m,5000,mismatch
