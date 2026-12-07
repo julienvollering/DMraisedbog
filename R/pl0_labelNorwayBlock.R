@@ -63,7 +63,8 @@ record_settings(
   bio10_stratum_width = unique(diff(BIO10_BREAKS)),
   absence_allocation = ABSENCE_ALLOCATION_RULE,
   landuse_max_human_pct = LANDUSE_MAX_HUMAN_PCT,
-  landuse_max_nonland_pct = LANDUSE_MAX_NONLAND_PCT
+  landuse_max_nonland_pct = LANDUSE_MAX_NONLAND_PCT,
+  bog_edge_buffer_cells = bog_edge_buffer_cells
 )
 
 ## Inputs ####
@@ -72,6 +73,24 @@ preds <- rast("output/predictors_regional_250m_Norway_current_EPSG3035.tif")
 
 presence <- read_csv("output/presence_coords_regional.csv", show_col_types = FALSE)
 absence <- read_csv("output/absence_coords_regional.csv", show_col_types = FALSE)
+
+## Bog-edge buffer ####
+
+# The same rule as the EU exclusion mask (pl0_collateEuropeanRaisedBog.R, rule 4): every
+# cell a mapped bog touches, dilated by one cell (3x3), is unavailable as an absence
+# (spec diff D7). Without it a cell partly covered by a Lyngstad bog, or next to one,
+# was a valid Norwegian absence while its EU equivalent was not. Presence cells are
+# unchanged (centre rule, pl0_rasterizePresenceAbsence.R); only the absence population
+# loses the bog edge.
+bog_edge_buffer_cells <- 1
+lyngstad <- sf::st_read("data/DMraisedbog.gpkg", layer = "lyngstad-MTYPE_A", quiet = TRUE) |>
+  sf::st_transform(sf::st_crs(crs(preds)))
+bog_touched <- cells(preds[[1]], vect(lyngstad), touches = TRUE)[, "cell"]
+bog_edge <- unique(c(bog_touched, as.vector(adjacent(preds[[1]], bog_touched, directions = "queen"))))
+
+in_edge <- cellFromXY(preds, as.matrix(absence[c("x", "y")])) %in% bog_edge
+cat("Absence population cells inside the bog-edge buffer, dropped:", sum(in_edge), "of", nrow(absence), "\n")
+absence <- absence[!in_edge, ]
 
 ## Label ####
 
