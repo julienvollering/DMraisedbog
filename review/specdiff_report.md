@@ -45,7 +45,7 @@ Also notable among the I findings:
 ## Triage
 
 One line per finding; the full text, evidence and suggested fix are in **Findings** below.
-Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
+Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs. Emply decision cells should be fixed in the ms if possible. Empty decision cells are only addressed in code if they are defects that cannot be fixed in the ms.
 "Code fix reruns from" is the earliest pipeline step a code fix would force to rerun: fixes that start at pl0 are best merged together and rerun once.
 
 | id | sev | finding | code fix reruns from | decision |
@@ -57,17 +57,17 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 | D4 | R | EU DEM fetched at zoom 9 (~150-200 m), not ~90 m as stated | pl0 (EU terrain) | **both** as suggested (use z = 10 and aggregate to exactly 250 m) |
 | P2 | R | No-data rule differs: `project()` (NO) vs `extract()` (EU) bilinear; EU gets interpolated values in NA cells | pl0 (predictors) | **fix code**, with D3 (see note): EU path takes the `project()` no-data rule; ms: state the rule |
 | J1 | R | Polygon "bog today" 544/564 rests on in-bag scores; 487/564 with OOB | pl2 interpret / compareScenarios | **both**: state in l. 613 that today's scores at training cells are in-bag and stop reading l. 786 as fit |
-| P3 | R | "Observed prevalence" contrast across bio10 bands is set by the stratified absence draw: EU wet 16-18 vs > 18 °C drops 16-fold as sampled, 1.3-fold design-weighted | pl2 exploreOccupancy (weights); pl0 absences (if the draw changes) |  |
+| P3 | R | "Observed prevalence" contrast across bio10 bands is set by the stratified absence draw: EU wet 16-18 vs > 18 °C drops 16-fold as sampled, 1.3-fold design-weighted | pl2 exploreOccupancy (weights); pl0 absences (if the draw changes) | **both**: (a) Weight the occupancy table and keep the draw (see notes below), but be aware that D2 may necessitate adjustment to the draw |
 | D6 | I | 701 EU geometries → 524 cells → 499 rows: lineage not stated | — | **ms**: see D1 in this table, and include a short sentence briefly summarizing the numbers |
 | D7 | I | EU absences kept one cell away from any bog; Norway has no such buffer | pl0 (if code) | **code**: drop the ring of cells adjacent to bog cells in Norway |
 | D8 | I | EPM bog-polygon part of the mask missing for Austria (5% of domain) | — | **ms**: note that the EPM bog component covers 9 of 10 domain countries (not Austria). Also make it clearer that "mapped bog peatland polygons" is from EPM. |
 | D9 | I | "Small sites span the widest temperature range" is wrong; the discarded large sites do | — | **ms**: l875 is too detailed and hard to follow. Remove. Sentences like these may be added later to answer reviewer concerns but should not be used to preempt unless really necessary |
-| M1 | I | 20 pairwise folds are 5 training sets × 4; the cluster bootstrap treats them as 20 | pl2 fitErrorProfiles |  |
-| M2 | I | "Pairwise skill is a floor on production skill" contradicted bin by bin by LOPO | — |  |
-| M3 | I | DI weights are overall-OOB "anti" VIMP, which tracks other-peat more than bog | pl2 ruler (everything DI after it) |  |
-| M4 | I | S2 Table names the partition axis ngd10 (`make_figures.R` bug) | make_figures only |  |
-| J2 | I | Projection mask includes lakes, glaciers and built land; training screen not applied | pl2 predict (if code) |  |
-| D5 | W | `sample(idx, n)` bug when a stratum has one candidate (one EU row now) | pl0 (absences) |  |
+| M1 | I | 20 pairwise folds are 5 training sets × 4; the cluster bootstrap treats them as 20 | pl2 fitErrorProfiles | **both** as suggested |
+| M2 | I | "Pairwise skill is a floor on production skill" contradicted bin by bin by LOPO | — | **ms**: drop "floor"; say the pairwise curve has a different shape from LOPO, not a uniformly lower level |
+| M3 | I | DI weights are overall-OOB "anti" VIMP, which tracks other-peat more than bog | pl2 ruler (everything DI after it) | **code** use bog-class or perf.type="gmean" VI for the ruler (code) |
+| M4 | I | S2 Table names the partition axis ngd10 (`make_figures.R` bug) | make_figures only | as suggested |
+| J2 | I | Projection mask includes lakes, glaciers and built land; training screen not applied | pl2 predict (if code) | **code**: apply landuse_screen_keep to the projection) |
+| D5 | W | `sample(idx, n)` bug when a stratum has one candidate (one EU row now) | pl0 (absences) | code as suggested |
 | D10 | W | 1 km² rule applies to polygon parts, not sites; "494 large sites" are parts | pl0 (with D1) | **fix code** with D1: the rule moves to sites, so "sites" in the ms becomes true; recount the large sites |
 | D11 | W | Domain shares (90% non-peat, 13%) computed over the buffered EPM grid incl. Switzerland | pl0 (if code) |  |
 | D12 | W | Presences not confined to the sampling frame (5 EU points outside the domain) | pl0 (if code) |  |
