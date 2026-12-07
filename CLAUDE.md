@@ -148,7 +148,8 @@ only JV touches; everything else happens on task branches.
   in your report which branch they are on.
 - **A new worktree only for parallel or long-running work**: another agent is active in
   scratch, or the task (e.g. a pipeline run) would tie scratch up for hours. Name it after
-  the task, and remove it with `tools/Remove-Worktree.ps1` once its branch is merged.
+  the task, and remove it with `tools/Remove-Worktree.ps1` once its branch is merged
+  (invoke it as shown under External Tools: script execution is disabled on this machine).
 - **Commit before stopping.** A session can end at any moment, and an uncommitted change
   is invisible to everyone else. Small commits, each a complete step, with a message that
   says what changed and why. Do not leave work only in the working tree.
@@ -169,3 +170,9 @@ only JV touches; everything else happens on task branches.
 - Spatial CLI tools (e.g. `ogrinfo`) are available in bash.
 - When running R from the CLI, use `Rscript --vanilla` (startup otherwise auto-loads
   mcptools and halts).
+- **PowerShell scripts (`tools/*.ps1`) cannot be run directly**: the execution policy
+  blocks them (`running scripts is disabled on this system`). Always call them through a
+  fresh process with a per-call bypass, from the repository root, and write them this way
+  whenever you suggest a command to JV:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Remove-Worktree.ps1 -Name <worktree>`.
+  Don't change the machine's execution policy.
