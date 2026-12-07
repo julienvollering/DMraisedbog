@@ -6,7 +6,7 @@ presence cell rule (Norway),456,cell centre in polygon,touches = FALSE,pl0_raste
 absence candidate rule (Norway),456,centre in footprint and not in polygon,footprint - presence == 1,pl0_rasterizePresenceAbsence.R:30-36,,,,not_in_registry
 Natura 2000 version,461,TODO: version 2021 rev. 1,end2021_rev1,pl0_collateEuropeanRaisedBog.R:61,,,,not_in_registry
 Natura presence habitat codes,461,7110;7120,7110;7120,pl0_collateEuropeanRaisedBog.R:75,R/pl0_collateEuropeanRaisedBog.R,natura_presence_codes,7110;7120,match
-small-site threshold,464,1 km2 (site),1 km2 (polygon part),pl0_collateEuropeanRaisedBog.R:139-140,R/pl0_collateEuropeanRaisedBog.R,large_polygon_km2,1,match
+small-site threshold,464,1 km2 (site),1 km2 (site; summed area of all parts),"pl0_collateEuropeanRaisedBog.R (small <- ..., site_km2 < large_site_km2)",R/pl0_collateEuropeanRaisedBog.R,large_site_km2,1,match
 EUNIS presence-locating habitat,465,Q11,Q11,pl0_collateEuropeanRaisedBog.R:130,,,,not_in_registry
 Natura data quality,466,good,DATAQUALITY == G,pl0_collateEuropeanRaisedBog.R:76,,,,not_in_registry
 Natura representativity excluded,466,D,!= D (NA kept),pl0_collateEuropeanRaisedBog.R:77,,,,not_in_registry

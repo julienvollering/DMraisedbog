@@ -125,15 +125,12 @@ cat("Norway rows:", nrow(df_no), "of", nrow(no_block), "after dropping incomplet
 
 ## EU block ####
 
-# Presences: one row per 250 m cell. Several EUNIS Q11 relevés can fall inside the same
-# cell of the same Natura polygon, and they are the same observation as far as the model
-# is concerned.
+# Presences: one row per 250 m cell. pl0_collateEuropeanRaisedBog.R already writes one
+# point per presence cell; the lookup and distinct() below only guard that.
 eu_presence <- st_read(
   "data/DMraisedbog.gpkg",
   layer = "Presences_EU", quiet = TRUE
 ) |>
-  st_geometry() |>
-  st_point_on_surface() |>
   st_coordinates() |>
   as_tibble() |>
   rename(x = X, y = Y) |>
@@ -161,7 +158,7 @@ eu_absence <- read_csv("output/pl0/eu_absence_coords.csv", show_col_types = FALS
 eu_block <- bind_rows(eu_presence, eu_absence)
 
 cat(
-  "EU rows: ", nrow(eu_presence), " presences (from 701 geometries) + ",
+  "EU rows: ", nrow(eu_presence), " presences + ",
   nrow(eu_absence), " absences\n",
   sep = ""
 )

@@ -129,17 +129,14 @@ cat(
 
 # Scaled to the block's own presence support, so neither block's absences swamp the
 # other and the pooled prior is not reset by whichever domain happens to be larger.
-# Counted as unique 250 m CELLS, not as geometries. Several EUNIS Q11 releves can fall in
-# one cell of one Natura polygon, and pl2_createModelingFrame.R collapses them to a single
-# training row -- 701 geometries become 524 cells. Budgeting off the geometry count would
-# make "per bog" mean something different on the two blocks and quietly break the symmetry
-# the shared rule exists to provide.
+# Counted as 250 m CELLS. pl0_collateEuropeanRaisedBog.R writes Presences_EU as one point
+# per presence cell (centre rule in small sites, one cell per Q11 releve in large sites),
+# so "per bog" means one 250 m cell on both blocks. The cell lookup and distinct() below
+# are a guard that keeps this true if the layer ever carries more than one point per cell.
 eu_presence_xy <- st_read(
   "data/DMraisedbog.gpkg",
   layer = "Presences_EU", quiet = TRUE
 ) |>
-  st_geometry() |>
-  st_point_on_surface() |>
   st_coordinates()
 
 # Screened on the same rule as everything else, so the budget counts the bog cells that
@@ -165,8 +162,8 @@ target <- n_presence_eu * ABSENCES_PER_BOG_PER_CLASS
 targets <- c(nonpeat = target, otherpeat = target)
 
 cat(
-  "EU presence cells: ", n_presence_eu, " (from ", nrow(eu_presence_xy),
-  " geometries) -> ", ABSENCES_PER_BOG_PER_CLASS,
+  "EU presence cells: ", n_presence_eu, " of ", nrow(eu_presence_xy),
+  " after the screen -> ", ABSENCES_PER_BOG_PER_CLASS,
   " per bog per class = ", target, " per absence class\n",
   sep = ""
 )
