@@ -52,7 +52,7 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 | D1 | R | Presence units differ: NO every cell centre in a polygon, EU one cell per geometry (701 → 524 cells) | pl0 | **both** (see note): 1 km² rule on whole sites; small sites by the centre rule as in Norway; Q11 in large sites one cell each (524 → 766 cells). ms: site polygons delimit protected areas, not habitats |
 | D2 | R | Warm-stratum "minimum share" is a bonus added on top, not a floor | pl0 (absences) | **both** implement a simpler climate-stratified absence draw that maintains the warm edge. I struggle to understand the current implementation and description. |
 | D3 | R | Blocks stratified on different bio10 fields (NO 250 m, EU 5 km nearest); 27% of EU absences in another stratum | pl0 (EU absences) | **fix code**, with P2 (see note): stratify EU on bio10 from `extract_native_predictors()`; add a path-equivalence assertion; demote the 5 km stack |
-| D4 | R | EU DEM fetched at zoom 9 (~150-200 m), not ~90 m as stated | pl0 (EU terrain) |  |
+| D4 | R | EU DEM fetched at zoom 9 (~150-200 m), not ~90 m as stated | pl0 (EU terrain) | **both** as suggested (use z = 10 and aggregate to exactly 250 m) |
 | P2 | R | No-data rule differs: `project()` (NO) vs `extract()` (EU) bilinear; EU gets interpolated values in NA cells | pl0 (predictors) | **fix code**, with D3 (see note): EU path takes the `project()` no-data rule; ms: state the rule |
 | J1 | R | Polygon "bog today" 544/564 rests on in-bag scores; 487/564 with OOB | pl2 interpret / compareScenarios |  |
 | D6 | I | 701 EU geometries → 524 cells → 499 rows: lineage not stated | — |  |
