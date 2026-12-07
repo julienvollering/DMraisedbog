@@ -49,7 +49,7 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 | id | sev | finding | code fix reruns from | decision |
 |---|---|---|---|---|
 | P1 | R | Palaeo ice-free layers were 0 (0 K) for ~2/3 of NO absences, 3% of NO bogs; `glz` misread | pl0 (TraCE) | **fix code**, done: `fix-paleo-icefree` (see note). ms: define the 9 layers in S1 Table; cite Stroeven et al. 2016 and Seguinot et al. 2018 |
-| D1 | R | Presence units differ: NO every cell centre in a polygon, EU one cell per geometry (701 → 524 cells) | pl0 |  |
+| D1 | R | Presence units differ: NO every cell centre in a polygon, EU one cell per geometry (701 → 524 cells) | pl0 | **both** (see note): 1 km² rule on whole sites; small sites by the centre rule as in Norway; Q11 in large sites one cell each (524 → 766 cells). ms: site polygons delimit protected areas, not habitats |
 | D2 | R | Warm-stratum "minimum share" is a bonus added on top, not a floor | pl0 (absences) |  |
 | D3 | R | Blocks stratified on different bio10 fields (NO 250 m, EU 5 km nearest); 27% of EU absences in another stratum | pl0 (EU absences) |  |
 | D4 | R | EU DEM fetched at zoom 9 (~150-200 m), not ~90 m as stated | pl0 (EU terrain) |  |
@@ -66,7 +66,7 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 | M4 | I | S2 Table names the partition axis ngd10 (`make_figures.R` bug) | make_figures only |  |
 | J2 | I | Projection mask includes lakes, glaciers and built land; training screen not applied | pl2 predict (if code) |  |
 | D5 | W | `sample(idx, n)` bug when a stratum has one candidate (one EU row now) | pl0 (absences) |  |
-| D10 | W | 1 km² rule applies to polygon parts, not sites; "494 large sites" are parts | — |  |
+| D10 | W | 1 km² rule applies to polygon parts, not sites; "494 large sites" are parts | pl0 (with D1) | **fix code** with D1: the rule moves to sites, so "sites" in the ms becomes true; recount the large sites |
 | D11 | W | Domain shares (90% non-peat, 13%) computed over the buffered EPM grid incl. Switzerland | pl0 (if code) |  |
 | D12 | W | Presences not confined to the sampling frame (5 EU points outside the domain) | pl0 (if code) |  |
 | D13 | W | Footprint also includes 15 stripes not listed in the survey reports | — |  |
@@ -92,6 +92,16 @@ Decision: *fix ms*, *fix code*, *both* or *ignore*, plus anything the fix needs.
 Karger's own rule (glz above terrain) follows today's topography at 1 km (summits ice-free from 16 ka) and does worse in the Alps.
 The age now comes from two reconstructions: the Stroeven et al. 2016 isochrones for the Fennoscandian Ice Sheet (distance-interpolated) and the Seguinot et al. 2018 simulation for the Alps; outside both = 22 ka. Also NA instead of 0, bio01 in °C, and P4.
 Pre-run check on the frame: NO bog 10.5-11.8 ka (median 10.8), other-peat 10.4, non-peat 10.5; 40% of EU bogs (France, Austria north of the Danube, Czechia) at 22. Branch `fix-paleo-icefree` (ce5e035, 60d0d36, 583efad); needs the pl0 rerun.
+
+**Note on D1** (2026-12-07): `NaturaSite_polygon` is the boundary of the protected site. Natura 2000 has no habitat geometry, so a site that reports 7110/7120 is not a bog outline.
+Of the 147 sites behind the 445 small parts, 141 list other habitat types as well (91D0, 7140, 9010, 3160, rivers, grassland, forest), and the reported 7110/7120 cover is a median 21% of site area.
+EPM maps 66% of the current presence cells (`st_point_on_surface`) as non-peat.
+Most of the "small" polygons are fragments of large sites: 356 of the 445 parts belong to sites of at least 1 km² in total (up to 383 km²).
+Decision: apply the 1 km² rule to whole sites (sum of part areas per `SITECODE`) and rasterise the 67 small sites (89 parts) by the centre rule, as in Norway; Q11 points in the 416 large sites stay at one cell each.
+That gives 675 + 91 = 766 presence cells instead of 524, with EPM non-peat falling from 58% to 28%.
+Labels were chosen for accuracy, not coverage: the EU bog bio10 range narrows from 9.5-19.1 to 13.3-18.0 °C.
+Rejected: EPM peat cells inside large sites (48,272 cells; EPM says peat, not bog, so these would be other-peat labelled bog), and a lower site cutoff (0.25 km² keeps 8 sites, 26 cells, 27% non-peat; the remaining non-peat share does not fall with site size).
+Checks: `review/specdiff/checks/d1_natura_contents.R`, `d1_presence_options.R`. Needs the pl0 rerun; EU absences scale with presences (25 per cell).
 
 ## Findings
 
