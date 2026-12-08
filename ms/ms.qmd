@@ -447,7 +447,7 @@ We dissolved adjoining polygons into `r n0(S("n_lyngstad_polygons"))` contiguous
 should be, and whether atlantic raised bog is excluded by the region definition alone. -->
 
 Because the survey was designed to be complete within the areas it covered, the absence of a mapped raised bog is informative there and nowhere else.
-We reconstructed the surveyed area from the aerial-photo project coverages listed in the survey reports (`r S("n_survey_projects")` orthophoto projects flown 2008--2015) plus the orthophoto-surveyed area given in @lyngstadKartleggingAvTypisk2016.
+We reconstructed the surveyed area from the aerial-photo project coverages listed in the survey reports (`r S("n_survey_projects")` orthophoto projects flown 2008--2015), plus the orthophoto-surveyed area given in @lyngstadKartleggingAvTypisk2016 and the imagery stripes that are not listed in the reports but present in the survey data.
 The survey footprint covers `r n0(S("footprint_km2"))` km^2^ of southern, eastern and central Norway, and all Norwegian absences were drawn from inside it (@fig-studyarea (B)).
 
 <!-- TODO(JV): check the footprint area and the project count against the reports; the
