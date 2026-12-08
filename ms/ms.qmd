@@ -625,7 +625,7 @@ The out-of-bag scores were therefore taken from a second forest with the same da
 The same out-of-bag scores were used to compare the present-day map with the survey footprint, where raised bog is mapped completely.
 Persistence under both criteria, and its dependence on the cut, is in S8 Table.
 
-For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the cross-validated recall and false-positive rate for raised bog interpolated from the offset bins to the cell's offset; cells beyond the last bin inherit that bin's values, and cells beyond the applicability threshold are flagged.
+For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the cross-validated recall and false-positive rate for raised bog interpolated from the offset bins to the cell's offset; cells beyond the outermost bins, on either side, inherit the end bin's values, and cells beyond the applicability threshold are flagged.
 
 ## Which raised bogs persist under the milder scenario
 
