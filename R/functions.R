@@ -393,6 +393,34 @@ landuse_screen_keep <- function(
   keep
 }
 
+# The same screen as a raster on a template grid: 1 = keep, NA = dropped. Used to restrict
+# the projection domain to the cells the training rows could have come from (spec diff J2):
+# without it the projection covered lakes, glaciers and built land, which every training
+# row had been screened out of. Same rule and thresholds as landuse_screen_keep(), so a
+# cell centre kept by one is kept by the other. The template must share the screen's
+# resolution and origin (both are the 250 m EPSG:3035 grid); it is cropped, never resampled.
+landuse_screen_raster <- function(
+  template,
+  screen_path = LANDUSE_SCREEN_PATH,
+  max_human = LANDUSE_MAX_HUMAN_PCT,
+  max_nonland = LANDUSE_MAX_NONLAND_PCT
+) {
+  scr <- terra::rast(screen_path)
+  names(scr) <- c("cropland", "builtup", "water", "nodata")
+  stopifnot(
+    "screen and template grids are not aligned" =
+      isTRUE(all.equal(terra::res(scr), terra::res(template))) &&
+      terra::same.crs(scr, template)
+  )
+  scr <- terra::crop(scr, template, snap = "near", extend = TRUE)
+  stopifnot(terra::compareGeom(scr, template, stopOnError = FALSE))
+
+  keep <- (scr$cropland + scr$builtup <= max_human) &
+    (scr$water + scr$nodata <= max_nonland)
+  # Comparisons with an NA screen value give NA, so uncovered cells are dropped, as above.
+  terra::classify(keep, cbind(0, NA)) |> stats::setNames("landuse_keep")
+}
+
 # Identify predictors that actually move under the scenario ####
 
 # Returns the predictors whose values differ between the current and future frames at the
@@ -512,8 +540,9 @@ identify_dynamic_predictors <- function(
 # essentially zero within-fold SD in partition 4, which put partition-1 rows 1.5 million
 # fold-SDs away on that one axis and drove DI to 1.9e5. Freezing the scaling removes a
 # numerical artefact and makes DI comparable between folds, which the pairwise design
-# needs anyway. The normalisation constant stays per-fold: THAT is what makes DI relative
-# to a particular training set.
+# needs anyway. The normalisation constant is frozen too (pl2_freezeDIRuler.R); what stays
+# per fold is the training set the nearest neighbour is sought in, and THAT is what makes
+# DI relative to a particular training set.
 compute_feature_scaling <- function(data, feature_names) {
   m <- as.matrix(data[, feature_names, drop = FALSE])
   center <- colMeans(m, na.rm = TRUE)
@@ -778,7 +807,8 @@ calculate_ovr_auc <- function(prob, is_positive) {
 # Presence-based partitioning along sorted feature values ####
 # Creates k partitions by sorting presences along a feature and dividing into groups
 # Non-presence rows are assigned to partitions based on feature value overlap
-# Rows in gaps between partitions are dropped
+# Every row is assigned: the assignment intervals tile the axis (see below), so no row is
+# dropped
 #
 # The response became 3-class with the EU integration (nonpeat / otherpeat / bog), so
 # "presence" is now named explicitly rather than implied by `== 1`. Only the *anchor*

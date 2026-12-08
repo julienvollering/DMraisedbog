@@ -1,6 +1,6 @@
 # Where the future goes, and what is observed there ####
 
-# PURPOSE: Compares future bog cells against the three current classes along the most-shifting predictors, then reports observed bog prevalence in the climate space the future moves into.
+# PURPOSE: Compares future bog cells against the three current classes along the most-shifting predictors, then reports design-weighted bog prevalence, per data block, in the climate space the future moves into.
 
 # A model-free companion to the reliability machinery. `pl2_fitErrorProfiles.R` asks how
 # well the CLASSIFIER performs at a given novelty; this asks what the DATA say about the
@@ -14,8 +14,23 @@
 #  1. Distribution comparison. Quantiles and box-whiskers of the three current classes plus
 #     the future bog cells, over the most strongly shifting predictors. Answers "does the
 #     future put existing bogs where other bogs are today, or where non-bogs are?"
-#  2. Occupancy. Observed bog prevalence across a climate grid, with the future bog cells'
-#     position on that same grid. Answers "and what do we actually observe there?"
+#  2. Occupancy. Design-weighted bog prevalence across a climate grid, per data block,
+#     with the future bog cells' position on that same grid. Answers "and what do we
+#     actually observe there?"
+#
+# WHY PREVALENCE IS DESIGN-WEIGHTED AND PER BLOCK (spec diff P3, decided 2026-12-07). The
+# absences are drawn at the same count in every 1 degree bio10 stratum (water-filling,
+# draw_stratified_absences() in R/functions.R), so the share of the landscape drawn varies
+# 40-100-fold along bio10. Raw n_bog / n_train across bio10 bands therefore reads the
+# sampling design, not the landscape: on the 2026-09 frame the EU wet column fell 16-fold
+# from 16-18 to > 18 degrees as sampled, but 1.3-fold once each absence carried its
+# inverse sampling fraction. Each absence is weighted by available / drawn for its block,
+# class and stratum (the allocation tables the draw wrote; Horvitz-Thompson); bog cells are
+# a census and weigh 1. The weights correct the bio10 stratification only, and only within
+# a block: the two blocks have different presence sources (Lyngstad mapping vs Natura 2000
+# sites) and different absence pools, so their prevalences are not on one scale and a
+# pooled cell, or a contrast across blocks, has no design meaning. The sampled prevalence
+# is kept beside the weighted one for comparison.
 #
 # WHY PART 2 IS NOT BUILT ON THE TOP SHIFTING FEATURES. All 17 materially shifting
 # predictors are temperature or degree-day measures -- npp, bio06, bio11, gdd*, ngd*, bio01,
@@ -60,7 +75,8 @@ record_settings(
   temp_var = TEMP_VAR,
   temp_breaks = TEMP_BREAKS,
   moist_var = MOIST_VAR,
-  moist_breaks = MOIST_BREAKS
+  moist_breaks = MOIST_BREAKS,
+  prevalence = "design-weighted (available / drawn per block x class x bio10 stratum), per block"
 )
 
 ## Inputs ####
@@ -178,7 +194,7 @@ p_z <- ggplot(z, aes(x = feature, y = z, fill = group)) +
 print(p_z)
 ggsave("output/pl2/occupancy_boxplots_z.png", p_z, width = 9, height = 8, dpi = 150)
 
-## Part 2: observed bog prevalence in the climate space the future moves into ####
+## Part 2: design-weighted bog prevalence in the climate space the future moves into ####
 
 band <- function(d) {
   d |>
@@ -192,44 +208,118 @@ band <- function(d) {
     )
 }
 
-train_b <- band(train)
-future_b <- band(future_bog)
+### Design weights ####
 
-occupancy <- train_b |>
-  group_by(temp_band, moist_band) |>
+# One weight per absence: available / drawn in its block, class and 1 degree bio10 stratum,
+# from the allocation tables the absence draw wrote. The stratum is the one the draw
+# recorded for the row (joined by block and coordinates), not re-derived from the frame's
+# bio10, so a value on a stratum boundary cannot move a row into a stratum it was not drawn
+# from.
+alloc <- bind_rows(
+  EU = read_csv("output/pl0/eu_absence_allocation.csv", show_col_types = FALSE),
+  NO = read_csv("output/pl0/no_absence_allocation.csv", show_col_types = FALSE),
+  .id = "dataset"
+)
+design_w <- alloc |>
+  filter(drawn > 0) |>
+  transmute(dataset, response, stratum, w = available / drawn)
+
+drawn_stratum <- bind_rows(
+  read_csv("output/pl0/no_block_coords.csv", show_col_types = FALSE) |>
+    filter(response != "bog") |>
+    transmute(dataset = "NO", x, y, response, stratum),
+  read_csv("output/pl0/eu_absence_coords.csv", show_col_types = FALSE) |>
+    transmute(dataset = "EU", x, y, response, stratum)
+)
+stopifnot(!anyDuplicated(drawn_stratum[c("dataset", "x", "y")]))
+
+train_w <- train |>
+  mutate(response = as.character(response)) |>
+  left_join(drawn_stratum, by = c("dataset", "x", "y", "response")) |>
+  left_join(design_w, by = c("dataset", "response", "stratum")) |>
+  mutate(w = if_else(response == "bog", 1, w))
+
+no_weight <- train_w |> filter(is.na(w))
+if (nrow(no_weight) > 0) {
+  print(count(no_weight, dataset, response, stratum))
+  stop(nrow(no_weight), " absences have no design weight (not found in the block's ",
+       "coordinate file, or in a stratum the draw took nothing from)")
+}
+
+cat("\nSampling fraction (drawn / available) by block and class, range over strata:\n")
+alloc |>
+  filter(drawn > 0) |>
+  group_by(dataset, response) |>
   summarise(
-    n_train = n(),
-    n_bog = sum(response == "bog"),
-    prevalence = n_bog / n_train,
-    n_bog_EU = sum(response == "bog" & dataset == "EU"),
-    n_train_EU = sum(dataset == "EU"),
+    strata = n(),
+    min_pct = signif(100 * min(drawn / available), 2),
+    max_pct = signif(100 * max(drawn / available), 2),
     .groups = "drop"
   ) |>
-  left_join(
-    future_b |>
-      count(temp_band, moist_band, name = "n_future_bog") |>
-      mutate(pct_future_bog = 100 * n_future_bog / sum(n_future_bog)),
-    by = c("temp_band", "moist_band")
-  ) |>
-  replace_na(list(n_future_bog = 0L, pct_future_bog = 0))
+  as.data.frame() |>
+  print(row.names = FALSE)
 
-cat("\n=== Occupancy:", TEMP_VAR, "x", MOIST_VAR, "===\n")
+### Occupancy grid, per block ####
+
+train_b <- band(train_w)
+future_b <- band(future_bog)
+
+future_share <- future_b |>
+  count(temp_band, moist_band, name = "n_future_bog") |>
+  mutate(pct_future_bog = 100 * n_future_bog / sum(n_future_bog))
+
+# Prevalence per block and band. `prevalence` is the design-weighted share of landscape
+# cells that are bog; `prevalence_sampled` is n_bog / n_train as drawn, kept for comparison
+# only. The future columns describe the band, not the block, and repeat in each block.
+occupancy_by_block <- function(d) {
+  d |>
+    group_by(dataset, temp_band, moist_band) |>
+    summarise(
+      n_train = n(),
+      n_bog = sum(response == "bog"),
+      n_absence = sum(response != "bog"),
+      w_absence = sum(w[response != "bog"]),
+      .groups = "drop"
+    ) |>
+    mutate(
+      prevalence = n_bog / (n_bog + w_absence),
+      prevalence_sampled = n_bog / n_train
+    )
+}
+
+occupancy <- occupancy_by_block(train_b) |>
+  left_join(future_share, by = c("temp_band", "moist_band")) |>
+  replace_na(list(n_future_bog = 0L, pct_future_bog = 0)) |>
+  arrange(dataset, moist_band, temp_band)
+
+cat("\n=== Occupancy:", TEMP_VAR, "x", MOIST_VAR, "per block, design-weighted ===\n")
 occupancy |>
-  mutate(prevalence = round(prevalence, 4), pct_future_bog = round(pct_future_bog, 1)) |>
+  mutate(
+    prevalence_pct = signif(100 * prevalence, 3),
+    sampled_pct = round(100 * prevalence_sampled, 2),
+    pct_future_bog = round(pct_future_bog, 1)
+  ) |>
+  select(dataset, temp_band, moist_band, n_train, n_bog, prevalence_pct, sampled_pct,
+         pct_future_bog) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
 write_csv(occupancy, "output/pl2/occupancy_grid.csv", append = FALSE)
 
-# The headline reading: hold moisture constant in the wet band and walk up temperature.
-cat("\nWithin the wet band, prevalence against temperature:\n")
+# The headline reading: hold moisture constant in the wet band and walk up temperature,
+# within each block. The ratio of adjacent bands is read within a block only.
+cat("\nWithin the wet band, prevalence against temperature, per block:\n")
 occupancy |>
   filter(moist_band == "wet >650") |>
+  group_by(dataset) |>
+  mutate(ratio_to_previous_band = signif(lag(prevalence) / prevalence, 3)) |>
+  ungroup() |>
   transmute(
-    temp_band, n_train, n_bog,
-    prevalence = round(prevalence, 4),
-    pct_future_bog_here = round(pct_future_bog, 1),
-    pct_of_cells_from_EU = round(100 * n_train_EU / n_train, 1)
+    dataset, temp_band, n_train, n_bog,
+    prevalence_pct = signif(100 * prevalence, 3),
+    sampled_pct = round(100 * prevalence_sampled, 2),
+    ratio_to_previous_band,
+    pct_future_bog_here = round(pct_future_bog, 1)
   ) |>
   as.data.frame() |>
   print(row.names = FALSE)
@@ -238,22 +328,26 @@ p_occ <- occupancy |>
   ggplot(aes(x = temp_band, y = moist_band)) +
   geom_tile(aes(fill = prevalence), colour = "white") +
   geom_text(
-    aes(label = sprintf("%.2f%%\nn=%s\nbog=%d\nfuture %.0f%%",
-      100 * prevalence, format(n_train, big.mark = ","), n_bog, pct_future_bog)),
-    size = 2.9, lineheight = 0.95
+    aes(label = sprintf("%.3g%%\n(sampled %.2f%%)\nbog=%d of %s\nfuture %.0f%%",
+      100 * prevalence, 100 * prevalence_sampled, n_bog,
+      format(n_train, big.mark = ","), pct_future_bog)),
+    size = 2.5, lineheight = 0.95
   ) +
+  facet_wrap(~dataset, ncol = 1) +
   scale_fill_gradient(low = "#f7f7f7", high = "#2b6a3f", labels = scales::percent) +
   labs(
-    title = "Observed bog prevalence, and where the future bog cells land",
+    title = "Design-weighted bog prevalence per block, and where the future bog cells land",
     subtitle = paste(
       "Rows: growing-season precipitation. Columns: warmest-quarter temperature.",
-      "\n'future %' = share of the 1,116 current Norwegian bog cells falling here under the scenario"
+      "Fill scales are shared but the blocks are not comparable to each other.",
+      "\n'future %' = share of the current Norwegian bog cells falling in the band under the scenario"
     ),
-    x = paste(TEMP_VAR, "(degrees C)"), y = paste(MOIST_VAR, "(mm)"), fill = "bog prevalence"
+    x = paste(TEMP_VAR, "(degrees C)"), y = paste(MOIST_VAR, "(mm)"),
+    fill = "bog prevalence (weighted)"
   ) +
   theme_minimal()
 print(p_occ)
-ggsave("output/pl2/occupancy_grid.png", p_occ, width = 9, height = 5.5, dpi = 150)
+ggsave("output/pl2/occupancy_grid.png", p_occ, width = 9, height = 8, dpi = 150)
 
 ## How independent is the warm evidence, really? ####
 
@@ -328,7 +422,7 @@ write_csv(cells, "output/pl2/occupancy_warm_evidence_cells.csv", append = FALSE)
 
 # bio12 has marginally higher VI than gsp and shifts even less, so it is the natural check
 # that the pattern is about moisture rather than about this one moisture variable.
-occ_bio12 <- train |>
+occ_bio12 <- train_w |>
   mutate(
     temp_band = cut(.data[[TEMP_VAR]], TEMP_BREAKS,
       labels = c("<14", "14-16", "16-18", ">18")
@@ -337,11 +431,7 @@ occ_bio12 <- train |>
       labels = c("dry <700", "mid 700-1100", "wet >1100")
     )
   ) |>
-  group_by(temp_band, moist_band) |>
-  summarise(
-    n_train = n(), n_bog = sum(response == "bog"),
-    prevalence = round(n_bog / n_train, 4), .groups = "drop"
-  )
+  occupancy_by_block()
 
 cat("\n=== Robustness check: same grid using bio12 (annual precipitation) ===\n")
 print(as.data.frame(occ_bio12), row.names = FALSE)

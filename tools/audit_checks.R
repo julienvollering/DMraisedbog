@@ -641,6 +641,20 @@ for (nm in names(pred_files)) {
       list(ok = dev < 1e-4, detail = sprintf("%s cells; max |sum - 1| = %.2g", fmt(nrow(smp)), dev))
     }
   )
+  run_check(
+    "Invariants",
+    paste0("I23-", nm),
+    sprintf("%s: every predicted cell passes the land-use screen (regular sample; spec diff J2)", basename(f)),
+    {
+      r <- rast(out(f))[[1]]
+      smp <- spatSample(r, 1e5, method = "regular", na.rm = TRUE, xy = TRUE)
+      keep <- landuse_screen_keep(
+        smp, screen_path = out("pl0/landuse_screen_250m.tif"), verbose = FALSE
+      )
+      list(ok = all(keep), detail = sprintf("%s of %s sampled cells fail the screen",
+                                             fmt(sum(!keep)), fmt(length(keep))))
+    }
+  )
 }
 
 ## 5 Distributions ####

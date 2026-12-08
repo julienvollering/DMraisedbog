@@ -60,7 +60,12 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### 3. `pl2-fixes`: model, evaluation, projection, figures
 
-**Status 2026-12-08: in progress in scratch.** Items 1-2 committed: M3 (fd91b13), M11 (62b06ca), M1 (615f879). Items 3-6 (J2, P3 (a), M10, M4) to do. Once M3 merges, resolve the M6 HTML note in `ms/ms.qmd` (name the importance column).
+**Status 2026-12-08: all done, ready to merge** (7 commits, one per finding, in the order M3, M11, M1, P3, M4, J2, M10). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and `notebook.md`, 2026-12-08). Choices and departures:
+- **M3:** bog-class VI, not `perf.type = "gmean"` (rfsrc's G-mean is the two-class `imbalanced()` metric). The cross-checks (randomForest, glmnet) report their bog-class value too.
+- **M1:** also in `pl2_evaluate.R`: the pairwise arm now fits one forest per training partition (5 fits, not 20 seed refits). New `n_models` column; the CI guard is on it.
+- **J2:** the mask is applied where the scenario stacks are written (`pl2_createModelingFrame.R`, new `landuse_screen_raster()`), not only in `pl2_predict.R`, so every reader of the stacks shares the domain. 26% of the cells predicted bog today (current outputs) are outside it.
+- **P3:** weights use the stratum the draw recorded (joined by coordinates), not one re-derived from frame bio10. `make_figures.R` Fig 2 (B) and `tbl_occupancy` adapted provisionally (per block, weighted); **`ms.qmd` `oc()` and the Table 2 text break until branch 5.**
+- ms items this branch creates for branch 5: M1 (`n_models`; "5 training partitions x 4 test partitions"), M3 (`static_share` and the 55.5% figure now read the bog-class ruler), J2 (projection mask definition; S6/S8 areas), P3 (Table 2, Fig 2 B, l. 683-684, Discussion (i)).
 
 1. **M3, M11** – DI ruler on bog-class VI (or `perf.type = "gmean"`); weight-mass diagnostic filtered to rfsrc. `pl2_weightFeaturesDataPartitioning.R`, `pl2_freezeDIRuler.R`.
 2. **M1** – cluster bootstrap over the 5 training partitions, not 20 folds. `pl2_evaluate.R`, `pl2_fitErrorProfiles.R`.

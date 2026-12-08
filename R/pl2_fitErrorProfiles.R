@@ -84,13 +84,15 @@
 # longer round numbers of degrees -- so each bin reports its own offset range alongside the
 # median the map interpolates on.
 #
-# INTERVALS ARE CLUSTER BOOTSTRAP OVER FOLDS. Rows within one fold share a model and a
-# training set, so they are not independent; resampling rows would understate the uncertainty
-# badly. The resampling unit is the fold. Note LOPO offers only k = 5 units against
-# pairwise's 20, so its intervals are both wider and coarser -- the honest price of folds
-# whose training sets resemble production, not a defect to tune away.
+# INTERVALS ARE CLUSTER BOOTSTRAP OVER TRAINING PARTITIONS. Rows scored by one model share
+# a training set, so they are not independent; resampling rows would understate the
+# uncertainty badly. The pairwise arm's 20 train-test pairs come from only 5 models, one per
+# training partition (pl2_evaluate.R), and the 4 pairs that share a training partition share
+# a model. The resampling unit is therefore the training partition: k = 5 clusters, not 20
+# (spec diff M1). Resampling the 20 pairs treated them as independent and gave intervals
+# that were too narrow.
 #
-# WHY LOPO CANNOT CARRY INTERVALS ON THIS AXIS (`n_folds` below). An interval asks how much a
+# WHY LOPO CANNOT CARRY INTERVALS ON THIS AXIS (`n_models` below). An interval asks how much a
 # bin's skill would change under a different set of models, which can only be estimated by
 # comparing several models scored in that bin. LOPO's partitions were cut on bio10 and so are
 # the offset bins, so a bin and a fold are nearly the same object: under LOPO, bins 1, 3, 6
@@ -100,7 +102,8 @@
 # as certainty when it is the opposite. Pairwise does not have this problem, because each test
 # partition is scored by k-1 models trained on different partitions, each of which puts the
 # same rows at a different offset. The guard below stays regardless: any bin with fewer than
-# MIN_FOLDS_FOR_CI models reports NA rather than a fabricated band.
+# MIN_MODELS_FOR_CI distinct models (training partitions) reports NA rather than a
+# fabricated band.
 
 library(readr)
 library(dplyr)
@@ -133,9 +136,10 @@ N_BINS <- 8
 N_BOOT <- 500
 SEED <- 42
 
-# A fold-level bootstrap needs at least two folds in a bin to say anything. Below this the
-# interval is suppressed rather than reported as zero width. See the header.
-MIN_FOLDS_FOR_CI <- 2
+# A bootstrap over training partitions needs at least two of them scoring a bin to say
+# anything. Below this the interval is suppressed rather than reported as zero width. See
+# the header.
+MIN_MODELS_FOR_CI <- 2
 
 record_settings(
   "R/pl2_fitErrorProfiles.R",
@@ -146,7 +150,8 @@ record_settings(
   n_bins = N_BINS,
   n_boot = N_BOOT,
   seed = SEED,
-  min_folds_for_ci = MIN_FOLDS_FOR_CI,
+  min_models_for_ci = MIN_MODELS_FOR_CI,
+  boot_unit = "training partition",
   aoa_rule = "Tukey upper fence of held-out DI"
 )
 
@@ -302,9 +307,10 @@ bin_metrics <- function(d, axis) {
     tibble(
       n = nrow(d),
       n_bog = sum(d$response == "bog"),
-      # How many independently fitted models this bin's rows came from. On the offset axis
-      # this is usually 1 or 2, which is what makes the interval unestimable -- see header.
+      # Train-test pairs, and the distinct models (training partitions) behind them. Only
+      # the models are independent; the bootstrap resamples them -- see header.
       n_folds = n_distinct(d$fold),
+      n_models = n_distinct(d$train_partition),
       axis_median = median(v),
       axis_lo = min(v),
       axis_hi = max(v),
@@ -349,15 +355,16 @@ fit_profiles <- function(data, axis, boot = TRUE) {
     ungroup()
 
   if (boot) {
-    # Resample the arm's folds with replacement, recompute every bin. A bin can lose a class
-    # entirely in a resample, in which case its metrics are NA and drop out of the quantiles
-    # rather than being scored as zero.
+    # Resample the arm's training partitions with replacement, each with all the pairs it
+    # scored, and recompute every bin. A bin can lose a class entirely in a resample, in
+    # which case its metrics are NA and drop out of the quantiles rather than being scored
+    # as zero.
     set.seed(SEED)
-    folds <- unique(d$fold)
-    by_fold <- split(d, d$fold)
+    clusters <- unique(d$train_partition)
+    by_cluster <- split(d, d$train_partition)
 
     reps <- map_dfr(seq_len(N_BOOT), function(b) {
-      draw <- bind_rows(by_fold[sample(folds, length(folds), replace = TRUE)])
+      draw <- bind_rows(by_cluster[sample(clusters, length(clusters), replace = TRUE)])
       draw |>
         group_by(bin) |>
         group_modify(~ bin_metrics(.x, axis)) |>
@@ -379,13 +386,14 @@ fit_profiles <- function(data, axis, boot = TRUE) {
       mutate(lower = NA_real_, upper = NA_real_)
   }
 
-  # Suppress the interval where the bin had too few independent models for a fold-level
-  # resample to mean anything; a zero-width band would read as certainty.
+  # Suppress the interval where the bin had too few independent models for the resample
+  # to mean anything; a zero-width band would read as certainty.
   profiles_ci <- profiles |>
-    select(bin, n, n_bog, n_folds, axis_median, axis_lo, axis_hi, all_of(BOOT_METRICS)) |>
+    select(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi,
+           all_of(BOOT_METRICS)) |>
     pivot_longer(all_of(BOOT_METRICS), names_to = "metric", values_to = "estimate") |>
     left_join(ci, by = c("bin", "metric")) |>
-    mutate(across(c(lower, upper), ~ if_else(n_folds < MIN_FOLDS_FOR_CI, NA_real_, .x)))
+    mutate(across(c(lower, upper), ~ if_else(n_models < MIN_MODELS_FOR_CI, NA_real_, .x)))
 
   # Quantiles rather than means, because under extrapolation both conditional distributions
   # compress toward the training marginal; a pair of mean lines cannot distinguish "signal
@@ -414,21 +422,21 @@ fit_compare <- fit_profiles(compare, PROFILE_AXIS, boot = FALSE)
 
 cat("Error profiles by", PROFILE_AXIS, "bin:\n")
 fit_offset$profiles |>
-  select(bin, n, n_bog, n_folds, axis_lo, axis_hi, axis_median,
+  select(bin, n, n_bog, n_folds, n_models, axis_lo, axis_hi, axis_median,
          macro_auc, auc_bog, recall_bog, fpr_bog) |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 
-cat("\nWith cluster-bootstrap 95% intervals (", N_BOOT, "resamples of folds;",
-    "NA where n_folds <", MIN_FOLDS_FOR_CI, "):\n")
+cat("\nWith cluster-bootstrap 95% intervals (", N_BOOT, "resamples of training partitions;",
+    "NA where n_models <", MIN_MODELS_FOR_CI, "):\n")
 fit_offset$profiles_ci |>
   filter(metric %in% c("macro_auc", "recall_bog")) |>
-  select(bin, n_bog, n_folds, axis_median, metric, estimate, lower, upper) |>
+  select(bin, n_bog, n_models, axis_median, metric, estimate, lower, upper) |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 
 cat("\nBins with an estimable interval:",
-    sum(fit_offset$profiles$n_folds >= MIN_FOLDS_FOR_CI), "of", nrow(fit_offset$profiles), "\n")
+    sum(fit_offset$profiles$n_models >= MIN_MODELS_FOR_CI), "of", nrow(fit_offset$profiles), "\n")
 
 cat("\nRetained DI profiles, for comparison:\n")
 fit_di$profiles |>
@@ -438,7 +446,7 @@ fit_di$profiles |>
 
 cat("\nReference arm (", COMPARE_ARM, ") on the offset axis, point estimates only:\n")
 fit_compare$profiles |>
-  select(bin, n_bog, n_folds, axis_median, macro_auc, auc_bog, recall_bog, fpr_bog) |>
+  select(bin, n_bog, n_models, axis_median, macro_auc, auc_bog, recall_bog, fpr_bog) |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 

@@ -242,15 +242,20 @@ fp <- fp_xy |>
       levels = c(RESPONSE_LEVELS, "mixed", "unlabelled")
     )
   )
+# The projection domain is the land-use / water screen the training rows passed (applied
+# to the scenario stacks in pl2_createModelingFrame.R, spec diff J2), so footprint cells
+# the screen drops have no prediction and leave here. The footprint population is
+# therefore the screened footprint; the separate "footprint, screened" population of the
+# unscreened map is gone.
 cat(
-  "Footprint cells:", nrow(fp), "| without a prediction:", sum(is.na(fp$row)), "\n"
+  "Footprint cells:", nrow(fp), "| without a prediction:", sum(is.na(fp$row)),
+  "(mapped bog:", sum(is.na(fp$row) & fp$mapped == "bog"), ")\n"
 )
 fp <- fp |> filter(!is.na(row))
-
-# The land-use / water screen the training rows passed. The map itself is applied to every
-# cell, so the unscreened footprint is the main population; the screened one shows how much
-# of the commission sits on cells the training data never sampled.
-fp$screened <- landuse_screen_keep(fp, label = "footprint")
+stopifnot(
+  "footprint cells with a prediction fail the land-use screen" =
+    all(landuse_screen_keep(fp, label = "footprint"))
+)
 
 cat("\nFootprint cells by mapped class:\n")
 print(as.data.frame(count(fp, mapped)), row.names = FALSE)
@@ -288,11 +293,11 @@ score <- function(called, mapped) {
 }
 
 commission <- expand_grid(
-  population = c("footprint", "footprint, screened"),
+  population = "footprint",
   probabilities = c("oob", "projection")
 ) |>
   pmap_dfr(function(population, probabilities) {
-    keep <- if (population == "footprint") rep(TRUE, nrow(fp)) else fp$screened
+    keep <- rep(TRUE, nrow(fp))
     pb <- pbog_fp[[probabilities]][keep]
     mapped <- fp$mapped[keep]
     n_mapped <- sum(mapped == "bog")

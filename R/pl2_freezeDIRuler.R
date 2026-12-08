@@ -26,12 +26,14 @@
 #
 # THE THREE PARTS, AND WHY EACH IS FROZEN:
 #
-#  - WEIGHTS. Restricted to projection-dynamic predictors. A predictor identical in the
-#    current and future frames contributes exactly zero to a current-to-future distance
-#    while still inflating the metric's denominator, so weight on one is dilution, not
-#    neutrality. slope + elevation + the nine paleo_* variables hold 55.5% of the
-#    unrestricted weight mass and are bit-identical between scenarios. They stay in the
-#    MODEL; they are excluded from the METRIC.
+#  - WEIGHTS. Bog-class permutation VIMP of the production forest (see
+#    pl2_weightFeaturesDataPartitioning.R, spec diff M3), restricted to projection-dynamic
+#    predictors. A predictor identical in the current and future frames contributes
+#    exactly zero to a current-to-future distance while still inflating the metric's
+#    denominator, so weight on one is dilution, not neutrality. slope + elevation + the
+#    nine paleo_* variables are bit-identical between scenarios and held 55.5% of the
+#    unrestricted all-class weight mass (about a quarter of the bog-class mass on the
+#    2026-09 fit). They stay in the MODEL; they are excluded from the METRIC.
 #  - SCALING. A property of the feature space, not of a fold. Derived per fold it explodes:
 #    `gsp` is near-constant inside the narrow partitions, which put partition-1 rows 1.5
 #    million fold-SDs away on that one axis and drove DI to 1.9e5.
@@ -58,6 +60,7 @@ record_settings(
   norm_sample = NORM_SAMPLE,
   seed = SEED,
   weights_method = "Balanced Random Forest",
+  weights_vi_column = "bog",
   metric_predictors = "projection-dynamic only"
 )
 
@@ -68,7 +71,8 @@ mf <- read_csv("output/pl2/modeling_frame_regional.csv", show_col_types = FALSE)
 train <- mf |> filter(scenario == "current")
 
 # The production training set defines the ruler, so the basis is the whole pooled current
-# frame -- not the partitioned subset, which drops the rows that fall in partition gaps.
+# frame. (The partitions tile the axis and hold the same rows, but the ruler is read from
+# the unpartitioned frame so that it does not depend on the partitioning, which runs later.)
 predictor_names <- setdiff(
   names(train),
   c("scenario", "response", "dataset", "x", "y")
@@ -174,7 +178,11 @@ tibble(
 # distance metric runs over projection-dynamic predictors only -- so the evidence for it
 # is drawn here rather than left in a log.
 
+# Production ruler only: the file also holds the randomForest and glmnet cross-checks,
+# whose importances are on other scales and must not be summed into the ruler's mass
+# (spec diff M11).
 diag <- weights_features |>
+  filter(method == "Balanced Random Forest") |>
   mutate(
     status = case_when(
       !dynamic ~ "static (excluded from metric)",

@@ -1,6 +1,6 @@
 # Production Model Training and Future Predictions ####
 
-# PURPOSE: Fits the production model on the whole pooled frame, writes the frozen DI ruler, and projects the 3-class simplex over Norway for both scenarios.
+# PURPOSE: Fits the production model on the whole pooled frame and projects the 3-class simplex over Norway for both scenarios.
 
 # Trains the production model on ALL training data (no partitions) and generates current
 # and future predictions over the Norwegian projection domain.
@@ -57,7 +57,10 @@ cat("\n")
 predictor_names <- setdiff(names(train_data), c("response", "dataset"))
 assert_no_bookkeeping(predictor_names)
 
-# Load scenario rasters for spatial prediction
+# Load scenario rasters for spatial prediction. They are already restricted to the
+# projection domain -- AR50 land cells that pass the land-use / water screen every
+# training row passed (pl2_createModelingFrame.R, spec diff J2) -- and na.rm = TRUE below
+# leaves the screened-out cells NA in every prediction layer.
 current_rasters <- rast("output/pl2/scenario_current.tif")
 future_rasters <- rast("output/pl2/scenario_future.tif")
 cat("Current scenario rasters loaded:", nlyr(current_rasters), "layers\n")
