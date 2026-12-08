@@ -583,7 +583,7 @@ The *pairwise* arm trained on one partition and tested on each of the other four
 It trains on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several independently fitted models, which a fold-level interval requires.
 The pairwise arm is therefore the one the skill curves are fitted on.
 
-Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall, its false-positive rate (the share of non-bog cells predicted raised bog) and its one-vs-rest AUC.
+Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall and its false-positive rate (the share of non-bog cells predicted raised bog).
 Per-class recall, the G-mean and the split by data block are in S3 Table.
 
 ### Skill as a function of warming beyond the training bogs
@@ -593,7 +593,7 @@ Following the logic of pixel-wise accuracy estimation [@meyerPredictingUnknownSp
 A cell at +2 °C was, for the model that scored it, 2 °C warmer than the typical raised bog it had seen.
 A signed offset was used because the model treats warm-side and cold-side novelty oppositely, and an unsigned distance pools the two.
 
-Held-out cells were binned into eight bins with equal numbers of raised-bog cells (about 800 each), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences, and skill was computed per bin.
+Held-out cells were binned into eight bins with equal numbers of raised-bog cells (about 800 each), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences, and skill was computed per bin, with the raised-bog one-vs-rest AUC added to the fold metrics.
 Because cells within a fold share one model, uncertainty was estimated by resampling the 20 folds, not cells (cluster bootstrap, 500 resamples).
 The curves describe models trained on a fraction of the production model's data, so they are not an estimate of the production model's skill.
 Nor are they a uniform lower bound on it: binned the same way, the leave-one-partition-out arm gives a curve of a different shape, not one shifted upwards.
