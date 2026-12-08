@@ -22,21 +22,32 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-| # | branch | findings | when | worktree |
-|---|---|---|---|---|
-| 1 | `fix-paleo-icefree` | P1, P4 | exists; standalone run under way | its own (exists) |
-| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | now | scratch |
-| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch |
-| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | any time; touches only `ms/` | scratch, between code branches |
-| 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch |
+Status 2026-12-08: 1 and 2 done in code and awaiting JV's merge; 3-5 not started.
+
+| # | branch | findings | when | worktree | status |
+|---|---|---|---|---|---|
+| 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (exists) | **ready to merge** (check done, see below) |
+| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **ready to merge**: 7 commits bf46666..141759f |
+| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch | not started |
+| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | any time; touches only `ms/` | scratch, between code branches | not started |
+| 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
 
 ### 1. `fix-paleo-icefree` (pl0, TraCE)
 
 Done in code. Remaining: check the 1 km Alpine ages from the standalone run of `pl0_prepareCHELSATrace.R` against the 2 km test, then merge.
 
+**Status 2026-12-08: check done, ready to merge.** `paleo_years_icefreeland` from the finished run (written 2026-12-07 14:57), read at the current frame rows (nearest cell): EU bog median 16.1 ka and 42% at 22 ka (2 km test: 16.1, 40%); NO bog median 10.8 ka (same). Differences, judged expected but for JV to accept: 17 EU non-peat rows NA (still ice-covered today) instead of 48, as the 1 km present-day ice is smaller; NO bog maximum 15.0 ka (early-deglaciated coast, not inspected); EU non-peat minimum 0.01 ka (Alpine cells the simulation deglaciates only recently). `data/CHELSA/paleo_derived/` already holds this branch's output, so `data/` is ahead of `main` until it merges. After merging, remove the worktree with `tools/Remove-Worktree.ps1`.
+
 ### 2. `training-blocks` (pl0): both blocks built the same way
 
 Everything behind the ms claim that the two blocks follow "the same labelling logic". Commits in this order (later ones depend on earlier ones in the same files):
+
+**Status 2026-12-08: all done, ready to merge** (7 commits, one per item below; D3 and P2 split into two). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and in `notebook.md`, 2026-12-08). Departures from the plan as written:
+- **P2 (decided by JV 2026-12-08):** the EU path cannot take "the `project()` no-data rule": GDAL's warp and terra's bilinear extract give different values next to an NA native cell, and no point rule reproduces GDAL (7,679 gdd10 mismatches in a 200 km test window). Instead the sentinel mask and the threshold zero fill run once on the native CHELSA grid, before interpolation, in `prepare_native_climate()` for both paths. The assertion `assert_native_matches_stack()` (in `pl2_createModelingFrame.R`) passes in all 41 native layers over 56,916 Norwegian rows on a freshly projected stack. The native fill changes each threshold variable in ~14-16% of Norwegian training rows.
+- **D1:** `pl0_rasterizePresenceAbsence.R` has no EU part; the EU cells are built in `pl0_collateEuropeanRaisedBog.R`, and `Presences_EU` now holds one point per cell (766: 675 small-site centre cells + 91 Q11 cells).
+- **D4:** the parts cache is keyed to the recipe (`output/pl0/eu_terrain_parts_z10_mean250m/`); the old `output/pl0/eu_terrain_parts/` is unused, not overwritten.
+- **J6:** its own script, `R/pl0_buildAR50landMask.R` (in RUNALL before `pl0_collatePredictors.R`); reproduces the existing mask cell for cell (5,294,409 land cells).
+- **Side finding:** the stored Norway stack (2026-10-07) differs from point bilinear in bio10 at 3,788 rows at 63.7-66.2 N (up to 0.33 °C); a fresh `project()` does not. Cause unknown; the rerun replaces the stack and the assertion guards it.
 
 1. **D1, D10** – EU presences: 1 km² rule on whole sites (sum of part areas per `SITECODE`); small sites rasterised by the centre rule as in Norway; Q11 points in large sites one cell each. `pl0_collateEuropeanRaisedBog.R`, `pl0_rasterizePresenceAbsence.R` (EU part). Start from `review/specdiff/checks/d1_presence_options.R`; expected 766 cells.
 2. **D3, P2** – one native-extraction path: EU absence pool stratified on bio10 from `extract_native_predictors()`; EU path takes the `project()` no-data rule; path-equivalence assertion (Norwegian training coordinates through `extract_native_predictors()` agree with the regional stack) added to the phase-2 assertions; 5 km stack demoted to a working grid (summaries in `pl0_collateEuropeanRaisedBog.R` take native bio10; rename file and header). `R/functions.R`, `pl0_sampleEUabsences.R`, `pl0_collateEuropeanRaisedBog.R`, `pl0_buildEUdomain.R`.
@@ -57,7 +68,7 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 ### The rerun
 
 After 1-3 are merged: one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
-Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by D4 and J6 deleted deliberately, others kept.
+Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by D4 and J6 deleted deliberately, others kept (D4: delete `output/pl0/eu_terrain_parts/`, the z9 parts, now unused; J6 invalidates no cache).
 After: read `output/audit_digest.html` (expect the P1 and stale-input checks to pass), record the rerun in `notebook.md`, and diff the headline numbers (`diff_summary()`).
 
 ### 4. `ms-specdiff-wording` (`ms/ms.qmd`, S1/S2 Text): can start now
@@ -68,12 +79,12 @@ D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mappe
 ### 5. `ms-specdiff-results`: after the rerun
 
 They quote numbers or describe changed code:
-P1 (S1 Table: define the 9 palaeo layers; cite Stroeven et al. 2016, Seguinot et al. 2018), D1/D6/D10 (site polygons delimit protected areas; lineage geometries → cells → rows; recount large sites), D2 (the new draw), D3/P2/P5/P6 (one no-data rule, the five zero-filled variables, fill after resampling), D4 (effective DEM resolution), D7 (same bog-edge buffer in both blocks), D11, D12, P7, P8, M1, M3, M8, J1 (ms only, decided 2026-12-07: l. 613 says scores at training cells are in-bag; l. 786 no longer read as fit; no OOB substitution in code), J2, J3, P3 ("model-free, design-corrected"; Table 2, Fig 2 B, Discussion (i) re-read against the weighted numbers).
+P1 (S1 Table: define the 9 palaeo layers; cite Stroeven et al. 2016, Seguinot et al. 2018), D1/D6/D10 (site polygons delimit protected areas; lineage geometries → cells → rows; recount large sites), D2 (the new draw), D3/P2/P5/P6 (one no-data rule, the five zero-filled variables, fill on the native grid before interpolation; `ms.qmd` l. 468 and `make_figures.R` `n_eu_presence_geometries` still use the old `eu_mask_summary.csv` quantity names, now "presence cells ..."), D4 (effective DEM resolution), D7 (same bog-edge buffer in both blocks), D11, D12, P7, P8, M1, M3, M8, J1 (ms only, decided 2026-12-07: l. 613 says scores at training cells are in-bag; l. 786 no longer read as fit; no OOB substitution in code), J2, J3, P3 ("model-free, design-corrected"; Table 2, Fig 2 B, Discussion (i) re-read against the weighted numbers).
 Start by re-reading Discussion (i) against P3 (a), before anything else in the Discussion.
 
 ## Order
 
-1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches.
+1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1 and 2 ready, awaiting JV's merge.)*
 2. 3, after 2 is merged.
 3. Rerun; audit digest; notebook entry.
 4. 5.
