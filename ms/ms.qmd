@@ -561,7 +561,7 @@ And the pixels share the anomalies of a few coarse cells in each record (`r S("c
 
 ## The model
 
-We fitted one random forest to the pooled three-class frame with the randomForestSRC package [@ishwaranFastUnifiedRandom2026], using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest]: each of 1,000 trees was grown on a class-balanced bootstrap sample, so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
+We fitted one random forest to the pooled three-class frame with the randomForestSRC package [@ishwaranFastUnifiedRandom2026], using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest]: each of 1,000 trees was grown on a class-balanced subsample drawn without replacement (three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency), so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
 The predicted class of a cell was the most probable of the three (argmax), which for a balanced forest needs no separately tuned threshold.
 Default values were used for the number of variables tried at each split and the terminal node size [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023].
 The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
