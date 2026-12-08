@@ -219,7 +219,8 @@ MUST_AGREE <- c(
   "absences_per_bog_per_class",
   "landuse_max_human_pct",
   "landuse_max_nonland_pct",
-  "bio10_stratum_width"
+  "bio10_stratum_width",
+  "absence_allocation"
 )
 for (s in MUST_AGREE) {
   # Recorded by only one block: agreement cannot be verified, which is a gap in the
@@ -277,7 +278,7 @@ lineage <- tibble(
   value = c(
     quantity(no_summary, "bog cells"),
     quantity(no_summary, "absences drawn per class"),
-    quantity(eu_mask_summary, "presences total"),
+    quantity(eu_mask_summary, "presence cells total"),
     paste(n_of("NO", "bog"), n_of("NO", "otherpeat"), n_of("NO", "nonpeat"), sep = " / "),
     paste(n_of("EU", "bog"), n_of("EU", "otherpeat"), n_of("EU", "nonpeat"), sep = " / "),
     fmt(nrow(frame)),
@@ -321,7 +322,7 @@ run_check(
   "L3",
   "EU bog rows in the frame vs EU presence cells before the screen (drop must be explained)",
   {
-    a <- as.numeric(quantity(eu_mask_summary, "presences total"))
+    a <- as.numeric(quantity(eu_mask_summary, "presence cells total"))
     b <- n_of("EU", "bog")
     list(ok = a == b, detail = sprintf("%s presence cells -> %s frame rows (%s dropped)", a, b, a - b))
   },

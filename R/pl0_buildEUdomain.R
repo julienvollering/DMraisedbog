@@ -1,11 +1,11 @@
 # Build the EU training domain ####
 
-# PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the global stack, minus Norway).
+# PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the 5 km working grid, minus Norway).
 
 # Plan section 3 ("Domain") and section 5. The EU block is drawn from
 #
 #   Tanneberger mire region IV  n  EU-27  n  EPM2025 country coverage
-#                               n  global 5 km stack extent  -  Norway
+#                               n  5 km working grid extent  -  Norway
 #
 # The EU-27 clip is not optional: Natura 2000 exists only in member states, so an
 # unclipped Region IV would treat Russia, Belarus and Norway as absence domain where
@@ -31,7 +31,7 @@ crs_3035 <- "EPSG:3035"
 
 ## Reference grid ####
 
-grid_5km <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")
+grid_5km <- rast("output/eu_working_grid_5km_EPSG3035.tif")
 stopifnot(crs(grid_5km, describe = TRUE)$code == "3035")
 
 stack_extent <- st_as_sfc(st_bbox(
@@ -167,12 +167,8 @@ bio10_domain <- as.numeric(values(mask(bio10, domain_mask_5km), na.rm = TRUE))
 # Norway's envelope here comes from the 250 m regional stacks. This is a DIAGNOSTIC
 # figure only: the stacks cover terrain Lyngstad never surveyed, so their maximum
 # overstates what Norway's training data actually cover.
-#
-# The OPERATIVE warm-flank threshold is published by pl0_labelNorwayBlock.R, computed
-# over the Norway training population (the survey footprint), and is what
-# pl0_sampleEUabsences.R consumes. That script runs later in the pipeline because it
-# needs the presence/absence rasterization; this one cannot see it, and must not pretend
-# otherwise.
+# No threshold here enters the absence draw: since 2026-12 (spec diff D2) both blocks
+# allocate equally across 1 C strata with no warm-flank floor.
 bio10_norway_cur <- as.numeric(values(
   rast("output/predictors_regional_250m_Norway_current_EPSG3035.tif")[["bio10"]],
   na.rm = TRUE

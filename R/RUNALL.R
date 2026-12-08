@@ -49,8 +49,8 @@ library(rmarkdown)
 #  - the two block scripts must follow pl0_rasterizePresenceAbsence.R, which establishes
 #    the Norwegian survey footprint, and pl0_buildLandUseScreen.R, whose screen decides
 #    absence eligibility in both;
-#  - Norway runs before Europe, because it publishes the warm-flank threshold (the maximum
-#    bio10 its *training* data reach) against which the EU draw is defined.
+#  - Norway runs before Europe by convention only: since 2026-12 (spec diff D2) the EU
+#    draw no longer reads a warm-flank threshold from the Norway block.
 scripts_pl0 <- c(
   # Survey data
   "R/pl0_collateLyngstad.R", # merge the raw Lyngstad raised-bog polygons
@@ -61,6 +61,7 @@ scripts_pl0 <- c(
   "R/pl0_prepareCHELSATraceSeries.R", # TraCE21k centennial series over Norway, 10-0 ka
   "R/pl0_prepareEPOCH2.R", # EPOCH-2 pollen-based Holocene climate over Norway (2nd record)
   "R/pl0_prepareBaselineOffsets.R", # Berkeley Earth JJA warming to 1981-2010, both records
+  "R/pl0_buildAR50landMask.R", # AR50 land mask: bounds the Norway stack and projection
   "R/pl0_collatePredictors.R", # assemble the full predictor stack
   # EU domain and its layers
   "R/pl0_buildEUdomain.R", # delimit the EU absence domain

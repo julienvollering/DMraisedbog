@@ -6,7 +6,7 @@ presence cell rule (Norway),456,cell centre in polygon,touches = FALSE,pl0_raste
 absence candidate rule (Norway),456,centre in footprint and not in polygon,footprint - presence == 1,pl0_rasterizePresenceAbsence.R:30-36,,,,not_in_registry
 Natura 2000 version,461,TODO: version 2021 rev. 1,end2021_rev1,pl0_collateEuropeanRaisedBog.R:61,,,,not_in_registry
 Natura presence habitat codes,461,7110;7120,7110;7120,pl0_collateEuropeanRaisedBog.R:75,R/pl0_collateEuropeanRaisedBog.R,natura_presence_codes,7110;7120,match
-small-site threshold,464,1 km2 (site),1 km2 (polygon part),pl0_collateEuropeanRaisedBog.R:139-140,R/pl0_collateEuropeanRaisedBog.R,large_polygon_km2,1,match
+small-site threshold,464,1 km2 (site),1 km2 (site; summed area of all parts),"pl0_collateEuropeanRaisedBog.R (small <- ..., site_km2 < large_site_km2)",R/pl0_collateEuropeanRaisedBog.R,large_site_km2,1,match
 EUNIS presence-locating habitat,465,Q11,Q11,pl0_collateEuropeanRaisedBog.R:130,,,,not_in_registry
 Natura data quality,466,good,DATAQUALITY == G,pl0_collateEuropeanRaisedBog.R:76,,,,not_in_registry
 Natura representativity excluded,466,D,!= D (NA kept),pl0_collateEuropeanRaisedBog.R:77,,,,not_in_registry
@@ -30,11 +30,11 @@ max water+unmapped,496,50%,<= 50 kept,functions.R:257,R/pl0_labelNorwayBlock.R,l
 screen removal Norway bog,497,about 2%,1.8% (code comment),functions.R:249-250,,,,not_in_registry
 screen removal EU bog,497,about 5%,4.8% (25 of 524 cells),functions.R:249-250,,,,not_in_registry
 absences per bog per class,502,25,25,functions.R:875,R/pl0_labelNorwayBlock.R,absences_per_bog_per_class,25,match
-stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R:867,R/pl0_labelNorwayBlock.R,bio10_stratum_width,1,match
+stratum width,502,1 °C,1 °C (origin 0; 0-25),functions.R BIO10_BREAKS,R/pl0_labelNorwayBlock.R,bio10_stratum_width,1,match
 stratification variable,502,bio10,bio10 (NO 250 m; EU 5 km nearest),pl0_labelNorwayBlock.R:85; pl0_sampleEUabsences.R:62-63,,,,mismatch
-warm-stratum guarantee,504,minimum share first,floor 0.5 x equal share added before water-filling,functions.R:882-896,,,,mismatch
-warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),max screened NO candidate pool bio10 = 17.1,pl0_labelNorwayBlock.R:140,,,,ms_inline
-EU DEM resolution,885,about 90 m,elevatr z = 9 (~150-200 m),pl0_buildEUterrain.R:32,,,,mismatch
+warm-stratum guarantee,504,minimum share first,"none: equal per stratum, water-filled, no floor (D2, 2026-12-07)",functions.R allocate_across_strata,R/pl0_labelNorwayBlock.R,absence_allocation,"equal per 1 C bio10 stratum, capped by availability, shortfall redistributed equally; no floor",mismatch
+warm-flank threshold,504,warmest Norwegian training cell (inline 17.1),"removed from code (D2, 2026-12-07)",,,,,mismatch
+EU DEM resolution,885,about 90 m,"elevatr z = 10 (tile ground res ~75-110 m, logged per chunk), mean to 250 m before slope",pl0_buildEUterrain.R dem_zoom,R/pl0_buildEUterrain.R,dem_zoom,10,mismatch
 EU DEM aggregation,885,aggregated to 250 m before slope,"fact = max(1, round(250/res)) (1-2)",pl0_buildEUterrain.R:115-117,,,,mismatch
 EU predictor extraction,881-883,bilinear at 250 m cell centres,bilinear from native grid; terrain cell value,pl2_createModelingFrame.R:177-180,,,,not_in_registry
 5 km working grid role,875,domain and temperature strata only,EU strata only; Norway strata from 250 m,pl0_sampleEUabsences.R:62; pl0_labelNorwayBlock.R:85,R/pl0_collatePredictors.R,eu_working_grid_m,5000,mismatch
@@ -51,7 +51,7 @@ terrain_resolution,512,250 m,250 m (DTM50 aggregated x5),R/pl0_collatePredictors
 norway_elevation_source,512,DTM50,DTM50,R/pl0_collatePredictors.R:187,R/pl0_collatePredictors.R,norway_elevation_source,DTM50,match
 n_palaeo,513,9,9 (n_consecutive excluded),R/functions.R:56-68,,,,not_in_registry
 palaeo_depth,S1 Table,16 ka,-140..20 hundred-yr (16-0 ka; 500-yr step),R/pl0_downloadCHELSA.R:300-304,R/pl0_downloadCHELSA.R,paleo_slices_hundreds,-140;20,match
-extraction_method,516/880,bilinear at 250 m cell centre (both blocks),project bilinear (NO) / extract bilinear (EU) - differ at NA cells,R/functions.R:208; R/pl0_collatePredictors.R:258,,,,mismatch
+extraction_method,516/880,bilinear at 250 m cell centre (both blocks),"native-grid sentinel mask and zero fill (prepare_native_climate), then project bilinear (NO) / extract bilinear (EU); agreement asserted (assert_native_matches_stack)",R/functions.R prepare_native_climate; R/pl0_collatePredictors.R project_to_norway,R/pl0_collatePredictors.R,threshold_fill,native grid before interpolation,match
 zero_fill_vars,881-882,growing-degree; growing-season temperature; snow,gdd5;gdd10;gst;swe;gsp,R/config.R:61,R/pl0_collatePredictors.R,threshold_vars,gdd5;gdd10;gst;swe;gsp,mismatch
 gsp_plausibility_bound,883,100000 mm,1e5,R/config.R:71,R/pl0_collatePredictors.R,gsp_sentinel_bound_mm,1e+05,match
 occupancy_temp_var,529,bio10,bio10,R/pl2_exploreOccupancy.R:52,R/pl2_exploreOccupancy.R,temp_var,bio10,match

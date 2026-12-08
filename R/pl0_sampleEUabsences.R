@@ -38,6 +38,8 @@ record_settings(
   "R/pl0_sampleEUabsences.R",
   seed = seed,
   absences_per_bog_per_class = ABSENCES_PER_BOG_PER_CLASS,
+  bio10_stratum_width = unique(diff(BIO10_BREAKS)),
+  absence_allocation = ABSENCE_ALLOCATION_RULE,
   landuse_max_human_pct = LANDUSE_MAX_HUMAN_PCT,
   landuse_max_nonland_pct = LANDUSE_MAX_NONLAND_PCT
 )
@@ -56,13 +58,6 @@ domain <- st_read("data/DMraisedbog.gpkg", layer = "EU_domain", quiet = TRUE)
 # domain, not merely touch it.
 domain_mask <- rasterize(vect(domain), map_cat, field = 1L)
 
-# bio10 is the stratification axis because it is also the axis the section 1.3 sweep cuts
-# along; stratifying on one axis and cutting on another would leave the warm end of the
-# sweep to chance.
-bio10_5km <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")[["bio10"]]
-bio10 <- resample(crop(bio10_5km, map_cat, snap = "out"), map_cat, method = "near")
-names(bio10) <- "bio10"
-
 ## Candidate pool ####
 
 # map_cat 2 dropped here, not later: it is an exclusion, not a class.
@@ -72,13 +67,9 @@ candidate <- ifel(
 )
 names(candidate) <- "map_cat"
 
-pool <- as.data.frame(c(candidate, bio10), xy = TRUE, na.rm = TRUE) |>
+pool <- as.data.frame(candidate, xy = TRUE, na.rm = TRUE) |>
   as_tibble() |>
-  filter(!is.na(bio10)) |>
-  mutate(
-    response = if_else(map_cat == 0, "nonpeat", "otherpeat"),
-    stratum = findInterval(bio10, BIO10_BREAKS, rightmost.closed = TRUE)
-  )
+  mutate(response = if_else(map_cat == 0, "nonpeat", "otherpeat"))
 
 rm(candidate)
 gc()
@@ -98,48 +89,39 @@ screen_pool <- tibble(
   rename(kept = `TRUE`, dropped = `FALSE`)
 pool <- pool[keep_pool, ]
 
+## Stratification axis ####
+
+# bio10 is the stratification axis because it is also the axis the section 1.3 sweep cuts
+# along; stratifying on one axis and cutting on another would leave the warm end of the
+# sweep to chance.
+#
+# Read by extract_native_predictors(), the function that later gives these rows their
+# training values in pl2_createModelingFrame.R, so a row's stratum and its training bio10
+# are one number (spec diff D3). Until 2026-12 the pool read the 5 km working grid by
+# nearest neighbour, which put 27% of EU absences in a different 1 degree stratum from
+# their training bio10. Read after the screen, so only eligible cells are sampled.
+pool$bio10 <- extract_native_predictors(
+  pool, map_cat, scenario = "current", label = "EU absence pool", vars = "bio10"
+)$bio10
+pool <- pool |>
+  filter(!is.na(bio10)) |>
+  mutate(stratum = findInterval(bio10, BIO10_BREAKS, rightmost.closed = TRUE))
+
 cat("Candidate absence cells:", nrow(pool), "\n")
 print(count(pool, response))
-
-## Warm flank ####
-
-# Read from the Norway block, not from eu_domain_summary.csv: the threshold is a
-# property of the Norway TRAINING POPULATION, and the domain script can only see the full
-# 250 m raster, which includes terrain Lyngstad never surveyed and so overstates what
-# Norway actually covers.
-warm_threshold <- read_csv(
-  "output/pl0/no_block_summary.csv",
-  show_col_types = FALSE
-) |>
-  filter(quantity == "warm-flank threshold (Norway training max bio10)") |>
-  pull(value) |>
-  as.numeric()
-
-warm_strata <- which(BIO10_BREAKS[-1] > warm_threshold)
-cat(
-  "Warm-flank threshold:", warm_threshold,
-  "-- strata above it:", paste(warm_strata, collapse = ", "), "\n"
-)
-cat(
-  "EU candidate cells beyond Norway's envelope:",
-  sum(pool$bio10 > warm_threshold), "of", nrow(pool), "\n"
-)
 
 ## Budget ####
 
 # Scaled to the block's own presence support, so neither block's absences swamp the
 # other and the pooled prior is not reset by whichever domain happens to be larger.
-# Counted as unique 250 m CELLS, not as geometries. Several EUNIS Q11 releves can fall in
-# one cell of one Natura polygon, and pl2_createModelingFrame.R collapses them to a single
-# training row -- 701 geometries become 524 cells. Budgeting off the geometry count would
-# make "per bog" mean something different on the two blocks and quietly break the symmetry
-# the shared rule exists to provide.
+# Counted as 250 m CELLS. pl0_collateEuropeanRaisedBog.R writes Presences_EU as one point
+# per presence cell (centre rule in small sites, one cell per Q11 releve in large sites),
+# so "per bog" means one 250 m cell on both blocks. The cell lookup and distinct() below
+# are a guard that keeps this true if the layer ever carries more than one point per cell.
 eu_presence_xy <- st_read(
   "data/DMraisedbog.gpkg",
   layer = "Presences_EU", quiet = TRUE
 ) |>
-  st_geometry() |>
-  st_point_on_surface() |>
   st_coordinates()
 
 # Screened on the same rule as everything else, so the budget counts the bog cells that
@@ -165,15 +147,15 @@ target <- n_presence_eu * ABSENCES_PER_BOG_PER_CLASS
 targets <- c(nonpeat = target, otherpeat = target)
 
 cat(
-  "EU presence cells: ", n_presence_eu, " (from ", nrow(eu_presence_xy),
-  " geometries) -> ", ABSENCES_PER_BOG_PER_CLASS,
+  "EU presence cells: ", n_presence_eu, " of ", nrow(eu_presence_xy),
+  " after the screen -> ", ABSENCES_PER_BOG_PER_CLASS,
   " per bog per class = ", target, " per absence class\n",
   sep = ""
 )
 
 ## Draw ####
 
-drawn <- draw_stratified_absences(as.data.frame(pool), targets, warm_strata)
+drawn <- draw_stratified_absences(as.data.frame(pool), targets)
 
 absences <- drawn$rows |>
   as_tibble() |>
@@ -191,10 +173,6 @@ write_csv(
 
 cat("\nDrawn absences by class:\n")
 print(as.data.frame(count(absences, response)))
-cat(
-  "On the warm flank (bio10 >", warm_threshold, "):",
-  sum(absences$bio10 > warm_threshold), "of", nrow(absences), "\n"
-)
 
 shortfall <- drawn$allocation |>
   as_tibble() |>
@@ -224,8 +202,7 @@ BLOCK_SCREEN_PNG <- "output/pl0/eu_landuse_screen.png"
 
 alloc_plot <- as_tibble(drawn$allocation) |>
   mutate(
-    bio10_lower = BIO10_BREAKS[stratum],
-    warm = stratum %in% warm_strata
+    bio10_lower = BIO10_BREAKS[stratum]
   ) |>
   filter(available > 0)
 
@@ -254,7 +231,7 @@ alloc_plot |>
   arrange(desc(stratum)) |>
   head(12) |>
   transmute(stratum, bio10_lower, response, available, drawn,
-            fill_pct = round(100 * drawn / available, 1), warm) |>
+            fill_pct = round(100 * drawn / available, 1)) |>
   as.data.frame() |>
   print(row.names = FALSE)
 

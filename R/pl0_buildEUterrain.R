@@ -4,8 +4,8 @@
 
 # DTM50 is Norway-only, so the two terrain predictors have no EU source. This script
 # builds them once, on the same 250 m grid the EU block is drawn from, mirroring the
-# Norwegian methodology in pl0_collatePredictors.R: aggregate the DEM to ~250 m by mean,
-# then terra::terrain() slope in degrees.
+# Norwegian methodology in pl0_collatePredictors.R: the mean of the DEM pixels in each
+# 250 m cell of the shared grid, then terra::terrain() slope in degrees.
 #
 # WHY A RASTER RATHER THAN PER-POINT. The archived R/archive/pl3_extractEUpredictors.R
 # fetched a small DEM patch around each EU presence -- fine for ~700 points, hopeless for the ~35k absences the EU
@@ -23,14 +23,34 @@ library(terra)
 library(dplyr)
 library(elevatr)
 
-dir.create("output/pl0/eu_terrain_parts", showWarnings = FALSE, recursive = TRUE)
+source("R/config.R")
 
 crs_3035 <- "EPSG:3035"
 target_res <- 250 # m, matches the regional predictor grid
 chunk_m <- 100000 # 100 km tiles
-halo_m <- 3000 # fetched beyond each chunk so slope is valid at the seams
-dem_zoom <- 9 # ~87 m at these latitudes; aggregates cleanly toward 250 m
+halo_m <- 3000 # fetched beyond each chunk so slope is valid at the seams; a multiple of 250
+# Terrain Tiles pixel = 156,543 m / 2^z x cos(latitude) on the ground. z10 is ~100 m at
+# 45 N and ~75 m at 60 N, fine enough that a mean over each 250 m cell averages several
+# pixels everywhere in the domain. z9 (~150-200 m, used until 2026-12) was coarser than
+# the target in the south, so slope was computed at 150-350 m there (spec diff D4).
+dem_zoom <- 10
 max_tries <- 3
+
+# The parts cache is keyed to the recipe, so parts built under another zoom or
+# aggregation rule are never reused silently. Old part folders are left for deliberate
+# deletion (output/*_parts/ are expensive to rebuild).
+recipe_tag <- paste0("z", dem_zoom, "_mean", target_res, "m")
+parts_dir <- file.path("output/pl0", paste0("eu_terrain_parts_", recipe_tag))
+dir.create(parts_dir, showWarnings = FALSE, recursive = TRUE)
+
+record_settings(
+  "R/pl0_buildEUterrain.R",
+  dem_zoom = dem_zoom,
+  target_res_m = target_res,
+  dem_to_250m = "mean of DEM pixels per 250 m cell (project, method average), then slope",
+  chunk_m = chunk_m,
+  halo_m = halo_m
+)
 
 force_rebuild <- FALSE
 
@@ -75,7 +95,7 @@ cat(
 ## Fetch, aggregate, derive ####
 
 build_chunk <- function(x, y, id) {
-  part <- file.path("output/pl0/eu_terrain_parts", paste0(id, ".tif"))
+  part <- file.path(parts_dir, paste0(id, ".tif"))
   if (file.exists(part) && !force_rebuild) {
     return(part)
   }
@@ -105,23 +125,39 @@ build_chunk <- function(x, y, id) {
     return(NA_character_)
   }
 
-  if (!same.crs(dem, crs_3035)) {
-    dem <- project(dem, crs_3035)
-  }
+  # Logged per chunk, because the ms states the effective DEM resolution (spec diff D4).
+  # Two numbers, and they differ: elevatr returns the tile mosaic already warped to the
+  # AOI's CRS, at a pixel size finer than the data (dem_pixel_m); the information content
+  # is the tile's ground resolution at the chunk's latitude (tile_ground_res_m).
+  lat <- st_coordinates(st_transform(st_centroid(aoi), 4326))[, "Y"]
+  write.csv(
+    data.frame(
+      id = id, dem_zoom = dem_zoom, lat = round(lat, 2),
+      tile_ground_res_m = round(156543.03 / 2^dem_zoom * cos(lat * pi / 180), 1),
+      dem_pixel_m = mean(res(dem)), dem_in_3035 = same.crs(dem, crs_3035)
+    ),
+    file.path(parts_dir, paste0(id, "_dem.csv")), row.names = FALSE
+  )
 
-  # Mean-aggregate toward 250 m, then slope -- the order used for DTM50 in
-  # pl0_collatePredictors.R. Deriving slope from the native DEM and aggregating afterwards
-  # would give a systematically steeper answer and would not match the Norway block.
-  fact <- max(1, round(target_res / mean(res(dem))))
-  dem_agg <- aggregate(dem, fact = fact, fun = "mean", na.rm = TRUE)
-  slope_agg <- terrain(dem_agg, v = "slope", unit = "degrees")
+  # Mean of the DEM pixels in each 250 m cell, on a 250 m grid aligned with the EU grid
+  # (origin 0, so the halo extent snaps exactly), THEN slope: the order used for DTM50 in
+  # pl0_collatePredictors.R (aggregate 50 m -> 250 m by mean, then slope). Deriving slope
+  # from the native DEM and aggregating afterwards would give a systematically steeper
+  # answer and would not match the Norway block.
+  halo_grid <- rast(
+    ext(x - halo_m, x + chunk_m + halo_m, y - halo_m, y + chunk_m + halo_m),
+    resolution = target_res, crs = crs_3035
+  )
+  dem_250 <- project(dem, halo_grid, method = "average")
+  slope_250 <- terrain(dem_250, v = "slope", unit = "degrees")
 
-  terr <- c(dem_agg, slope_agg)
+  terr <- c(dem_250, slope_250)
   names(terr) <- c("elevation", "slope")
 
-  # Snap onto the shared grid, then drop the halo so parts tile without overlap.
+  # Drop the halo so parts tile without overlap. The grids share origin and resolution,
+  # so this is a cell-for-cell crop, not an interpolation.
   target <- crop(grid_250m, ext(x, x + chunk_m, y, y + chunk_m), snap = "out")
-  out <- resample(terr, target, method = "bilinear")
+  out <- resample(terr, target, method = "near")
 
   writeRaster(
     out, part,
@@ -140,6 +176,13 @@ failed <- sum(is.na(parts))
 parts <- parts[!is.na(parts)]
 cat("Chunks built:", length(parts), " failed:", failed, "\n")
 stopifnot(length(parts) > 0)
+
+dem_log <- do.call(rbind, lapply(sub("[.]tif$", "_dem.csv", parts), read.csv))
+write.csv(dem_log, "output/pl0/eu_terrain_dem_resolution.csv", row.names = FALSE)
+cat(
+  "DEM tile ground resolution (m) over", nrow(dem_log), "chunks, min/median/max:",
+  paste(round(quantile(dem_log$tile_ground_res_m, c(0, 0.5, 1)), 1), collapse = " / "), "\n"
+)
 
 ## Merge ####
 

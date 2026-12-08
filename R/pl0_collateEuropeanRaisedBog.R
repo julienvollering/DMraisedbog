@@ -31,6 +31,7 @@ library(dplyr)
 library(readr)
 library(ggplot2)
 
+source("R/functions.R")
 source("R/config.R")
 
 dir.create("output/pl0", showWarnings = FALSE, recursive = TRUE)
@@ -45,6 +46,9 @@ crs_3035 <- "EPSG:3035"
 #     leave the neighbouring cell available as an absence.
 plot_buffer_m <- 250
 domain_buffer_m <- 5000 # matches pl0_buildEPMmask.R, so M can reach the domain edge
+
+# Rule 6 cutoff: a site is "small" below this summed area of all its parts (D10).
+large_site_km2 <- 1
 
 ## Grids and domain ####
 
@@ -95,16 +99,30 @@ cat(
   "\n"
 )
 
-natura_polygons <- function(hab, clip_to) {
+natura_parts <- function(hab) {
   sites |>
     semi_join(st_drop_geometry(hab), by = "SITECODE") |>
     st_cast("POLYGON", warn = FALSE) |>
-    st_make_valid() |>
-    st_filter(clip_to, .predicate = st_intersects)
+    st_make_valid()
 }
 
-sites_mask <- natura_polygons(hab_mask, domain_buf)
-sites_pres <- natura_polygons(hab_pres, domain) |>
+sites_mask <- natura_parts(hab_mask) |>
+  st_filter(domain_buf, .predicate = st_intersects)
+
+# The 1 km2 rule (rule 6) is a property of the SITE, not of its polygon parts: a site is
+# multi-part, and most small parts are fragments of large sites (spec diff D10). Site
+# area is therefore the summed geometric area of ALL its parts, counted before the domain
+# clip, so a site straddling the domain edge is not shrunk into "small".
+parts_pres <- natura_parts(hab_pres) |>
+  mutate(part_km2 = as.numeric(st_area(geom)) / 1e6)
+site_area <- parts_pres |>
+  st_drop_geometry() |>
+  group_by(SITECODE) |>
+  summarise(site_km2 = sum(part_km2), .groups = "drop")
+
+sites_pres <- parts_pres |>
+  st_filter(domain, .predicate = st_intersects) |>
+  left_join(site_area, by = "SITECODE") |>
   left_join(
     hab_pres |>
       st_drop_geometry() |>
@@ -115,11 +133,11 @@ sites_pres <- natura_polygons(hab_pres, domain) |>
         .groups = "drop"
       ),
     by = "SITECODE"
-  ) |>
-  mutate(area_km2 = as.numeric(st_area(geom)) / 1e6)
+  )
 
-cat("Natura polygons in domain -- mask:", nrow(sites_mask),
-    " presence-eligible:", nrow(sites_pres), "\n")
+cat("Natura polygon parts in domain -- mask:", nrow(sites_mask),
+    " presence-eligible:", nrow(sites_pres),
+    "(", n_distinct(sites_pres$SITECODE), "sites )\n")
 
 ## EUNIS plots ####
 
@@ -134,41 +152,89 @@ cat("EUNIS plots -- Q11:", nrow(eunis_q11), " Q11+Q12:", nrow(eunis_mask), "\n")
 
 ## Presences (rules 5-7) ####
 
-# Rule 6. Polygons finer than the modelling resolution are taken directly; larger ones
-# are only usable where a Q11 relevé pins the bog inside the designated complex.
-small <- sites_pres |> filter(area_km2 < 1)
-large <- sites_pres |> filter(area_km2 >= 1)
+# Rule 6. Sites under 1 km2 are taken directly; larger ones are only usable where a Q11
+# relevé pins the bog inside the designated complex. A Natura site polygon delimits the
+# protected area, not the habitat, so the cutoff keeps sites small enough that the site
+# is mostly bog.
+#
+# The presence UNIT is the 250 m cell, built here and nowhere else (spec diff D1). Small
+# sites are rasterised by the centre rule, exactly as the Lyngstad polygons are in
+# pl0_rasterizePresenceAbsence.R: every cell whose centre lies in the site. A Q11 relevé
+# marks the one cell it falls in. Presences_EU therefore holds one point per cell, at the
+# cell centre, and downstream readers (pl0_sampleEUabsences.R, pl2_createModelingFrame.R)
+# map it back to the same cell. Lineage: sites -> parts -> cells is reported below.
+small <- sites_pres |> filter(site_km2 < large_site_km2)
+large <- sites_pres |> filter(site_km2 >= large_site_km2)
 
-presences_small <- small |>
-  transmute(
-    source = "natura_small",
-    SITECODE, HABITATCODE, REPRESENTATIVITY,
-    geom
-  )
+cell_points <- function(cell, attrs) {
+  xy <- xyFromCell(grid_250m, cell)
+  bind_cols(tibble(x = xy[, 1], y = xy[, 2]), attrs) |>
+    st_as_sf(coords = c("x", "y"), crs = crs_3035) |>
+    rename(geom = geometry)
+}
 
-presences_q11 <- eunis_q11[large, ] |>
-  transmute(
-    source = "eunis_q11_in_large_natura",
-    SITECODE = NA_character_,
+small_cells <- cells(grid_250m, vect(small))
+presences_small <- cell_points(
+  small_cells[, "cell"],
+  small |>
+    st_drop_geometry() |>
+    slice(small_cells[, "ID"]) |>
+    transmute(source = "natura_small_site", SITECODE, HABITATCODE, REPRESENTATIVITY)
+)
+
+q11_large <- st_join(
+  eunis_q11 |> transmute(geom = Shape) |> st_set_geometry("geom"),
+  large |> select(SITECODE),
+  join = st_intersects, left = FALSE
+) |>
+  distinct(geom, .keep_all = TRUE) # a relevé on a shared part boundary counts once
+presences_q11 <- cell_points(
+  cellFromXY(grid_250m, st_coordinates(q11_large)),
+  tibble(
+    source = "eunis_q11_in_large_site",
+    SITECODE = q11_large$SITECODE,
     HABITATCODE = "7110/7120",
-    REPRESENTATIVITY = NA_character_,
-    geom = Shape
-  ) |>
-  st_set_geometry("geom")
+    REPRESENTATIVITY = NA_character_
+  )
+)
 
-presences <- bind_rows(presences_small, presences_q11)
+# One row per cell. A cell claimed by both sources keeps the small-site row, which
+# carries the site attributes.
+presences <- bind_rows(presences_small, presences_q11) |>
+  filter(!st_is_empty(geom)) |>
+  mutate(cell = cellFromXY(grid_250m, st_coordinates(geom))) |>
+  distinct(cell, .keep_all = TRUE) |>
+  select(-cell)
+
+presence_lineage <- tibble(
+  source = c("natura_small_site", "eunis_q11_in_large_site"),
+  sites = c(n_distinct(small$SITECODE), n_distinct(q11_large$SITECODE)),
+  geometries = c(nrow(small), nrow(q11_large)), # polygon parts / Q11 relevés
+  cells = c(
+    sum(presences$source == "natura_small_site"),
+    sum(presences$source == "eunis_q11_in_large_site")
+  )
+)
+print(as.data.frame(presence_lineage))
+write_csv(presence_lineage, "output/pl0/eu_presence_lineage.csv", append = FALSE)
 
 # Plan section 4.2: the large-polygon loss is severe but climate-neutral. Recompute it
 # rather than trust the table -- it is the evidence that the loss costs power, not
 # coverage, and it is the first thing a reviewer will probe.
-large_with_q11 <- lengths(st_intersects(large, eunis_q11)) > 0
-bio10 <- rast("output/predictors_global_5km_EUNorway_EPSG3035.tif")[["bio10"]]
+large_with_q11 <- large$SITECODE %in% q11_large$SITECODE # whole site, any part
 
+# bio10 as the training rows will see it: native CHELSA through
+# extract_native_predictors() at the 250 m cell centre (spec diff D3), not the 5 km
+# working grid. Retained sets are read at their presence cells; discarded sites, which
+# have no cells, at one point on the surface of each part.
 bio10_at <- function(g) {
   if (nrow(g) == 0) {
     return(numeric(0))
   }
-  v <- terra::extract(bio10, vect(st_point_on_surface(st_geometry(g))), ID = FALSE)[[1]]
+  xy <- st_coordinates(st_point_on_surface(st_geometry(g)))
+  xy <- data.frame(x = xy[, "X"], y = xy[, "Y"])
+  xy <- xy[!is.na(cellFromXY(grid_250m, as.matrix(xy))), ]
+  v <- extract_native_predictors(xy, grid_250m, label = "EU presence audit", vars = "bio10")$bio10
   v[!is.na(v)]
 }
 
@@ -180,25 +246,31 @@ envelope <- function(v) {
   sprintf("%.1f / %.1f / %.1f / %.1f / %.1f", q[1], q[2], q[3], q[4], q[5])
 }
 
+# Counted in sites; area is the in-domain part area of those sites.
 presence_audit <- tibble(
-  set = c("small, retained", "large with Q11, retained", "large, discarded"),
-  polygons = c(nrow(small), sum(large_with_q11), sum(!large_with_q11)),
+  set = c("small sites, retained", "large sites with Q11, retained", "large sites, discarded"),
+  sites = c(
+    n_distinct(small$SITECODE),
+    n_distinct(large$SITECODE[large_with_q11]),
+    n_distinct(large$SITECODE[!large_with_q11])
+  ),
+  polygon_parts = c(nrow(small), sum(large_with_q11), sum(!large_with_q11)),
   area_km2 = c(
-    sum(small$area_km2),
-    sum(large$area_km2[large_with_q11]),
-    sum(large$area_km2[!large_with_q11])
+    sum(small$part_km2),
+    sum(large$part_km2[large_with_q11]),
+    sum(large$part_km2[!large_with_q11])
   ),
   bio10_min_q25_med_q75_max = c(
-    envelope(bio10_at(small)),
-    envelope(bio10_at(large[large_with_q11, ])),
+    envelope(bio10_at(filter(presences, source == "natura_small_site"))),
+    envelope(bio10_at(filter(presences, source == "eunis_q11_in_large_site"))),
     envelope(bio10_at(large[!large_with_q11, ]))
   )
 )
 print(as.data.frame(presence_audit))
 write_csv(presence_audit, "output/pl0/eu_presence_audit.csv", append = FALSE)
 
-cat("Presences -- small polygons:", nrow(presences_small),
-    " Q11 points in large polygons:", nrow(presences_q11),
+cat("Presence cells -- small sites:", presence_lineage$cells[1],
+    " Q11 in large sites:", presence_lineage$cells[2],
     " total:", nrow(presences), "\n")
 
 ## Exclusion mask M (rules 1-4) ####
@@ -248,7 +320,8 @@ record_settings(
   domain_buffer_m = domain_buffer_m,
   natura_presence_codes = c("7110", "7120"),
   natura_mask_codes = c("7110", "7120", "7130"),
-  large_polygon_km2 = 1,
+  large_site_km2 = large_site_km2,
+  presence_unit = "250 m cell; centre rule in small sites, one cell per Q11 releve in large sites",
   epm_bog_predicate = bog_where
 )
 
@@ -347,17 +420,17 @@ mask_summary <- tibble(
     "cells in exclusion mask M",
     "mask share of domain",
     "mask area (km2)",
-    "presences (small Natura polygons)",
-    "presences (EUNIS Q11 in large Natura polygons)",
-    "presences total"
+    "presence cells (small Natura sites, centre rule)",
+    "presence cells (EUNIS Q11 in large Natura sites)",
+    "presence cells total"
   ),
   value = c(
     format(domain_cells),
     format(mask_cells),
     sprintf("%.3f", mask_cells / domain_cells),
     sprintf("%.0f", mask_cells * cell_km2),
-    format(nrow(presences_small)),
-    format(nrow(presences_q11)),
+    format(presence_lineage$cells[1]),
+    format(presence_lineage$cells[2]),
     format(nrow(presences))
   )
 )
@@ -399,7 +472,7 @@ p_map <- ggplot() +
   labs(
     title = "EU raised-bog presences entering the pooled training frame",
     subtitle = paste0(
-      nrow(presences), " presence geometries inside the domain (green), by source"
+      nrow(presences), " presence cells (250 m) inside the domain (green), by source"
     ),
     x = NULL, y = NULL, colour = NULL
   ) +
@@ -417,7 +490,7 @@ p_lat <- pres_xy |>
   scale_fill_brewer(palette = "Dark2") +
   labs(
     title = "Where the EU presences sit, north to south",
-    x = "EPSG:3035 northing (km)", y = "presence geometries", fill = NULL
+    x = "EPSG:3035 northing (km)", y = "presence cells", fill = NULL
   ) +
   theme_minimal() +
   theme(legend.position = "bottom")
