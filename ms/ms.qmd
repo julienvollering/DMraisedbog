@@ -464,7 +464,7 @@ We used two rules.
 Sites smaller than 1 km^2^ were used directly.
 Larger sites were used only where a vegetation-plot record of raised bog vegetation (EUNIS habitat Q11 in the European Vegetation Archive, @chytryEUNISHabitatClassification2020) pinned the bog to a location inside the site; each such plot became one presence point.
 Only sites with habitat data quality "good" were used, and sites with representativity "D" (non-significant presence) were excluded.
-This is deliberately narrow: it discards `r n0(aud_col("large, discarded", "polygons"))` large sites without a plot record, which costs statistical power but not climatic coverage (S1 Text).
+This is deliberately narrow: it discards `r n0(aud_col("large, discarded", "polygons"))` large sites without a plot record, which costs statistical power (S1 Text).
 The final European presence set held `r n0(S("n_eu_presence_geometries"))` geometries (`r n0(msk[["presences (small Natura polygons)"]])` small site polygons and `r n0(msk[["presences (EUNIS Q11 in large Natura polygons)"]])` plot points).
 
 The European domain from which absences were drawn was region IV intersected with the EU-27 (Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent), with the country coverage of the European Peatland Map (next section) and with the extent of our climate data, minus Norway.
@@ -872,7 +872,6 @@ Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_
 Data processing.
 
 *European presences.* Of the good-quality raised-bog sites in region IV, `r n0(aud_col("large, discarded", "polygons"))` large sites without a plot record (`r n0(aud_col("large, discarded", "area_km2"))` km^2^) were not used as presences.
-The loss costs power but not climatic coverage: their median warmest-quarter temperature lies between that of the retained small sites and that of the retained large sites with plots, and the small sites span the widest temperature range of the three sets (polygon values on the 5 km working grid, which is used only to define the domain and the temperature strata, never as a predictor surface).
 
 *Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,850 other peatland, 177,860 mixed and 197,190 without an AR50 value (before the land-use screen).
 
