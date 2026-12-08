@@ -55,6 +55,7 @@ record_settings(
   mild_scenario = MILD_SCENARIO,
   future_gcm = FUTURE_GCM,
   threshold_vars = THRESHOLD_VARS,
+  threshold_fill = "native grid before interpolation",
   gsp_sentinel_bound_mm = MAX_PLAUSIBLE[["gsp"]],
   eu_working_grid_m = 5000,
   norway_grid_m = 250,
@@ -145,12 +146,12 @@ template_5km <- rast(europe_ext_3035, resolution = 5000, crs = "EPSG:3035")
 
 europe_ext_wgs84 <- ext(c(xmin = -10, xmax = 35, ymin = 35, ymax = 72))
 
-# Crop on the native grid first, then mask the sentinel, then project -- in that order,
-# because bilinear resampling blends a sentinel into its neighbours and those blends
-# cannot be recognised afterwards.
+# Crop on the native grid, then mask the sentinel and zero-fill the threshold variables
+# there, then project -- in that order, because bilinear resampling blends a sentinel or
+# an NA into its neighbours and those blends cannot be recognised afterwards. The same
+# preparation as the EU training rows (prepare_native_climate(), spec diff P2).
 chelsa_eu_cropped <- crop(chelsa_past_stack, europe_ext_wgs84) |>
-  mask_sentinels()
-assert_plausible(chelsa_eu_cropped, "CHELSA current, Europe crop")
+  prepare_native_climate("CHELSA current, Europe crop")
 
 chelsa_eu_3035 <- project(
   x = chelsa_eu_cropped,
@@ -167,8 +168,6 @@ predictors_eu <- c(
 )
 
 cat("EU working grid has", nlyr(predictors_eu), "layers\n")
-
-predictors_eu <- fill_threshold_na(predictors_eu, THRESHOLD_VARS, "EU working grid")
 
 writeRaster(
   predictors_eu,
@@ -256,9 +255,11 @@ norway_ext_wgs84 <- project(norway_ext_3035, from = "EPSG:3035", to = "EPSG:4326
 terrain_250m <- project(terrain_stack_utm33, template_250m, method = "bilinear") |>
   mask(land_mask_ar50)
 
+# Native-grid preparation first (sentinel mask, threshold zero fill), then project: the
+# same prepare_native_climate() the EU training rows go through, so a Norwegian and an
+# EU row are the same bilinear sample of the same prepared field (spec diff P2).
 project_to_norway <- function(s, label) {
-  cropped <- crop(s, norway_ext_wgs84) |> mask_sentinels()
-  assert_plausible(cropped, label)
+  cropped <- crop(s, norway_ext_wgs84) |> prepare_native_climate(label)
   project(cropped, y = template_250m, method = "bilinear") |>
     mask(land_mask_ar50)
 }
@@ -270,7 +271,7 @@ paleo_no <- crop(paleo_stack, norway_ext_wgs84) |>
   project(y = template_250m, method = "bilinear") |>
   mask(land_mask_ar50)
 
-## Combine and correct ####
+## Combine ####
 
 predictors_current <- c(chelsa_no_current, terrain_250m, ar50_250m, paleo_no)
 predictors_future <- c(chelsa_no_future, terrain_250m, ar50_250m, paleo_no)
@@ -278,12 +279,6 @@ predictors_future <- c(chelsa_no_future, terrain_250m, ar50_250m, paleo_no)
 stopifnot(nlyr(predictors_current) == nlyr(predictors_future))
 cat("Norway stack has", nlyr(predictors_current), "layers\n")
 
-predictors_current <- fill_threshold_na(
-  predictors_current, THRESHOLD_VARS, "Norway - current"
-)
-predictors_future <- fill_threshold_na(
-  predictors_future, THRESHOLD_VARS, "Norway - future"
-)
 
 writeRaster(
   predictors_current,
@@ -314,8 +309,7 @@ cat("  - output/predictors_regional_250m_Norway_future_EPSG3035.tif\n")
 for (ssp in setdiff(FUTURE_SCENARIOS, FUTURE_SCENARIO)) {
   chelsa_ssp <- chelsa_native_stack("future", ssp = ssp) |>
     project_to_norway(paste0("CHELSA ", ssp, ", Norway crop"))
-  predictors_ssp <- c(chelsa_ssp, terrain_250m, ar50_250m, paleo_no) |>
-    fill_threshold_na(THRESHOLD_VARS, paste0("Norway - ", ssp))
+  predictors_ssp <- c(chelsa_ssp, terrain_250m, ar50_250m, paleo_no)
   stopifnot(identical(names(predictors_ssp), names(predictors_current)))
   ssp_file <- paste0(
     "output/predictors_regional_250m_Norway_future", scenario_suffix(ssp), "_EPSG3035.tif"

@@ -111,17 +111,24 @@ paleo_native_stack <- function() {
 
 # ONE rule, stated once, applied to BOTH blocks -- the same principle
 # landuse_screen_keep() exists for, here applied to no-data rather than to eligibility.
-# The constants (THRESHOLD_VARS, SENTINEL_VARS, MAX_PLAUSIBLE) are in R/config.R; the
-# rule has two halves and each half has a raster form and a point form, because the
-# Norwegian block reads its predictors off a projected raster and the EU block samples
-# the native grid directly:
+# The constants (THRESHOLD_VARS, SENTINEL_VARS, MAX_PLAUSIBLE) are in R/config.R. Both
+# halves run on the NATIVE CHELSA grid, before any interpolation, in
+# prepare_native_climate(), which both paths call:
 #
-#   sentinel  -> mask_sentinels()        raster, applied BEFORE any interpolation
-#   NA-to-0   -> fill_threshold_na()     raster  |  fill_threshold_na_rows()  frame
+#   sentinel  -> mask_sentinels()        gsp's no-data code -> NA
+#   NA-to-0   -> fill_threshold_na()     threshold variable NA -> 0 where every OTHER
+#                                        CHELSA layer in that native cell has data, so a
+#                                        genuine no-data cell (sea) stays NA
 #
-# The two NA-to-0 forms implement the same sentence: set NA to 0 only where every OTHER
-# predictor at that location has data, so a genuine no-data cell stays NA instead of
-# being silently turned into a cold-climate zero.
+# WHY ON THE NATIVE GRID (spec diff P2, decided 2026-12-08). Until then the zero fill ran
+# after interpolation: on the projected raster for Norway, on the extracted rows for the
+# EU. The two interpolators -- project() (GDAL's warp) and extract(method = "bilinear")
+# (terra's own) -- give different values next to an NA native cell, and no point rule
+# reproduced GDAL's in testing, so the threshold variables
+# differed between blocks wherever a 250 m cell sat next to a "quantity does not occur"
+# native cell (7,679 gdd10 cells in one 200 km test window). Filled first, every
+# threshold layer is a complete field over land, and the two interpolators then agree to
+# float precision, as they already did for bio10 (assert_native_matches_stack()).
 
 mask_sentinels <- function(s) {
   for (nm in intersect(SENTINEL_VARS, names(s))) {
@@ -174,25 +181,13 @@ fill_threshold_na <- function(s, vars, label) {
   s
 }
 
-# `df` holds predictor columns ONLY -- the "every other predictor has data" test is over
-# the columns present, so passing x/y/response/dataset through would make the bookkeeping
-# columns count as predictors.
-fill_threshold_na_rows <- function(df, vars, label) {
-  present <- intersect(vars, names(df))
-  if (length(present) == 0) {
-    return(df)
-  }
-  others <- setdiff(names(df), vars)
-  all_valid <- rowSums(is.na(df[others])) == 0
-  cat("\nConverting NA to 0 where every non-threshold predictor has data (", label, "):\n",
-    sep = ""
-  )
-  for (v in present) {
-    fix <- is.na(df[[v]]) & all_valid
-    df[[v]][fix] <- 0
-    cat(sprintf("    - %s: %d rows\n", v, sum(fix)))
-  }
-  df
+# The native-grid preparation both paths share. `s` is a CHELSA stack cropped on its
+# native grid; it must hold ALL the CHELSA layers, because "every other layer has data"
+# is decided over them -- subset after, never before.
+prepare_native_climate <- function(s, label) {
+  s <- mask_sentinels(s)
+  assert_plausible(s, label)
+  fill_threshold_na(s, THRESHOLD_VARS, label)
 }
 
 # EU predictors at points, off the native grid ####
@@ -253,18 +248,25 @@ extract_native_predictors <- function(xy, grid, scenario = "current",
   }
   native <- list()
   if (length(keep_climate) > 0) {
-    native$climate <- terra::crop(climate[[keep_climate]], box) |> mask_sentinels()
-    assert_plausible(native$climate, paste0(label, ", CHELSA ", scenario, " crop"))
+    crop_label <- paste0(label, ", CHELSA ", scenario, " crop")
+    if (any(keep_climate %in% THRESHOLD_VARS)) {
+      # The fill needs every CHELSA layer, so prepare the full crop, then subset.
+      native$climate <- prepare_native_climate(terra::crop(climate, box), crop_label)[[keep_climate]]
+    } else {
+      # No threshold layer requested: the fill would not touch these layers.
+      native$climate <- terra::crop(climate[[keep_climate]], box) |> mask_sentinels()
+      assert_plausible(native$climate, crop_label)
+    }
   }
   if (length(keep_paleo) > 0) native$paleo <- terra::crop(paleo[[keep_paleo]], box)
   native <- terra::rast(unname(native))
 
   out <- terra::extract(native, pts, method = "bilinear", ID = FALSE)
 
-  # A bilinear neighbourhood that touches the coast returns NA where a nearest-cell read
-  # would have returned a value. project() drops those same cells on the Norway side, so
-  # the loss is consistent rather than an artefact of this path -- but it is a real cost,
-  # so it is counted here instead of disappearing into the drop_na() downstream.
+  # Points whose bilinear read is NA although their own native cell has a value (all
+  # four neighbours NA is the only way, at the coast). Counted here instead of
+  # disappearing into the drop_na() downstream; assert_native_matches_stack() checks that
+  # project() agrees on the Norwegian rows.
   simple <- terra::extract(native, pts, method = "simple", ID = FALSE)
   lost <- colSums(is.na(out) & !is.na(simple))
   if (any(lost > 0)) {
@@ -275,6 +277,47 @@ extract_native_predictors <- function(xy, grid, scenario = "current",
     )
   }
   out
+}
+
+# Path equivalence: the two blocks read one field ####
+
+# The ms says the Norwegian and EU rows are the same bilinear sample of the same prepared
+# native field, taken by two code paths: project() onto the Norway stack, and
+# extract_native_predictors() at EU points. This checks that claim directly (spec diff
+# D3/P2): the Norwegian training coordinates go through the EU path and must agree with
+# the stack, layer by layer, so any later drift between the paths stops the run instead
+# of reaching the frame. Run on complete Norwegian rows only (`stack_values` without NA).
+#
+# Tolerance per layer: 1e-4 of the layer's SD across the rows (float storage is ~1e-7
+# relative; the paths agreed to ~1e-6 for bio10 in testing), with an absolute floor.
+assert_native_matches_stack <- function(xy, stack_values, grid, scenario = "current",
+                                        label = "Norway rows", rel_tol = 1e-4, abs_floor = 1e-5) {
+  native <- extract_native_predictors(xy, grid, scenario = scenario, label = paste(label, "(EU path)"))
+  layers <- intersect(names(native), names(stack_values))
+  if (length(layers) == 0) stop(label, ": no layers shared by the stack and the native sources")
+  report <- do.call(rbind, lapply(layers, function(v) {
+    a <- native[[v]]
+    b <- stack_values[[v]]
+    d <- abs(a - b)
+    tol <- max(abs_floor, rel_tol * stats::sd(b, na.rm = TRUE))
+    data.frame(
+      layer = v, tol = signif(tol, 3),
+      native_na = sum(is.na(a) & !is.na(b)),
+      max_abs_diff = signif(suppressWarnings(max(d, na.rm = TRUE)), 3),
+      n_over_tol = sum(d > tol, na.rm = TRUE)
+    )
+  }))
+  bad <- report[report$native_na > 0 | report$n_over_tol > 0, ]
+  if (nrow(bad) > 0) {
+    print(bad, row.names = FALSE)
+    stop(
+      label, ": the EU extraction path disagrees with the Norway stack in ", nrow(bad),
+      " of ", length(layers), " layers (", paste(bad$layer, collapse = ", "), ")"
+    )
+  }
+  cat(label, "- EU path agrees with the Norway stack in all", length(layers), "native layers,",
+      nrow(stack_values), "rows\n")
+  invisible(report)
 }
 
 # Land-use and water screen ####

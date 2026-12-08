@@ -51,7 +51,7 @@ terrain_resolution,512,250 m,250 m (DTM50 aggregated x5),R/pl0_collatePredictors
 norway_elevation_source,512,DTM50,DTM50,R/pl0_collatePredictors.R:187,R/pl0_collatePredictors.R,norway_elevation_source,DTM50,match
 n_palaeo,513,9,9 (n_consecutive excluded),R/functions.R:56-68,,,,not_in_registry
 palaeo_depth,S1 Table,16 ka,-140..20 hundred-yr (16-0 ka; 500-yr step),R/pl0_downloadCHELSA.R:300-304,R/pl0_downloadCHELSA.R,paleo_slices_hundreds,-140;20,match
-extraction_method,516/880,bilinear at 250 m cell centre (both blocks),project bilinear (NO) / extract bilinear (EU) - differ at NA cells,R/functions.R:208; R/pl0_collatePredictors.R:258,,,,mismatch
+extraction_method,516/880,bilinear at 250 m cell centre (both blocks),"native-grid sentinel mask and zero fill (prepare_native_climate), then project bilinear (NO) / extract bilinear (EU); agreement asserted (assert_native_matches_stack)",R/functions.R prepare_native_climate; R/pl0_collatePredictors.R project_to_norway,R/pl0_collatePredictors.R,threshold_fill,native grid before interpolation,match
 zero_fill_vars,881-882,growing-degree; growing-season temperature; snow,gdd5;gdd10;gst;swe;gsp,R/config.R:61,R/pl0_collatePredictors.R,threshold_vars,gdd5;gdd10;gst;swe;gsp,mismatch
 gsp_plausibility_bound,883,100000 mm,1e5,R/config.R:71,R/pl0_collatePredictors.R,gsp_sentinel_bound_mm,1e+05,match
 occupancy_temp_var,529,bio10,bio10,R/pl2_exploreOccupancy.R:52,R/pl2_exploreOccupancy.R,temp_var,bio10,match

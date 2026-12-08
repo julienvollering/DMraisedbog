@@ -48,9 +48,10 @@
 # scenario_*.tif, against 57 GB free). Nothing downstream ever wanted EU cells as a
 # surface; see the header of pl0_collatePredictors.R.
 #
-# The NA-to-zero correction runs per block, from the one THRESHOLD_VARS list in
-# R/config.R: on the raster in pl0_collatePredictors.R for Norway, on the extracted rows
-# here for the EU. Same rule, same variables, which is notebook open issue 1 closed.
+# The NA-to-zero correction runs ONCE, on the native CHELSA grid before any
+# interpolation, in prepare_native_climate() (R/functions.R), which both paths call:
+# pl0_collatePredictors.R before project() for Norway, extract_native_predictors() for
+# the EU. Same rule, same variables, same grid (spec diff P2).
 
 library(tidyverse)
 library(terra)
@@ -123,6 +124,10 @@ df_no <- terra::extract(preds_cur, no_block[c("x", "y")], ID = FALSE) |>
 
 cat("Norway rows:", nrow(df_no), "of", nrow(no_block), "after dropping incomplete\n")
 
+# Both blocks must be read off one field: the Norwegian training coordinates, sent through
+# the EU extraction path, must reproduce the stack values (spec diff D3/P2).
+assert_native_matches_stack(df_no[c("x", "y")], df_no, preds_cur, scenario = "current")
+
 ## EU block ####
 
 # Presences: one row per 250 m cell. pl0_collateEuropeanRaisedBog.R already writes one
@@ -172,8 +177,7 @@ eu_terrain <- rast("output/pl0/eu_terrain_250m.tif")
 eu_predictors <- bind_cols(
   extract_native_predictors(eu_block, grid_250m, scenario = "current", label = "EU block"),
   terra::extract(eu_terrain, eu_block[c("x", "y")], ID = FALSE)
-) |>
-  fill_threshold_na_rows(THRESHOLD_VARS, "EU block")
+)
 
 df_eu <- bind_cols(
   eu_block |> select(x, y, response, dataset),
