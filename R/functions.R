@@ -540,8 +540,9 @@ identify_dynamic_predictors <- function(
 # essentially zero within-fold SD in partition 4, which put partition-1 rows 1.5 million
 # fold-SDs away on that one axis and drove DI to 1.9e5. Freezing the scaling removes a
 # numerical artefact and makes DI comparable between folds, which the pairwise design
-# needs anyway. The normalisation constant stays per-fold: THAT is what makes DI relative
-# to a particular training set.
+# needs anyway. The normalisation constant is frozen too (pl2_freezeDIRuler.R); what stays
+# per fold is the training set the nearest neighbour is sought in, and THAT is what makes
+# DI relative to a particular training set.
 compute_feature_scaling <- function(data, feature_names) {
   m <- as.matrix(data[, feature_names, drop = FALSE])
   center <- colMeans(m, na.rm = TRUE)
@@ -806,7 +807,8 @@ calculate_ovr_auc <- function(prob, is_positive) {
 # Presence-based partitioning along sorted feature values ####
 # Creates k partitions by sorting presences along a feature and dividing into groups
 # Non-presence rows are assigned to partitions based on feature value overlap
-# Rows in gaps between partitions are dropped
+# Every row is assigned: the assignment intervals tile the axis (see below), so no row is
+# dropped
 #
 # The response became 3-class with the EU integration (nonpeat / otherpeat / bog), so
 # "presence" is now named explicitly rather than implied by `== 1`. Only the *anchor*

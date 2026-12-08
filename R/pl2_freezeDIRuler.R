@@ -71,7 +71,8 @@ mf <- read_csv("output/pl2/modeling_frame_regional.csv", show_col_types = FALSE)
 train <- mf |> filter(scenario == "current")
 
 # The production training set defines the ruler, so the basis is the whole pooled current
-# frame -- not the partitioned subset, which drops the rows that fall in partition gaps.
+# frame. (The partitions tile the axis and hold the same rows, but the ruler is read from
+# the unpartitioned frame so that it does not depend on the partitioning, which runs later.)
 predictor_names <- setdiff(
   names(train),
   c("scenario", "response", "dataset", "x", "y")

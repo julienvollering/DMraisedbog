@@ -1,6 +1,6 @@
 # Production Model Training and Future Predictions ####
 
-# PURPOSE: Fits the production model on the whole pooled frame, writes the frozen DI ruler, and projects the 3-class simplex over Norway for both scenarios.
+# PURPOSE: Fits the production model on the whole pooled frame and projects the 3-class simplex over Norway for both scenarios.
 
 # Trains the production model on ALL training data (no partitions) and generates current
 # and future predictions over the Norwegian projection domain.

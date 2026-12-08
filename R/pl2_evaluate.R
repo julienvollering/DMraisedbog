@@ -1,6 +1,6 @@
 # Model Evaluation on Test Partition ####
 
-# PURPOSE: Pairwise cross-validation over the partitions: per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
+# PURPOSE: Two-arm cross-validation over the partitions -- pairwise (calibrates the reliability curves) and leave-one-partition-out (production-skill reference): per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
 
 # Evaluates model prediction through pairwise CV of partitions, using default
 # hyperparameters. All pairwise combinations (20 train-test pairs for 5 partitions), from
@@ -130,10 +130,10 @@ cat("\n")
 #                       section should quote LOPO with the gap explained.
 #
 # LOPO DI is also systematically LOWER, because a test row has k-1 partitions of training
-# rows to be near rather than one. That is not a defect: the projection's DI is measured
-# against the whole training frame, so LOPO's DI axis is the one that lines up with the
-# map's. It is also why pooling the two arms' rows into a single reliability curve is not
-# safe -- see pl2_fitErrorProfiles.R.
+# rows to be near rather than one. That is not a defect, and it is why pooling the two
+# arms' rows into a single reliability curve is not safe. The curves are calibrated on the
+# pairwise arm alone, on the signed bio10 offset rather than on DI; LOPO is the reference
+# for production skill (pl2_fitErrorProfiles.R, WHICH ARM CALIBRATES).
 
 unique_partitions <- sort(unique(train_data$partition[
     !is.na(train_data$partition)
