@@ -22,14 +22,14 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-Status 2026-12-08: 1 and 2 done in code and awaiting JV's merge; 4 done, awaiting merge; 3 in progress; 5 not started.
+Status 2026-12-08 (later): 1, 2 and 4 merged into `main`, their branches deleted and their worktrees removed; 3 in progress (M3, M11, M1 committed); 5 not started.
 
 | # | branch | findings | when | worktree | status |
 |---|---|---|---|---|---|
-| 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (exists) | **ready to merge** (check done, see below) |
-| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **ready to merge**: 7 commits bf46666..141759f |
-| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch | not started |
-| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | done 2026-12-08 | its own (scratch was busy with 3) | **ready to merge**: 11 commits d04b01b..74ea235 |
+| 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (removed) | **merged** 2026-12-08 (fa02742) |
+| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **merged** 2026-12-08 (8047ffe, 1ac6718) |
+| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | now (2 is merged) | scratch | **in progress**: M3, M11, M1 committed (fd91b13..615f879); J2, P3 (a), M10, M4 to do |
+| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | done 2026-12-08 | its own (removed) | **merged** 2026-12-08 (fast-forward, d04b01b..74ea235) |
 | 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
 
 ### 1. `fix-paleo-icefree` (pl0, TraCE)
@@ -38,11 +38,13 @@ Done in code. Remaining: check the 1 km Alpine ages from the standalone run of `
 
 **Status 2026-12-08: check done, ready to merge.** `paleo_years_icefreeland` from the finished run (written 2026-12-07 14:57), read at the current frame rows (nearest cell): EU bog median 16.1 ka and 42% at 22 ka (2 km test: 16.1, 40%); NO bog median 10.8 ka (same). Differences, judged expected but for JV to accept: 17 EU non-peat rows NA (still ice-covered today) instead of 48, as the 1 km present-day ice is smaller; NO bog maximum 15.0 ka (early-deglaciated coast, not inspected); EU non-peat minimum 0.01 ka (Alpine cells the simulation deglaciates only recently). `data/CHELSA/paleo_derived/` already holds this branch's output, so `data/` is ahead of `main` until it merges. After merging, remove the worktree with `tools/Remove-Worktree.ps1`.
 
+**Merged 2026-12-08 (fa02742); branch and worktree removed.** `data/CHELSA/paleo_derived/` and `main` agree again.
+
 ### 2. `training-blocks` (pl0): both blocks built the same way
 
 Everything behind the ms claim that the two blocks follow "the same labelling logic". Commits in this order (later ones depend on earlier ones in the same files):
 
-**Status 2026-12-08: all done, ready to merge** (7 commits, one per item below; D3 and P2 split into two). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and in `notebook.md`, 2026-12-08). Departures from the plan as written:
+**Status 2026-12-08: all done, merged into `main`** (8047ffe, then 1ac6718; 7 commits, one per item below; D3 and P2 split into two). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and in `notebook.md`, 2026-12-08). Departures from the plan as written:
 - **P2 (decided by JV 2026-12-08):** the EU path cannot take "the `project()` no-data rule": GDAL's warp and terra's bilinear extract give different values next to an NA native cell, and no point rule reproduces GDAL (7,679 gdd10 mismatches in a 200 km test window). Instead the sentinel mask and the threshold zero fill run once on the native CHELSA grid, before interpolation, in `prepare_native_climate()` for both paths. The assertion `assert_native_matches_stack()` (in `pl2_createModelingFrame.R`) passes in all 41 native layers over 56,916 Norwegian rows on a freshly projected stack. The native fill changes each threshold variable in ~14-16% of Norwegian training rows.
 - **D1:** `pl0_rasterizePresenceAbsence.R` has no EU part; the EU cells are built in `pl0_collateEuropeanRaisedBog.R`, and `Presences_EU` now holds one point per cell (766: 675 small-site centre cells + 91 Q11 cells).
 - **D4:** the parts cache is keyed to the recipe (`output/pl0/eu_terrain_parts_z10_mean250m/`); the old `output/pl0/eu_terrain_parts/` is unused, not overwritten.
@@ -58,6 +60,8 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### 3. `pl2-fixes`: model, evaluation, projection, figures
 
+**Status 2026-12-08: in progress in scratch.** Items 1-2 committed: M3 (fd91b13), M11 (62b06ca), M1 (615f879). Items 3-6 (J2, P3 (a), M10, M4) to do. Once M3 merges, resolve the M6 HTML note in `ms/ms.qmd` (name the importance column).
+
 1. **M3, M11** – DI ruler on bog-class VI (or `perf.type = "gmean"`); weight-mass diagnostic filtered to rfsrc. `pl2_weightFeaturesDataPartitioning.R`, `pl2_freezeDIRuler.R`.
 2. **M1** – cluster bootstrap over the 5 training partitions, not 20 folds. `pl2_evaluate.R`, `pl2_fitErrorProfiles.R`.
 3. **J2** – apply `landuse_screen_keep` to the projection. `pl2_predict.R`, and whatever reads the projection extent (`pl2_calibrationCheck.R`).
@@ -67,7 +71,7 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### The rerun
 
-After 1-3 are merged: one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
+After 1-3 are merged (1 and 2 are; waits on 3): one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
 Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by D4 and J6 deleted deliberately, others kept (D4: delete `output/pl0/eu_terrain_parts/`, the z9 parts, now unused; J6 invalidates no cache).
 After: read `output/audit_digest.html` (expect the P1 and stale-input checks to pass), record the rerun in `notebook.md`, and diff the headline numbers (`diff_summary()`).
 
@@ -76,7 +80,7 @@ After: read `output/audit_digest.html` (expect the P1 and stale-input checks to 
 Wording only, no numbers that the rerun changes:
 D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mapped bog peatland polygons"), D9 (remove l. 875), D13, M2 (drop "floor"), M5 (subsample without replacement), M6 (ruler weights from five fits; reword after M3), M7 (rfsrc version and defaults), M9 (move bog AUC to the per-bin sentence), J4 (clamped at both ends), J5 (state why the fence is on the pairwise scale), J7 (FNN, elevatr, … ; versions from sessionInfo after the rerun).
 
-**Status 2026-12-08: done, ready to merge** (11 commits, one per finding, `ms/ms.qmd` only; not rendered). Built in its own worktree `.claude/worktrees/ms-specdiff-wording`, since scratch held uncommitted `pl2-fixes` work. Choices beyond the triage text: D9 also drops "but not climatic coverage" from the Methods sentence that cited the removed S1 sentence; M6 leaves an HTML note to name the importance column once M3 merges; M7 gives the defaults resolved on randomForestSRC 3.6.2 (mtry 7, nodesize 1, gini, nsplit 10) in S1 Text; J7 adds `[TODO cite: ...]` for packages without a bib entry and leaves versions for the rerun's sessionInfo.
+**Status 2026-12-08: done, merged into `main`** (fast-forward to 533441f; 11 commits, one per finding, `ms/ms.qmd` only; not rendered; branch and worktree removed). Built in its own worktree `.claude/worktrees/ms-specdiff-wording`, since scratch held uncommitted `pl2-fixes` work. Choices beyond the triage text: D9 also drops "but not climatic coverage" from the Methods sentence that cited the removed S1 sentence; M6 leaves an HTML note to name the importance column once M3 merges; M7 gives the defaults resolved on randomForestSRC 3.6.2 (mtry 7, nodesize 1, gini, nsplit 10) in S1 Text; J7 adds `[TODO cite: ...]` for packages without a bib entry and leaves versions for the rerun's sessionInfo.
 
 ### 5. `ms-specdiff-results`: after the rerun
 
@@ -86,7 +90,7 @@ Start by re-reading Discussion (i) against P3 (a), before anything else in the D
 
 ## Order
 
-1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1 and 2 ready, awaiting JV's merge.)*
-2. 3, after 2 is merged.
+1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1, 2 and 4 merged.)*
+2. 3, after 2 is merged. *(2026-12-08: in progress, 3 of 7 findings committed.)*
 3. Rerun; audit digest; notebook entry.
 4. 5.
