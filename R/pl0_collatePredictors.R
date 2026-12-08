@@ -231,7 +231,9 @@ template_250m <- rast(norway_ext_aligned, resolution = 250, crs = "EPSG:3035")
 
 # artype_60 is the Norwegian LABEL source (pl0_labelNorwayBlock.R), not a predictor;
 # pl2_createModelingFrame.R drops it before fitting so the response cannot leak.
+# Land mask from pl0_buildAR50landMask.R (0 = land, NA = sea or unmapped).
 land_mask_ar50 <- rast("output/ar50_250m_land_EPSG3035.tif")
+stopifnot(compareGeom(land_mask_ar50, template_250m))
 
 ar50_250m <- rast("output/ar50_artype_layers/ar50_50m_EPSG3035_artype60.tif") |>
   aggregate(fact = 5, fun = "mean", na.rm = FALSE) |>
