@@ -4,18 +4,55 @@
 
 library(tidyverse)
 library(terra)
+library(sf)
 
-# Prepare CHELSA-TraCE21k Paleoclimate Data
+source("R/config.R")
+
+# Objective: derive the nine paleo_* predictors on the native CHELSA-TraCE21k grid
+# (~1 km, EPSG:4326), cropped to the European extent:
+# - paleo_years_icefreeland: years since deglaciation (Stroeven et al. 2016, below)
+# - mean and sum of bio01 (degC) and bio12 over the ice-free period, i.e. over the
+#   TraCE slices no older than the cell's deglaciation
+# - mean and sum of bio01 and bio12 over all slices, 16 ka to present
 #
-# Objective: Process CHELSA-TraCE21k paleoclimate data to derive predictors
-# - Consecutive years as ice-free land (calculated from present -- ice-free and above sea level)
-# - Mean bio01 and bio12 during ice-free land period
-# - Sum bio01 and bio12 during ice-free land period
-# - Mean bio01 and bio12 during entire 16ka period
-# - Sum bio01 and bio12 during entire 16ka period
+# WHY DEGLACIATION COMES FROM TWO ICE-SHEET RECONSTRUCTIONS, NOT FROM TraCE. CHELSA-TraCE21k
+# encodes ice only as glz, the surface elevation of the glaciers, interpolated from
+# ICE-6G (~1 degree). Karger et al. (2023, p. 448) call a cell glaciated where glz lies
+# above the terrain, but at 1 km that comparison follows today's topography: summits
+# stand above the smooth ice surface and count as ice-free from 16 ka, valleys stay
+# under it until late. The first version of this script went further astray and read glz
+# as an ice thickness (glz <= 10 m), which coded 45% of Norwegian land as glaciated today
+# and gave two thirds of Norwegian absences 0 years and 0 K (spec diff P1,
+# review/specdiff_report.md). The mechanism the predictor stands for is the time the
+# ground has been free for peat to form, which is set by the passage of the ice margin.
+# Stroeven et al. (2016, Quat. Sci. Rev. 147:91-121) map that margin from landforms and
+# dates as isochrones every 1 ka from 22 to 13 ka, at 12.7 ka, and every 0.1 ka from
+# 11.6 to 9.7 ka; Karger et al. validate CHELSA-TraCE21k against the same lines.
+# Data: data/Stroeven2016/ (Elsevier supplementary mmc2.zip, licence CC BY-NC-ND 4.0:
+# analysis only, do not redistribute derived layers).
+# The Alps lie outside the Fennoscandian Ice Sheet but were glaciated too, and the TraCE
+# rule does still worse there (1 degree ice against Alpine relief; checked 2026-12-07:
+# Spearman 0.32 with the simulation below, 23% of glaciated rows given Holocene ages).
+# For the Alpine ice field the age comes from the reference simulation of Seguinot et al.
+# (2018, The Cryosphere 12:3265; 1 km, EPICA forcing, palaeo-precipitation reduction):
+# its deglaciation age inside its 29-14 ka glaciated footprint. Data: data/Seguinot2018/
+# (Zenodo 1423160, CC BY 4.0). The simulation deglaciates the foreland lobes at 22-24 ka,
+# earlier than the dated 19-18 ka; this changes neither the order against Norway nor the
+# TraCE window, which starts at 16 ka.
 #
-# Ice-free definition: glz <= 10m AND orog > 0
-# Output: Native CHELSA resolution (~1km), cropped to European extent
+# HOW THE AGE IS INTERPOLATED. Each isochrone is turned into the ice polygon of its time
+# (closed rings directly; open arcs, which end offshore, are closed through the centre of
+# the 15 ka ice sheet). A cell's deglaciation lies between the youngest isochrone whose
+# polygon still covers it (a_in) and the next younger one (a_out); the age is interpolated
+# by distance to the two lines, a_in - (a_in - a_out) * d_in / (d_in + d_out). Taking the
+# youngest covering polygon credits a Younger Dryas readvance correctly. Cells inside the
+# 9.7 ka remnant (Swedish Lappland, no training rows) get 9.7 ka.
+#
+# COMBINING. Alpine cells take the simulation's age; cells covered by neither ice sheet
+# (e.g. France, Czechia, Austria north of the Danube) get DEGLAC_CAP_KA, the oldest
+# Stroeven isochrone, and older Alpine ages are truncated to it: the forest uses ranks
+# only, and every such cell is older than any Norwegian one. Cells still ice-covered at
+# present in the simulation have no deglaciation history and get NA.
 
 ## Setup ####
 
@@ -25,10 +62,34 @@ dir.create("output/pl0", showWarnings = FALSE, recursive = TRUE)
 # Matches extent used in pl0_collatePredictors.R
 eu_extent_wgs84 <- ext(c(xmin = -10, xmax = 35, ymin = 35, ymax = 72))
 
-# Ice-free: ice sheet surface altitude <= 10m (tolerance for data uncertainty)
-ice_threshold <- 10
-# Above sea level: surface altitude > 0m
-sea_threshold <- 0
+# TraCE stores temperatures in Kelvin; the paleo_bio01_* predictors are written in degC.
+KELVIN_OFFSET <- 273.15
+
+STROEVEN_FILE <- "data/Stroeven2016/shp/Fenno_degl_isochr_Stroeven_et_al.shp"
+SEGUINOT_FILE <- "data/Seguinot2018/alpcyc.1km.epic.pp.agg.nc"
+# Age for cells outside the ice sheet's 22 ka extent ("22 ka or older")
+DEGLAC_CAP_KA <- 22
+# Resolution of the projected grid the age is interpolated on (m), before resampling to
+# the ~1 km TraCE grid
+DEGLAC_RES_M <- 1000
+
+# Tag of the rules behind the cached deglaciation layers. The cache below is reused only
+# if its tag matches, so a change of rule cannot silently fall back to stale layers.
+ICEFREE_RULE <- sprintf(
+  "v4: Stroeven 2016 isochrones (distance-interpolated at %d m) + Seguinot 2018 Alps (%s), cap %g ka",
+  DEGLAC_RES_M,
+  basename(SEGUINOT_FILE),
+  DEGLAC_CAP_KA
+)
+
+record_settings(
+  "R/pl0_prepareCHELSATrace.R",
+  deglaciation_source = "Stroeven et al. 2016 isochrones; Seguinot et al. 2018 (Alps)",
+  deglaciation_alps_file = basename(SEGUINOT_FILE),
+  deglaciation_cap_ka = DEGLAC_CAP_KA,
+  deglaciation_res_m = DEGLAC_RES_M,
+  paleo_temperature_unit = "degC"
+)
 
 ## Data loading ####
 
@@ -49,21 +110,9 @@ bio12_files <- list.files(
   pattern = "CHELSA_TraCE21k_bio12_.*\\.tif$",
   full.names = TRUE
 )
-glz_files <- list.files(
-  paleo_dir,
-  pattern = "CHELSA_TraCE21k_glz_.*\\.tif$",
-  full.names = TRUE
-)
-orog_files <- list.files(
-  paleo_dir,
-  pattern = "CHELSA_TraCE21k_orog_.*\\.tif$",
-  full.names = TRUE
-)
 
 cat("  Found", length(bio01_files), "bio01 files\n")
 cat("  Found", length(bio12_files), "bio12 files\n")
-cat("  Found", length(glz_files), "glz files\n")
-cat("  Found", length(orog_files), "orog files\n")
 
 ### Parse time values from filenames ####
 
@@ -89,24 +138,8 @@ bio12_df <- tibble(
 ) |>
   arrange(time)
 
-glz_df <- tibble(
-  time = parse_trace_time(glz_files),
-  file = glz_files
-) |>
-  arrange(time)
-
-orog_df <- tibble(
-  time = parse_trace_time(orog_files),
-  file = orog_files
-) |>
-  arrange(time)
-
 # Verify all variables have same time slices
-if (
-  !identical(bio01_df$time, bio12_df$time) ||
-    !identical(bio01_df$time, glz_df$time) ||
-    !identical(bio01_df$time, orog_df$time)
-) {
+if (!identical(bio01_df$time, bio12_df$time)) {
   stop("Time slices do not match across variables")
 }
 
@@ -173,16 +206,11 @@ crop_and_stack <- function(files, var_name, time_values) {
 }
 
 cat("  Processing bio01 (temperature)...\n")
-bio01_stack <- crop_and_stack(bio01_df$file, "bio01", time_slices)
+bio01_stack <- crop_and_stack(bio01_df$file, "bio01", time_slices) - KELVIN_OFFSET
+names(bio01_stack) <- paste0("bio01_", time_slices)
 
 cat("  Processing bio12 (precipitation)...\n")
 bio12_stack <- crop_and_stack(bio12_df$file, "bio12", time_slices)
-
-cat("  Processing glz (ice sheet altitude)...\n")
-glz_stack <- crop_and_stack(glz_df$file, "glz", time_slices)
-
-cat("  Processing orog (surface altitude)...\n")
-orog_stack <- crop_and_stack(orog_df$file, "orog", time_slices)
 
 cat("  Loaded", n_times, "time slices\n")
 cat(
@@ -196,11 +224,10 @@ cat(
   "cells\n\n"
 )
 
-## Calculate ice-free land masks ####
+## Deglaciation age from Stroeven et al. 2016 ####
 
 output_dir <- "data/CHELSA/paleo_derived"
 
-# Define output file paths
 years_icefreeland_file <- file.path(
   output_dir,
   "paleo_years_icefreeland_EUextent_EPSG4326.tif"
@@ -209,120 +236,155 @@ n_consecutive_icefree_file <- file.path(
   output_dir,
   "paleo_icefree_n_consecutive_EUextent_EPSG4326.tif"
 )
+icefree_rule_file <- file.path(output_dir, "paleo_icefree_rule.txt")
 
-# Check if both output files already exist
+# Ice polygon of each isochrone, oldest first. Closed rings become polygons as they are;
+# an open arc is closed through `centre`, so its polygon is the sector between the arc
+# and the ice-sheet centre.
+isochrone_polygons <- function(lines, centre) {
+  ages <- sort(unique(lines$year2), decreasing = TRUE)
+  cc <- st_coordinates(centre)[1, 1:2]
+  polys <- lapply(ages, function(a) {
+    parts <- lines |>
+      filter(year2 == a) |>
+      st_geometry() |>
+      st_union() |>
+      st_line_merge() |>
+      st_cast("LINESTRING")
+    rings <- lapply(seq_along(parts), function(i) {
+      m <- st_coordinates(parts[i])[, 1:2]
+      closed <- sqrt(sum((m[1, ] - m[nrow(m), ])^2)) < 1
+      st_polygon(list(if (closed) m else rbind(cc, m, cc)))
+    })
+    st_sfc(rings, crs = st_crs(lines)) |> st_make_valid() |> st_union()
+  })
+  st_sf(age = ages, geometry = do.call(c, polys))
+}
+
+# Deglaciation age (years) and the 29-14 ka glaciated footprint of the Seguinot et al.
+# 2018 simulation. The file's x/y variables carry no CF attributes, so GDAL leaves it
+# without georeference; the extent is set from x/y here, and rows, stored south to
+# north, are flipped.
+read_seguinot <- function(file) {
+  h <- hdf5r::H5File$new(file, "r")
+  x <- h[["x"]][]
+  y <- h[["y"]][]
+  h$close_all()
+  s <- sds(file)
+  r <- c(s["deglacage"], s["mis2print"])
+  half <- (x[2] - x[1]) / 2
+  ext(r) <- ext(min(x) - half, max(x) + half, min(y) - half, max(y) + half)
+  crs(r) <- "EPSG:32632" # proj4 in the global attributes: UTM zone 32, WGS84
+  if (y[2] > y[1]) {
+    r <- flip(r, "vertical")
+  }
+  names(r) <- c("deglacage", "mis2print")
+  r
+}
+
+# Deglaciation age (ka) on a projected template raster; see the header for the rule
+deglaciation_age <- function(lines, polys, template, cap) {
+  ages <- polys$age
+  n <- length(ages)
+  inside <- rast(lapply(seq_len(n), function(i) {
+    rasterize(vect(polys[i, ]), template, background = 0)
+  })) |>
+    values()
+  dist <- rast(lapply(ages, function(a) {
+    rasterize(vect(filter(lines, year2 == a)), template, touches = TRUE) |>
+      distance()
+  })) |>
+    values()
+
+  # Index of the youngest covering polygon (columns run oldest to youngest); 0 = none
+  k_in <- do.call(pmax, as.data.frame(inside * rep(seq_len(n), each = nrow(inside))))
+  age <- rep(cap, nrow(inside))
+  age[which(k_in == n)] <- ages[n]
+  mid <- which(k_in > 0 & k_in < n)
+  a_in <- ages[k_in[mid]]
+  a_out <- ages[k_in[mid] + 1]
+  d_in <- dist[cbind(mid, k_in[mid])]
+  d_out <- dist[cbind(mid, k_in[mid] + 1)]
+  # Where two isochrones run on top of each other (11.6, 12.7 and 13 ka along parts of
+  # the Norwegian coast) both distances are 0: take the midpoint
+  w_in <- ifelse(d_in + d_out > 0, d_in / (d_in + d_out), 0.5)
+  age[mid] <- a_in - (a_in - a_out) * w_in
+
+  out <- template
+  values(out) <- age
+  out
+}
+
 if (
-  file.exists(years_icefreeland_file) && file.exists(n_consecutive_icefree_file)
+  file.exists(years_icefreeland_file) &&
+    file.exists(n_consecutive_icefree_file) &&
+    file.exists(icefree_rule_file) &&
+    identical(readLines(icefree_rule_file, warn = FALSE), ICEFREE_RULE)
 ) {
-  cat("Loading existing ice-free land calculations from", output_dir, "\n")
-
+  cat("Loading existing deglaciation layers from", output_dir, "\n")
   years_icefreeland <- rast(years_icefreeland_file)
   n_consecutive_icefree <- rast(n_consecutive_icefree_file)
-
-  cat("  Loaded years_icefreeland and n_consecutive_icefree\n")
-  minmax(years_icefreeland)
-  minmax(n_consecutive_icefree)
-  plot(years_icefreeland)
-  plot(n_consecutive_icefree)
 } else {
-  cat("Calculating ice-free land masks...\n")
+  cat("Interpolating deglaciation age from the Stroeven et al. 2016 isochrones...\n")
 
-  # For each time slice: ice-free land = glz <= 10 AND orog > 0
-  ice_free_land_stack <- ((glz_stack <= ice_threshold) | (is.na(glz_stack))) &
-    (orog_stack > sea_threshold)
-  names(ice_free_land_stack) <- paste0("icefreeland_", time_slices)
+  isochrones <- st_read(STROEVEN_FILE, quiet = TRUE)
+  centre <- isochrones |>
+    filter(year2 == 15) |>
+    st_geometry() |>
+    st_union() |>
+    st_line_merge() |>
+    st_cast("POLYGON") |>
+    st_centroid()
+  ice_polygons <- isochrone_polygons(isochrones, centre)
 
-  plot(ice_free_land_stack)
+  # Interpolate on a projected grid (the isochrones' UTM 34N) around the ice sheet, then
+  # resample to the TraCE grid; everything beyond that grid is outside the ice sheet
+  deglac_template <- rast(
+    ext(st_bbox(isochrones)) + 50000,
+    resolution = DEGLAC_RES_M,
+    crs = st_crs(isochrones)$wkt
+  )
+  age_ka <- deglaciation_age(isochrones, ice_polygons, deglac_template, DEGLAC_CAP_KA) |>
+    project(bio01_stack[[1]], method = "bilinear")
+  age_ka <- ifel(is.na(age_ka), DEGLAC_CAP_KA, age_ka)
 
-  ## Calculate years since deglaciation ####
+  # Alps: the simulation's age inside its 29-14 ka footprint; 0 = still ice-covered at
+  # present in the simulation -> NA. Nearest neighbour, as both grids are ~1 km.
+  alps <- read_seguinot(SEGUINOT_FILE)
+  alps_ka <- ifel(alps$mis2print == 1, alps$deglacage / 1000, NA) |>
+    project(bio01_stack[[1]], method = "near")
+  age_ka <- ifel(is.na(alps_ka), age_ka, ifel(alps_ka == 0, NA, alps_ka))
+  age_ka <- ifel(age_ka > DEGLAC_CAP_KA, DEGLAC_CAP_KA, age_ka)
 
-  cat("Calculating years since deglaciation...\n")
+  plot(age_ka, main = "Deglaciation age (ka): Stroeven et al. 2016 + Seguinot et al. 2018")
 
-  # Convert time slices to actual years (hundred-year units to years)
-  # Present is time = 20
-  years_bp <- (max(time_slices) - time_slices) * 100
-
-  # Create function to calculate years since deglaciation for each cell
-  # Working backward from present to past
-  # Count consecutive years where cell is ice-free
-  calc_years_since_deglac <- function(ice_free_values) {
-    # ice_free_values: vector of TRUE/FALSE from oldest to most recent
-    # Return: c(years since deglaciation, number of consecutive ice-free slices)
-
-    n <- length(ice_free_values)
-
-    # If currently has missing data, return NA for both
-    if (is.na(ice_free_values[n])) {
-      return(c(NA_real_, NA_real_))
-    }
-
-    # If currently ice-covered or below sea level, return 0 for both
-    if (!ice_free_values[n]) {
-      return(c(0, 0))
-    }
-
-    # Count consecutive ice-free periods from present backward
-    years_free <- 0
-    n_consecutive <- 0
-    for (i in n:1) {
-      # Handle NA values as break points (treat as ice-covered)
-      if (is.na(ice_free_values[i])) {
-        break
-      }
-
-      if (ice_free_values[i]) {
-        n_consecutive <- n_consecutive + 1
-        # Add the interval this observation represents
-        if (i > 1) {
-          # Interval from previous (older) time to current time
-          time_step <- years_bp[i - 1] - years_bp[i]
-          years_free <- years_free + time_step
-        }
-        # Note: for i=1 (oldest observation), we don't add extra time
-        # since we've already counted all intervals between observations
-      } else {
-        break # Stop at first ice-covered period
-      }
-    }
-
-    return(c(years_free, n_consecutive))
-  }
-
-  # Apply function across all cells (returns 2 layers: years and count)
-  deglac_results <- app(ice_free_land_stack, calc_years_since_deglac)
-
-  # Split into separate rasters
-  years_icefreeland <- deglac_results[[1]]
+  years_icefreeland <- age_ka * 1000
   names(years_icefreeland) <- "paleo_years_icefreeland"
 
-  n_consecutive_icefree <- deglac_results[[2]]
+  # Number of TraCE slices no older than the deglaciation: the most recent slices the
+  # ice-free climate statistics run over. Collinear with years_icefreeland; written for
+  # the record and for calc_paleo() below, and excluded from the predictor stacks.
+  years_bp <- (max(time_slices) - time_slices) * 100
+  n_consecutive_icefree <- sum(rast(lapply(years_bp, function(b) years_icefreeland >= b)))
   names(n_consecutive_icefree) <- "paleo_icefree_n_consecutive"
 
-  cat("  Years since deglaciation calculated\n")
-  cat("  Number of consecutive ice-free slices calculated\n")
-  minmax(years_icefreeland)
-  minmax(n_consecutive_icefree)
-  plot(years_icefreeland)
-  plot(n_consecutive_icefree)
-
-  # Years since deglaciation
   writeRaster(
     years_icefreeland,
     years_icefreeland_file,
     overwrite = TRUE,
     names = "paleo_years_icefreeland"
   )
-
-  # Number of consecutive ice-free time slices. Written for the record only: with evenly
-  # spaced slices it is collinear with years_icefreeland, and pl0_collatePredictors.R
-  # excludes it from the predictor stacks.
   writeRaster(
     n_consecutive_icefree,
     n_consecutive_icefree_file,
     overwrite = TRUE,
     names = "paleo_icefree_n_consecutive"
   )
+  writeLines(ICEFREE_RULE, icefree_rule_file)
 }
+
+minmax(years_icefreeland)
+plot(years_icefreeland)
 
 ## Prepare climate data ####
 
@@ -337,7 +399,8 @@ if (
 # One builder for all eight statistics, so mean and sum, ice-free and whole-period, are
 # the same code with two switches. `stat` is mean or sum. With `consecutive = TRUE` the
 # LAST column of the matrix terra::app() passes is the per-cell count of consecutive
-# ice-free slices (NA -> NA, 0 -> 0) and the statistic runs over only the most recent
+# slices no older than the deglaciation (NA -> NA; at least 1, since every cell is
+# ice-free at present) and the statistic runs over only the most recent
 # that many slices; with `consecutive = FALSE` it runs over every slice, NA only where
 # all slices are NA. Works whether app() hands over a matrix (cells as rows) or a vector.
 calc_paleo <- function(stat, consecutive) {
@@ -359,7 +422,7 @@ calc_paleo <- function(stat, consecutive) {
         return(NA_real_)
       }
       if (n == 0) {
-        return(0)
+        return(NA_real_)
       }
       stat(climate[i, (n_times - n + 1):n_times], na.rm = TRUE)
     }, numeric(1))
