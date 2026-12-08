@@ -279,8 +279,14 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
   theme_ms +
   theme(legend.position = "bottom")
 
+# Per block and design-weighted since spec diff P3 (pl2_exploreOccupancy.R): `prevalence`
+# is the weighted share of landscape cells that are bog, `prevalence_sampled` the share as
+# drawn. The blocks are not on one scale, so they are drawn as separate panels. Layout is
+# provisional until the ms is rewritten against the weighted numbers (branch
+# ms-specdiff-results).
 occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
   mutate(
+    dataset = factor(dataset, levels = c("NO", "EU"), labels = c("Norway", "Europe")),
     temp_band = factor(temp_band, levels = c("<14", "14-16", "16-18", ">18")),
     moist_band = factor(
       moist_band,
@@ -294,21 +300,22 @@ p2b <- ggplot(occ, aes(temp_band, moist_band)) +
   geom_text(
     aes(
       label = sprintf(
-        "%.2f%% bog\n%d of %s\nfuture bogs: %.0f%%",
+        "%.2g%% bog\n%d of %s\nfuture bogs: %.0f%%",
         100 * prevalence,
         n_bog,
         format(n_train, big.mark = ","),
         pct_future_bog
       )
     ),
-    size = 2.4,
+    size = 2.2,
     lineheight = 0.9
   ) +
+  facet_wrap(~dataset, ncol = 1) +
   scale_fill_gradient(
     low = "#f7f7f7",
     high = "#2b6a3f",
     labels = scales::percent,
-    name = "observed bog prevalence"
+    name = "bog prevalence (design-weighted)"
   ) +
   guides(
     fill = guide_colourbar(title.position = "top", barwidth = unit(4, "cm"))
@@ -325,18 +332,19 @@ save_fig(
   p2a + p2b + plot_layout(widths = c(1.15, 1)),
   "fig_occupancy",
   7.5,
-  4.4
+  6.2
 )
 
 save_tbl(
   occ |>
     transmute(
+      block = dataset,
       bio10_band = temp_band,
       gsp_band = moist_band,
       n_cells = n_train,
       n_bog = n_bog,
-      prevalence_pct = round(100 * prevalence, 2),
-      share_eu_pct = round(100 * n_train_EU / n_train, 1),
+      prevalence_pct = signif(100 * prevalence, 3),
+      prevalence_sampled_pct = round(100 * prevalence_sampled, 2),
       n_future_bog = n_future_bog,
       future_bog_pct = round(pct_future_bog, 1)
     ),
