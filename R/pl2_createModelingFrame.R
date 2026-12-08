@@ -91,11 +91,32 @@ preds_fut <- preds_fut[[!grepl("artype", names(preds_fut))]]
 feat <- names(preds_cur)
 cat("Predictors:", length(feat), "\n")
 
+# The projection domain is the land-use / water screen every training row passed (spec
+# diff J2): more than 50% cropland + built-up, or more than 50% water + unmapped, is out.
+# Applied here, where the scenario stacks are written, so the predictions, the DI and
+# reliability layers, the scenario areas and the persistence cells all share one domain.
+# The Norwegian block below is still read off the unmasked stack: its rows passed the same
+# screen in pl0_labelNorwayBlock.R, so the mask removes none of them.
+proj_keep <- landuse_screen_raster(preds_cur)
+n_before <- sum(!is.na(values(preds_cur[["bio10"]], mat = FALSE)))
+proj_cur <- mask(preds_cur, proj_keep)
+proj_fut <- mask(preds_fut, proj_keep)
+n_after <- sum(!is.na(values(proj_cur[["bio10"]], mat = FALSE)))
+cat(sprintf(
+  "Projection domain: %d of %d land cells kept by the land-use screen (%.1f%%)\n",
+  n_after, n_before, 100 * n_after / n_before
+))
+tibble(
+  quantity = c("land cells (AR50 mask)", "cells kept by land-use screen"),
+  value = c(n_before, n_after)
+) |>
+  write_csv("output/pl2/projection_domain_summary.csv", append = FALSE)
+
 gdal_opts <- c("COMPRESS=LZW", "TILED=YES")
-writeRaster(preds_cur, "output/pl2/scenario_current.tif",
+writeRaster(proj_cur, "output/pl2/scenario_current.tif",
   overwrite = TRUE, gdal = gdal_opts
 )
-writeRaster(preds_fut, "output/pl2/scenario_future.tif",
+writeRaster(proj_fut, "output/pl2/scenario_future.tif",
   overwrite = TRUE, gdal = gdal_opts
 )
 
@@ -107,7 +128,7 @@ for (ssp in setdiff(FUTURE_SCENARIOS, FUTURE_SCENARIO)) {
     "output/predictors_regional_250m_Norway_future", scenario_suffix(ssp), "_EPSG3035.tif"
   ))
   writeRaster(
-    preds_ssp[[names(preds_cur)]],
+    mask(preds_ssp[[names(preds_cur)]], proj_keep),
     paste0("output/pl2/scenario_future", scenario_suffix(ssp), ".tif"),
     overwrite = TRUE, gdal = gdal_opts
   )
@@ -230,8 +251,8 @@ print(as.data.frame(count(current, dataset, response)))
 ## Future scenario ####
 
 # Block coordinates first, so the (x, y) join downstream is exact; then a random sample of
-# the wider projection domain, so the DI histogram still describes where Norway is going
-# rather than only where the block happens to have drawn.
+# the wider projection domain (the screened stack), so the DI histogram still describes
+# where Norway is going rather than only where the block happens to have drawn.
 fut_block <- terra::extract(
   preds_fut, no_block[c("x", "y")],
   xy = TRUE, ID = FALSE
@@ -240,7 +261,7 @@ fut_block <- terra::extract(
 # full stack directly makes terra carry every layer through the rejection sampling
 # that na.rm implies, which is what turns this step from seconds into many minutes.
 fut_xy <- spatSample(
-  preds_fut[[1]],
+  proj_fut[[1]],
   size = n_future_sample, method = "random", na.rm = TRUE, xy = TRUE
 ) |>
   select(x, y)

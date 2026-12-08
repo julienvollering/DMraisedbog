@@ -393,6 +393,34 @@ landuse_screen_keep <- function(
   keep
 }
 
+# The same screen as a raster on a template grid: 1 = keep, NA = dropped. Used to restrict
+# the projection domain to the cells the training rows could have come from (spec diff J2):
+# without it the projection covered lakes, glaciers and built land, which every training
+# row had been screened out of. Same rule and thresholds as landuse_screen_keep(), so a
+# cell centre kept by one is kept by the other. The template must share the screen's
+# resolution and origin (both are the 250 m EPSG:3035 grid); it is cropped, never resampled.
+landuse_screen_raster <- function(
+  template,
+  screen_path = LANDUSE_SCREEN_PATH,
+  max_human = LANDUSE_MAX_HUMAN_PCT,
+  max_nonland = LANDUSE_MAX_NONLAND_PCT
+) {
+  scr <- terra::rast(screen_path)
+  names(scr) <- c("cropland", "builtup", "water", "nodata")
+  stopifnot(
+    "screen and template grids are not aligned" =
+      isTRUE(all.equal(terra::res(scr), terra::res(template))) &&
+      terra::same.crs(scr, template)
+  )
+  scr <- terra::crop(scr, template, snap = "near", extend = TRUE)
+  stopifnot(terra::compareGeom(scr, template, stopOnError = FALSE))
+
+  keep <- (scr$cropland + scr$builtup <= max_human) &
+    (scr$water + scr$nodata <= max_nonland)
+  # Comparisons with an NA screen value give NA, so uncovered cells are dropped, as above.
+  terra::classify(keep, cbind(0, NA)) |> stats::setNames("landuse_keep")
+}
+
 # Identify predictors that actually move under the scenario ####
 
 # Returns the predictors whose values differ between the current and future frames at the
