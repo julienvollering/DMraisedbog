@@ -177,7 +177,11 @@ tibble(
 # distance metric runs over projection-dynamic predictors only -- so the evidence for it
 # is drawn here rather than left in a log.
 
+# Production ruler only: the file also holds the randomForest and glmnet cross-checks,
+# whose importances are on other scales and must not be summed into the ruler's mass
+# (spec diff M11).
 diag <- weights_features |>
+  filter(method == "Balanced Random Forest") |>
   mutate(
     status = case_when(
       !dynamic ~ "static (excluded from metric)",
