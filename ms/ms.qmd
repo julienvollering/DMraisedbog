@@ -602,7 +602,9 @@ Nor are they a uniform lower bound on it: binned the same way, the leave-one-par
 
 Warming along one axis is not the only way a projected cell can differ from the training data.
 As an applicability mask we computed the dissimilarity index of @meyerPredictingUnknownSpace2021: the Euclidean distance from a cell to its nearest training cell in standardised, importance-weighted predictor space, divided by the mean distance between training cells.
-Weights and standardisation were frozen once from the production fit and reused for every fold and for the projection.
+Weights and standardisation were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are the median permutation importance over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
+<!-- M3 (branch pl2-fixes, pending): once merged, name the importance column used for the
+weights (raised-bog class rather than all classes) here, in branch 5. -->
 Only the 32 climate predictors entered the distance: terrain and palaeoclimate are identical in both scenarios (and so cannot register projected change) and would only dilute the distance (they carry `r pc(static_share)` of the importance mass).
 The applicability threshold was the Tukey upper fence of the pairwise arm's held-out distances, as in the original method.
 The index was used only as a mask; expected skill was read on the signed temperature offset.
