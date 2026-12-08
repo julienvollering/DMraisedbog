@@ -563,7 +563,7 @@ And the pixels share the anomalies of a few coarse cells in each record (`r S("c
 
 We fitted one random forest to the pooled three-class frame with the randomForestSRC package [@ishwaranFastUnifiedRandom2026], using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest]: each of 1,000 trees was grown on a class-balanced subsample drawn without replacement (three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency), so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
 The predicted class of a cell was the most probable of the three (argmax), which for a balanced forest needs no separately tuned threshold.
-Default values were used for the number of variables tried at each split and the terminal node size [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023].
+Default values were used for the number of variables tried at each split and the terminal node size [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023]; the values and the package version are in S1 Text.
 The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
 
 Because the forest was fitted under a rebalanced prior, its probability of raised bog is not the probability that a cell is a raised bog at the prevalence found in the landscape.
@@ -881,6 +881,9 @@ No European surface was built: predictor values for the European cells were extr
 Growing-degree, growing-season-temperature and snow variables that CHELSA leaves undefined where the threshold is never crossed were set to zero where all other layers had data.
 Growing-season precipitation is stored without a no-data tag, so its no-data code was masked explicitly before resampling; the pipeline stops if any value implies a growing-season precipitation above 100,000 mm, and no training or projection cell carries the code in the results reported here.
 Elevation outside Norway was fetched at about 90 m with the elevatr package and aggregated to 250 m before slope was computed.
+
+*Random forest settings.* All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
+These defaults depend on the package version.
 :::
 
 ::: {.supp}
