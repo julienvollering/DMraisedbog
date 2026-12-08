@@ -607,6 +607,7 @@ Weights and standardisation were frozen once from the pooled training frame and 
 weights (raised-bog class rather than all classes) here, in branch 5. -->
 Only the 32 climate predictors entered the distance: terrain and palaeoclimate are identical in both scenarios (and so cannot register projected change) and would only dilute the distance (they carry `r pc(static_share)` of the importance mass).
 The applicability threshold was the Tukey upper fence of the pairwise arm's held-out distances, as in the original method.
+We took it from the pairwise arm because its held-out cells are the calibration data of the skill curves: a cell inside the fence is no more dissimilar from its training data than the held-out cells on which the skill it is assigned was measured.
 The index was used only as a mask; expected skill was read on the signed temperature offset.
 
 ## Projection and reliability mapping
