@@ -636,7 +636,9 @@ Neighbouring polygons mostly share their fate, so a forest can separate the grou
 
 ## Software
 
-All analyses were run in R [TODO cite: R Core Team, R 4.6.x (no DOI); version as in the pipeline sessionInfo] with the packages sf and terra for spatial data [@pebesmaSimpleFeaturesStandardized2018; @hijmansTerraSpatialData2020], randomForestSRC for the forest, and the tidyverse for data handling.
+All analyses were run in R [TODO cite: R Core Team, R 4.6.x (no DOI); version as in the pipeline sessionInfo] with the packages sf and terra for spatial data [@pebesmaSimpleFeaturesStandardized2018; @hijmansTerraSpatialData2020], randomForestSRC for the forest [@ishwaranFastUnifiedRandom2026], FNN for the nearest-neighbour searches behind the dissimilarity index [TODO cite: FNN package], elevatr for European elevation [@hollisterElevatrAccessElevation2025], rnaturalearth for country boundaries [TODO cite: rnaturalearth package], foreign for reading the survey attribute tables, MASS for kernel bandwidths [TODO cite: Venables & Ripley 2002], and the tidyverse for data handling [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686].
+The packages randomForest, glmnet and MIAmaxent were used only in diagnostics: the first two to check the variable importance behind the dissimilarity weights against other learners, MIAmaxent for frequency-of-observed-presence plots [TODO cite: randomForest, glmnet, MIAmaxent packages].
+<!-- TODO(JV): R and package versions from the sessionInfo of the full rerun (plan_specdiffFixes.md). -->
 The full pipeline is available at <https://github.com/julienvollering/DMraisedbog>.
 TODO(JV): archive a release (Zenodo) and cite it.
 
