@@ -22,14 +22,14 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-Status 2026-12-08: 1 and 2 done in code and awaiting JV's merge; 3-5 not started.
+Status 2026-12-08: 1 and 2 done in code and awaiting JV's merge; 4 done, awaiting merge; 3 in progress; 5 not started.
 
 | # | branch | findings | when | worktree | status |
 |---|---|---|---|---|---|
 | 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (exists) | **ready to merge** (check done, see below) |
 | 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **ready to merge**: 7 commits bf46666..141759f |
 | 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch | not started |
-| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | any time; touches only `ms/` | scratch, between code branches | not started |
+| 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | done 2026-12-08 | its own (scratch was busy with 3) | **ready to merge**: 11 commits d04b01b..74ea235 |
 | 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
 
 ### 1. `fix-paleo-icefree` (pl0, TraCE)
@@ -75,6 +75,8 @@ After: read `output/audit_digest.html` (expect the P1 and stale-input checks to 
 
 Wording only, no numbers that the rerun changes:
 D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mapped bog peatland polygons"), D9 (remove l. 875), D13, M2 (drop "floor"), M5 (subsample without replacement), M6 (ruler weights from five fits; reword after M3), M7 (rfsrc version and defaults), M9 (move bog AUC to the per-bin sentence), J4 (clamped at both ends), J5 (state why the fence is on the pairwise scale), J7 (FNN, elevatr, … ; versions from sessionInfo after the rerun).
+
+**Status 2026-12-08: done, ready to merge** (11 commits, one per finding, `ms/ms.qmd` only; not rendered). Built in its own worktree `.claude/worktrees/ms-specdiff-wording`, since scratch held uncommitted `pl2-fixes` work. Choices beyond the triage text: D9 also drops "but not climatic coverage" from the Methods sentence that cited the removed S1 sentence; M6 leaves an HTML note to name the importance column once M3 merges; M7 gives the defaults resolved on randomForestSRC 3.6.2 (mtry 7, nodesize 1, gini, nsplit 10) in S1 Text; J7 adds `[TODO cite: ...]` for packages without a bib entry and leaves versions for the rerun's sessionInfo.
 
 ### 5. `ms-specdiff-results`: after the rerun
 
