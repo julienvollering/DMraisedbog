@@ -22,13 +22,13 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-Status 2026-12-08 (later): 1, 2 and 4 merged into `main`, their branches deleted and their worktrees removed; 3 in progress (M3, M11, M1 committed); 5 not started.
+Status 2026-12-08 (evening): 1-4 merged into `main` (3 in 7e5606e); rerun prepared, not started (see The rerun); 5 not started.
 
 | # | branch | findings | when | worktree | status |
 |---|---|---|---|---|---|
 | 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (removed) | **merged** 2026-12-08 (fa02742) |
 | 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **merged** 2026-12-08 (8047ffe, 1ac6718) |
-| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | now (2 is merged) | scratch | **in progress**: M3, M11, M1 committed (fd91b13..615f879); J2, P3 (a), M10, M4 to do |
+| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | done 2026-12-08 | scratch | **merged** 2026-12-08 (7e5606e; fd91b13..cd53be6) |
 | 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | done 2026-12-08 | its own (removed) | **merged** 2026-12-08 (fast-forward, d04b01b..74ea235) |
 | 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
 
@@ -36,7 +36,7 @@ Status 2026-12-08 (later): 1, 2 and 4 merged into `main`, their branches deleted
 
 Done in code. Remaining: check the 1 km Alpine ages from the standalone run of `pl0_prepareCHELSATrace.R` against the 2 km test, then merge.
 
-**Status 2026-12-08: check done, ready to merge.** `paleo_years_icefreeland` from the finished run (written 2026-12-07 14:57), read at the current frame rows (nearest cell): EU bog median 16.1 ka and 42% at 22 ka (2 km test: 16.1, 40%); NO bog median 10.8 ka (same). Differences, judged expected but for JV to accept: 17 EU non-peat rows NA (still ice-covered today) instead of 48, as the 1 km present-day ice is smaller; NO bog maximum 15.0 ka (early-deglaciated coast, not inspected); EU non-peat minimum 0.01 ka (Alpine cells the simulation deglaciates only recently). `data/CHELSA/paleo_derived/` already holds this branch's output, so `data/` is ahead of `main` until it merges. After merging, remove the worktree with `tools/Remove-Worktree.ps1`.
+**Status 2026-12-08: check done, merged into `main`** (fa02742). `paleo_years_icefreeland` from the finished run (written 2026-12-07 14:57), read at the current frame rows (nearest cell): EU bog median 16.1 ka and 42% at 22 ka (2 km test: 16.1, 40%); NO bog median 10.8 ka (same). Differences, judged expected but for JV to accept: 17 EU non-peat rows NA (still ice-covered today) instead of 48, as the 1 km present-day ice is smaller; NO bog maximum 15.0 ka (early-deglaciated coast, not inspected); EU non-peat minimum 0.01 ka (Alpine cells the simulation deglaciates only recently). `data/CHELSA/paleo_derived/` already holds this branch's output, so `data/` is ahead of `main` until it merges. After merging, remove the worktree with `tools/Remove-Worktree.ps1`.
 
 **Merged 2026-12-08 (fa02742); branch and worktree removed.** `data/CHELSA/paleo_derived/` and `main` agree again.
 
@@ -60,7 +60,7 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### 3. `pl2-fixes`: model, evaluation, projection, figures
 
-**Status 2026-12-08: all done, ready to merge** (7 commits, one per finding, in the order M3, M11, M1, P3, M4, J2, M10). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and `notebook.md`, 2026-12-08). Choices and departures:
+**Status 2026-12-08: all done, merged into `main`** (7e5606e; 7 commits, one per finding, in the order M3, M11, M1, P3, M4, J2, M10). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and `notebook.md`, 2026-12-08). Choices and departures:
 - **M3:** bog-class VI, not `perf.type = "gmean"` (rfsrc's G-mean is the two-class `imbalanced()` metric). The cross-checks (randomForest, glmnet) report their bog-class value too.
 - **M1:** also in `pl2_evaluate.R`: the pairwise arm now fits one forest per training partition (5 fits, not 20 seed refits). New `n_models` column; the CI guard is on it.
 - **J2:** the mask is applied where the scenario stacks are written (`pl2_createModelingFrame.R`, new `landuse_screen_raster()`), not only in `pl2_predict.R`, so every reader of the stacks shares the domain. 26% of the cells predicted bog today (current outputs) are outside it.
@@ -76,8 +76,10 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### The rerun
 
-After 1-3 are merged (1 and 2 are; waits on 3): one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
+After 1-3 are merged (all are, 2026-12-08): one full run of `R/RUNALL.R` from `pl0_prepareCHELSATrace.R`, in its own worktree (it ties up a session for hours).
 Before starting: no other `Rscript` running; all of `data/` and `output/` kept on the device (on 2026-12-07, 87.5 GB of `data/` and 2.2 GB of `output/` were still online-only); cached parts invalidated by D4 and J6 deleted deliberately, others kept (D4: delete `output/pl0/eu_terrain_parts/`, the z9 parts, now unused; J6 invalidates no cache).
+**Prepared 2026-12-08 (not started).** Worktree `.claude/worktrees/specdiff-rerun`, branch `specdiff-rerun` from `main` 7e5606e, `data/` and `output/` junctioned to the main checkout; `to_run` in `R/RUNALL.R` starts at `pl0_prepareCHELSATrace.R` (the three survey/download scripts above it are untouched by the fixes, so the end-of-run "files nothing wrote" report is skipped). Checked: no pipeline `Rscript` running (the four running are `btw::btw_mcp_server()`); `data/` (1,080 files, 123.1 GB) and `output/` (240 files, 10.9 GB) all pinned to the device, none online-only; C: 27.9 GB free (pl0_collatePredictors.R alone has reached 15 GB of terra scratch); z9 cache `output/pl0/eu_terrain_parts/` already gone, z10 cache not yet built, so `pl0_buildEUterrain.R` fetches every elevatr part (slow, network); `pl0_prepareCHELSATrace.R` reuses `data/CHELSA/paleo_derived/` (rule tag v4 matches); `data/Seguinot2018/` and `data/Stroeven2016/` present; hdf5r, randomForestSRC, FNN, elevatr, terra, sf, MIAmaxent, quarto 1.11.9 available.
+Start, from the worktree root: `Rscript --vanilla R/RUNALL.R`.
 After: read `output/audit_digest.html` (expect the P1 and stale-input checks to pass), record the rerun in `notebook.md`, and diff the headline numbers (`diff_summary()`).
 
 ### 4. `ms-specdiff-wording` (`ms/ms.qmd`, S1/S2 Text): can start now
@@ -96,6 +98,6 @@ Start by re-reading Discussion (i) against P3 (a), before anything else in the D
 ## Order
 
 1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1, 2 and 4 merged.)*
-2. 3, after 2 is merged. *(2026-12-08: in progress, 3 of 7 findings committed.)*
-3. Rerun; audit digest; notebook entry.
+2. 3, after 2 is merged. *(2026-12-08: merged, 7e5606e.)*
+3. Rerun; audit digest; notebook entry. *(2026-12-08: prepared on `specdiff-rerun`, not started.)*
 4. 5.
