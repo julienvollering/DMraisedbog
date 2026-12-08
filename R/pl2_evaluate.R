@@ -3,7 +3,10 @@
 # PURPOSE: Pairwise cross-validation over the partitions: per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
 
 # Evaluates model prediction through pairwise CV of partitions, using default
-# hyperparameters. All pairwise combinations (20 train-test pairs for 5 partitions).
+# hyperparameters. All pairwise combinations (20 train-test pairs for 5 partitions), from
+# 5 models: one forest per training partition, scored on each of the other 4. The pairs
+# are therefore not 20 independent fits, and downstream resampling treats the training
+# partition as the unit (spec diff M1).
 #
 # Two things changed with the EU integration (plan_EUintegration.md):
 #
@@ -44,7 +47,8 @@ record_settings(
     "R/pl2_evaluate.R",
     ntree = NTREE,
     arms = c("pairwise", "lopo"),
-    seed_rule = "pairwise -(1000 + i); lopo -(2000 + p)"
+    seed_rule = "pairwise -(1000 + train partition); lopo -(2000 + p)",
+    pairwise_models = "one per training partition"
 )
 
 ## Load data ####
@@ -136,10 +140,37 @@ unique_partitions <- sort(unique(train_data$partition[
 ]))
 n_partitions <- length(unique_partitions)
 
+# The balanced 3-class forest for one training set. Seeded (rfsrc takes a negative
+# integer), so two runs of unchanged code give identical CV numbers and the run-to-run diff
+# in RUNALL separates code changes from forest noise.
+fit_fold_model <- function(train_fold, seed) {
+    cat("Training balanced 3-class RF (ntree =", NTREE, ") on", nrow(train_fold), "rows...\n")
+
+    fold_train_df <- train_fold |>
+        dplyr::select(response, all_of(predictor_names)) |>
+        as.data.frame()
+    fold_train_df$response <- droplevels(fold_train_df$response)
+
+    model_brf <- rfsrc(
+        formula = response ~ .,
+        data = fold_train_df,
+        ntree = NTREE,
+        case.wt = randomForestSRC:::make.wt(fold_train_df$response),
+        sampsize = randomForestSRC:::make.size(fold_train_df$response),
+        importance = FALSE,
+        seed = seed
+    )
+
+    cat("  Per-tree balanced sample size:", model_brf$sampsize, "\n\n")
+    model_brf
+}
+
 # One fold, whichever arm it belongs to. Everything that defines the learner and the
 # metric lives here, so the two arms cannot drift apart: same NTREE, same balanced recipe,
-# same frozen ruler, same argmax rule.
-run_fold <- function(train_fold, test_fold, arm, train_label, test_label, seed) {
+# same frozen ruler, same argmax rule. `model_brf` must have been fitted on `train_fold` by
+# fit_fold_model(); it is passed in so the pairwise arm can score one forest on several
+# test partitions.
+run_fold <- function(train_fold, test_fold, model_brf, arm, train_label, test_label) {
     cat(paste(rep("=", 80), collapse = ""), "\n")
     cat("[", arm, "] train:", train_label, "| test:", test_label, "\n")
     cat(paste(rep("=", 80), collapse = ""), "\n\n")
@@ -172,29 +203,9 @@ run_fold <- function(train_fold, test_fold, arm, train_label, test_label, seed) 
         ", max:", round(max(DI_result$DI), 4), "\n"
     )
 
-    ## Train and evaluate the balanced 3-class forest ####
+    ## Evaluate the balanced 3-class forest ####
 
-    cat("Training balanced 3-class RF (ntree =", NTREE, ")...\n")
-
-    fold_train_df <- train_fold |>
-        dplyr::select(response, all_of(predictor_names)) |>
-        as.data.frame()
-    fold_train_df$response <- droplevels(fold_train_df$response)
-
-    # Seeded per fold (rfsrc takes a negative integer), so two runs of unchanged code give
-    # identical CV numbers and the run-to-run diff in RUNALL separates code changes from
-    # forest noise.
-    model_brf <- rfsrc(
-        formula = response ~ .,
-        data = fold_train_df,
-        ntree = NTREE,
-        case.wt = randomForestSRC:::make.wt(fold_train_df$response),
-        sampsize = randomForestSRC:::make.size(fold_train_df$response),
-        importance = FALSE,
-        seed = seed
-    )
-
-    cat("  Per-tree balanced sample size:", model_brf$sampsize, "\n")
+    stopifnot(model_brf$n == nrow(train_fold))
 
     test_pred <- predict(
         model_brf,
@@ -360,28 +371,34 @@ collect <- function(res) {
 
 ## Arm 1: pairwise ####
 
-pairwise_combinations <- expand.grid(
-    test_partition = unique_partitions,
-    train_partition = unique_partitions
-) |>
-    filter(test_partition != train_partition) # Exclude same partition
-
+# One forest per training partition, scored on each of the other k - 1 partitions. The
+# k(k - 1) train-test pairs therefore come from k models, and the pairs that share a
+# training partition share a model: the independent unit for any resampling downstream is
+# the training partition, not the pair (spec diff M1).
 cat("Arm 1 -- pairwise\n")
-cat("  Partitions:", n_partitions, "\n")
-cat("  Train-test pairs:", nrow(pairwise_combinations), "\n\n")
+cat("  Partitions (= models):", n_partitions, "\n")
+cat("  Train-test pairs:", n_partitions * (n_partitions - 1), "\n\n")
 
-for (i in seq_len(nrow(pairwise_combinations))) {
-    test_partition <- pairwise_combinations$test_partition[i]
-    train_partition <- pairwise_combinations$train_partition[i]
+for (train_partition in unique_partitions) {
+    train_fold <- train_data |> filter(partition == train_partition)
+    model_pairwise <- fit_fold_model(
+        train_fold,
+        seed = -(1000L + as.integer(train_partition))
+    )
 
-    collect(run_fold(
-        train_fold = train_data |> filter(partition == train_partition),
-        test_fold = train_data |> filter(partition == test_partition),
-        arm = "pairwise",
-        train_label = as.character(train_partition),
-        test_label = as.character(test_partition),
-        seed = -(1000L + i)
-    ))
+    for (test_partition in setdiff(unique_partitions, train_partition)) {
+        collect(run_fold(
+            train_fold = train_fold,
+            test_fold = train_data |> filter(partition == test_partition),
+            model_brf = model_pairwise,
+            arm = "pairwise",
+            train_label = as.character(train_partition),
+            test_label = as.character(test_partition)
+        ))
+    }
+
+    rm(model_pairwise)
+    gc()
 }
 
 ## Arm 2: leave-one-partition-out ####
@@ -390,13 +407,14 @@ cat("\nArm 2 -- leave-one-partition-out\n")
 cat("  Folds:", n_partitions, "\n\n")
 
 for (p in unique_partitions) {
+    train_fold <- train_data |> filter(!is.na(partition), partition != p)
     collect(run_fold(
-        train_fold = train_data |> filter(!is.na(partition), partition != p),
+        train_fold = train_fold,
         test_fold = train_data |> filter(partition == p),
+        model_brf = fit_fold_model(train_fold, seed = -(2000L + as.integer(p))),
         arm = "lopo",
         train_label = paste0("all-but-", p),
-        test_label = as.character(p),
-        seed = -(2000L + as.integer(p))
+        test_label = as.character(p)
     ))
 }
 
