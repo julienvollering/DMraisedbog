@@ -25,6 +25,17 @@
 #     would make these weights something other than the production fit's. The reps vary
 #     only the seed, so `sd` measures the forest's own bootstrap/mtry noise.
 #
+# WHICH IMPORTANCE (spec diff M3, 2026-12-08). The weights are the *bog-class* column of
+# rfsrc's permutation VIMP, not the "all" column. "all" is the overall OOB misclassification
+# rate, and with make.wt/make.size the bog rows are almost always in bag, so that column is
+# set by the nonpeat/otherpeat errors: on the 2026-09 fit it had Spearman 0.95 with the
+# other-peat column and 0.65 with the bog column, and slope alone held 0.33 of "all" but
+# 0.04 of bog. The research question is where raised bog sits, so the ruler measures
+# distance along what separates bog from the rest. perf.type = "gmean" is not an
+# alternative here: rfsrc's G-mean is the two-class (imbalanced()) metric.
+# The bog-class column rests on fewer OOB rows than "all", so its seed-to-seed spread is
+# larger; the stability diagnostic below shows it.
+#
 # Two cross-checks from other architectures (randomForest's balanced forest, a multinomial
 # elastic net) are fitted alongside and written under their own `method` labels. They set
 # no weight downstream -- every consumer filters on the production label -- but the rank
@@ -62,6 +73,10 @@ N_REPS_GLMNET <- 3
 GLMNET_NFOLDS <- 5
 GLMNET_NLAMBDA <- 50
 
+# The importance column the ruler is read from (see M3 above). Every method reports its
+# value for this class, so the rank comparison is like for like.
+RULER_CLASS <- "bog"
+
 record_settings(
   "R/pl2_weightFeaturesDataPartitioning.R",
   ntree = NTREE,
@@ -69,7 +84,8 @@ record_settings(
   n_reps_randomForest = N_REPS_RF,
   n_reps_glmnet = N_REPS_GLMNET,
   glmnet_nfolds = GLMNET_NFOLDS,
-  glmnet_nlambda = GLMNET_NLAMBDA
+  glmnet_nlambda = GLMNET_NLAMBDA,
+  ruler_vi_column = RULER_CLASS
 )
 
 # The production learner's label. Downstream scripts default to this string, so it must
@@ -138,9 +154,8 @@ get_brf_rfsrc_importance <- function(outcome, predictors, n_reps = N_REPS) {
         importance = TRUE
       )
 
-      # Keep the per-class columns alongside "all": which features carry the *bog*
-      # contrast specifically is the quantity section 1.4 expects to shift along the
-      # sweep, and it is free here.
+      # Keep every column ("all" and one per class): the ruler reads RULER_CLASS, and
+      # the others are written to weights_feature_by_class.csv for comparison.
       importance_values <- rf$importance |>
         as.data.frame() |>
         tibble::rownames_to_column("feature") |>
@@ -155,12 +170,12 @@ get_brf_rfsrc_importance <- function(outcome, predictors, n_reps = N_REPS) {
   )
 }
 
-summarise_importance <- function(importance_reps) {
+summarise_importance <- function(importance_reps, column = RULER_CLASS) {
   importance_reps |>
     group_by(feature) |>
     summarise(
-      median = median(all),
-      sd = sd(all),
+      median = median(.data[[column]]),
+      sd = sd(.data[[column]]),
       .groups = "drop"
     )
 }
@@ -189,10 +204,12 @@ get_brf_rf_importance <- function(outcome, predictors, n_reps = N_REPS_RF) {
         replace = TRUE
       )
 
+      # Per-class mean decrease in accuracy, the same contrast as the production ruler.
       importance_values <- tibble(
         rep = .x,
         feature = rownames(rf$importance),
-        all = rf$importance[, "MeanDecreaseAccuracy"]
+        all = rf$importance[, "MeanDecreaseAccuracy"],
+        !!RULER_CLASS := rf$importance[, RULER_CLASS]
       )
 
       rm(rf)
@@ -239,17 +256,19 @@ get_glmnet_importance <- function(
         standardize = FALSE # Already scaled manually
       )
 
-      # One coefficient vector per class; a feature's weight is its mean absolute
-      # coefficient across classes, so a feature that separates only one class still
-      # registers rather than being averaged away by a signed sum.
+      # One coefficient vector per class. "all" is the mean absolute coefficient across
+      # classes; the ruler-class value is that class's absolute coefficient (in the
+      # symmetric multinomial parameterisation, its contrast against the class average).
       coef_mat <- coef(fit, s = "lambda.1se") |>
         map(~ as.matrix(.x)[-1, 1, drop = FALSE]) |> # Drop intercept
         (\(m) do.call(cbind, m))()
+      colnames(coef_mat) <- levels(y)
 
       importance_values <- tibble(
         rep = .x,
         feature = rownames(coef_mat),
-        all = rowMeans(abs(coef_mat))
+        all = rowMeans(abs(coef_mat)),
+        !!RULER_CLASS := abs(coef_mat[, RULER_CLASS])
       )
 
       rm(fit, coef_mat)
@@ -308,13 +327,11 @@ weights_glmnet <- summarise_importance(importance_glmnet)
 # metric and compresses measured novelty toward zero, biasing the reliability reading in
 # the direction that makes the projection look safer than it is.
 #
-# This is not a hypothetical here. `slope` alone takes 39.9% of the weight mass, and it is
-# bit-identical between scenarios; so are `elevation` and all nine `paleo_*` variables,
-# which describe deglaciation history. Together that is 55.5% of the ruler, inert.
-#
-# The per-class importance says the same thing from the other side: slope scores 0.555 on
-# the OTHER-PEAT contrast and only 0.033 on the bog contrast, level with bio10. The "all"
-# column was being set by the easy contrast, not by the one the research question rests on.
+# This is not a hypothetical here. Under the earlier all-class ruler `slope` alone took
+# 39.9% of the weight mass, and it is bit-identical between scenarios; so are `elevation`
+# and all nine `paleo_*` variables, which describe deglaciation history. Together that was
+# 55.5% of the ruler, inert. The bog-class ruler puts less on slope (0.04 vs 0.33 on the
+# 2026-09 fit), but terrain and paleo still carry weight; the share is printed below.
 #
 # The restriction applies to the METRIC only. All 43 predictors stay in the model.
 
@@ -370,8 +387,7 @@ rank_agreement |>
 
 ## Per-class importance under the production ruler ####
 
-# Reported, not used for weighting. Section 1.4 expects warm-flank variables to gain
-# importance as the pl3 cut moves warmer; this is the baseline that shift is read against.
+# The ruler reads the RULER_CLASS column; the others are reported for comparison.
 importance_by_class <- importance_brf_rfsrc |>
   select(-rep) |>
   pivot_longer(-feature, names_to = "class", values_to = "importance") |>
@@ -380,7 +396,7 @@ importance_by_class <- importance_brf_rfsrc |>
 
 importance_by_class |>
   pivot_wider(names_from = class, values_from = median) |>
-  arrange(desc(all)) |>
+  arrange(desc(.data[[RULER_CLASS]])) |>
   head(15) |>
   print(width = Inf)
 
@@ -405,7 +421,10 @@ weights_df |>
   facet_wrap(~method, scales = "free_x", ncol = 2) +
   labs(
     title = "Feature importance for the weighted distance metric",
-    subtitle = "Pooled EU + Norway frame, 3-class response; the production ruler and two cross-implementation checks",
+    subtitle = paste0(
+      "Pooled EU + Norway frame, 3-class response, ", RULER_CLASS,
+      "-class importance; the production ruler and two cross-implementation checks"
+    ),
     x = "Feature",
     y = "Importance"
   ) +
@@ -438,7 +457,7 @@ importance_by_class |>
 # projection metric at all.
 
 stability <- importance_brf_rfsrc |>
-  select(feature, rep, all) |>
+  select(feature, rep, importance = all_of(RULER_CLASS)) |>
   left_join(
     tibble(
       feature = predictor_names,
@@ -454,7 +473,7 @@ stability <- importance_brf_rfsrc |>
   mutate(feature = factor(feature, levels = rev(feature_order)))
 
 p_stab <- stability |>
-  ggplot(aes(x = feature, y = all, colour = status)) +
+  ggplot(aes(x = feature, y = importance, colour = status)) +
   geom_point(alpha = 0.6, size = 1.4) +
   stat_summary(fun = median, geom = "point", shape = 95, size = 6) +
   coord_flip() +
@@ -469,7 +488,7 @@ p_stab <- stability |>
       "One point per seed; bar = median. Colour marks whether the predictor can",
       "\ncontribute to a projection distance at all (see pl2_freezeDIRuler.R)."
     ),
-    x = NULL, y = "permutation importance (all-class)", colour = NULL
+    x = NULL, y = paste0("permutation importance (", RULER_CLASS, " class)"), colour = NULL
   ) +
   theme_minimal() +
   theme(legend.position = "bottom")
@@ -535,7 +554,7 @@ weights_brf_rfsrc |>
 
 importance_by_class |>
   pivot_wider(names_from = class, values_from = median) |>
-  arrange(desc(all)) |>
+  arrange(desc(.data[[RULER_CLASS]])) |>
   write_csv("output/pl2/weights_feature_by_class.csv", append = FALSE)
 
 # sessionInfo ####

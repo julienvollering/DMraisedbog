@@ -26,12 +26,14 @@
 #
 # THE THREE PARTS, AND WHY EACH IS FROZEN:
 #
-#  - WEIGHTS. Restricted to projection-dynamic predictors. A predictor identical in the
-#    current and future frames contributes exactly zero to a current-to-future distance
-#    while still inflating the metric's denominator, so weight on one is dilution, not
-#    neutrality. slope + elevation + the nine paleo_* variables hold 55.5% of the
-#    unrestricted weight mass and are bit-identical between scenarios. They stay in the
-#    MODEL; they are excluded from the METRIC.
+#  - WEIGHTS. Bog-class permutation VIMP of the production forest (see
+#    pl2_weightFeaturesDataPartitioning.R, spec diff M3), restricted to projection-dynamic
+#    predictors. A predictor identical in the current and future frames contributes
+#    exactly zero to a current-to-future distance while still inflating the metric's
+#    denominator, so weight on one is dilution, not neutrality. slope + elevation + the
+#    nine paleo_* variables are bit-identical between scenarios and held 55.5% of the
+#    unrestricted all-class weight mass (about a quarter of the bog-class mass on the
+#    2026-09 fit). They stay in the MODEL; they are excluded from the METRIC.
 #  - SCALING. A property of the feature space, not of a fold. Derived per fold it explodes:
 #    `gsp` is near-constant inside the narrow partitions, which put partition-1 rows 1.5
 #    million fold-SDs away on that one axis and drove DI to 1.9e5.
@@ -58,6 +60,7 @@ record_settings(
   norm_sample = NORM_SAMPLE,
   seed = SEED,
   weights_method = "Balanced Random Forest",
+  weights_vi_column = "bog",
   metric_predictors = "projection-dynamic only"
 )
 
