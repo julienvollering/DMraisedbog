@@ -22,13 +22,13 @@ Each class in each block gets its budget split equally across the strata; a stra
 
 ## Branches
 
-Status 2026-12-08: 1 and 2 done in code and awaiting JV's merge; 3-5 not started.
+Status 2026-12-08: 1 and 2 merged; 3 done in code and awaiting JV's merge; 4-5 not started.
 
 | # | branch | findings | when | worktree | status |
 |---|---|---|---|---|---|
-| 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (exists) | **ready to merge** (check done, see below) |
-| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **ready to merge**: 7 commits bf46666..141759f |
-| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | after 2 is merged (scratch is free again) | scratch | not started |
+| 1 | `fix-paleo-icefree` | P1, P4 | standalone run finished 2026-12-07 | its own (exists) | merged |
+| 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | merged |
+| 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | done 2026-12-08 | scratch | **ready to merge**: 7 commits fd91b13..cd53be6 |
 | 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | any time; touches only `ms/` | scratch, between code branches | not started |
 | 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
 
@@ -58,6 +58,13 @@ Everything behind the ms claim that the two blocks follow "the same labelling lo
 
 ### 3. `pl2-fixes`: model, evaluation, projection, figures
 
+**Status 2026-12-08: all done, ready to merge** (7 commits, one per finding, in the order M3, M11, M1, P3, M4, J2, M10). No pipeline script run; each change tested read-only on current outputs (details in the commit messages and `notebook.md`, 2026-12-08). Choices and departures:
+- **M3:** bog-class VI, not `perf.type = "gmean"` (rfsrc's G-mean is the two-class `imbalanced()` metric). The cross-checks (randomForest, glmnet) report their bog-class value too.
+- **M1:** also in `pl2_evaluate.R`: the pairwise arm now fits one forest per training partition (5 fits, not 20 seed refits). New `n_models` column; the CI guard is on it.
+- **J2:** the mask is applied where the scenario stacks are written (`pl2_createModelingFrame.R`, new `landuse_screen_raster()`), not only in `pl2_predict.R`, so every reader of the stacks shares the domain. 26% of the cells predicted bog today (current outputs) are outside it.
+- **P3:** weights use the stratum the draw recorded (joined by coordinates), not one re-derived from frame bio10. `make_figures.R` Fig 2 (B) and `tbl_occupancy` adapted provisionally (per block, weighted); **`ms.qmd` `oc()` and the Table 2 text break until branch 5.**
+- ms items this branch creates for branch 5: M1 (`n_models`; "5 training partitions x 4 test partitions"), M3 (`static_share` and the 55.5% figure now read the bog-class ruler), J2 (projection mask definition; S6/S8 areas), P3 (Table 2, Fig 2 B, l. 683-684, Discussion (i)).
+
 1. **M3, M11** – DI ruler on bog-class VI (or `perf.type = "gmean"`); weight-mass diagnostic filtered to rfsrc. `pl2_weightFeaturesDataPartitioning.R`, `pl2_freezeDIRuler.R`.
 2. **M1** – cluster bootstrap over the 5 training partitions, not 20 folds. `pl2_evaluate.R`, `pl2_fitErrorProfiles.R`.
 3. **J2** – apply `landuse_screen_keep` to the projection. `pl2_predict.R`, and whatever reads the projection extent (`pl2_calibrationCheck.R`).
@@ -84,7 +91,7 @@ Start by re-reading Discussion (i) against P3 (a), before anything else in the D
 
 ## Order
 
-1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1 and 2 ready, awaiting JV's merge.)*
-2. 3, after 2 is merged.
+1. Finish 1 (check, merge). Meanwhile 2 in scratch; 4 can be slotted in whenever scratch is between code branches. *(2026-12-08: 1 and 2 merged.)*
+2. 3, after 2 is merged. *(2026-12-08: ready, awaiting JV's merge.)*
 3. Rerun; audit digest; notebook entry.
 4. 5.
