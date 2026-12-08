@@ -1423,15 +1423,15 @@ save_tbl(frame, "tbl_frame")
 
 ## Table: partitions ####
 
-# The partition axis is the top-VI predictor among the materially shifting ones
-# (pl2_partitionDataByTopFeature.R rule), so it is recovered from the weights file rather
-# than assumed to be bio10.
-w_axis <- read_csv(
-  "output/pl2/weights_feature_data_partitioning.csv",
-  show_col_types = FALSE
-) |>
-  filter(method == "Balanced Random Forest", material)
-PART_AXIS <- w_axis$feature[which.max(w_axis$median)]
+# The partition axis is pinned (PARTITION_AXIS in R/config.R), not the top-VI material
+# predictor; it is read from the settings registry entry the partitioning run recorded
+# (`axis_rule = "pinned: <axis>"`), so the table names the axis the partitions were
+# actually cut on (spec diff M4).
+axis_rule <- read_csv("output/pipeline_settings.csv", show_col_types = FALSE) |>
+  filter(script == "R/pl2_partitionDataByTopFeature.R", setting == "axis_rule") |>
+  pull(value)
+stopifnot(length(axis_rule) == 1, grepl("^pinned: ", axis_rule))
+PART_AXIS <- sub("^pinned: ", "", axis_rule)
 
 part <- read_csv(
   "output/pl2/modeling_frame_regional_partitioned_topfeature.csv",
