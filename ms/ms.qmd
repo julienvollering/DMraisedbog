@@ -420,7 +420,9 @@ static_share <- sum(wts$median[!wts$dynamic]) / sum(wts$median)
 
 ## Data blocks ####
 eu_alloc <- rd(OUT, "pl0", "eu_absence_allocation.csv")
-np_warm <- eu_alloc |> filter(response == "nonpeat", warm)
+# European non-peat strata wholly beyond the warmest Norwegian training cell
+np_warm <- eu_alloc |>
+  filter(response == "nonpeat", bio10_from >= S("no_train_bio10_max"), drawn > 0)
 epm <- rd(OUT, "pl0", "epm_map_cat_summary.csv")
 epm_share <- function(lab) epm$share[epm$label == lab]
 msk <- tibble::deframe(rd(OUT, "pl0", "eu_mask_summary.csv"))
@@ -531,9 +533,9 @@ It removed more absence candidates, mostly water in Norway and human land cover 
 
 *A climate-stratified absence draw.* The two absence classes are far more numerous than raised bogs, and the non-peat pool in particular is dominated by climates far from any raised bog.
 Drawing absences at random would fill the training set with cold uplands and leave the warm edge, where the European data are needed, thin.
-We therefore drew 25 absences per raised-bog cell per absence class from each block, spread as evenly as possible across 1 °C strata of bio10 (mean temperature of the warmest quarter).
-Strata with fewer candidates than their share were taken in full and the remainder redistributed.
-Strata warmer than the warmest Norwegian training cell (`r f1(S("no_train_bio10_max"))` °C) were guaranteed a minimum share first, so that the European block always contributed labelled cells beyond the Norwegian envelope.
+We therefore drew 25 absences per raised-bog cell per absence class from each block, and gave every 1 °C stratum of bio10 (mean temperature of the warmest quarter) the same number of them, capped by the candidates available: a stratum with fewer candidates than its share gave all it had, and the shortfall was redistributed equally over the other strata.
+Equal allocation samples the warm strata, where candidates are few, at far higher rates than the cool ones, so the European block contributes labelled cells well beyond the Norwegian envelope without a separate rule for them.
+Within a stratum the cells were drawn at random without replacement.
 The pooled training frame held `r n0(n_all)` cells (@tbl-frame).
 
 ## Predictors
@@ -683,7 +685,7 @@ TODO(JV): archive a release (Zenodo) and cite it.
 ## Training data
 
 The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, against 25 absences per bog cell in each of the two other classes (@tbl-frame).
-The Norwegian raised bogs occupy warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C. The European presences span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C and so extend the warm edge of the raised-bog class by `r f1(S("eu_bog_bio10_max") - S("no_bog_bio10_max"))` °C, and the European absences reach `r f1(S("eu_absence_bio10_max"), 0)` °C, with `r n0(max(np_warm$drawn))` non-peat cells per 1 °C stratum beyond the Norwegian envelope.
+The Norwegian raised bogs occupy warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C. The European presences span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C and so extend the warm edge of the raised-bog class by `r f1(S("eu_bog_bio10_max") - S("no_bog_bio10_max"))` °C, and the European absences reach `r f1(S("eu_absence_bio10_max"), 0)` °C, with `r n0(sum(np_warm$drawn))` non-peat cells in the `r nrow(np_warm)` 1 °C strata beyond the Norwegian envelope (`r rng(n0(range(np_warm$drawn)))` per stratum).
 
 ```{r}
 #| label: tbl-frame
