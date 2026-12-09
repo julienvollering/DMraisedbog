@@ -677,7 +677,8 @@ The index was used only as a mask; expected skill was read on the signed tempera
 
 ## Projection and reliability mapping
 
-The production forest, fitted on all `r n0(n_all)` cells, was applied to every 250 m land cell of mainland Norway under current climate and under each 2071--2100 scenario, giving three class-probability layers per scenario.
+The production forest, fitted on all `r n0(n_all)` cells, was applied to every 250 m land cell of mainland Norway that passes the land-use and water screen of the training cells (`r n0(rl("current", "n_cells"))` cells; land is every cell whose centre falls in a land-resource map polygon other than sea or unmapped) under current climate and under each 2071--2100 scenario, giving three class-probability layers per scenario.
+Lakes, glaciers, built-up land and cropland that fail the screen are therefore outside the projection, as they are outside the training data, and areas in S6 and S8 Tables are of the screened domain.
 Neither scenario enters the fit, so the two projections differ only in the climate they are given.
 Change at the mapped raised bogs was summarised per polygon as the mean of each layer over the polygon's cells, the predicted class before and after, and the change in the raised-bog score.
 To compare the scenarios we followed the polygons predicted raised bog today (and, in S6 Table, the 250 m cells) to their predicted class under each.
