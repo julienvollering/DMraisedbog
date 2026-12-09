@@ -105,7 +105,8 @@ numbers$n_lyngstad_polygons <- nrow(bogs)
 numbers$lyngstad_area_km2 <- as.numeric(sum(st_area(bogs))) / 1e6
 numbers$footprint_km2 <- as.numeric(sum(st_area(footprint))) / 1e6
 numbers$n_survey_projects <- nrow(projects)
-numbers$n_eu_presence_geometries <- nrow(eu_pres)
+# Presences_EU holds one point per 250 m presence cell (D1), before the land-use screen
+numbers$n_eu_presence_cells <- nrow(eu_pres)
 numbers$eu_domain_km2 <- as.numeric(sum(st_area(domain))) / 1e6
 
 ## Fig 1: study area ####

@@ -90,7 +90,8 @@ DRAFTING NOTES (delete before submission)
   ms/make_figures.R), or if a qualitative claim the prose relies on no longer holds
   (guards are marked GUARD).
 * Methods numbers still typed by hand (check after any rerun of pl0): the land-use screen
-  removes about 2% of Norwegian and 5% of European bog cells; design settings (0.5 / 0.1
+  removes 21 of 1,137 Norwegian bog cells (printed in the knitted
+  pl0_labelNorwayBlock.html, not written to a CSV; the European share is inline); design settings (0.5 / 0.1
   AR50 fractions, 25 absences per bog cell, 1 degree strata, 1,000 trees) are in
   output/pipeline_settings.csv. The numbers in the YAML abstract placeholder are not coded.
 * Open TODOs that are not about citations are collected in the HTML comments next to the
@@ -429,6 +430,14 @@ msk <- tibble::deframe(rd(OUT, "pl0", "eu_mask_summary.csv"))
 dom <- rd(OUT, "pl0", "eu_domain_area_by_country.csv")
 aud <- rd(OUT, "pl0", "eu_presence_audit.csv")
 aud_col <- function(set, col) aud[[col]][aud$set == set]
+lin <- rd(OUT, "pl0", "eu_presence_lineage.csv")
+lin_col <- function(src, col) lin[[col]][lin$source == src]
+stopifnot(
+  "EU presence lineage does not add up to the presence cells in the figure layer" = sum(
+    lin$cells
+  ) ==
+    S("n_eu_presence_cells")
+)
 aud_bio10 <- function(set) {
   # "min / q25 / median / q75 / max" of the native bio10 at the set's presence points
   v <- as.numeric(strsplit(aud_col(set, "bio10_min_q25_med_q75_max"), " / ")[[1]])
@@ -493,13 +502,13 @@ A cell was a raised-bog presence if its centre fell inside a raised-bog polygon,
 ### Europe: raised-bog records from the typical raised bog region
 
 European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022, doi:10.5281/zenodo.23167201 -- check revision used], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV of @tannebergerMiresEuropeRegional2021, @fig-studyarea (A)).
-Natura 2000 sites often contain a raised bog as one part of a larger complex, so a site polygon cannot be used as a presence at 250 m resolution without a rule for where in the polygon the bog is.
-We used two rules.
-Sites smaller than 1 km^2^ were used directly.
-Larger sites were used only where a vegetation-plot record of raised bog vegetation (EUNIS habitat Q11 in the European Vegetation Archive, @chytryEUNISHabitatClassification2020) pinned the bog to a location inside the site; each such plot became one presence point.
-Only sites with habitat data quality "good" were used, and sites with representativity "D" (non-significant presence) were excluded.
-This is deliberately narrow: it discards `r n0(aud_col("large, discarded", "polygons"))` large sites without a plot record, which costs statistical power (S1 Text).
-The final European presence set held `r n0(S("n_eu_presence_geometries"))` geometries (`r n0(msk[["presences (small Natura polygons)"]])` small site polygons and `r n0(msk[["presences (EUNIS Q11 in large Natura polygons)"]])` plot points).
+A Natura 2000 site polygon delimits a protected area, not a habitat: a site that reports raised bog usually reports other mire, forest or grassland habitats as well, so a site polygon cannot be used as a presence at 250 m resolution without a rule for where in it the bog is.
+We used two rules, applied to whole sites (the summed area of a site's polygon parts).
+Sites smaller than 1 km^2^ were rasterised as the Norwegian polygons were: every 250 m cell whose centre fell inside the site was a presence.
+Larger sites were used only where a vegetation-plot record of raised bog vegetation (EUNIS habitat Q11 in the European Vegetation Archive, @chytryEUNISHabitatClassification2020) pinned the bog to a location inside the site; the cell holding each such plot was a presence.
+Only raised-bog habitat records with data quality "good" were used, and records with representativity "D" (non-significant presence) were excluded.
+This is deliberately narrow: it discards `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record, which costs statistical power (S1 Text).
+The `r n0(lin_col("natura_small_site", "sites"))` small sites (`r n0(lin_col("natura_small_site", "geometries"))` polygon parts) gave `r n0(lin_col("natura_small_site", "cells"))` presence cells, and the `r n0(lin_col("eunis_q11_in_large_site", "geometries"))` plots in `r n0(lin_col("eunis_q11_in_large_site", "sites"))` large sites gave `r n0(lin_col("eunis_q11_in_large_site", "cells"))` (plots sharing a cell count once); after the land-use screen below, `r n0(fr("raised bog", "Europe"))` of these `r n0(S("n_eu_presence_cells"))` cells were training rows.
 
 The European domain from which absences were drawn was region IV intersected with the EU-27 (Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent), with the country coverage of the European Peatland Map (next section) and with the extent of our climate data, minus Norway.
 It covers `r n0(sum(dom$area_km2))` km^2^ in `r nrow(dom)` countries (@fig-studyarea (A)) and contains the whole range of warmest-quarter temperature that Norway is projected to reach by 2071--2100 (Results), which is the property the European data were recruited for.
@@ -528,7 +537,7 @@ Before absences were drawn, every cell that could be a raised bog was removed fr
 
 *One land-use and water screen.* Cells dominated by cropland, built-up land or open water carry no information about whether climate can support peat, and their inclusion as non-peat would charge drainage, cultivation and the sea to warming.
 Every candidate cell of every class on both blocks was therefore screened with one rule built from the 10 m ESA WorldCover map for 2021 [@zanagaESAWorldCover102022]: a cell was dropped if more than 50% of its area was cropland plus built-up land, or more than 50% was water plus unmapped.
-The screen removed about 2% of Norwegian and 5% of European raised-bog cells.
+The screen removed 2% of Norwegian (21 of 1,137) and `r pc(1 - fr("raised bog", "Europe") / S("n_eu_presence_cells"), 0)` of European raised-bog cells (`r n0(S("n_eu_presence_cells") - fr("raised bog", "Europe"))` of `r n0(S("n_eu_presence_cells"))`).
 It removed more absence candidates, mostly water in Norway and human land cover in Europe, which is why it had to be applied to both blocks: screening Norway alone would have manufactured a warm-flank asymmetry instead of removing one.
 
 *A climate-stratified absence draw.* The two absence classes are far more numerous than raised bogs, and the non-peat pool in particular is dominated by climates far from any raised bog.
@@ -714,7 +723,7 @@ tf |>
   kable(align = "lrrr")
 ```
 
-![**Study area.** (A) The European absence domain (green: mire region IV within the EU-27, the countries mapped by the European Peatland Map, and the climate-data extent) with the `r n0(S("n_eu_presence_geometries"))` European raised-bog presences (green points), and the Norwegian survey footprint (orange) with the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs (orange points).
+![**Study area.** (A) The European absence domain (green: mire region IV within the EU-27, the countries mapped by the European Peatland Map, and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points), and the Norwegian survey footprint (orange) with the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs (orange points).
 (B) Norway with the survey footprint (black outline) and the mapped raised bogs over mean temperature of the warmest quarter, 1981--2010.](figures/fig_studyarea.png){#fig-studyarea}
 
 ## Where the future takes today's raised bogs, and what is observed there
@@ -928,7 +937,9 @@ Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_
 
 Data processing.
 
-*European presences.* Of the good-quality raised-bog sites in region IV, `r n0(aud_col("large, discarded", "polygons"))` large sites without a plot record (`r n0(aud_col("large, discarded", "area_km2"))` km^2^) were not used as presences.
+*European presences.* Of the good-quality raised-bog sites in region IV, `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record (`r n0(aud_col("large sites, discarded", "polygon_parts"))` polygon parts, `r n0(aud_col("large sites, discarded", "area_km2"))` km^2^) were not used as presences.
+Site size was the summed area of a site's polygon parts, so a small part of a large site counts as large.
+The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^.
 
 *Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,850 other peatland, 177,860 mixed and 197,190 without an AR50 value (before the land-use screen).
 
