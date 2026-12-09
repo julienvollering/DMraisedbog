@@ -353,6 +353,11 @@ cal_fp <- rd(OUT, "pl2", "calibration_footprint.csv") |>
 cal_ref <- rd(OUT, "pl2", "calibration_reference.csv") |>
   filter(source == "reference fit")
 cal_trees <- rd(OUT, "pl2", "calibration_oob_trees.csv")
+stopifnot(
+  # GUARD (J3): the prose says every mapped raised-bog cell in the domain is a training cell
+  "mapped raised-bog cells in the footprint differ from the Norwegian training bogs" = cal_fp$n_mapped_bog ==
+    fr("raised bog", "Norway")
+)
 bog_oob_rate <- cal_trees$oob_rate_mean[cal_trees$response == "bog"]
 stopifnot(
   # GUARDS: claims the loss-criterion prose relies on
@@ -681,12 +686,13 @@ The production forest, fitted on all `r n0(n_all)` cells, was applied to every 2
 Lakes, glaciers, built-up land and cropland that fail the screen are therefore outside the projection, as they are outside the training data, and areas in S6 and S8 Tables are of the screened domain.
 Neither scenario enters the fit, so the two projections differ only in the climate they are given.
 Change at the mapped raised bogs was summarised per polygon as the mean of each layer over the polygon's cells, the predicted class before and after, and the change in the raised-bog score.
+The polygons' cells are training cells, so their present-day scores in the production projection are in-bag: they restate the fit, not skill, and the present-day class of a polygon is the starting point of the comparison, not evidence that the model is right there.
 To compare the scenarios we followed the polygons predicted raised bog today (and, in S6 Table, the 250 m cells) to their predicted class under each.
 
 A change of predicted class is a lenient criterion for loss.
 The class is decided at equal priors, so a cell stays raised bog as long as its raised-bog score beats the two others, and that can happen at scores below those of most mapped raised bogs.
 We therefore also applied a strict criterion, in the manner of a percentile training-presence threshold [TODO cite: Pearson et al. 2007, doi:10.1111/j.1365-2699.2006.01594.x; Radosavljevic & Anderson 2014, doi:10.1111/jbi.12227 -- verify]: a cell counts as still suitable if its future raised-bog score is at least the 10th percentile of the score at the mapped raised bogs under current climate (`r f2(ref_p10)`).
-Every Norwegian raised-bog cell is a training cell, so these reference scores were out-of-bag.
+Inside the projection domain every mapped raised-bog cell is a training cell (`r n0(cal_fp$n_mapped_bog)`; the mapped cells that fail the land-use screen are outside both), so these reference scores were out-of-bag.
 The balanced sample takes nearly every raised-bog cell into every tree, and a raised-bog cell is out of bag in only `r pc(bog_oob_rate, 1)` of the trees.
 The out-of-bag scores were therefore taken from a second forest with the same data and settings and `r n0(cal_ref$ntree)` trees (about `r n0(cal_ref$oob_trees_per_bog_row)` out-of-bag trees per raised-bog cell), which differs from the production forest only by Monte-Carlo error.
 The same out-of-bag scores were used to compare the present-day map with the survey footprint, where raised bog is mapped completely.
@@ -868,7 +874,7 @@ Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_l
 
 ## Projected change at the mapped raised bogs
 
-Under current climate the model reproduces the mapped distribution: `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` polygons (`r pc(tr_n(cur = "raised bog") / sum(trans$n_polygons))`) are predicted raised bog (@fig-projection (A, C)).
+Under current climate `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` polygons (`r pc(tr_n(cur = "raised bog") / sum(trans$n_polygons))`) are predicted raised bog (@fig-projection (A, C)); these scores are in-bag, so this is the starting point of the projection, not a measure of fit (out-of-bag recall in the survey footprint is given below).
 Under the SSP3-7.0 climate of 2071--2100 the raised-bog score falls at `r pc(S("lyngstad_share_declining"))` of the polygons (median change `r f2(S("lyngstad_pbog_change_median"))`), and `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of the `r n0(tr_n(cur = "raised bog"))` predicted raised bogs are predicted non-peat and `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland (@tbl-transitions; @fig-projection (B, D); S1 Fig; the milder scenario is in the next subsection).
 The direction of the transition is the point of the three-class response: the mapped raised bogs are not projected to become other kinds of mire but to leave the peat-supporting climate altogether.
 Over mainland Norway as a whole, the share of 250 m cells whose majority class is raised bog falls from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
