@@ -30,7 +30,7 @@ Status 2026-12-08 (evening): 1-4 merged into `main` (3 in 7e5606e); rerun prepar
 | 2 | `training-blocks` | D1, D10, D3, P2, D2, D5, D7, D4, J6 | done 2026-12-08 | scratch | **merged** 2026-12-08 (8047ffe, 1ac6718) |
 | 3 | `pl2-fixes` | M3, M11, M1, J2, P3 (a), M10, M4 | done 2026-12-08 | scratch | **merged** 2026-12-08 (7e5606e; fd91b13..cd53be6) |
 | 4 | `ms-specdiff-wording` | D8, D9, D13, M2, M5, M6, M7, M9, J4, J5, J7 | done 2026-12-08 | its own (removed) | **merged** 2026-12-08 (fast-forward, d04b01b..74ea235) |
-| 5 | `ms-specdiff-results` | the rest of the ms items (below) | after the rerun | scratch | not started |
+| 5 | `ms-specdiff-results` | the rest of the ms items (below) | done 2026-12-09 | scratch | **ready for review** (9f66c96..) |
 
 ### 1. `fix-paleo-icefree` (pl0, TraCE)
 
@@ -94,6 +94,13 @@ D8 (EPM bog component covers 9 of 10 countries; name EPM as the source of "mappe
 They quote numbers or describe changed code:
 P1 (S1 Table: define the 9 palaeo layers; cite Stroeven et al. 2016, Seguinot et al. 2018), D1/D6/D10 (site polygons delimit protected areas; lineage geometries → cells → rows; recount large sites), D2 (the new draw), D3/P2/P5/P6 (one no-data rule, the five zero-filled variables, fill on the native grid before interpolation; `ms.qmd` l. 468 and `make_figures.R` `n_eu_presence_geometries` still use the old `eu_mask_summary.csv` quantity names, now "presence cells ..."), D4 (effective DEM resolution), D7 (same bog-edge buffer in both blocks), D11, D12, P7, P8, M1, M3, M8, J1 (ms only, decided 2026-12-07: l. 613 says scores at training cells are in-bag; l. 786 no longer read as fit; no OOB substitution in code), J2, J3, P3 ("model-free, design-corrected"; Table 2, Fig 2 B, Discussion (i) re-read against the weighted numbers).
 Start by re-reading Discussion (i) against P3 (a), before anything else in the Discussion.
+
+**Status 2026-12-09: done on `ms-specdiff-results`, not merged** (scratch; 20 commits from 9f66c96, one per finding or group; `ms/ms.qmd`, `ms/make_figures.R`, `ms/tables`, `ms/figures`). `make_figures.R` rerun on the rerun's outputs; every inline expression and guard evaluated, and `quarto render ms/ms.qmd` succeeds. For JV to read:
+- **The rerun changed results the text asserted** (f191b10): under SSP3-7.0, 3 of 543 polygons and 153 cells (0.12%) keep the raised-bog class (was none; the strict criterion still keeps none); persistence separation weaker (gdd10 alone 0.89 at 200 km); warm-bin bog AUC no longer the lowest; 47 cells beyond the AOA threshold. Abstract skeleton (hand-typed) updated: 8% not 13% by class under SSP1-2.6.
+- **P3 / Discussion (i):** the European wet column drops 33-fold above 18 °C when weighted, but on one raised-bog cell, and the presence rule left out large sites reaching 19.5 °C. Discussion (i) now calls the occupancy line the weakest of the three; (vii) notes that the fit is not design-weighted.
+- Over-calling in the footprint is now 105-fold (117,562 cells predicted bog against 1,116 mapped), inline, not commented on.
+- Typed by hand: Norwegian screen loss (21 of 1,137) and the S1 label counts (from the knitted `pl0_labelNorwayBlock.html`, not written to a CSV); elevatr, rnaturalearth and foreign versions (installed, not from sessionInfo). Seguinot et al. 2018 has no bib entry (`[TODO cite]`).
+- `make_figures.R`: `n_eu_presence_geometries` renamed `n_eu_presence_cells`; new `future_bog_share_above_no_bog_max`; Fig 5 (B) gains a "SSP3-7.0 only" class; S1 Table palaeo definitions and sources.
 
 ## Order
 
