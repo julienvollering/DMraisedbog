@@ -42,8 +42,9 @@ crs_3035 <- "EPSG:3035"
 # 250 m cell, applied twice for different reasons:
 #   - plot_buffer_m: EUNIS relevés are ~1 m2 point records with positional error, so a
 #     plot marks its cell, not its coordinate.
-#   - the final one-cell dilation of M, so a bog that clips the corner of a cell does not
-#     leave the neighbouring cell available as an absence.
+#   - the final dilation of M by BOG_EDGE_BUFFER_CELLS (config.R, shared with the Norway
+#     block), so a bog that clips the corner of a cell does not leave the neighbouring
+#     cell available as an absence.
 plot_buffer_m <- 250
 domain_buffer_m <- 5000 # matches pl0_buildEPMmask.R, so M can reach the domain edge
 
@@ -318,6 +319,7 @@ record_settings(
   "R/pl0_collateEuropeanRaisedBog.R",
   plot_buffer_m = plot_buffer_m,
   domain_buffer_m = domain_buffer_m,
+  bog_edge_buffer_cells = BOG_EDGE_BUFFER_CELLS,
   natura_presence_codes = c("7110", "7120"),
   natura_mask_codes = c("7110", "7120", "7130"),
   large_site_km2 = large_site_km2,
@@ -395,10 +397,12 @@ writeRaster(
 epm_bog <- rast(epm_bog_path)
 cat("EPM bog-like cells in mask:", as.numeric(global(epm_bog, "sum", na.rm = TRUE)), "\n")
 
-# Rule 4: union, then dilate by one cell. focal max over a 3x3 window is exactly a
-# one-cell dilation on this grid.
+# Rule 4: union, then dilate by BOG_EDGE_BUFFER_CELLS. focal max over a (2n+1)x(2n+1)
+# window is exactly an n-cell square dilation on this grid.
 mask_M <- (!is.na(mask_rast)) | (epm_bog == 1)
-mask_M <- focal(mask_M, w = 3, fun = "max", na.policy = "omit", na.rm = TRUE)
+if (BOG_EDGE_BUFFER_CELLS > 0) {
+  mask_M <- focal(mask_M, w = 2 * BOG_EDGE_BUFFER_CELLS + 1, fun = "max", na.policy = "omit", na.rm = TRUE)
+}
 mask_M <- ifel(mask_M >= 1, 1L, 0L)
 mask_M <- mask(mask_M, grid_250m)
 names(mask_M) <- "exclusion_mask"

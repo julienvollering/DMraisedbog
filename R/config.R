@@ -44,6 +44,14 @@ RESPONSE_LEVELS <- c("nonpeat", "otherpeat", "bog")
 # after the gsp rerun and left the partitions and the curves on different axes.
 PARTITION_AXIS <- "bio10"
 
+# Width, in 250 m cells, of the bog-edge buffer withheld from the absence population in
+# BOTH blocks: every cell a mapped bog touches is dilated by this many cells (a square,
+# queen-neighbourhood dilation) and none of the result may be drawn as an absence. Spec
+# diff D7 exists because the EU exclusion mask had this buffer and the Norway block did
+# not; one constant, read by pl0_collateEuropeanRaisedBog.R (rule 4) and
+# pl0_labelNorwayBlock.R, is what keeps the two rules the same. 0 means no dilation.
+BOG_EDGE_BUFFER_CELLS <- 1L
+
 ## CHELSA no-data conventions ####
 
 # These three constants describe how CHELSA encodes "the quantity does not occur here",
