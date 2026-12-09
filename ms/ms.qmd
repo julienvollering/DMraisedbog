@@ -971,7 +971,7 @@ Site size was the summed area of a site's polygon parts, so a small part of a la
 Presence cells were not clipped to the area absences were drawn from: a Norwegian raised-bog cell need not lie inside the reconstructed survey footprint, and a European presence cell need only lie on the 250 m grid of the domain plus its 5 km buffer.
 The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^.
 
-*Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,850 other peatland, 177,860 mixed and 197,190 without an AR50 value (before the land-use screen).
+*Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,181 other peatland, 175,356 mixed and 197,158 without an AR50 value (after the bog-edge buffer, before the land-use screen).
 
 *Predictor extraction.* Climate and palaeoclimate layers were projected from their native 30 arc-second grid to a 250 m grid for Norway, which is both the training surface for the Norwegian block and the projection domain.
 No European surface was built: predictor values for the European cells were extracted at 250 m cell centres by bilinear interpolation from the same native grids (terrain from the 250 m European terrain raster), so that both blocks are bilinear samples of the same native field.
