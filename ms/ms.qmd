@@ -957,6 +957,7 @@ Data processing.
 
 *European presences.* Of the good-quality raised-bog sites in region IV, `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record (`r n0(aud_col("large sites, discarded", "polygon_parts"))` polygon parts, `r n0(aud_col("large sites, discarded", "area_km2"))` km^2^) were not used as presences.
 Site size was the summed area of a site's polygon parts, so a small part of a large site counts as large.
+Presence cells were not clipped to the area absences were drawn from: a Norwegian raised-bog cell need not lie inside the reconstructed survey footprint, and a European presence cell need only lie on the 250 m grid of the domain plus its 5 km buffer.
 The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^.
 
 *Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,850 other peatland, 177,860 mixed and 197,190 without an AR50 value (before the land-use screen).
