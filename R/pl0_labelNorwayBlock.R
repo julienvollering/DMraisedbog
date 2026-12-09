@@ -54,6 +54,9 @@ set.seed(seed)
 otherpeat_min <- 0.5
 nonpeat_max <- 0.1
 
+# Dilation of the Lyngstad bog footprint excluded from the absence pool (Bog-edge buffer).
+bog_edge_buffer_cells <- 1
+
 record_settings(
   "R/pl0_labelNorwayBlock.R",
   seed = seed,
@@ -82,7 +85,6 @@ absence <- read_csv("output/absence_coords_regional.csv", show_col_types = FALSE
 # was a valid Norwegian absence while its EU equivalent was not. Presence cells are
 # unchanged (centre rule, pl0_rasterizePresenceAbsence.R); only the absence population
 # loses the bog edge.
-bog_edge_buffer_cells <- 1
 lyngstad <- sf::st_read("data/DMraisedbog.gpkg", layer = "lyngstad-MTYPE_A", quiet = TRUE) |>
   sf::st_transform(sf::st_crs(crs(preds)))
 bog_touched <- cells(preds[[1]], vect(lyngstad), touches = TRUE)[, "cell"]
