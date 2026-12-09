@@ -21,6 +21,7 @@ future_bog_bio10_min,14.762579917907717
 future_bog_bio10_median,19.049999237060547
 future_bog_bio10_max,20.149999618530273
 future_bog_share_above_pooled_bog_max,0.8951612903225806
+future_bog_share_above_no_bog_max,0.9829749103942652
 warm18_n,4919
 warm18_elevation_min,157.22842407226565
 warm18_elevation_max,746.2529907226564

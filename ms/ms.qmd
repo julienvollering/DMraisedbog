@@ -639,7 +639,7 @@ It is a score that ranks cells and, together with the two other scores, decides 
 
 ### Partitions and cross-validation arms
 
-A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves every Norwegian bog into a climate warmer than any Norwegian training bog [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
+A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves `r pc(S("future_bog_share_above_no_bog_max"))` of the Norwegian raised-bog cells into a climate warmer than any Norwegian training bog [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
 We therefore partitioned the training frame along bio10.
 The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups of `r n0(part$n_bog[1])`; the other cells were assigned to the partition whose bog range they fell in, with the cuts midway between adjacent bog groups and the two end partitions open-ended, so that every cell belongs to exactly one partition and cells warmer than the warmest training bog are kept, in partition 5 (S2 Table).
 

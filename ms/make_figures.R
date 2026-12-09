@@ -226,6 +226,8 @@ numbers$future_bog_bio10_median <- median(future_bog$bio10)
 numbers$future_bog_bio10_max <- max(future_bog$bio10)
 numbers$future_bog_share_above_pooled_bog_max <-
   mean(future_bog$bio10 > max(bog_tr$bio10))
+numbers$future_bog_share_above_no_bog_max <-
+  mean(future_bog$bio10 > max(bog_tr$bio10[bog_tr$dataset == "NO"]))
 warm18 <- train |> filter(bio10 > 18)
 numbers$warm18_n <- nrow(warm18)
 numbers$warm18_elevation_min <- min(warm18$elevation)
