@@ -514,7 +514,7 @@ The survey footprint covers `r n0(S("footprint_km2"))` km^2^ of southern, easter
 Hedmark 2012 survey has no strip table (notebook 2025-11). -->
 
 Norway was modelled on a 250 m grid in the European equal-area projection (EPSG:3035).
-A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint but not inside a polygon.
+A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did; the one-cell buffer at the bog edge is the same as in the European block (below), so a cell partly covered by a mapped raised bog is never an absence.
 
 ### Europe: raised-bog records from the typical raised bog region
 
