@@ -708,9 +708,13 @@ Neighbouring polygons mostly share their fate, so a forest can separate the grou
 
 ## Software
 
-All analyses were run in R [TODO cite: R Core Team, R 4.6.x (no DOI); version as in the pipeline sessionInfo] with the packages sf and terra for spatial data [@pebesmaSimpleFeaturesStandardized2018; @hijmansTerraSpatialData2020], randomForestSRC for the forest [@ishwaranFastUnifiedRandom2026], FNN for the nearest-neighbour searches behind the dissimilarity index [TODO cite: FNN package], elevatr for European elevation [@hollisterElevatrAccessElevation2025], rnaturalearth for country boundaries [TODO cite: rnaturalearth package], foreign for reading the survey attribute tables, MASS for kernel bandwidths [TODO cite: Venables & Ripley 2002], and the tidyverse for data handling [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686].
+All analyses were run in R [TODO cite: R Core Team 2026, R 4.6.2] with the packages sf and terra for spatial data [@pebesmaSimpleFeaturesStandardized2018; @hijmansTerraSpatialData2020], randomForestSRC for the forest [@ishwaranFastUnifiedRandom2026], FNN for the nearest-neighbour searches behind the dissimilarity index [TODO cite: FNN package], elevatr for European elevation [@hollisterElevatrAccessElevation2025], rnaturalearth for country boundaries [TODO cite: rnaturalearth package], foreign for reading the survey attribute tables, MASS for kernel bandwidths [TODO cite: Venables & Ripley 2002], and the tidyverse for data handling [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686].
 The packages randomForest, glmnet and MIAmaxent were used only in diagnostics: the first two to check the variable importance behind the dissimilarity weights against other learners, MIAmaxent for frequency-of-observed-presence plots [TODO cite: randomForest, glmnet, MIAmaxent packages].
-<!-- TODO(JV): R and package versions from the sessionInfo of the full rerun (plan_specdiffFixes.md). -->
+Versions: R 4.6.2; sf 1.1-2, terra 1.9-34, randomForestSRC 3.6.2, FNN 1.1.4.1, elevatr 0.99.1, rnaturalearth 1.2.0, foreign 0.8-92, MASS 7.3-66, tidyverse 2.0.0; randomForest 4.7-1.2, glmnet 5.0, MIAmaxent 1.4.1.
+<!-- Versions from the sessionInfo of the 2026-12-09 rerun (knitted HTML in the specdiff-rerun
+worktree); elevatr, rnaturalearth and foreign are the installed versions, as their scripts'
+knitted output does not list them. -->
+
 The full pipeline is available at <https://github.com/julienvollering/DMraisedbog>.
 TODO(JV): archive a release (Zenodo) and cite it.
 
