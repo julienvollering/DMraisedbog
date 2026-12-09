@@ -201,7 +201,7 @@ bci <- function(b, metric) {
     f2(bn(b, metric, "upper"))
   )
 }
-bins <- ci |> distinct(bin, n, n_bog, n_folds, axis_median, axis_lo, axis_hi)
+bins <- ci |> distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
 WARM <- max(bins$bin)
 cmp <- rd(OUT, "pl2", "error_profiles_by_bin_compare.csv")
 bin_of <- function(x) bins$bin[bins$axis_lo <= x & x <= bins$axis_hi][1]
@@ -638,8 +638,8 @@ The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into 
 
 Two cross-validation arms were run on these partitions with the same learner.
 The *leave-one-partition-out* arm trained on four partitions and tested on the fifth (5 folds); it resembles the production model and its skill is quoted as the estimate of production skill.
-The *pairwise* arm trained on one partition and tested on each of the other four (20 train--test pairs).
-It trains on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several independently fitted models, which a fold-level interval requires.
+The *pairwise* arm fitted one forest on each partition and tested it on each of the other four (5 training partitions × 4 test partitions, 20 train--test pairs from 5 fits).
+It trains on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several of the five forests, which an interval over training partitions requires.
 The pairwise arm is therefore the one the skill curves are fitted on.
 
 Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall and its false-positive rate (the share of non-bog cells predicted raised bog).
@@ -652,8 +652,8 @@ Following the logic of pixel-wise accuracy estimation [@meyerPredictingUnknownSp
 A cell at +2 °C was, for the model that scored it, 2 °C warmer than the typical raised bog it had seen.
 A signed offset was used because the model treats warm-side and cold-side novelty oppositely, and an unsigned distance pools the two.
 
-Held-out cells were binned into eight bins with equal numbers of raised-bog cells (about 800 each), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences, and skill was computed per bin, with the raised-bog one-vs-rest AUC added to the fold metrics.
-Because cells within a fold share one model, uncertainty was estimated by resampling the 20 folds, not cells (cluster bootstrap, 500 resamples).
+Held-out cells were binned into eight bins with equal numbers of raised-bog cells (`r n0(bins$n_bog[1])` each), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences, and skill was computed per bin, with the raised-bog one-vs-rest AUC added to the fold metrics.
+Because the cells a forest scores share that forest, and the four test partitions of one training partition share its forest, uncertainty was estimated by resampling the five training partitions, not cells or train--test pairs (cluster bootstrap, 500 resamples).
 The curves describe models trained on a fraction of the production model's data, so they are not an estimate of the production model's skill.
 Nor are they a uniform lower bound on it: binned the same way, the leave-one-partition-out arm gives a curve of a different shape, not one shifted upwards.
 
@@ -844,7 +844,7 @@ cv |>
 Along the signed temperature offset, the operating point moved more than discrimination did (@fig-skill, S5 Table).
 Up to +`r f1(bins$axis_hi[5])` °C above the median training bog (bins 1--5) the pairwise models recovered `r pc(min(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))`--`r pc(max(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))` of raised bogs at false-positive rates of `r f2(min(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`--`r f2(max(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`.
 In the warm bin (`r sg(bins$axis_lo[WARM])` to `r sg(bins$axis_hi[WARM])` °C) recall rose to `r bci(WARM, "recall_bog")` and the false-positive rate to `r bci(WARM, "fpr_bog")`, while the raised-bog AUC (`r bci(WARM, "auc_bog")`) stayed within the range of the other bins (`r f2(min(ci$estimate[ci$metric == "auc_bog" & ci$bin < WARM]))`--`r f2(max(ci$estimate[ci$metric == "auc_bog" & ci$bin < WARM]))`).
-The warm bin draws on only `r bins$n_folds[WARM]` folds and its intervals are wide.
+Each bin is scored by only `r rng(range(bins$n_models))` of the five forests, so the intervals are wide, in the warm bin as elsewhere.
 The forest asked about a climate warmer than its training bogs thus extends the raised-bog label rather than withholding it, consistent with the held-out warmest partition above, and ranks raised bogs about as well as in cooler bins.
 
 The `r n0(S("n_lyngstad_polygons"))` mapped raised bogs sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
@@ -854,7 +854,7 @@ The skill the map can attach to them is the warm bin's.
 ![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog cells; points at bin medians).
 (A) Share of true raised-bog cells called raised bog (recall) and share of non-bog cells wrongly called raised bog (false-positive rate), at the argmax operating point.
 (B) One-vs-rest AUC for raised bog and macro AUC.
-Ribbons are 95% cluster-bootstrap intervals over the 20 folds.
+Ribbons are 95% cluster-bootstrap intervals over the five training partitions.
 Thin dashed lines: point estimates of the leave-one-partition-out arm, whose training sets are the production model's size, for reference.
 Dashed vertical line: the warmest training bog.
 Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs under SSP1-2.6 (amber) and SSP3-7.0 (red); their current offsets lie near zero.](figures/fig_skill_offset.png){#fig-skill}
@@ -1112,7 +1112,7 @@ occ |>
 ## S5 Table. {#s5-table}
 
 Held-out skill by bin of warmest-quarter temperature offset from the training raised bogs (pairwise arm).
-Intervals are 95% cluster-bootstrap intervals over the 20 folds.
+Intervals are 95% cluster-bootstrap intervals over the five training partitions; Forests is the number of the five pairwise forests that scored cells in the bin.
 
 ```{r}
 #| label: tbl-bins
@@ -1126,20 +1126,21 @@ ci |>
       sprintf("%s (%s–%s)", f2(estimate), f2(lower), f2(upper))
     )
   ) |>
-  select(bin, n, n_bog, n_folds, axis_lo, axis_hi, metric, cell) |>
+  select(bin, n, n_bog, n_folds, n_models, axis_lo, axis_hi, metric, cell) |>
   pivot_wider(names_from = metric, values_from = cell) |>
   transmute(
     Bin = bin,
     `Offset range (°C)` = sprintf("%+.1f to %+.1f", axis_lo, axis_hi),
     Cells = n0(n),
     `Raised bogs` = n0(n_bog),
-    Folds = n_folds,
+    `Train-test pairs` = n_folds,
+    Forests = n_models,
     `Recall raised bog` = recall_bog,
     `FPR raised bog` = fpr_bog,
     `AUC raised bog` = auc_bog,
     `Macro AUC` = macro_auc
   ) |>
-  kable(align = "rlrrrllll")
+  kable(align = "rlrrrrllll")
 ```
 :::
 
