@@ -446,6 +446,7 @@ msk <- tibble::deframe(rd(OUT, "pl0", "eu_mask_summary.csv"))
 dom <- rd(OUT, "pl0", "eu_domain_area_by_country.csv")
 aud <- rd(OUT, "pl0", "eu_presence_audit.csv")
 aud_col <- function(set, col) aud[[col]][aud$set == set]
+dem_res <- rd(OUT, "pl0", "eu_terrain_dem_resolution.csv")
 lin <- rd(OUT, "pl0", "eu_presence_lineage.csv")
 lin_col <- function(src, col) lin[[col]][lin$source == src]
 stopifnot(
@@ -967,7 +968,7 @@ Five variables are left undefined by CHELSA where the quantity does not occur: g
 On the native grid, before any interpolation and identically for both blocks, the gsp code was masked, and the five variables were set to zero in every native cell where all other climate layers had data, so that a cell without a growing season carries gsp = 0 and a genuine no-data cell (sea) stays undefined.
 Filling before interpolation matters: the Norwegian surface (GDAL warp) and the European extraction (terra's bilinear point interpolation) treat an undefined neighbour differently, and once every layer is a complete field over land the two agree; a check in the pipeline re-extracts the Norwegian training cells by the European route and requires agreement with the Norwegian surface in every climate and palaeoclimate layer.
 The pipeline also stops if any value implies a growing-season precipitation above 100,000 mm.
-Elevation outside Norway was fetched at about 90 m with the elevatr package and aggregated to 250 m before slope was computed.
+Elevation outside Norway was fetched with the elevatr package as zoom-10 terrain tiles, whose ground resolution over the domain is `r f1(min(dem_res$tile_ground_res_m), 0)`--`r f1(max(dem_res$tile_ground_res_m), 0)` m, averaged to exactly the 250 m grid, and slope was then computed at 250 m, the order used for the Norwegian 50 m terrain model.
 
 *Random forest settings.* All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
 These defaults depend on the package version.
