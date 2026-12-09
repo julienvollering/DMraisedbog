@@ -50,8 +50,9 @@ abstract: |
   2071-2100 under SSP3-7.0, and a milder scenario (SSP1-2.6) shows how much of that loss
   is avoided and which bogs keep their climate (a range: 13% of today's raised-bog-like cells
   by class, practically none by the score of the mapped bogs; none under SSP3-7.0 by
-  either); (4) the same conclusion follows without any model, from the
-  observed prevalence of raised bogs in the climates the future brings; (5) it also follows
+  either); (4) the same direction follows without any model, from the
+  design-corrected prevalence of raised bogs in the climates the future brings,
+  though on few European bogs; (5) it also follows
   in time: under SSP3-7.0 nearly all of Norway's raised bogs face a climate that none of
   their sites has had in the last 8,000 years (two independent palaeoclimate records),
   whereas most of the SSP1-2.6 climate was lived through during the Holocene thermal
@@ -149,6 +150,9 @@ sg <- function(x, d = 1) formatC(x, format = "f", digits = d, flag = "+")
 fp <- function(x) {
   paste0(formatC(x, format = "f", digits = ifelse(x < 1, 2, 1)), "%")
 } # x in percent
+fps <- function(x, s = 2) {
+  paste0(format(signif(x, s), scientific = FALSE, drop0trailing = TRUE, trim = TRUE), "%")
+} # x in percent, to s significant digits (design-weighted prevalences are ~0.001-0.1%)
 cap1 <- function(x) sub("^(.)", "\\U\\1", x, perl = TRUE)
 
 ## Tables and CSVs ####
@@ -204,12 +208,35 @@ rng <- function(x) {
   if (min(x) == max(x)) as.character(min(x)) else paste(min(x), "to", max(x))
 }
 
+# Occupancy grid, one row per block x bio10 band x gsp band. prevalence_pct is
+# design-weighted (each absence weighted by available / drawn in its block, class and
+# stratum), prevalence_sampled_pct is the raw training-frame share. The future share
+# depends only on the climate cell, so it is repeated in both blocks' rows.
 occ <- rd("tables", "tbl_occupancy.csv")
-oc <- function(b, g, col) occ[[col]][occ$bio10_band == b & occ$gsp_band == g]
+oc <- function(blk, b, g, col) {
+  occ[[col]][occ$block == blk & occ$bio10_band == b & occ$gsp_band == g]
+}
 WET <- "> 650"
-fut_wet <- sum(occ$future_bog_pct[occ$gsp_band == WET]) / 100
-fut_warm <- sum(occ$future_bog_pct[occ$bio10_band == ">18"]) / 100
+fut_grid <- occ |> distinct(bio10_band, gsp_band, future_bog_pct)
+stopifnot(
+  "future share differs between the blocks' rows of one climate cell" = !anyDuplicated(
+    fut_grid[c("bio10_band", "gsp_band")]
+  )
+)
+fut <- function(b, g) fut_grid$future_bog_pct[fut_grid$bio10_band == b & fut_grid$gsp_band == g] / 100
+fut_wet <- sum(fut_grid$future_bog_pct[fut_grid$gsp_band == WET]) / 100
 warm_cells <- rd(OUT, "pl2", "occupancy_warm_evidence_cells.csv")
+stopifnot(
+  # GUARD: within the European block, the wet > 18 degC cell has the lowest weighted
+  # prevalence of the wet column outside the cold band (the prose reads a drop into it)
+  "EU wet > 18 is no longer below EU wet 16-18 (design-weighted)" = oc(
+    "Europe",
+    ">18",
+    WET,
+    "prevalence_pct"
+  ) <
+    oc("Europe", "16-18", WET, "prevalence_pct")
+)
 
 trans <- rd("tables", "tbl_transitions.csv")
 shr <- rd("tables", "tbl_domain_class_share.csv")
@@ -400,6 +427,11 @@ msk <- tibble::deframe(rd(OUT, "pl0", "eu_mask_summary.csv"))
 dom <- rd(OUT, "pl0", "eu_domain_area_by_country.csv")
 aud <- rd(OUT, "pl0", "eu_presence_audit.csv")
 aud_col <- function(set, col) aud[[col]][aud$set == set]
+aud_bio10 <- function(set) {
+  # "min / q25 / median / q75 / max" of the native bio10 at the set's presence points
+  v <- as.numeric(strsplit(aud_col(set, "bio10_min_q25_med_q75_max"), " / ")[[1]])
+  setNames(v, c("min", "q25", "median", "q75", "max"))
+}
 ```
 
 # Introduction
@@ -521,12 +553,16 @@ the choice of GFDL-ESM4. -->
 Before fitting any model we asked two questions of the data alone.
 First, where does the future climate of today's Norwegian raised bogs lie relative to the climates the training data sample?
 Second, among the training cells that already have such a climate, how common are raised bogs?
-The second question is an observational reading of the same evidence the model is asked to generalise, and it does not depend on a learner.
+The second question is an observational reading of the same evidence the model is asked to generalise; it does not depend on a learner, though it does depend on how the absences were drawn, which it corrects for.
 This description is exploratory and is built on the high-warming scenario alone (SSP3-7.0).
 The milder scenario (SSP1-2.6) enters only where it is named, in the comparison of projected change at the mapped raised bogs.
 
 For the first question we carried the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells to their 2071--2100 climate and compared their bio10 with the training data.
-For the second we cross-tabulated the training cells on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (gsp; < 500, 500--650 and > 650 mm) and reported the observed prevalence of raised bog in each cell of the grid next to the share of future raised-bog cells that land there.
+For the second we cross-tabulated the training cells on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (gsp; < 500, 500--650 and > 650 mm) and, separately for each block, estimated the prevalence of raised bog in each cell of the grid, next to the share of future raised-bog cells that land there.
+The training frame does not give that prevalence directly, because the absence draw takes the same number of cells from every 1 °C stratum of bio10 and so samples the strata at rates that differ by orders of magnitude.
+Each absence was therefore weighted by the number of candidate cells of its class in its block and stratum divided by the number drawn there (raised-bog cells weight 1), and the prevalence in a grid cell is the number of raised-bog cells over the weighted number of all cells.
+The reading is model-free, but design-corrected.
+The weights correct the stratification on bio10 only, and the blocks are not compared with each other: Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records, so a contrast across temperature bands is read within one block.
 Temperature is the axis the projection travels.
 Growing-season precipitation is the moisture axis: raised bogs are ombrotrophic, so a warm-and-dry analogue would say little about a warm-and-wet future, and the grid keeps the two apart.
 It shifts by `r f2(shift("gsp"))` standard deviations of its current spread under the scenario, so the grid reads prevalence at the moisture the future brings, not at today's.
@@ -686,29 +722,42 @@ Under SSP3-7.0 the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norweg
 Growing-season precipitation shifts too, by `r f2(shift("gsp"))` standard deviations of its current spread, so moisture is not held constant.
 
 The climates the bogs are moving into under SSP3-7.0 are already sampled, by the European block.
-In the wet column of the occupancy grid (growing-season precipitation above 650 mm), which holds `r pc(fut_wet)` of the future raised-bog cells, the observed prevalence of raised bog is `r fp(oc("14-16", WET, "prevalence_pct"))` at 14--16 °C, `r fp(oc("16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fp(oc(">18", WET, "prevalence_pct"))` above 18 °C (@fig-occupancy (B), @tbl-occupancy; the full grid is S4 Table).
-`r pc(oc(">18", WET, "future_bog_pct") / 100)` of all future (SSP3-7.0) raised-bog cells fall in that last cell: a `r f1(oc("16-18", WET, "prevalence_pct") / oc(">18", WET, "prevalence_pct"), 0)`-fold drop in observed prevalence from the adjacent band at constant moisture, on `r n0(oc(">18", WET, "n_cells"))` sampled cells, with the moisture that raised bogs need still present.
+In the wet column of the occupancy grid (growing-season precipitation above 650 mm), which holds `r pc(fut_wet)` of the future raised-bog cells, the design-weighted prevalence of raised bog in the European block is `r fps(oc("Europe", "14-16", WET, "prevalence_pct"))` at 14--16 °C, `r fps(oc("Europe", "16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fps(oc("Europe", ">18", WET, "prevalence_pct"))` above 18 °C (@fig-occupancy (B), @tbl-occupancy; the full grid is S4 Table).
+`r cap1(pc(fut(">18", WET)))` of all future (SSP3-7.0) raised-bog cells fall in that last cell, where `r n0(oc("Europe", ">18", WET, "n_bog"))` of `r n0(oc("Europe", ">18", WET, "n_cells"))` training cells is a raised bog: a `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold drop in prevalence from the adjacent band at constant moisture, with the moisture that raised bogs need still present.
+Norway does not reach 18 °C today; its wet-column prevalence is `r fps(oc("Norway", "14-16", WET, "prevalence_pct"))` at 14--16 °C and `r fps(oc("Norway", "16-18", WET, "prevalence_pct"))` at 16--18 °C.
 
-The caveat is that the warm evidence is entirely European and geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in three squares, so the effective sample size is far below the cell count.
+The drop rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach `r f1(aud_bio10("large sites, discarded")[["max"]])` °C (at one interior point per polygon), against `r f1(aud_bio10("small sites, retained")[["max"]])` °C for the presence cells of the small sites and `r f1(aud_bio10("large sites with Q11, retained")[["max"]])` °C for the plot-confirmed ones (S1 Text).
+The warm evidence is also entirely European and geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in three squares, so the effective sample size is far below the cell count.
 
 ```{r}
 #| label: tbl-occupancy
-#| tbl-cap: !expr 'sprintf("**Observed prevalence of raised bog in the wet column of the climate grid, and where the future raised-bog cells land.** Training cells (current climate) with growing-season precipitation above 650 mm, by mean temperature of the warmest quarter (bio10). The last column is the share of the %s Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in that cell of the grid; the other moisture columns together hold %s%% of them (full grid: S4 Table).", format(fr("raised bog", "Norway"), big.mark = ","), round(100 * (1 - fut_wet)))'
-occ |>
+#| tbl-cap: !expr 'sprintf("**Prevalence of raised bog in the wet column of the climate grid, by block, and where the future raised-bog cells land.** Training cells (current climate) with growing-season precipitation above 650 mm, by mean temperature of the warmest quarter (bio10). Prevalence is design-weighted: each absence counts as the number of candidate cells of its class in its block and 1 °C stratum divided by the number drawn there. The blocks are not compared with each other. The last column is the share of the %s Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in that cell of the grid; the other moisture columns together hold %s%% of them (full grid: S4 Table).", format(fr("raised bog", "Norway"), big.mark = ","), round(100 * (1 - fut_wet)))'
+wet_block <- function(blk, lab) {
+  occ |>
+    filter(block == blk, gsp_band == WET) |>
+    transmute(
+      bio10_band,
+      "{lab} cells" := n0(n_cells),
+      "{lab} raised bog" := n0(n_bog),
+      "{lab} prevalence" := fps(prevalence_pct)
+    )
+}
+fut_grid |>
   filter(gsp_band == WET) |>
-  transmute(
+  select(bio10_band, future_bog_pct) |>
+  left_join(wet_block("Norway", "Norway"), by = "bio10_band") |>
+  left_join(wet_block("Europe", "Europe"), by = "bio10_band") |>
+  mutate(
     `bio10 (°C)` = sub("-", "–", bio10_band),
-    Cells = n0(n_cells),
-    `Raised bog` = n0(n_bog),
-    Prevalence = sprintf("%.2f%%", prevalence_pct),
-    `Share from Europe` = sprintf("%.0f%%", share_eu_pct),
-    `Future raised-bog cells` = sprintf("%.1f%%", future_bog_pct)
+    `Future raised-bog cells` = sprintf("%.1f%%", future_bog_pct),
+    across(starts_with(c("Norway", "Europe")), \(x) ifelse(is.na(x), "--", x))
   ) |>
-  kable(align = "lrrrrr")
+  select(`bio10 (°C)`, starts_with("Norway"), starts_with("Europe"), `Future raised-bog cells`) |>
+  kable(align = "lrrrrrrr")
 ```
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells), with the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells at their 2071--2100 climate under SSP3-7.0 (red).
-Dotted lines are the bands of panel B. (B) Observed prevalence of raised bog per band, with the number of raised-bog cells over the number of training cells, and the share of the future raised-bog cells that land in each band.](figures/fig_occupancy.png){#fig-occupancy}
+Dotted lines are the bands of panel B. (B) Design-weighted prevalence of raised bog per band and block (each absence weighted by candidate cells over drawn cells in its block, class and 1 °C stratum), with the number of raised-bog cells over the number of training cells, and the share of the future raised-bog cells that land in each band.](figures/fig_occupancy.png){#fig-occupancy}
 
 ## The future against the bogs' own past
 
@@ -864,11 +913,11 @@ Rasters aggregated to 2 km.](figures/fig_reliability.png){#fig-reliability}
 # Discussion
 
 TODO(JV): not drafted.
-Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free occupancy table carries the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular; (ii) the held-out warm partition and the warm offset bin show the forest extends the raised-bog label into warmer climates when the warm labels are withheld, which is the reply to "the model just defaults to absence outside its range"; (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).
+Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the held-out warm partition and the warm offset bin show the forest extends the raised-bog label into warmer climates when the warm labels are withheld, which is the reply to "the model just defaults to absence outside its range"; (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).
 Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 both criteria give none.
-Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md); (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence-draw stratification on temperature shapes observed prevalence across temperature bins (notebook 2026-10-05); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md); (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples warm strata at far higher rates than cool ones; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
 
 # Supporting information
 
@@ -1012,23 +1061,25 @@ The two envelope rows (test cells warmer or colder than every training bog on bi
 ::: {.supp}
 ## S4 Table. {#s4-table}
 
-Observed prevalence of raised bog across the full climate grid.
-The last column is the share of future raised-bog cells under SSP3-7.0.
+Prevalence of raised bog across the full climate grid, by block.
+Design-weighted prevalence weights each absence by the number of candidate cells of its class in its block and 1 °C stratum over the number drawn there; sampled prevalence is the raw share of raised-bog cells in the training frame, which the stratified draw distorts.
+The last column is the share of future raised-bog cells under SSP3-7.0, which depends on the climate cell only and is repeated in both blocks.
 
 ```{r}
 #| label: tbl-occupancy-full
 #| echo: false
 occ |>
   transmute(
+    Block = block,
     `bio10 (°C)` = sub("-", "–", bio10_band),
     `gsp (mm)` = sub("-", "–", gsp_band),
     Cells = n0(n_cells),
     `Raised bog` = n0(n_bog),
-    Prevalence = sprintf("%.2f%%", prevalence_pct),
-    `Share from Europe` = sprintf("%.0f%%", share_eu_pct),
+    `Prevalence, design-weighted` = sprintf("%.3f%%", prevalence_pct),
+    `Prevalence, sampled` = sprintf("%.2f%%", prevalence_sampled_pct),
     `Future raised-bog cells` = sprintf("%.1f%%", future_bog_pct)
   ) |>
-  kable(align = "llrrrrr")
+  kable(align = "lllrrrrr")
 ```
 :::
 
