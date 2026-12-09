@@ -213,42 +213,147 @@ weight_mass |>
 
 ## 6 Manuscript
 
-**Stated parameters against the registry.**
-Each parameter the manuscript states, as listed by the spec diff (`review/ms_parameters.csv`), with the code's value, the registry value the spec diff saw and the one it holds now.
-Red: the registry has changed since the spec diff. Yellow: the spec diff found text and code disagree (see `review/specdiff_report.md`).
+### Stated parameters against the registry
 
 ```{r}
-#| label: ms-params
-if (is.null(ms_params)) {
-  cat("review/ms_parameters.csv is not on this branch yet: it is produced by the spec diff (plan Part A).")
-} else {
-  ms_params |>
-    mutate(status = case_when(drifted ~ "fail", status == "mismatch" ~ "warn", status == "match" ~ "pass", TRUE ~ "none")) |>
-    select(parameter, ms_line, ms_value, code_value, registry_setting, registry_value, registry_now, status) |>
-    tbl() |>
-    style_status()
+#| label: ms-params-prep
+if (!is.null(ms_params)) {
+  ms_params_view <- ms_params |>
+    mutate(
+      status = case_when(drifted ~ "fail", status == "mismatch" ~ "warn", status == "match" ~ "pass", TRUE ~ "none"),
+      status = factor(status, levels = c("fail", "warn", "pass", "none"))
+    ) |>
+    arrange(status, suppressWarnings(as.integer(ms_line))) |>
+    mutate(status = as.character(status))
+  n_status <- table(factor(ms_params_view$status, levels = c("fail", "warn", "pass", "none")))
 }
 ```
 
-**Numbers typed into the prose.**
-Lines of `ms/ms.qmd` (outside YAML, code chunks, comments, inline R, citations and cross-references) that still contain a digit after years, SSP codes, predictor names and S-numbers are removed.
-A design constant typed by hand is fine if it matches the registry; a *result* typed by hand will not follow the pipeline when it changes.
+`r if (is.null(ms_params)) "review/ms_parameters.csv is not on this branch yet: it is produced by the spec diff (plan Part A)." else sprintf("The spec diff (\x60review/ms_parameters.csv\x60) lists %d parameters the manuscript states: %d agree with the code and a registry entry, %d have no registry entry (the spec diff compared them with the code only), %d disagree with the code and %d sit on a registry value that has changed since the spec diff ran.", nrow(ms_params_view), n_status[["pass"]], n_status[["none"]], n_status[["warn"]], n_status[["fail"]])`
+The table lists the last two kinds, which need a change to the text or the code; red rows first, because their sentence may have become wrong after the spec diff checked it.
+Line numbers are those of `ms/ms.qmd` when the spec diff ran; see `review/specdiff_report.md` for each disagreement.
+
+```{r}
+#| label: ms-params
+if (!is.null(ms_params)) {
+  attention <- filter(ms_params_view, status %in% c("fail", "warn"))
+  if (nrow(attention) == 0) {
+    cat("None.")
+  } else {
+    attention |>
+      mutate(registry_now = if_else(status == "fail", registry_now, NA_character_)) |> # shown only where it moved
+      select(parameter, ms_line, ms_value, code_value, code_location, registry_setting, registry_value, registry_now, status) |>
+      tbl() |>
+      cols_label(ms_line = "line", ms_value = "manuscript", code_value = "code", code_location = "where",
+                 registry_setting = "setting", registry_value = "registry then", registry_now = "registry now") |>
+      style_status() |>
+      cols_hide(status) |>
+      sub_missing(missing_text = "") |>
+      tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(code_value, code_location)))
+  }
+}
+```
+
+<details><summary>All stated parameters</summary>
+
+```{r}
+#| label: ms-params-all
+if (!is.null(ms_params)) {
+  ms_params_view |>
+    select(parameter, ms_line, ms_value, code_value, registry_setting, registry_now, status) |>
+    tbl() |>
+    cols_label(ms_line = "line", ms_value = "manuscript", code_value = "code",
+               registry_setting = "setting", registry_now = "registry") |>
+    style_status() |>
+    sub_missing(missing_text = "") |>
+    tab_style(style = cell_text(size = px(12)), locations = cells_body())
+}
+```
+
+</details>
+
+### Numbers typed into the prose
+
+A number written into the text, not computed by inline R, does not follow the pipeline when a rerun changes it.
+The scan reads `ms/ms.qmd` without its YAML, code chunks, headings, comments and `TODO` drafting notes, and blanks what only contains digits: citations and DOIs, cross-references, years, SSP codes, predictor and table names, versions, percentile and interval labels.
+Each number left is traced to the spec diff (a stated parameter with that value within three lines), to a registry value, or to a citation in the same sentence.
+
+```{r}
+#| label: typed-numbers-prep
+n_by_trace <- table(factor(sub(",.*", "", ms_numbers$traced), levels = c("spec diff", "registry", "cited", "typed")))
+```
+
+Of `r nrow(ms_numbers)` numbers, `r n_by_trace[["spec diff"]]` are stated parameters, `r n_by_trace[["registry"]]` match a registry value and `r n_by_trace[["cited"]]` sit in a cited sentence.
+**The `r n_by_trace[["typed"]]` untraced numbers (bold) are listed below**: a result here should become inline R; a design constant should be added to the registry (and so to the spec diff), or the line accepted as it is.
 
 ```{r}
 #| label: typed-numbers
 typed_numbers |>
+  filter(n_typed > 0) |>
+  select(line, text, traced) |>
   tbl() |>
-  cols_width(line ~ px(50), numbers ~ px(160)) |>
-  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = text))
+  fmt_markdown(columns = text) |>
+  tab_options(quarto.disable_processing = TRUE) |> # the quoted prose holds @-references
+  cols_label(traced = "other numbers on the line") |>
+  cols_width(line ~ px(50), text ~ px(760), traced ~ px(240)) |>
+  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(text, traced)))
 ```
+
+<details><summary>Lines whose numbers are all traced</summary>
+
+```{r}
+#| label: traced-numbers
+typed_numbers |>
+  filter(n_typed == 0) |>
+  select(line, traced, text) |>
+  tbl() |>
+  fmt_markdown(columns = text) |>
+  tab_options(quarto.disable_processing = TRUE) |> # the quoted prose holds @-references
+  cols_width(line ~ px(50), traced ~ px(300), text ~ px(700)) |>
+  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(text, traced)))
+```
+
+</details>
 
 ## 7 Change since the previous run
 
 The summary tables against their copies in `output/_previous/`, taken by `RUNALL.R` before its last run.
+Rows are matched on their key (the text columns, then a bin or partition number if needed), so a table that was only re-sorted shows as unchanged.
+*Largest* is the cell that moved most against the size of its column.
 
 ```{r}
 #| label: previous-diff
-tbl(previous_diff)
+previous_diff |>
+  mutate(
+    file = sub("^output/", "", file),
+    state = status,
+    status = case_when(state == "unchanged" ~ "pass", state %in% c("missing", "not comparable") ~ "warn", TRUE ~ "none")
+  ) |>
+  select(file, state, rows, added, removed, cells_changed, columns, largest, status) |>
+  tbl() |>
+  cols_label(state = "", cells_changed = "cells changed", columns = "columns") |>
+  style_status() |>
+  cols_hide(status) |>
+  sub_missing(missing_text = "") |>
+  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(columns, largest)))
+```
+
+```{r}
+#| label: previous-changes
+if (nrow(previous_changes) == 0) {
+  cat("No changes.")
+} else {
+  previous_changes |>
+    mutate(
+      file = sub("^output/", "", file),
+      change = if_else(is.finite(change_pct), sprintf("%+.3g%%", change_pct), "")
+    ) |>
+    select(file, kind, key, column, previous, now, change) |>
+    tbl(groupname_col = "file") |>
+    sub_missing(missing_text = "") |>
+    tab_caption(sprintf("The largest changes in each table (at most %d): rows added or removed, then cells, largest first", PREVIOUS_CHANGES_SHOWN)) |>
+    tab_style(style = cell_text(size = px(12)), locations = cells_body())
+}
 ```
 
 # sessionInfo

@@ -757,86 +757,274 @@ run_check(
   fail_as = "warn"
 )
 
-# Numbers typed into the prose. The prose is ms.qmd outside YAML, code chunks, HTML
-# comments, inline R, citations and cross-references. What remains with a digit and is not
-# obviously a label (years, SSP codes, predictor names, S-numbers) is listed for review:
-# such a number is not read from the pipeline and will not follow it when it changes.
+# Numbers typed into the prose. A number in the manuscript text that is not inline R is
+# not read from the pipeline and will not follow it when it changes. The prose is ms.qmd
+# outside YAML, code chunks, headings, HTML comments and drafting notes (a paragraph
+# opening with TODO). Labels that merely contain digits are blanked first: inline code,
+# citations (bracketed, narrative and TODO placeholders), DOIs and URLs, cross-references
+# and attributes, years and year ranges, SSP codes, software versions, and names with a
+# digit attached (bio10, S1, EPSG:3035, EU-27, Q11, TraCE21k, CO~2~). Blanking replaces
+# text by as many spaces, so a position in the stripped line is a position in the
+# original, and the numbers left can be marked in place.
+#
+# Each number left is traced, first match wins:
+#   spec diff  review/ms_parameters.csv states a parameter with this value within 3 lines
+#              (the spec diff has compared it with the code; its line numbers are those
+#              of ms.qmd when it ran, hence the tolerance)
+#   registry   a value in output/pipeline_settings.csv (not for whole numbers up to 10,
+#              which would match by accident)
+#   cited      the sentence carries a citation, so the number is probably the source's
+#   typed      none of these: a result or a constant typed by hand, to review
 ms_lines <- readLines(ms_path, warn = FALSE, encoding = "UTF-8")
+n_ms <- length(ms_lines)
 yaml_end <- which(ms_lines == "---")[2]
-in_yaml <- seq_along(ms_lines) <= yaml_end
 fence <- grepl("^```", ms_lines)
-in_chunk <- (cumsum(fence) %% 2 == 1) | fence
+blank_line <- !nzchar(trimws(ms_lines))
+para <- cumsum(blank_line)
+note_start <- grepl("^TODO", ms_lines) & c(TRUE, blank_line[-n_ms])
 prose <- ms_lines
-prose[in_yaml | in_chunk] <- ""
-# HTML comments, which may span lines: blanked line by line so numbering still matches.
+prose[seq_len(n_ms) <= yaml_end | (cumsum(fence) %% 2 == 1) | fence |
+  grepl("^#+ ", ms_lines) | para %in% para[note_start]] <- ""
+
+blank_span <- function(s, from, to) {
+  substr(s, from, to) <- strrep(" ", to - from + 1)
+  s
+}
+# HTML comments, which may span lines.
 in_comment <- FALSE
-for (i in seq_along(prose)) {
+for (i in seq_len(n_ms)) {
   s <- prose[i]
-  kept <- ""
+  pos <- 1
   repeat {
+    rest <- substring(s, pos)
     if (in_comment) {
-      e <- regexpr("-->", s, fixed = TRUE)
-      if (e < 0) break
-      s <- substring(s, e + 3)
-      in_comment <- FALSE
-    } else {
-      b <- regexpr("<!--", s, fixed = TRUE)
-      if (b < 0) {
-        kept <- paste0(kept, s)
+      e <- regexpr("-->", rest, fixed = TRUE)
+      if (e < 0) {
+        if (nzchar(rest)) s <- blank_span(s, pos, nchar(s))
         break
       }
-      kept <- paste0(kept, substring(s, 1, b - 1), " ")
-      s <- substring(s, b + 4)
+      s <- blank_span(s, pos, pos + e + 1)
+      pos <- pos + e + 2
+      in_comment <- FALSE
+    } else {
+      b <- regexpr("<!--", rest, fixed = TRUE)
+      if (b < 0) break
+      pos <- pos + b - 1
       in_comment <- TRUE
     }
   }
-  prose[i] <- kept
+  prose[i] <- s
 }
-strip <- function(s) {
-  s <- gsub("`r [^`]*`", " ", s, perl = TRUE)
-  s <- gsub("\\[[^]]*@[^]]*\\]", " ", s, perl = TRUE)
-  s <- gsub("@(fig|tbl|sec|eq)-[A-Za-z0-9_-]+", " ", s, perl = TRUE)
-  s <- gsub("\\{#[^}]*\\}", " ", s, perl = TRUE)
-  s <- gsub("\\]\\([^)]*\\)", "]", s, perl = TRUE)
-  s <- gsub("\\b(SSP|ssp)[0-9.-]+", " ", s, perl = TRUE)
-  s <- gsub("\\b(bio|gdd|ngd|paleo_bio)[0-9]+", " ", s, perl = TRUE)
-  s <- gsub("\\bS[0-9]+\\b", " ", s, perl = TRUE)
-  s <- gsub("\\b(1[89][0-9]{2}|20[0-9]{2})(-+(1[89][0-9]{2}|20[0-9]{2}))?\\b", " ", s, perl = TRUE)
-  s <- gsub("^#+ .*", " ", s, perl = TRUE)
-  s <- gsub("^\\s*[0-9]+\\. ", " ", s, perl = TRUE) # numbered-list markers
-  s <- gsub("\\^[0-9-]+\\^", " ", s, perl = TRUE) # superscripts (km^2^)
+
+blank <- function(s, pattern) {
+  m <- gregexpr(pattern, s, perl = TRUE)
+  regmatches(s, m) <- lapply(regmatches(s, m), function(x) strrep(" ", nchar(x)))
   s
 }
-stripped <- vapply(prose, strip, character(1), USE.NAMES = FALSE)
-hit <- grepl("[0-9]", stripped)
-typed_numbers <- tibble(
-  line = which(hit),
-  numbers = vapply(regmatches(stripped[hit], gregexpr("[0-9][0-9.,]*%?", stripped[hit])), paste, character(1), collapse = " "),
-  text = substr(trimws(ms_lines[hit]), 1, 160)
+YEAR <- "(?:1[89][0-9]{2}|20[0-9]{2}|2100)"
+LABEL_PATTERNS <- c(
+  "`[^`]*`", # inline R and inline code
+  "\\[TODO[^]]*\\]", # citation placeholders
+  "\\[[^]]*@[^]]*\\]", # bracketed citations
+  "-?@[A-Za-z][A-Za-z0-9_:.#$%&+?<>~/-]*[A-Za-z0-9_]", # narrative citations, cross-references
+  "(?i)\\bdoi:\\s*\\S+|\\b10\\.[0-9]{4,}/\\S+|https?://\\S+",
+  "\\{[^}]*\\}", # attributes: {#fig-x}, {.class}
+  "(?<=\\])\\([^)]*\\)", # link and image targets
+  "\\b(?:SSP|ssp)[0-9.-]*[0-9]", # SSP1-2.6
+  paste0("\\b", YEAR, "(?:[-–]+", YEAR, ")?\\b"), # years and year ranges
+  "\\b[0-9]+\\.[0-9]+\\.[0-9x]+\\b", # software versions
+  "\\b[A-Za-z]+[-:]?[0-9][A-Za-z0-9.]*", # names with a digit attached
+  "[~^]-?[0-9]+[~^]", # sub- and superscripts: CO~2~, km^2^
+  "\\b[0-9]+(?:st|nd|rd|th)\\b", # ordinals: the 10th percentile
+  "\\b(?:[0-9]+[-\u2013]+)?[0-9]+%(?= (?:[a-z-]+ )?(?:intervals?|range|region))", # 5--95% range, 95% intervals
+  "^\\s*[0-9]+\\. " # numbered-list markers
 )
+stripped <- prose
+for (p in LABEL_PATTERNS) stripped <- blank(stripped, p)
+
+num_values <- function(x) {
+  x <- gsub("(?<=[0-9]),(?=[0-9]{3})", "", x, perl = TRUE)
+  as.numeric(unlist(regmatches(x, gregexpr("[0-9]+(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?", x, perl = TRUE))))
+}
+registry_numbers <- unique(num_values(settings$value))
+registry_numbers <- registry_numbers[!(registry_numbers <= 10 & registry_numbers == round(registry_numbers))]
+spec_numbers <- if (is.null(ms_params)) {
+  NULL
+} else {
+  transmute(ms_params, ms_line = suppressWarnings(as.integer(ms_line)), parameter, status,
+            values = lapply(ms_value, num_values))
+}
+cited <- grepl("@(?!(fig|tbl|sec|eq)-)[A-Za-z]|\\[TODO cite", ms_lines, perl = TRUE)
+trace_number <- function(line, value) {
+  if (!is.null(spec_numbers)) {
+    near <- which(
+      abs(spec_numbers$ms_line - line) <= 3 &
+        vapply(spec_numbers$values, function(v) any(abs(v - value) < 1e-9), logical(1))
+    )
+    if (length(near)) return(sprintf("spec diff, %s (%s)", spec_numbers$parameter[near[1]], spec_numbers$status[near[1]]))
+  }
+  if (any(abs(registry_numbers - value) < 1e-9)) return("registry")
+  if (cited[line]) return("cited")
+  "typed"
+}
+
+NUMBER <- "[0-9](?:[0-9,.]*[0-9])?%?"
+hits <- gregexpr(NUMBER, stripped, perl = TRUE)
+ms_numbers <- tibble(
+  line = rep(seq_len(n_ms), lengths(hits)),
+  start = unlist(hits),
+  len = unlist(lapply(hits, attr, "match.length"))
+) |>
+  filter(start > 0) |>
+  mutate(
+    number = substr(stripped[line], start, start + len - 1),
+    value = vapply(number, function(x) num_values(x)[1], numeric(1), USE.NAMES = FALSE),
+    traced = mapply(trace_number, line, value, USE.NAMES = FALSE)
+  )
+
+# The line as it reads, with untraced numbers in bold (markdown) and inline R shortened.
+mark_line <- function(line, start, len, typed) {
+  s <- ms_lines[line[1]]
+  for (k in order(start, decreasing = TRUE)) {
+    if (!typed[k]) next
+    e <- start[k] + len[k] - 1
+    s <- paste0(substr(s, 1, start[k] - 1), "**", substr(s, start[k], e), "**", substring(s, e + 1))
+  }
+  s <- gsub("`r [^`]*`", "`r`", s)
+  s <- gsub("^!\\[", "[", s) # a figure caption, not the image
+  s <- gsub("\\]\\([^)]*\\)(\\{[^}]*\\})?", "]", s)
+  trimws(s)
+}
+typed_numbers <- ms_numbers |>
+  group_by(line) |>
+  summarise(
+    n_typed = sum(traced == "typed"),
+    text = mark_line(line, start, len, traced == "typed"),
+    traced = paste(sprintf("%s: %s", number, traced)[traced != "typed"], collapse = "; "),
+    .groups = "drop"
+  )
 run_check(
   "Manuscript",
   "M2",
-  "Numbers typed into the prose (listed for review; not read from the pipeline)",
-  list(ok = FALSE, detail = sprintf("%d lines", nrow(typed_numbers))),
+  "Numbers typed into the prose and not traced to the spec diff, the registry or a citation",
+  list(
+    ok = sum(typed_numbers$n_typed) == 0,
+    detail = sprintf("%d numbers on %d lines (listed in section 6)",
+                     sum(typed_numbers$n_typed), sum(typed_numbers$n_typed > 0))
+  ),
   fail_as = "warn"
 )
 
 ## 7 Change since the previous run ####
 
-previous_diff <- tibble(
-  file = SUMMARY_FILES,
-  diff = vapply(
-    SUMMARY_FILES,
-    function(f) trimws(sub("^\\S+\\s+", "", diff_summary(
-      file.path(data_root, f),
-      prev_dir = out("_previous"),
-      label = f
-    ))),
-    character(1),
-    USE.NAMES = FALSE
+# The summary tables against their copies in output/_previous/. Rows are matched on a key,
+# not by position, so a table re-sorted between runs does not show as changed. The key is
+# the text columns, in order, until they identify every row of both copies, then
+# whole-number columns (a bin, a partition) if the text alone does not. A text column in
+# only one copy means the table was restructured and its rows are not matched; nor are
+# those of a table with no key, unless the row count is unchanged (then by position).
+# A numeric cell has changed when it moved by more than 1e-9 of the column's largest
+# absolute value, and changes are ranked on that same scale, so a statistic that moves
+# from 0 to 1e-6 ranks below a recall that moves by 0.1.
+row_key <- function(a, b) {
+  is_text <- function(df) names(df)[vapply(df, is.character, logical(1))]
+  if (!setequal(is_text(a), is_text(b))) return(NULL)
+  whole <- names(b)[vapply(names(b), function(k) {
+    k %in% names(a) && is.numeric(b[[k]]) && is.numeric(a[[k]]) &&
+      all(c(a[[k]], b[[k]]) == round(c(a[[k]], b[[k]])), na.rm = TRUE)
+  }, logical(1))]
+  key <- character(0)
+  for (k in c(is_text(b), whole)) {
+    key <- c(key, k)
+    if (!anyDuplicated(a[key]) && !anyDuplicated(b[key])) return(key)
+  }
+  NULL
+}
+fmt_val <- function(v) ifelse(is.na(v), NA_character_, prettyNum(signif(v, 4), big.mark = ","))
+no_changes <- tibble(kind = character(), key = character(), column = character(),
+                     previous = character(), now = character(), change_pct = numeric(), rel = numeric())
+
+compare_summary <- function(f) {
+  row <- tibble(file = f, status = NA_character_, rows = NA_integer_, added = NA_integer_,
+                removed = NA_integer_, cells_changed = NA_integer_, columns = "", largest = "")
+  now_path <- file.path(data_root, f)
+  prev_path <- out("_previous", basename(f))
+  if (!file.exists(now_path)) return(list(summary = mutate(row, status = "missing"), changes = no_changes))
+  b <- read.csv(now_path, stringsAsFactors = FALSE, check.names = FALSE)
+  row$rows <- nrow(b)
+  if (!file.exists(prev_path)) return(list(summary = mutate(row, status = "no previous copy"), changes = no_changes))
+  a <- read.csv(prev_path, stringsAsFactors = FALSE, check.names = FALSE)
+  row$columns <- paste(c(
+    if (length(setdiff(names(b), names(a)))) paste("new:", paste(setdiff(names(b), names(a)), collapse = ", ")),
+    if (length(setdiff(names(a), names(b)))) paste("gone:", paste(setdiff(names(a), names(b)), collapse = ", "))
+  ), collapse = "; ")
+  key <- row_key(a, b)
+  if (is.null(key)) {
+    text_a <- names(a)[vapply(a, is.character, logical(1))]
+    text_b <- names(b)[vapply(b, is.character, logical(1))]
+    if (!setequal(text_a, text_b) || nrow(a) != nrow(b)) {
+      why <- if (!setequal(text_a, text_b)) "the text columns differ, so rows cannot be matched" else "no columns identify the rows of both copies"
+      return(list(
+        summary = mutate(row, status = "not comparable", largest = sprintf("%d rows -> %d; %s", nrow(a), nrow(b), why)),
+        changes = no_changes
+      ))
+    }
+    a$row <- b$row <- paste("row", seq_len(nrow(b)))
+    key <- "row"
+  }
+  ka <- do.call(paste, c(a[key], sep = " / "))
+  kb <- do.call(paste, c(b[key], sep = " / "))
+  ia <- match(kb, ka)
+  m <- !is.na(ia)
+  cell_changes <- lapply(setdiff(intersect(names(b), names(a)), key), function(k) {
+    x <- a[[k]][ia[m]]
+    y <- b[[k]][m]
+    if (is.numeric(x) && is.numeric(y)) {
+      scale <- max(abs(c(a[[k]], b[[k]])), na.rm = TRUE)
+      rel <- if (is.finite(scale) && scale > 0) abs(y - x) / scale else abs(y - x)
+      ch <- xor(is.na(x), is.na(y)) | (!is.na(rel) & rel > 1e-9)
+      tibble(kind = "changed", key = kb[m], column = k, previous = fmt_val(x), now = fmt_val(y),
+             change_pct = 100 * (y - x) / abs(x), rel = rel)[ch, ]
+    } else {
+      x <- as.character(x)
+      y <- as.character(y)
+      ch <- xor(is.na(x), is.na(y)) | (!is.na(x) & !is.na(y) & x != y)
+      tibble(kind = "changed", key = kb[m], column = k, previous = x, now = y,
+             change_pct = NA_real_, rel = 1)[ch, ]
+    }
+  })
+  changes <- bind_rows(
+    no_changes,
+    tibble(kind = "row added", key = kb[!kb %in% ka]),
+    tibble(kind = "row removed", key = ka[!ka %in% kb]),
+    cell_changes
   )
-)
+  n_cells <- sum(changes$kind == "changed")
+  top <- filter(changes, kind == "changed") |> arrange(desc(rel)) |> head(1)
+  row <- mutate(
+    row,
+    added = sum(changes$kind == "row added"),
+    removed = sum(changes$kind == "row removed"),
+    cells_changed = n_cells,
+    status = if (n_cells + added + removed == 0 && !nzchar(columns)) "unchanged" else "changed",
+    largest = if (nrow(top)) {
+      sprintf("%s [%s]: %s -> %s%s", top$column, top$key, top$previous, top$now,
+              if (is.finite(top$change_pct)) sprintf(" (%+.3g%%)", top$change_pct) else "")
+    } else ""
+  )
+  list(summary = row, changes = changes)
+}
+
+previous_compared <- lapply(SUMMARY_FILES, compare_summary)
+previous_diff <- bind_rows(lapply(previous_compared, `[[`, "summary"))
+# The largest changes of each file: rows added or removed first, then cells by relative change.
+PREVIOUS_CHANGES_SHOWN <- 8
+previous_changes <- bind_rows(lapply(previous_compared, function(x) {
+  x$changes |>
+    mutate(file = x$summary$file) |>
+    arrange(kind != "row added", kind != "row removed", desc(rel)) |>
+    head(PREVIOUS_CHANGES_SHOWN)
+}))
 
 ## Run standalone ####
 
