@@ -601,7 +601,7 @@ Under the scenario its mean over the Norwegian training cells shifts by `r f2(sh
 
 The occupancy grid compares the future with the climates raised bogs occupy today.
 A raised bog, however, is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through.
-We therefore asked what share of today's Norwegian raised bogs face a 2071--2100 climate that none of their sites has had since the bogs became raised bogs.
+We therefore asked what share of the palaeoclimate pixels holding today's Norwegian raised bogs face a 2071--2100 climate that none of these sites has had since the bogs became raised bogs; the shares count pixels, each once, however many raised-bog cells it holds.
 
 *Sites, axes and records.* The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
 Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available for the past.
