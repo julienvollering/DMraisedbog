@@ -105,7 +105,8 @@ numbers$n_lyngstad_polygons <- nrow(bogs)
 numbers$lyngstad_area_km2 <- as.numeric(sum(st_area(bogs))) / 1e6
 numbers$footprint_km2 <- as.numeric(sum(st_area(footprint))) / 1e6
 numbers$n_survey_projects <- nrow(projects)
-numbers$n_eu_presence_geometries <- nrow(eu_pres)
+# Presences_EU holds one point per 250 m presence cell (D1), before the land-use screen
+numbers$n_eu_presence_cells <- nrow(eu_pres)
 numbers$eu_domain_km2 <- as.numeric(sum(st_area(domain))) / 1e6
 
 ## Fig 1: study area ####
@@ -225,6 +226,8 @@ numbers$future_bog_bio10_median <- median(future_bog$bio10)
 numbers$future_bog_bio10_max <- max(future_bog$bio10)
 numbers$future_bog_share_above_pooled_bog_max <-
   mean(future_bog$bio10 > max(bog_tr$bio10))
+numbers$future_bog_share_above_no_bog_max <-
+  mean(future_bog$bio10 > max(bog_tr$bio10[bog_tr$dataset == "NO"]))
 warm18 <- train |> filter(bio10 > 18)
 numbers$warm18_n <- nrow(warm18)
 numbers$warm18_elevation_min <- min(warm18$elevation)
@@ -1292,6 +1295,7 @@ p7a <- ggplot(outcome, aes(share, scenario, fill = outcome)) +
 persist_lab <- c(
   both = "raised bog under both scenarios",
   mild = "raised bog under SSP1-2.6 only",
+  harsh = "raised bog under SSP3-7.0 only",
   none = "not raised bog under either"
 )
 map_sc <- lyng_pts |>
@@ -1311,7 +1315,7 @@ map_sc <- lyng_pts |>
   ) |>
   mutate(persist = factor(persist_lab[persist], levels = persist_lab)) |>
   arrange(desc(persist)) # kept polygons are drawn last, on top
-stopifnot(!anyNA(map_sc$persist)) # "SSP3-7.0 only" is not a class this figure draws
+stopifnot(!anyNA(map_sc$persist))
 p7b <- ggplot() +
   geom_sf(
     data = norway_crop,
@@ -1325,6 +1329,7 @@ p7b <- ggplot() +
     values = c(
       "#2b6a3f",
       SCEN_COL[["SSP1-2.6"]],
+      "#6a3d9a",
       SCEN_COL[["SSP3-7.0"]]
     ) |>
       setNames(persist_lab),
@@ -1346,7 +1351,7 @@ p7b <- ggplot() +
   theme_map +
   theme(legend.position = "bottom") +
   guides(
-    colour = guide_legend(nrow = 3, override.aes = list(size = 2, alpha = 1))
+    colour = guide_legend(nrow = 4, override.aes = list(size = 2, alpha = 1))
   )
 save_fig(p7a + p7b + plot_layout(widths = c(1, 1.1)), "fig_scenarios", 7.5, 4.6)
 
@@ -1586,18 +1591,23 @@ pred_desc <- c(
   swe = "Snow water equivalent",
   elevation = "Elevation",
   slope = "Slope",
-  paleo_years_icefreeland = "Years as ice-free land (last 16 ka)",
-  paleo_bio01_mean_icefree = "Mean annual temperature over the ice-free period",
-  paleo_bio01_sum_icefree = "Summed annual temperature over the ice-free period",
-  paleo_bio12_mean_icefree = "Mean annual precipitation over the ice-free period",
-  paleo_bio12_sum_icefree = "Summed annual precipitation over the ice-free period",
-  paleo_bio01_mean_16ka = "Mean annual temperature, 16 ka to present",
-  paleo_bio01_sum_16ka = "Summed annual temperature, 16 ka to present",
-  paleo_bio12_mean_16ka = "Mean annual precipitation, 16 ka to present",
-  paleo_bio12_sum_16ka = "Summed annual precipitation, 16 ka to present"
+  # Definitions as in R/pl0_prepareCHELSATrace.R (spec diff P1). The ice-free window is
+  # the centennial TraCE slices no older than the cell's deglaciation (at most 16 ka).
+  paleo_years_icefreeland = "Years since deglaciation (22,000 outside the ice sheets; NA under present-day ice)",
+  paleo_bio01_mean_icefree = "Mean of annual mean temperature (°C) over the centennial slices since deglaciation",
+  paleo_bio01_sum_icefree = "Sum of annual mean temperature (°C) over the centennial slices since deglaciation",
+  paleo_bio12_mean_icefree = "Mean of annual precipitation over the centennial slices since deglaciation",
+  paleo_bio12_sum_icefree = "Sum of annual precipitation over the centennial slices since deglaciation",
+  paleo_bio01_mean_16ka = "Mean of annual mean temperature (°C) over the centennial slices, 16 ka to present",
+  paleo_bio01_sum_16ka = "Sum of annual mean temperature (°C) over the centennial slices, 16 ka to present",
+  paleo_bio12_mean_16ka = "Mean of annual precipitation over the centennial slices, 16 ka to present",
+  paleo_bio12_sum_16ka = "Sum of annual precipitation over the centennial slices, 16 ka to present"
 )
 pred_source <- function(f) {
   case_when(
+    f == "paleo_years_icefreeland" ~
+      "Stroeven et al. 2016 isochrones (Fennoscandia); Seguinot et al. 2018 simulation (Alps)",
+    grepl("_icefree$", f) ~ "CHELSA-TraCE21k, windowed by the deglaciation age",
     grepl("^paleo_", f) ~ "CHELSA-TraCE21k, derived",
     f %in%
       c(
