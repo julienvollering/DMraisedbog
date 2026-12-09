@@ -304,6 +304,10 @@ ch_rng <- function(ssp, what) {
 }
 ch_tbl <- rd("tables", "tbl_climatehistory.csv")
 stopifnot(
+  "a bog pixel has no deglaciation date (S2 Text says every pixel has one)" = S(
+    "ch_n_no_icefree"
+  ) ==
+    0,
   # GUARDS: claims the climate-history prose relies on
   "SSP3-7.0: fewer than 95% of bog pixels unprecedented somewhere in the outer t0 range" = all(
     c(
@@ -565,7 +569,9 @@ Each cell carried 43 predictors (S1 Table).
 Thirty-two were climate variables from CHELSA V2.1 [@kargerClimatologiesHighResolution2017; @kargerCHELSAV21Technical2021]: the 19 standard bioclimatic variables and 13 CHELSA-BIOCLIM+ variables with future projections [@brunGlobalClimaterelatedPredictors2022; @kargerBIOCLIMNovelSet2022] (growing degree days and growing days, growing-season length, temperature and precipitation, frost frequency, snow cover and productivity).
 Current climate is the 1981--2010 climatology; future climate is the 2071--2100 climatology from the GFDL-ESM4 model under two scenarios: SSP3-7.0, a high-warming pathway that is the focus of the analysis, and SSP1-2.6, a strong-mitigation pathway that shows how sensitive the projected loss is to the degree of warming.
 Two terrain variables (elevation and slope at 250 m) came from the Norwegian 50 m terrain model [TODO cite: Kartverket DTM50] for Norway and from AWS terrain tiles via the elevatr package for Europe [@hollisterElevatrAccessElevation2025].
-Nine variables summarising time since deglaciation and long-term climate history came from the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023] and were the same in every scenario.
+Nine palaeo variables were the same in every scenario (S1 Table).
+Time since deglaciation was interpolated between the dated ice-margin isochrones of the Fennoscandian Ice Sheet [@stroevenDeglaciationFennoscandia2016] and, in the Alps, taken from an ice-field simulation [TODO cite: Seguinot et al. 2018, The Cryosphere 12:3265, doi:10.5194/tc-12-3265-2018]; cells outside both ice sheets were set to 22 ka, the oldest isochrone, and cells under ice today were left undefined.
+The other eight are the mean and the sum of annual temperature and of annual precipitation over the centennial slices of the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023], taken once over the slices since the cell's deglaciation and once over all slices from 16 ka to the present.
 Both blocks are bilinear samples of the same native climate grids at a 250 m cell centre (S1 Text).
 
 <!-- TODO(JV): only one general circulation model is used (two scenarios, one GCM). State
@@ -987,9 +993,8 @@ The reconstruction's standard error is shown in @fig-climatehistory (A) but does
 The summer warming between each reference period and 1981--2010 was taken from Berkeley Earth gridded land temperature (1°, monthly) at each pixel, as the difference of June--August means: 1981--2010 minus 1900--1990 for TraCE21k (median `r sg(S("ch_D_trace_median"))` °C) and 1981--2010 minus 1850--1900 for EPOCH-2 (median `r sg(S("ch_D_epoch2_median"))` °C).
 The offset was subtracted from every past bio10 value of the record.
 
-*Deglaciation.* A pixel's past begins at its deglaciation, taken from the ice-free-land layer of CHELSA-TraCE21k, so a bog is never credited with a climate from before its ground was free of ice.
-For `r S("ch_n_no_icefree")` coastal pixels in Helgeland, the coarse palaeogeography gives no ice-free date; they contribute only their present-day slice to the pooled past (their future is still compared with the pooled past of all pixels).
-They are `r pc(S("ch_n_no_icefree") / S("ch_n_pixels"), 0)` of the pixels.
+*Deglaciation.* A pixel's past begins at its deglaciation, the time-since-deglaciation predictor (Methods; @stroevenDeglaciationFennoscandia2016), so a bog is never credited with a climate from before its ground was free of ice.
+Every pixel has a deglaciation date.
 
 *The age of the bogs.* The fen-to-bog transition dates behind the plausible range are given in the Methods.
 Basal peat dates were not used: they date the start of peat formation in a basin, typically as fen, and are an upper bound on the age of the bog.

@@ -1589,18 +1589,23 @@ pred_desc <- c(
   swe = "Snow water equivalent",
   elevation = "Elevation",
   slope = "Slope",
-  paleo_years_icefreeland = "Years as ice-free land (last 16 ka)",
-  paleo_bio01_mean_icefree = "Mean annual temperature over the ice-free period",
-  paleo_bio01_sum_icefree = "Summed annual temperature over the ice-free period",
-  paleo_bio12_mean_icefree = "Mean annual precipitation over the ice-free period",
-  paleo_bio12_sum_icefree = "Summed annual precipitation over the ice-free period",
-  paleo_bio01_mean_16ka = "Mean annual temperature, 16 ka to present",
-  paleo_bio01_sum_16ka = "Summed annual temperature, 16 ka to present",
-  paleo_bio12_mean_16ka = "Mean annual precipitation, 16 ka to present",
-  paleo_bio12_sum_16ka = "Summed annual precipitation, 16 ka to present"
+  # Definitions as in R/pl0_prepareCHELSATrace.R (spec diff P1). The ice-free window is
+  # the centennial TraCE slices no older than the cell's deglaciation (at most 16 ka).
+  paleo_years_icefreeland = "Years since deglaciation (22,000 outside the ice sheets; NA under present-day ice)",
+  paleo_bio01_mean_icefree = "Mean of annual mean temperature (°C) over the centennial slices since deglaciation",
+  paleo_bio01_sum_icefree = "Sum of annual mean temperature (°C) over the centennial slices since deglaciation",
+  paleo_bio12_mean_icefree = "Mean of annual precipitation over the centennial slices since deglaciation",
+  paleo_bio12_sum_icefree = "Sum of annual precipitation over the centennial slices since deglaciation",
+  paleo_bio01_mean_16ka = "Mean of annual mean temperature (°C) over the centennial slices, 16 ka to present",
+  paleo_bio01_sum_16ka = "Sum of annual mean temperature (°C) over the centennial slices, 16 ka to present",
+  paleo_bio12_mean_16ka = "Mean of annual precipitation over the centennial slices, 16 ka to present",
+  paleo_bio12_sum_16ka = "Sum of annual precipitation over the centennial slices, 16 ka to present"
 )
 pred_source <- function(f) {
   case_when(
+    f == "paleo_years_icefreeland" ~
+      "Stroeven et al. 2016 isochrones (Fennoscandia); Seguinot et al. 2018 simulation (Alps)",
+    grepl("_icefree$", f) ~ "CHELSA-TraCE21k, windowed by the deglaciation age",
     grepl("^paleo_", f) ~ "CHELSA-TraCE21k, derived",
     f %in%
       c(
