@@ -1,5 +1,6 @@
 class_current,class_future,n_polygons,share_pct
-raised bog,non-peat,543,96.3
-non-peat,non-peat,11,2
-other peatland,non-peat,9,1.6
-raised bog,other peatland,1,0.2
+raised bog,non-peat,536,95.2
+non-peat,non-peat,12,2.1
+other peatland,non-peat,8,1.4
+raised bog,other peatland,4,0.7
+raised bog,raised bog,3,0.5

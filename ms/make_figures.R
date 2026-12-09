@@ -1292,6 +1292,7 @@ p7a <- ggplot(outcome, aes(share, scenario, fill = outcome)) +
 persist_lab <- c(
   both = "raised bog under both scenarios",
   mild = "raised bog under SSP1-2.6 only",
+  harsh = "raised bog under SSP3-7.0 only",
   none = "not raised bog under either"
 )
 map_sc <- lyng_pts |>
@@ -1311,7 +1312,7 @@ map_sc <- lyng_pts |>
   ) |>
   mutate(persist = factor(persist_lab[persist], levels = persist_lab)) |>
   arrange(desc(persist)) # kept polygons are drawn last, on top
-stopifnot(!anyNA(map_sc$persist)) # "SSP3-7.0 only" is not a class this figure draws
+stopifnot(!anyNA(map_sc$persist))
 p7b <- ggplot() +
   geom_sf(
     data = norway_crop,
@@ -1325,6 +1326,7 @@ p7b <- ggplot() +
     values = c(
       "#2b6a3f",
       SCEN_COL[["SSP1-2.6"]],
+      "#6a3d9a",
       SCEN_COL[["SSP3-7.0"]]
     ) |>
       setNames(persist_lab),
@@ -1346,7 +1348,7 @@ p7b <- ggplot() +
   theme_map +
   theme(legend.position = "bottom") +
   guides(
-    colour = guide_legend(nrow = 3, override.aes = list(size = 2, alpha = 1))
+    colour = guide_legend(nrow = 4, override.aes = list(size = 2, alpha = 1))
   )
 save_fig(p7a + p7b + plot_layout(widths = c(1, 1.1)), "fig_scenarios", 7.5, 4.6)
 
