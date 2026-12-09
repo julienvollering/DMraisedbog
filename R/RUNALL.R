@@ -187,12 +187,20 @@ record_run <- function(script, t0, t1, status) {
 # each script holds the high-water mark at whatever a single script needs rather than the
 # sum over all of them. `tmpFiles()` only ever removes terra's own scratch files, and only
 # those orphaned by this process -- outputs already written are untouched.
+#
+# Each script also gets its own environment (`envir = new.env()`). render() defaults to the
+# caller's, i.e. the global one, so every script's objects stayed alive to the end of the
+# run: on 2026-12-09 the Positron kernel reached 21.5 GB by the last script, most of it
+# paged out, and pl2_calibrationCheck.R's 13k-tree fit took 2 h+ instead of 6 min. No
+# script reads another's objects (each sources config.R / functions.R and reads output/),
+# so dropping the environment after each render frees that script's memory at the gc()
+# below.
 for (script in to_run) {
   t0 <- Sys.time()
   cat("Executing:", script, format(t0, "%H:%M:%S"), "\n")
   err <- tryCatch(
     {
-      render(script, output_format = "html_document", knit_root_dir = "../")
+      render(script, output_format = "html_document", knit_root_dir = "../", envir = new.env())
       NULL
     },
     error = function(e) e,
