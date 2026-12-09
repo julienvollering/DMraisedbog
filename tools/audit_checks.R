@@ -508,21 +508,25 @@ run_check(
   }
 )
 
-# Physically plausible predictor values. TraCE21k bio01 summaries are in Kelvin; a 0 there
-# is a fill value standing in for "no ice-free period", not a climate (spec diff P1), and
-# because it falls on absences far more than on bogs it acts as a label proxy.
+# Physically plausible predictor values. TraCE21k stores bio01 in Kelvin, where a 0 is a
+# fill value standing in for "no ice-free period", not a climate (spec diff P1); because it
+# fell on absences far more than on bogs it acted as a label proxy. Since c67fd8b the
+# paleo_bio01_* predictors are written in degC (pl0_prepareCHELSATrace.R), so such a fill
+# now shows as about -273, and a column left in Kelvin as about +270. The *_mean summaries
+# must lie in a terrestrial degC range; the *_sum ones scale with the slice count and are
+# covered through their means.
 run_check(
   "Invariants",
   "I13b",
-  "Palaeo temperature summaries are physically plausible (bio01 in K above 200)",
+  "Palaeo temperature means are physically plausible (bio01 in degC, -100 to 60)",
   {
-    v <- grep("^paleo_bio01_", predictors, value = TRUE)
+    v <- grep("^paleo_bio01_mean_", predictors, value = TRUE)
     bad <- frame |>
-      mutate(implausible = if_any(all_of(v), ~ .x < 200)) |>
+      mutate(implausible = if_any(all_of(v), ~ .x < -100 | .x > 60)) |>
       group_by(dataset, response) |>
       summarise(share = mean(implausible), .groups = "drop")
     list(
-      ok = all(bad$share == 0),
+      ok = length(v) > 0 && all(bad$share == 0),
       detail = paste(sprintf("%s %s %.1f%%", bad$dataset, bad$response, 100 * bad$share), collapse = "; ")
     )
   }
