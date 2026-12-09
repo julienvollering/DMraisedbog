@@ -572,7 +572,7 @@ Two terrain variables (elevation and slope at 250 m) came from the Norwegian 50 
 Nine palaeo variables were the same in every scenario (S1 Table).
 Time since deglaciation was interpolated between the dated ice-margin isochrones of the Fennoscandian Ice Sheet [@stroevenDeglaciationFennoscandia2016] and, in the Alps, taken from an ice-field simulation [TODO cite: Seguinot et al. 2018, The Cryosphere 12:3265, doi:10.5194/tc-12-3265-2018]; cells outside both ice sheets were set to 22 ka, the oldest isochrone, and cells under ice today were left undefined.
 The other eight are the mean and the sum of annual temperature and of annual precipitation over the centennial slices of the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023], taken once over the slices since the cell's deglaciation and once over all slices from 16 ka to the present.
-Both blocks are bilinear samples of the same native climate grids at a 250 m cell centre (S1 Text).
+Both blocks are bilinear samples of the same native climate grids at a 250 m cell centre, with one no-data rule applied on the native grid before interpolation (S1 Text).
 
 <!-- TODO(JV): only one general circulation model is used (two scenarios, one GCM). State
 the choice of GFDL-ESM4. -->
@@ -962,8 +962,11 @@ The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^
 
 *Predictor extraction.* Climate and palaeoclimate layers were projected from their native 30 arc-second grid to a 250 m grid for Norway, which is both the training surface for the Norwegian block and the projection domain.
 No European surface was built: predictor values for the European cells were extracted at 250 m cell centres by bilinear interpolation from the same native grids (terrain from the 250 m European terrain raster), so that both blocks are bilinear samples of the same native field.
-Growing-degree, growing-season-temperature and snow variables that CHELSA leaves undefined where the threshold is never crossed were set to zero where all other layers had data.
-Growing-season precipitation is stored without a no-data tag, so its no-data code was masked explicitly before resampling; the pipeline stops if any value implies a growing-season precipitation above 100,000 mm, and no training or projection cell carries the code in the results reported here.
+The European absence strata were defined on the same extracted bio10 that the European training rows carry, so a cell's stratum and its training value are one number.
+Five variables are left undefined by CHELSA where the quantity does not occur: growing degree days above 5 and 10 °C (gdd5, gdd10), growing-season temperature (gst) and snow water equivalent (swe), where the threshold is never crossed, and growing-season precipitation (gsp), where the growing season has zero length, which CHELSA stores as a no-data code without a no-data tag.
+On the native grid, before any interpolation and identically for both blocks, the gsp code was masked, and the five variables were set to zero in every native cell where all other climate layers had data, so that a cell without a growing season carries gsp = 0 and a genuine no-data cell (sea) stays undefined.
+Filling before interpolation matters: the Norwegian surface (GDAL warp) and the European extraction (terra's bilinear point interpolation) treat an undefined neighbour differently, and once every layer is a complete field over land the two agree; a check in the pipeline re-extracts the Norwegian training cells by the European route and requires agreement with the Norwegian surface in every climate and palaeoclimate layer.
+The pipeline also stops if any value implies a growing-season precipitation above 100,000 mm.
 Elevation outside Norway was fetched at about 90 m with the elevatr package and aggregated to 250 m before slope was computed.
 
 *Random forest settings.* All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
