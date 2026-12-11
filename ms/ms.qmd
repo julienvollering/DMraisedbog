@@ -944,7 +944,6 @@ The forest asked about a climate warmer than its training bogs thus extends the 
 
 The `r n0(S("n_polygons_scenario"))` mapped raised bogs sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
 Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warm bin, and `r pc(S("lyngstad_share_beyond_bog_edge"))` of the polygons lie beyond the warmest raised bog in the production training set (`r sg(S("bog_edge_offset"))` °C).
-The skill the map can attach to them is the warm bin's.
 
 ![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog cells; points at bin medians).
 (A) Share of true raised-bog cells called raised bog (recall) and share of non-bog cells wrongly called raised bog (false-positive rate), at the argmax operating point.

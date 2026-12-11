@@ -3,7 +3,7 @@
 Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). Next: "Reliability of the projection where it is read" (266 against 200). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). Next: "Where the future takes today's raised bogs, and what is observed there" (405 against 350). A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -139,8 +139,8 @@ update this table.
 | # | Section | Words | Budget | Over | Note |
 |---|---|---|---|---|---|
 | | **Results** | | | | Part total is already 143 under budget: these are mainly readability passes |
-| R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Next |
-| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | |
+| R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Done (221) |
+| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Next |
 | R3 | The future against the bogs' own past | 383 | 330 | 53 | |
 | R4 | Cross-validated skill | 258 | 220 | 38 | Norwegian other-peat recall is text no claim needs (`claims.md`) |
 | R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Under budget: outside reader only, full decision table only if it gets lost |
@@ -162,7 +162,7 @@ update this table.
 | M13 | Why three classes | 120 | 100 | 20 | |
 | M14 | Study system, question and design | 453 | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and depends on the schematic-figure decision (section 4) |
 
-Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results).
+Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results).
 
 ## 4. Structural options (decide early; they save more than line edits)
 
@@ -183,4 +183,4 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
 | A milder scenario (Results) | 536 | 250 | 267 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open, resolved | done: 3 pass | done, two rounds (323 -> 267); closed |
-| Reliability of the projection where it is read (Results) | 266 | 200 | 192 | `ledger_reliability.md` (JV decided) | done twice, 3 fixes; 8 open, for JV | | |
+| Reliability of the projection where it is read (Results) | 266 | 200 | 221 | `ledger_reliability.md` (JV decided) | done twice, 3 fixes; 8 open, resolved | not answered (JV closed after edits) | done (231 -> 221); closed |

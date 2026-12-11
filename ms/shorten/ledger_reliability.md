@@ -1,6 +1,6 @@
 # Decision table: Results, "Reliability of the projection where it is read"
 
-Status (2026-12-11): **decided by JV, applied, outside reader done twice (266 -> 192); JV cold read next.** 266 words, budget 200 (a guide only; the Results
+Status (2026-12-11): **closed (266 -> 221).** Decided by JV, applied, outside reader twice, JV's edits; the cold-read questions below were not answered (JV closed the section after the edits). 266 words, budget 200 (a guide only; the Results
 total is 2,257 against 2,400). Values below are from the current render (`ms/ms.html`) and
 are there only to help with the decisions; the text lives in `ms/ms.qmd`.
 
@@ -160,3 +160,6 @@ reliable there" is cut.
    cold-read question c; the reader must now infer it from the rising false-positive rate.
 3. The guard on the false-positive rate still protects "also rises"; its numbers now appear
    only in Discussion (ii) (0.36) and S5 Table.
+
+**Closed (2026-12-11):** QC point 1 resolved by JV: the repeat was dropped from "Skill
+against warming" (295 -> 283), Reliability kept as is. Points 2-3: no change.
