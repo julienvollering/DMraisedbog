@@ -166,11 +166,11 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 
 ## 4. Structural options (decide early; they save more than line edits)
 
-- [ ] A method schematic figure (data blocks -> three classes -> bio10 partitions -> offset
+- [x] A method schematic figure (data blocks -> three classes -> bio10 partitions -> offset
       skill curve -> projection) replacing much of "Study system, question and design" and
       its list of five design decisions.
 - [ ] Reasons for each choice in Methods only; Results report findings.
-- [ ] Software (190 words) mostly to the Supplement.
+- [x] Software (190 words) mostly to the Supplement.
 - [ ] Milder scenario (Results, 536 words): numbers to S6 Table, two sentences of findings in
       the body.
 - [ ] Two model-free lines (occupancy, climate history): consider one shared Methods
