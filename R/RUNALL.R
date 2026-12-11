@@ -1,6 +1,6 @@
 # RUNALL: the analysis from start to finish ####
 
-# Knits every pipeline script to HTML, in dependency order. This file is the table of
+# Knits every pipeline script to HTML in output/logs/, in dependency order. This file is the table of
 # contents for the project: if a script is not listed here it is not part of the
 # analysis, and it belongs in R/archive/.
 #
@@ -40,6 +40,7 @@
 # GCM, response levels) and the settings registry every script reports its constants to.
 
 library(rmarkdown)
+source("tools/run_log.R") # knit_script(), record_run(), LOG_DIR, MANIFEST_PATH
 
 ## Stage pl0 — shared upstream ####
 
@@ -129,92 +130,37 @@ for (f in SUMMARY_FILES) {
   }
 }
 
-## Run manifest ####
+## Run manifest and logs ####
 
-# One row per script per run: when it started and finished, how long it took, whether it
-# succeeded, and every file under output/ whose modification time falls inside that
-# window -- which is what the script produced. Appended after every script, so a run that
-# crashes still leaves the manifest of everything before the crash. It is the map from
-# script to output file that otherwise needs grepping, and the end-of-run report below
-# uses it to list files under output/ that nothing in the run wrote.
-MANIFEST_PATH <- "output/run_manifest.csv"
+# Each script's knitted HTML goes to output/logs/ (only the latest knit of each script is
+# kept), and each script gets one row in output/run_manifest.csv: timings, status, the
+# files it wrote under output/, and the branch and commit it ran from. Both live under
+# output/ because output/ is shared by every worktree and outlives them; see
+# tools/run_log.R. The manifest is appended after every script, so a run that crashes
+# still leaves the record of everything before the crash.
 run_id <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
+run_git <- git_state()
 
-output_files <- function() {
-  f <- list.files("output", recursive = TRUE, full.names = TRUE)
-  f <- f[!grepl("^output/(_previous/|run_manifest)", f)]
-  data.frame(
-    path = sub("^output/", "", f),
-    mtime = file.mtime(f),
-    stringsAsFactors = FALSE
-  )
-}
+# The console of this run, overwritten by the next one. split = TRUE keeps it on screen.
+dir.create(LOG_DIR, showWarnings = FALSE, recursive = TRUE)
+CONSOLE_LOG <- file.path(LOG_DIR, "RUNALL_console.txt")
+while (sink.number() > 0) sink()
+sink(CONSOLE_LOG, split = TRUE)
+cat(
+  "RUNALL run ", run_id, " on ", run_git$branch, " @ ", run_git$commit,
+  if (isTRUE(run_git$dirty)) " (uncommitted changes)" else "", "\n\n",
+  sep = ""
+)
 
-record_run <- function(script, t0, t1, status) {
-  files <- output_files()
-  touched <- files$path[files$mtime >= t0 & files$mtime <= t1]
-  row <- data.frame(
-    run = run_id,
-    script = script,
-    start = format(t0, "%Y-%m-%d %H:%M:%S"),
-    end = format(t1, "%Y-%m-%d %H:%M:%S"),
-    minutes = round(as.numeric(difftime(t1, t0, units = "mins")), 2),
-    status = status,
-    n_files = length(touched),
-    files = paste(touched, collapse = ";"),
-    stringsAsFactors = FALSE
-  )
-  new_file <- !file.exists(MANIFEST_PATH)
-  write.table(
-    row,
-    MANIFEST_PATH,
-    sep = ",",
-    row.names = FALSE,
-    col.names = new_file,
-    append = !new_file
-  )
-  cat(sprintf(
-    "  %.1f min, %d output files touched\n",
-    row$minutes,
-    row$n_files
-  ))
-}
-
-# Every render() runs in THIS R process, so all the scripts share one tempdir and one
-# terra scratch pool. terra only clears its spill files when a session ends, so across a
-# full run they accumulate instead of turning over: on 2026-08-21 pl0_collatePredictors.R
-# alone reached 15 GB of `spat_*.tif` and filled the disk mid-pipeline. Clearing after
-# each script holds the high-water mark at whatever a single script needs rather than the
-# sum over all of them. `tmpFiles()` only ever removes terra's own scratch files, and only
-# those orphaned by this process -- outputs already written are untouched.
-#
-# Each script also gets its own environment (`envir = new.env()`). render() defaults to the
-# caller's, i.e. the global one, so every script's objects stayed alive to the end of the
-# run: on 2026-12-09 the Positron kernel reached 21.5 GB by the last script, most of it
-# paged out, and pl2_calibrationCheck.R's 13k-tree fit took 2 h+ instead of 6 min. No
-# script reads another's objects (each sources config.R / functions.R and reads output/),
-# so dropping the environment after each render frees that script's memory at the gc()
-# below.
 for (script in to_run) {
   t0 <- Sys.time()
   cat("Executing:", script, format(t0, "%H:%M:%S"), "\n")
-  err <- tryCatch(
-    {
-      render(script, output_format = "html_document", knit_root_dir = "../", envir = new.env())
-      NULL
-    },
-    error = function(e) e,
-    finally = {
-      # gc() first so SpatRasters left behind by the render environment are finalised
-      # and release their files; only then are the scratch files safe to delete.
-      gc(verbose = FALSE)
-      terra::tmpFiles(current = TRUE, orphan = TRUE, remove = TRUE)
-    }
-  )
+  err <- knit_script(script)
   t1 <- Sys.time()
-  record_run(script, t0, t1, if (is.null(err)) "ok" else "error")
+  record_run(script, t0, t1, if (is.null(err)) "ok" else "error", run_id, run_git)
   if (!is.null(err)) {
     cat("✗ ERROR in", script, ":\n", conditionMessage(err), "\n\n")
+    sink()
     stop("Script execution failed at: ", script)
   }
   cat("✓ Completed:", script, format(t1, "%H:%M:%S"), "\n\n")
@@ -287,10 +233,19 @@ if (length(unused_scripts) > 0) {
 # design's invariants, predictor distributions, the manuscript's stated parameters, and
 # the summary diff above. Read-only over output/; takes about a minute. The checks are in
 # tools/audit_checks.R (plan_qualityControl.md, Part B).
+# Quarto writes the HTML next to the .qmd; it is moved, not copied, to output/ so that the
+# only copy is the shared one.
 digest_status <- system2("quarto", c("render", "tools/audit_digest.qmd"))
 if (digest_status == 0) {
-  file.copy("tools/audit_digest.html", "output/audit_digest.html", overwrite = TRUE)
+  moved <- file.rename("tools/audit_digest.html", "output/audit_digest.html")
+  if (!moved) {
+    moved <- file.copy("tools/audit_digest.html", "output/audit_digest.html", overwrite = TRUE) &&
+      file.remove("tools/audit_digest.html")
+  }
   cat("Audit digest: output/audit_digest.html\n")
 } else {
   cat("Audit digest failed to render (status", digest_status, ")\n")
 }
+
+sink()
+cat("Logs: ", LOG_DIR, "/ (console: ", CONSOLE_LOG, ")\n", sep = "")
