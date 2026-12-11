@@ -192,3 +192,10 @@ palaeoclimate contrast is cut from the gdd10 sentence (S9 Table only).
    gdd10 AUC kept against non-peat only. Fig 6 caption: 543.
 5. "nine in ten mapped raised bogs reach today" is the cell-level definition of the cut; per
    polygon, 532 of 563 (94%) reach it today. True enough as written.
+
+**Point 4 resolved (a4992c1):** one population, the 563 mapped polygons with a cell in the
+projection domain, for every share of "the mapped raised bogs" in Results (the offsets were
+already over 563; three labels said 564, now fixed; Methods says 563 of 564 once). Subsets
+are named where used: the 543 predicted raised bog today (Fig 6, transitions), and kept
+against become non-peat for the bio10 medians and the gdd10 AUC (same groups as
+"Which raised bogs persist"). Strict criterion over all 563 (still none).
