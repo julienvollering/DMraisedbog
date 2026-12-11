@@ -130,6 +130,40 @@ are needed.
 technical section. It calibrates how aggressive the cuts are and refines the placement rules
 before the rest.
 
+**Section order (proposed 2026-12-11, for JV to edit).** Within each part, sections go in
+order of words over budget, largest first, as counted by `tools/ms_wordcount.R` on
+2026-12-11 (Methods 4,865 against 2,900; Results 2,257 against 2,400). Departures from that
+order are noted in the table. Recount before each new section; if the order changes much,
+update this table.
+
+| # | Section | Words | Budget | Over | Note |
+|---|---|---|---|---|---|
+| | **Results** | | | | Part total is already 143 under budget: these are mainly readability passes |
+| R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Next |
+| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | |
+| R3 | The future against the bogs' own past | 383 | 330 | 53 | |
+| R4 | Cross-validated skill | 258 | 220 | 38 | Norwegian other-peat recall is text no claim needs (`claims.md`) |
+| R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Under budget: outside reader only, full decision table only if it gets lost |
+| R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | As R5 |
+| R7 | Training data | 118 | 120 | -2 | As R5 |
+| | **Methods** | | | | Decide the structural options (section 4) first |
+| M1 | Projection and reliability mapping | 610 | 250 | 360 | |
+| M2 | The climate history of today's raised bogs | 605 | 300 | 305 | M2 and M3 together if the shared model-free subsection (section 4) is adopted |
+| M3 | Model-free description of the projection problem | 406 | 200 | 206 | |
+| M4 | Area of applicability | 283 | 120 | 163 | Cite Meyer for the method, keep the two departures (`claims.md`, C6) |
+| M5 | Europe: raised-bog records from the typical raised bog region | 357 | 200 | 157 | |
+| M6 | Software | 190 | 50 | 140 | Mostly a move to the Supplement (section 4); quick |
+| M7 | Predictors | 283 | 150 | 133 | |
+| M8 | Norway: a complete aerial-photo inventory | 303 | 200 | 103 | |
+| M9 | Partitions and cross-validation arms | 296 | 200 | 96 | |
+| M10 | Skill as a function of warming beyond the training bogs | 262 | 200 | 62 | |
+| M11 | Which raised bogs persist under the milder scenario | 138 | 80 | 58 | |
+| M12 | The model | 204 | 150 | 54 | |
+| M13 | Why three classes | 120 | 100 | 20 | |
+| M14 | Study system, question and design | 453 | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and depends on the schematic-figure decision (section 4) |
+
+Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results).
+
 ## 4. Structural options (decide early; they save more than line edits)
 
 - [ ] A method schematic figure (data blocks -> three classes -> bio10 partitions -> offset
