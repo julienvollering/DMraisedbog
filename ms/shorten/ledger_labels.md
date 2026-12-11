@@ -34,41 +34,16 @@ occupancy grid already calls its 2 °C classes "bands", so "stratum" keeps the t
 **bio10** is defined in "Study system" item 4; if the schematic replaces that list, it is
 defined here instead (done in the draft below).
 
-## Proposed body text (draft, about 250 words)
+## Where the text is
 
-*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50]: cells mostly covered by peatland were *other peatland*, cells with almost none were *non-peat*, and mixed cells were excluded (thresholds in S1 Text).
+Only in `ms/ms.qmd` (section and S1 Text); this file holds decisions, not text. To see what
+the decisions did: `git diff 2eeb3a0 5494968 -- ms/ms.qmd`.
 
-*Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national maps, was used in the same way, its soil-mosaic category counting as mixed.
-A deliberately generous mask first removed every cell that could be a raised bog (S1 Text), so that a raised bog that did not qualify as a presence became unlabelled rather than a false absence.
-
-*One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peat; counted as non-peat, they would charge drainage, cultivation and the sea to warming.
-Every candidate cell of both blocks was dropped if more than half of it was cropland and built-up land, or water, in the ESA WorldCover map for 2021 [@zanagaESAWorldCover102022].
-The screen removes mostly water in Norway and farmland in Europe, so screening one block alone would make their absences differ for reasons unrelated to climate.
-
-*A climate-stratified absence draw.* Drawn at random, absences would come mostly from cold uplands and leave the warm edge thin.
-We drew 25 absences per raised-bog cell for each absence class and block, the same number from every 1 °C stratum of bio10 (mean temperature of the warmest quarter) as far as candidates allowed (S1 Text).
-Warm strata, with few candidates, are thus sampled at far higher rates than cool ones, and the European block supplies labelled cells well beyond Norway's climate.
-
-## Moved verbatim to S1 Text (to be edited later)
-
-*Labels.* Norway: absence candidates were labelled from the peatland class (class 60, myr) of the AR50 land-resource map, rasterised at 50 m and aggregated to the fraction of each 250 m cell mapped as peatland.
-Cells with a peatland fraction of at least 0.5 were *other peatland*; cells with a fraction below 0.1 were *non-peat*; cells in between and cells without an AR50 value were excluded rather than assigned to either class.
-Europe: the European Peatland Map 2025 was resampled by majority to the 250 m grid.
-Map category 0 (no peatland) became *non-peat* and category 1 (peat-dominated) became *other peatland*; category 2 (peat in a soil mosaic) was excluded.
-On the 250 m grid of the domain plus a 5 km buffer, the map was `r pc(epm_share("non-peat"), 0)` non-peat, `r pc(epm_share("other-peat"), 0)` peat-dominated and `r pc(epm_share("excluded (soil mosaic)"), 0)` soil mosaic.
-
-*Raised-bog mask (Europe).* The mask removed from the European candidate pool all Natura 2000 raised-bog and blanket-bog sites of any quality, raised-bog and blanket-bog vegetation plots, and the bog peatland polygons of the European Peatland Map, which are available for every domain country except Austria, all dilated by one cell (`r pc(msk[["mask share of domain"]], 0)` of the buffered grid).
-
-*Land-use and water screen.* A cell was dropped if more than 50% of its area in the 10 m ESA WorldCover map was cropland plus built-up land, or more than 50% was water plus unmapped.
-The screen removed 2% of Norwegian (21 of 1,137) and `r pc(1 - fr("raised bog", "Europe") / S("n_eu_presence_cells"), 0)` of European raised-bog cells (`r n0(S("n_eu_presence_cells") - fr("raised bog", "Europe"))` of `r n0(S("n_eu_presence_cells"))`).
-It removed more absence candidates, mostly water in Norway and human land cover in Europe.
-
-*Absence draw.* A stratum with fewer candidates than its share gave all it had, and the shortfall was redistributed equally over the other strata.
-Within a stratum the cells were drawn at random without replacement.
-
-Cut (redundant): "Cells outside the mapped countries were excluded as unknown" (the domain is
-already restricted to the map's countries); "The pooled training frame held N cells" (in
-Results, Training data).
+**Departures from the table when applying it:** D1 and D4 were corrected, not only shortened.
+The old rationale ("a random draw would fill the training set with cold uplands"; "warm strata
+sampled at far higher rates than cool ones") is false: both blocks' candidate pools peak at
+15-16 °C, so a random draw crowds the middle and thins both ends. The same correction was made
+to Discussion note (vii).
 
 ## Cold-read questions for JV (step 4)
 

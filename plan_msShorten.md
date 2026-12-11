@@ -73,7 +73,11 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
    text (a design choice, justification, number or caveat), with the claim it supports, the
    proposed placement and a one-line reason, the technical terms it uses, and an empty **JV**
    column. JV fills in the JV column; that is the main way JV's decisions come in.
-3. **Rewrite** the section following those decisions. Text bound for the Supplement is moved
+   **A ledger holds decisions, never text** (JV, 2026-12-11): no proposed wording and no copy
+   of text moved to the Supplement, because both go stale as soon as `ms/ms.qmd` changes. The
+   text lives only in `ms/ms.qmd`; the ledger records departures from its decisions and points
+   to the diff.
+3. **Rewrite** the section following those decisions, directly in `ms/ms.qmd`. Text bound for the Supplement is moved
    verbatim first and edited later, so nothing is lost. Inline `S()` values and cross-references
    stay intact.
 4. **Test readability, twice:**
