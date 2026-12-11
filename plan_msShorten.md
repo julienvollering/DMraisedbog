@@ -2,7 +2,7 @@
 
 Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
-drafted in `ms/shorten/ledger_milder.md`, waiting for JV's column. A new session should read
+decided (`ms/shorten/ledger_milder.md`) and rewritten (536 -> 326); outside reader next. A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -57,7 +57,13 @@ Draft list, for JV to edit:
 | pairwise / leave-one-partition-out arms | allowed | |
 | dissimilarity index (DI), area of applicability | allowed, after definition | |
 | design-weighted prevalence | allowed, after definition | |
+| AUC | allowed (JV, 2026-12-11; the reader has read SDM papers) | |
+| gdd10 | allowed, written out next to it: "growing degree days above 10 °C (gdd10)" | |
 | argmax, simplex, VIMP | not allowed without explanation, probably Supplement/code only | |
+
+**Abbreviations (JV, 2026-12-11):** keep the spelled-out name close to its abbreviation:
+write it out where the abbreviation is used in a section, not only at its first use in the
+paper.
 
 ## 2. Placement rules: body, Supplement, or code only
 
@@ -137,4 +143,4 @@ before the rest.
 |---|---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
-| A milder scenario (Results) | 536 | 250 | | `ledger_milder.md` (draft, for JV) | | | |
+| A milder scenario (Results) | 536 | 250 | 326 | `ledger_milder.md` (JV decided) | | | |
