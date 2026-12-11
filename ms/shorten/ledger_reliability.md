@@ -1,6 +1,6 @@
 # Decision table: Results, "Reliability of the projection where it is read"
 
-Status (2026-12-11): **decided by JV, applied (266 -> 186); outside reader next.** 266 words, budget 200 (a guide only; the Results
+Status (2026-12-11): **decided by JV, applied, outside reader done twice (266 -> 192); JV cold read next.** 266 words, budget 200 (a guide only; the Results
 total is 2,257 against 2,400). Values below are from the current render (`ms/ms.html`) and
 are there only to help with the decisions; the text lives in `ms/ms.qmd`.
 
@@ -106,3 +106,20 @@ too"), and noted that a reader could misread the section as "recall improves". F
 3. "Most" instead of 86% (as decided under A3).
 4. The threshold value (2.16) is only in the caption, and "Tukey upper fence" in Methods is
    jargon (Methods, for M4).
+
+**Second pass:** got a and b right (b only by going back to "Skill against warming" for
+0.57). It left c unanswered and said Fig 7B invites "yes", which is the misreading C6
+must prevent. No text changed. New points, for JV:
+5. **Paragraph 2 repeats** the last sentence of "Skill against warming" ("The skill the map
+   can attach to them is the warm bin's"). One of the two could go. Or Reliability could
+   keep it and "Skill against warming" stop at the 86%.
+6. "European" in "lies among European non-peat and other-peatland cells" cannot be seen in
+   Fig 2A, whose caption does not mark the blocks. The reader inferred it from "Training
+   data" (no Norwegian cell warmer than 17.1 °C). Options: drop "European", or say in the
+   Fig 2 caption how the blocks are shown.
+7. "Most" against 86%: the reader also met a 90% (cells, not polygons) in the Methods
+   projection-problem section and had to reconcile the two (point 3 again).
+8. Question c stays open in the text. Fig 7B shows the warm bin's recall over the lowlands,
+   and nothing in the section says that its higher recall is the operating point moving
+   (the false-positive rate rises with it; AUC does not). This went to the Discussion
+   under B3. Is one clause needed here after all?
