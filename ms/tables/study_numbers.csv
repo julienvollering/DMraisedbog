@@ -106,6 +106,10 @@ polygon_pbog_change_mean_mild,-0.603653619615792
 polygon_pbog_change_mean_harsh,-0.794169482857964
 polygon_share_declining_mild,0.9751332149200711
 polygon_share_declining_harsh,0.9893428063943162
+n_bog_strict_mild,0
+n_bog_strict_harsh,0
+polygon_pbog_max_mild,0.5040000081062317
+polygon_pbog_max_harsh,0.35849998891353607
 band_bog_rows_pairwise,317
 band_bog_rows_lopo,22
 rows_above_envelope,4589

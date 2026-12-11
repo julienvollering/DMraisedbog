@@ -1,7 +1,7 @@
 # Decision table: Results, "A milder scenario"
 
-Status (2026-12-11): **decided by JV, applied, outside reader done twice; JV cold read next.**
-536 -> 336 words, budget 250 (guide only; the Results total of 2,400 holds, now 2,326). Was the furthest over budget of the
+Status (2026-12-11): **decided by JV, applied, outside reader done twice, JV cold read done,
+open points resolved; JV's direct edits next.** 536 -> 323 words, budget 250 (guide only; the Results total of 2,400 holds, now 2,326). Was the furthest over budget of the
 Results sections. Values quoted below are from the current render (`ms/ms.html`) and only
 help with the decisions; the text lives in `ms/ms.qmd`.
 
@@ -78,10 +78,18 @@ parentheses); *raised-bog score* and *strict cut* (check they are defined in pla
 
 1. Under SSP1-2.6, are the mapped raised bogs outside the climate of the raised bogs the model
    was trained on?
+
+> No
+
 2. Why does the section give two answers to "how much persists under SSP1-2.6", and which one
    is the optimistic one?
+
+> Two different possible loss criteria, either argmax class or a calibrated score threshold. The optimistic one is the class criterion, which keeps 20% of polygons. 
+
 3. Which raised bogs keep the class under SSP1-2.6, and why is that more than a statement about
    where they are on the map?
+
+> The cooler ones, and fine scale differences in climate (within region rather than between region) determine where we find these.
 
 ## Where the text is
 
@@ -108,13 +116,49 @@ the 132,390 cells located; "keep the class" and "strict cut" aligned with the Me
 1. Table 4 gives 108 polygons as 19.2% (of all 563); the text gives 20% (of the 543 predicted
    raised bog today). Both readers tripped. Give Table 4 the same denominator, or drop the %
    from the lead and keep the count?
+
+> Same denominator, use all 563.
+
 2. The strict criterion exists only for cells, so "none by the strict one" in a sentence about
    polygons reads as polygons. A polygon-level strict count (polygon-mean score against the
    cut) would make the lead consistent with "polygons are the ecological unit"; it needs a
    small addition to `pl2_calibrationCheck.R`.
+
+> Good idea, add.
+
 3. Table 4 shows 30 polygons (5.5%) becoming other peatland under SSP1-2.6; Methods ("Which
    raised bogs persist") calls them "the few". Methods wording, for that section's table.
+
+> I dont think "the few" is a problem for 5%, even if it is 30. (BTW I see 5.3%)
+
 4. Static-predictor AUCs only in S9 Table (as decided); the second reader wanted a number for
    "lose much of their separation". Readers also asked why neighbouring bogs differ in gdd10
    (elevation?), which the text does not say.
+
+> By neighboring you mean interleaved? Yes, most likely elevation, Norway has strong elvational gradients, but dont add this here.
+
 5. gdd10 is defined only in the last Methods subsection, not under Predictors.
+
+> Fine.
+
+**Resolved (2026-12-11, after JV's answers):**
+1. Denominator: all 563 polygons, as in Table 4 (108 = 19%). Text uses `n_polygons_scenario`;
+   a guard ties it to Table 4's total.
+2. Polygon-level strict criterion added: a polygon stays suitable if the mean of its future
+   raised-bog score over its cells reaches the reference cut (0.58). Computed in
+   `ms/make_figures.R` from `output/pl2/scenario_comparison_polygons.csv` (polygon means,
+   production forest) and the cut in `scenario_comparison_criteria.csv`, so no pipeline
+   rerun. Result: no polygon passes under either scenario (highest polygon mean 0.50 under
+   SSP1-2.6, 0.36 under SSP3-7.0; today 532 of 563 pass, in-bag). Body now states the strict
+   result in polygons; Methods defines the polygon version in one clause; S8 caption gives
+   the polygon maxima. New `study_numbers` keys: `n_bog_strict_mild`, `n_bog_strict_harsh`,
+   `polygon_pbog_max_mild`, `polygon_pbog_max_harsh`.
+3-5. No change (JV). Item 3: 30 of 563 is 5.3% (the 5.5% above was of 543).
+
+**No inline conditionals (JV, 2026-12-11):** the three `r if (...)` values in this section and
+the Reliability clause were replaced by the word ("none") with guards (`== 0`) in the setup
+chunk.
+
+**Noticed, not changed:** S1 Fig's caption says 564 mapped raised bogs; Table 4 and this
+section have 563 (one polygon has no class, presumably no screened cell). Worth one clause
+in the caption or Methods.

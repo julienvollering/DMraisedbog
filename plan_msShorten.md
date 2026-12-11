@@ -2,8 +2,8 @@
 
 Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
-decided (`ms/shorten/ledger_milder.md`), rewritten and through two outside-reader passes
-(536 -> 336); JV cold read next. A new session should read
+decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
+and open points done (536 -> 323); JV's direct edits next. A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -65,6 +65,10 @@ Draft list, for JV to edit:
 **Abbreviations (JV, 2026-12-11):** keep the spelled-out name close to its abbreviation:
 write it out where the abbreviation is used in a section, not only at its first use in the
 paper.
+
+**No conditionals in inline values (JV, 2026-12-11):** the text states a fixed word or
+number (e.g. "none"), and a guard in the setup chunk stops the render if the data no longer
+support it. `r if (...) "none" else ...` makes the text indeterminate.
 
 ## 2. Placement rules: body, Supplement, or code only
 
@@ -144,4 +148,4 @@ before the rest.
 |---|---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
-| A milder scenario (Results) | 536 | 250 | 336 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open for JV | | |
+| A milder scenario (Results) | 536 | 250 | 323 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open, resolved | done: 3 pass | |

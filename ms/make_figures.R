@@ -1410,6 +1410,26 @@ numbers$polygon_share_declining_harsh <- mean(
   poly_sc$pbog_harsh < poly_sc$pbog_current
 )
 
+# The strict loss criterion per polygon: a polygon predicted raised bog today stays
+# suitable if the mean of its future raised-bog score over its cells reaches the reference
+# cut (10th percentile of the OOB score at the mapped raised-bog cells), the cut that
+# pl2_calibrationCheck.R applies per cell. Polygons are the ecological unit of the text.
+ref_cut <- read_csv(
+  "output/pl2/scenario_comparison_criteria.csv",
+  show_col_types = FALSE
+) |>
+  filter(
+    population == "argmax bog today (Norway)",
+    scenario == "current",
+    criterion == "balanced P(bog) >= reference P10"
+  ) |>
+  pull(threshold)
+stopifnot(length(ref_cut) == 1)
+numbers$n_bog_strict_mild <- sum(today_bog$pbog_mild >= ref_cut)
+numbers$n_bog_strict_harsh <- sum(today_bog$pbog_harsh >= ref_cut)
+numbers$polygon_pbog_max_mild <- max(today_bog$pbog_mild)
+numbers$polygon_pbog_max_harsh <- max(today_bog$pbog_harsh)
+
 ## Table 1: training frame ####
 
 frame <- read_csv(
