@@ -152,7 +152,10 @@ fp <- function(x) {
   paste0(formatC(x, format = "f", digits = ifelse(x < 1, 2, 1)), "%")
 } # x in percent
 fps <- function(x, s = 2) {
-  paste0(format(signif(x, s), scientific = FALSE, drop0trailing = TRUE, trim = TRUE), "%")
+  paste0(
+    format(signif(x, s), scientific = FALSE, drop0trailing = TRUE, trim = TRUE),
+    "%"
+  )
 } # x in percent, to s significant digits (design-weighted prevalences are ~0.001-0.1%)
 cap1 <- function(x) sub("^(.)", "\\U\\1", x, perl = TRUE)
 
@@ -201,7 +204,8 @@ bci <- function(b, metric) {
     f2(bn(b, metric, "upper"))
   )
 }
-bins <- ci |> distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
+bins <- ci |>
+  distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
 WARM <- max(bins$bin)
 cmp <- rd(OUT, "pl2", "error_profiles_by_bin_compare.csv")
 bin_of <- function(x) bins$bin[bins$axis_lo <= x & x <= bins$axis_hi][1]
@@ -224,7 +228,10 @@ stopifnot(
     fut_grid[c("bio10_band", "gsp_band")]
   )
 )
-fut <- function(b, g) fut_grid$future_bog_pct[fut_grid$bio10_band == b & fut_grid$gsp_band == g] / 100
+fut <- function(b, g) {
+  fut_grid$future_bog_pct[fut_grid$bio10_band == b & fut_grid$gsp_band == g] /
+    100
+}
 fut_wet <- sum(fut_grid$future_bog_pct[fut_grid$gsp_band == WET]) / 100
 warm_cells <- rd(OUT, "pl2", "occupancy_warm_evidence_cells.csv")
 stopifnot(
@@ -258,7 +265,9 @@ pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
 rel <- rd(OUT, "pl2", "reliability_summary.csv")
 rl <- function(scn, col) rel[[col]][rel$scenario == scn]
-n_out <- function(scn) round(rl(scn, "pct_outside_aoa") / 100 * rl(scn, "n_cells"))
+n_out <- function(scn) {
+  round(rl(scn, "pct_outside_aoa") / 100 * rl(scn, "n_cells"))
+}
 relL <- rd(OUT, "pl2", "reliability_at_lyngstad.csv")
 rL <- function(scn, col) relL[[col]][relL$scenario == scn]
 ## The milder scenario (SSP1-2.6) against the primary one (SSP3-7.0)
@@ -366,14 +375,18 @@ stopifnot(
     FLIP,
     "cells_suitable"
   ) ==
-    sum(sc_cells$cells[sc_cells$persist %in% c("bog under both", "bog under ssp126 only")]),
+    sum(sc_cells$cells[
+      sc_cells$persist %in% c("bog under both", "bog under ssp126 only")
+    ]),
   "class-flip persistence under SSP3-7.0 no longer reproduces pl2_compareScenarios.R" = cr(
     POP_ARG,
     HARSH,
     FLIP,
     "cells_suitable"
   ) ==
-    sum(sc_cells$cells[sc_cells$persist %in% c("bog under both", "bog under ssp370 only")]),
+    sum(sc_cells$cells[
+      sc_cells$persist %in% c("bog under both", "bog under ssp370 only")
+    ]),
   "the strict criterion keeps a cell that the class criterion drops" = !any(
     crit_agree$p10 & !crit_agree$flip
   ),
@@ -443,7 +456,11 @@ static_share <- sum(wts$median[!wts$dynamic]) / sum(wts$median)
 eu_alloc <- rd(OUT, "pl0", "eu_absence_allocation.csv")
 # European non-peat strata wholly beyond the warmest Norwegian training cell
 np_warm <- eu_alloc |>
-  filter(response == "nonpeat", bio10_from >= S("no_train_bio10_max"), drawn > 0)
+  filter(
+    response == "nonpeat",
+    bio10_from >= S("no_train_bio10_max"),
+    drawn > 0
+  )
 # Share of European non-peat absences above 18 °C (the warm band of the occupancy grid):
 # what a random draw from the candidates would give, against the stratified draw
 eu_np_warm18 <- eu_alloc |>
@@ -468,7 +485,9 @@ stopifnot(
 )
 aud_bio10 <- function(set) {
   # "min / q25 / median / q75 / max" of the native bio10 at the set's presence points
-  v <- as.numeric(strsplit(aud_col(set, "bio10_min_q25_med_q75_max"), " / ")[[1]])
+  v <- as.numeric(strsplit(aud_col(set, "bio10_min_q25_med_q75_max"), " / ")[[
+    1
+  ]])
   setNames(v, c("min", "q25", "median", "q75", "max"))
 }
 ```
@@ -554,18 +573,18 @@ The same three labels were built on both blocks, from different sources but by t
 
 ### Labels, land-use screen and absence draw
 
-*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with noe or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
 
 *Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
 A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
 
-*One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peat; counted as non-peat, they would charge drainage, cultivation and the sea to warming.
+*One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
 Both blocks contain such land, so both were screened.
 
-*A climate-stratified absence draw.* A random draw would crowd absences into the commonest summers and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat absences above 18 °C).
-We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter), however many raised bogs a stratum held; a stratum short of candidates passed its shortfall to the others (S1 Text).
-This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free reading below weights the draw back.
+*A climate-stratified absence draw.* A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C).
+We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
+This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to back-transform this deliberate distortion.
 
 ## Predictors
 
@@ -792,7 +811,12 @@ fut_grid |>
     `Future raised-bog cells` = sprintf("%.1f%%", future_bog_pct),
     across(starts_with(c("Norway", "Europe")), \(x) ifelse(is.na(x), "--", x))
   ) |>
-  select(`bio10 (°C)`, starts_with("Norway"), starts_with("Europe"), `Future raised-bog cells`) |>
+  select(
+    `bio10 (°C)`,
+    starts_with("Norway"),
+    starts_with("Europe"),
+    `Future raised-bog cells`
+  ) |>
   kable(align = "lrrrrrrr")
 ```
 
