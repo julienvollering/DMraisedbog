@@ -296,7 +296,7 @@ stopifnot(
     "n_bog_kept_harsh"
   ) <
     S("n_bog_kept_mild"),
-  "Some of the mapped bogs lie beyond the warmest training bog under SSP1-2.6 (the prose says none do)" = S(
+  "some of the mapped bogs lie beyond the warmest training bog under SSP1-2.6 (the prose says none do)" = S(
     "lyngstad_share_beyond_bog_edge_mild"
   ) ==
     0,
@@ -961,10 +961,10 @@ Rasters aggregated to 2 km for display; outlines show the survey footprint.](fig
 
 ## A milder scenario
 
-Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_polygons_scenario"))` (`r n0(S("n_bog_kept_mild"))` / `r n0(S("n_polygons_scenario"))`) of the mapped raised-bog polygons by the lenient criterion (predicted class; @tbl-transitions, @fig-scenarios), to none by the strict criterion (a raised-bog score that nine in ten mapped raised bogs reach today).
+Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_polygons_scenario"))` (`r n0(S("n_bog_kept_mild"))` of `r n0(S("n_polygons_scenario"))`) of the mapped raised-bog polygons by the lenient criterion (predicted class; @tbl-transitions, @fig-scenarios), to none by the strict criterion (a raised-bog score that nine in ten mapped raised bogs reach today).
 Unlike SSP3-7.0, SSP1-2.6 keeps the mapped bogs within the summer warmth (bio10) of the pooled training bogs: they move to a median offset of `r sg(S("lyngstad_offset_mild_median"))` °C from the median training bog (SSP3-7.0: `r sg(S("lyngstad_offset_future_median"))` °C; @fig-skill), and none of them lie beyond the warmest training bog (SSP3-7.0: `r pc(S("lyngstad_share_beyond_bog_edge"))`), so on this axis the SSP1-2.6 projection is not an extrapolation for raised bogs (cell-level climate shifts and class areas in S6 Table).
 
-The raised-bog score still falls at `r pc(S("polygon_share_declining_mild"))` of the polygons, so the milder scenario lowers the score less, but almost everywhere.
+Although SSP1-2.6 lowers the raised-bog scores less than SSP3-7.0, scores still fall by some amount at `r pc(S("polygon_share_declining_mild"))` of the polygons.
 The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but on the map they are interleaved with those lost (@fig-scenarios B).
 Their climate, not their location, sets them apart: present-day growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out (S9 Table).
 
