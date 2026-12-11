@@ -28,11 +28,18 @@ Plan: plan_qualityControl.md, Part B.
 #| label: setup
 # Quarto runs this from tools/; the checks read R/, ms/, review/ and output/ relative to
 # the repository root unless AUDIT_CODE_ROOT / AUDIT_DATA_ROOT say otherwise.
-if (!nzchar(Sys.getenv("AUDIT_CODE_ROOT"))) Sys.setenv(AUDIT_CODE_ROOT = normalizePath(".."))
+if (!nzchar(Sys.getenv("AUDIT_CODE_ROOT"))) {
+  Sys.setenv(AUDIT_CODE_ROOT = normalizePath(".."))
+}
 source(file.path(Sys.getenv("AUDIT_CODE_ROOT"), "tools/audit_checks.R"))
 library(gt)
 
-status_colours <- c(pass = "#e6f4ea", warn = "#fff4ce", fail = "#fde2e1", error = "#e8e0f5")
+status_colours <- c(
+  pass = "#e6f4ea",
+  warn = "#fff4ce",
+  fail = "#fde2e1",
+  error = "#e8e0f5"
+)
 style_status <- function(g, col = "status") {
   for (s in names(status_colours)) {
     g <- tab_style(
@@ -45,7 +52,11 @@ style_status <- function(g, col = "status") {
 }
 tbl <- function(df, ...) {
   gt(df, ...) |>
-    tab_options(table.font.size = px(13), data_row.padding = px(2), table.align = "left")
+    tab_options(
+      table.font.size = px(13),
+      data_row.padding = px(2),
+      table.align = "left"
+    )
 }
 ```
 
@@ -64,11 +75,19 @@ If everything here is green there is nothing else to read.
 ```{r}
 #| label: summary-table
 checks |>
-  mutate(status = factor(status, levels = c("fail", "error", "warn", "pass"))) |>
+  mutate(
+    status = factor(status, levels = c("fail", "error", "warn", "pass"))
+  ) |>
   arrange(status) |>
   mutate(status = as.character(status)) |>
   tbl(groupname_col = NULL) |>
-  cols_label(section = "", id = "", check = "Check", status = "", detail = "Detail") |>
+  cols_label(
+    section = "",
+    id = "",
+    check = "Check",
+    status = "",
+    detail = "Detail"
+  ) |>
   style_status() |>
   cols_width(check ~ px(430), detail ~ px(520))
 ```
@@ -90,7 +109,16 @@ provenance |>
     ),
     across(c(last_ok_end, last_attempt_end), ~ format(.x, "%Y-%m-%d %H:%M"))
   ) |>
-  select(order, script, last_ok_end, minutes, n_files, last_attempt_end, last_status, status) |>
+  select(
+    order,
+    script,
+    last_ok_end,
+    minutes,
+    n_files,
+    last_attempt_end,
+    last_status,
+    status
+  ) |>
   tbl() |>
   style_status() |>
   cols_hide(status) |>
@@ -107,7 +135,10 @@ if (nrow(stale) == 0) {
   cat("None.")
 } else {
   stale |>
-    mutate(across(c(last_ok_start, input_modified), ~ format(.x, "%Y-%m-%d %H:%M"))) |>
+    mutate(across(
+      c(last_ok_start, input_modified),
+      ~ format(.x, "%Y-%m-%d %H:%M")
+    )) |>
     tbl()
 }
 ```
@@ -120,7 +151,13 @@ The four the design needs equal across the blocks are checked in the summary; th
 ```{r}
 #| label: settings-shared
 settings_shared |>
-  mutate(status = if_else(agree, "pass", if_else(setting %in% MUST_AGREE, "fail", "warn"))) |>
+  mutate(
+    status = if_else(
+      agree,
+      "pass",
+      if_else(setting %in% MUST_AGREE, "fail", "warn")
+    )
+  ) |>
   tbl() |>
   style_status() |>
   cols_hide(c(agree, status))
@@ -174,8 +211,17 @@ Bog rows of each partition on the partition axis (`r PARTITION_AXIS`); every oth
 #| label: axis-by-partition
 axis_by_partition |>
   mutate(across(c(min, median, max), ~ round(.x, 2))) |>
-  pivot_wider(names_from = response, values_from = c(n, min, median, max), names_glue = "{response}_{.value}") |>
-  select(partition, starts_with("bog"), starts_with("otherpeat"), starts_with("nonpeat")) |>
+  pivot_wider(
+    names_from = response,
+    values_from = c(n, min, median, max),
+    names_glue = "{response}_{.value}"
+  ) |>
+  select(
+    partition,
+    starts_with("bog"),
+    starts_with("otherpeat"),
+    starts_with("nonpeat")
+  ) |>
   tbl() |>
   tab_spanner_delim(delim = "_")
 ```
@@ -188,10 +234,15 @@ Rows marked ● enter the DI metric.
 ```{r}
 #| label: distributions
 distributions |>
-  mutate(predictor = paste(as.character(predictor), if_else(metric, "●", ""))) |>
+  mutate(
+    predictor = paste(as.character(predictor), if_else(metric, "●", ""))
+  ) |>
   select(-metric) |>
   tbl() |>
-  tab_style(style = cell_text(font = "monospace", size = px(12)), locations = cells_body())
+  tab_style(
+    style = cell_text(font = "monospace", size = px(12)),
+    locations = cells_body()
+  )
 ```
 
 ```{r}
@@ -208,7 +259,9 @@ if (nrow(na_counts) == 0) {
 weight_mass |>
   mutate(across(where(is.numeric), ~ round(.x, 3))) |>
   tbl() |>
-  tab_caption("Importance-weight mass by predictor status (output/pl2/ruler_weight_mass.csv)")
+  tab_caption(
+    "Importance-weight mass by predictor status (output/pl2/ruler_weight_mass.csv)"
+  )
 ```
 
 ## 6 Manuscript
@@ -219,7 +272,10 @@ Each number left is traced to a registry value or to a citation in the same sent
 
 ```{r}
 #| label: typed-numbers-prep
-n_by_trace <- table(factor(sub(",.*", "", ms_numbers$traced), levels = c("registry", "cited", "typed")))
+n_by_trace <- table(factor(
+  sub(",.*", "", ms_numbers$traced),
+  levels = c("registry", "cited", "typed")
+))
 ```
 
 Of `r nrow(ms_numbers)` numbers, `r n_by_trace[["registry"]]` match a registry value and `r n_by_trace[["cited"]]` sit in a cited sentence.
@@ -235,7 +291,10 @@ typed_numbers |>
   tab_options(quarto.disable_processing = TRUE) |> # the quoted prose holds @-references
   cols_label(traced = "other numbers on the line") |>
   cols_width(line ~ px(50), text ~ px(760), traced ~ px(240)) |>
-  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(text, traced)))
+  tab_style(
+    style = cell_text(size = px(12)),
+    locations = cells_body(columns = c(text, traced))
+  )
 ```
 
 <details><summary>Lines whose numbers are all traced</summary>
@@ -249,7 +308,10 @@ typed_numbers |>
   fmt_markdown(columns = text) |>
   tab_options(quarto.disable_processing = TRUE) |> # the quoted prose holds @-references
   cols_width(line ~ px(50), traced ~ px(300), text ~ px(700)) |>
-  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(text, traced)))
+  tab_style(
+    style = cell_text(size = px(12)),
+    locations = cells_body(columns = c(text, traced))
+  )
 ```
 
 </details>
@@ -266,15 +328,36 @@ previous_diff |>
   mutate(
     file = sub("^output/", "", file),
     state = status,
-    status = case_when(state == "unchanged" ~ "pass", state %in% c("missing", "not comparable") ~ "warn", TRUE ~ "none")
+    status = case_when(
+      state == "unchanged" ~ "pass",
+      state %in% c("missing", "not comparable") ~ "warn",
+      TRUE ~ "none"
+    )
   ) |>
-  select(file, state, rows, added, removed, cells_changed, columns, largest, status) |>
+  select(
+    file,
+    state,
+    rows,
+    added,
+    removed,
+    cells_changed,
+    columns,
+    largest,
+    status
+  ) |>
   tbl() |>
-  cols_label(state = "", cells_changed = "cells changed", columns = "columns") |>
+  cols_label(
+    state = "",
+    cells_changed = "cells changed",
+    columns = "columns"
+  ) |>
   style_status() |>
   cols_hide(status) |>
   sub_missing(missing_text = "") |>
-  tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(columns, largest)))
+  tab_style(
+    style = cell_text(size = px(12)),
+    locations = cells_body(columns = c(columns, largest))
+  )
 ```
 
 ```{r}
@@ -285,12 +368,19 @@ if (nrow(previous_changes) == 0) {
   previous_changes |>
     mutate(
       file = sub("^output/", "", file),
-      change = if_else(is.finite(change_pct), sprintf("%+.3g%%", change_pct), "")
+      change = if_else(
+        is.finite(change_pct),
+        sprintf("%+.3g%%", change_pct),
+        ""
+      )
     ) |>
     select(file, kind, key, column, previous, now, change) |>
     tbl(groupname_col = "file") |>
     sub_missing(missing_text = "") |>
-    tab_caption(sprintf("The largest changes in each table (at most %d): rows added or removed, then cells, largest first", PREVIOUS_CHANGES_SHOWN)) |>
+    tab_caption(sprintf(
+      "The largest changes in each table (at most %d): rows added or removed, then cells, largest first",
+      PREVIOUS_CHANGES_SHOWN
+    )) |>
     tab_style(style = cell_text(size = px(12)), locations = cells_body())
 }
 ```
