@@ -309,6 +309,16 @@ stopifnot(
     "pct_outside_aoa"
   ) ==
     0,
+  "expected recall at the mapped raised bogs is not higher in the future than today (the prose says it is)" = rL(
+    "future",
+    "exp_recall_bog"
+  ) >
+    rL("current", "exp_recall_bog"),
+  "expected false-positive rate at the mapped raised bogs does not rise (the prose says it does)" = rL(
+    "future",
+    "exp_fpr_bog"
+  ) >
+    rL("current", "exp_fpr_bog"),
   "the reliability summary covers a different set of mapped raised bogs from the rest of Results" = rL(
     "future",
     "n_polygons"
@@ -990,11 +1000,11 @@ The `r n0(S("n_bog_kept_harsh"))` polygons still predicted raised bog under SSP3
 ## Reliability of the projection where it is read
 
 By the dissimilarity index, which measures closeness to training cells of any class, the SSP3-7.0 projection hardly leaves the training data: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (SSP1-2.6: none), and none of the `r n0(rL("future", "n_polygons"))` mapped raised bogs do.
-Their future climate lies among European non-peat and other-peatland cells, beyond the training raised bogs (@fig-occupancy (A)).
+Their future climate lies among non-peat and other-peatland cells, beyond the training raised bogs (@fig-occupancy (A)).
 On the offset from the training bogs, most of the mapped raised bogs lie beyond the warmest training bog (@fig-skill, @fig-reliability (A)).
 In other words, the projection is well supported by labelled cells of the two other classes, but it is an extrapolation with respect to raised bogs.
-
-The expected recall that can be attached to the mapped raised bogs under SSP3-7.0 is therefore the warm bin's, with its wide interval (`r f2(rL("future", "exp_recall_bog_lo"))`--`r f2(rL("future", "exp_recall_bog_hi"))`; @fig-reliability (B)).
+The recall that can be attached to the mapped raised bogs under SSP3-7.0 is therefore the warm bin's, with its wide interval (`r f2(rL("future", "exp_recall_bog_lo"))`--`r f2(rL("future", "exp_recall_bog_hi"))`; @fig-reliability (B)).
+It is higher than in the bins where the bogs sit today because the forest calls raised bog more readily in a warmer climate, not because it is more reliable there: the false-positive rate rises with it (`r f2(rL("future", "exp_fpr_bog"))` against `r f2(rL("current", "exp_fpr_bog"))` today).
 
 ![**Reliability layers over the 2071--2100 projection domain (SSP3-7.0).** (A) Warmest-quarter temperature offset from the production model's training raised bogs.
 (B) Expected recall of raised bog, read from the offset bins of @fig-skill: the warm bin's recall over the south-eastern and coastal lowlands, the coldest bin's over the mountains and the north; cells beyond the applicability threshold of the dissimilarity index (`r f2(S("aoa_threshold"))`; `r n0(n_out("future"))` cells, too few to see at this scale) carry no estimate.

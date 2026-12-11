@@ -117,9 +117,26 @@ must prevent. No text changed. New points, for JV:
    Fig 2A, whose caption does not mark the blocks. The reader inferred it from "Training
    data" (no Norwegian cell warmer than 17.1 °C). Options: drop "European", or say in the
    Fig 2 caption how the blocks are shown.
+
+> JV: Dropping "European" seems the simple solution.
+
 7. "Most" against 86%: the reader also met a 90% (cells, not polygons) in the Methods
    projection-problem section and had to reconcile the two (point 3 again).
+
+  > JV: Maybe thats an argument for keeping "most" --delibertely vague.
+
 8. Question c stays open in the text. Fig 7B shows the warm bin's recall over the lowlands,
    and nothing in the section says that its higher recall is the operating point moving
    (the false-positive rate rises with it; AUC does not). This went to the Discussion
    under B3. Is one clause needed here after all?
+
+> JV: Yes, it would be good to briefly explain that the warm bin's higher recall is due to the operating point moving, and that this comes with a higher false-positive rate. A brief mention in the text would help clarify this for readers. 
+
+> JV: Please consider if we shoudl consolidate to just one paragraph.
+
+**Applied after JV's answers (192 -> 231 words):** "European" dropped (6); "most" kept (7);
+one sentence added on why the warm bin's recall is higher (the forest calls raised bog
+more readily; false-positive rate 0.36 against 0.05 today), with guards that both rise (8);
+the two paragraphs merged into one (JV). Point 5 (repeat of the last sentence of "Skill
+against warming") has no answer yet, so both sentences stay. Cutting the one in "Skill
+against warming" would save 9 words there.
