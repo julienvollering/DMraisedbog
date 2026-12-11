@@ -1,0 +1,70 @@
+# Decision table: Results, "Reliability of the projection where it is read"
+
+Status (2026-12-11): **draft, for JV.** 266 words, budget 200 (a guide only; the Results
+total is 2,257 against 2,400). Values below are from the current render (`ms/ms.html`) and
+are there only to help with the decisions; the text lives in `ms/ms.qmd`.
+
+The section exists for **C6**: the projection is well supported by labelled cells of the
+two other classes but is an extrapolation with respect to raised bogs, and the skill that
+can be attached to the mapped bogs is the warm bin's, with a wide interval. Rows support
+C6 unless the reason says otherwise.
+
+Placement: **B** body, **S** Supplement (table named), **F** figure caption, **M** another
+body section (named), **X** cut (said elsewhere).
+**JV:** write `ok` or your own placement in the JV column.
+
+This table is narrower than the earlier ones: claim and terms are not columns (the claim is
+C6 throughout; terms are listed below the tables).
+
+## Paragraph 1: distance in all predictors against offset in summer warmth
+
+| # | Unit (current) | Prop. | Reason | JV |
+|---|---|---|---|---|
+| A1 | 47 of 4,911,929 future cells exceed the applicability threshold (2.16; SSP1-2.6: none); 0% of mapped-bog polygons do | B; X (threshold value) | The finding. The threshold value is in Methods and the Fig 7 caption. Write "none of the 563 mapped raised bogs" with a guard (no-inline-conditionals rule), and name the population as elsewhere in Results | |
+| A2 | "Optimistic in a specific way": the index measures distance to *any* training cell; the bogs' future climate is close to European non-peat and other-peatland cells, not to raised bogs | B (finding); M (Methods, Area of applicability: that the index ignores class) | How the index works is Methods. The finding has no number in the body: give one, or point to where it is shown | |
+| A3 | On the signed temperature axis the same cells sit beyond the warmest training bog (Fig 7A) | B, shorter | The 86% is already in "Skill against warming", so point to it, don't repeat it. "The same cells" is unclear: domain cells, or the mapped bogs? | |
+| A4 | "The two layers say different things and both are part of the answer": supported by the two other classes, extrapolation for raised bogs | B, as the lead sentence; merged with A2 | This sentence is C6 itself. At present it comes last and repeats A2 | |
+
+## Paragraph 2: the expected-skill layer
+
+| # | Unit (current) | Prop. | Reason | JV |
+|---|---|---|---|---|
+| B1 | Warm bin's recall over the south-eastern and coastal lowlands; cold bin's over the mountains and the north (Fig 7B) | F | Describes the map. No claim rests on it | |
+| B2 | At the mapped bogs: expected recall 0.57 (0.00–0.77) future against 0.22 today; false-positive rate 0.36 against 0.05 | B (one clause: "the warm bin's values"); X (repeated numbers); see note | The future values are the warm bin's by construction (cells beyond the last bin inherit it), so they repeat "Skill against warming" word for word | |
+| B3 | The operating point favours calling raised bog, so the non-peat verdict at these polygons is stronger evidence than it would be from a neutral operating point | M (Discussion ii), or B as one plain clause | Interpretation, which by the rule in the milder ledger (P8) goes to the Discussion. "Operating point" is not on the term list | |
+| B4 | The interval is wide (0.00–0.77), so the verdict is weaker than the point estimate suggests | B, merged with B2 | The interval is stated twice. Its width is part of C6; give it once | |
+
+**Note on B2, today's 0.22 (for JV).** Today the mapped bogs sit in bin 4, where the
+pairwise models recovered fewer raised bogs than in the warm bin. A reader can take "0.57
+in future against 0.22 today" to mean the model is *more* reliable in the future, which is
+the opposite of C6. It is the operating point that moves (C5), not trust in the map. Options:
+(a) drop the present-day values from the body (S5 Table already has bin 4); (b) keep them and
+say in one clause that recall rises because the forest calls raised bog more readily, with
+the false-positive rate rising alongside it. Proposed: (a).
+
+**Order (proposed).** A4+A2 (C6, in one or two sentences) -> A1 (the index: almost nothing
+beyond the threshold) -> A3 (the offset: beyond the warmest training bog) -> B2+B4 (the warm
+bin's skill, wide interval) -> B3 if kept. Expected length about 150–190 words.
+
+**Terms not on the allowed list:**
+- *false-positive rate*: defined in the Table 3 caption. Proposed: add it to the list, as
+  the partner of recall.
+- *operating point*: proposed to rewrite (e.g. "in this climate the forest calls raised bog
+  readily").
+- *expected-skill layer*, *signed temperature axis*: proposed to use the list's term,
+  "offset from the training bogs", and to say "expected recall" for the layer.
+- *applicability threshold*: covered by "dissimilarity index, area of applicability", which
+  is allowed after its definition in Methods.
+
+**Methods consequences (for M1 / M4 in the plan's order):** if A2's class-blindness moves
+to "Area of applicability", that section gains a clause. "Projection and reliability
+mapping" already says that cells beyond the last bin inherit the end bin's values, which is
+what makes B2 a repeat.
+
+## Cold-read questions for JV (step 4)
+
+1. By the dissimilarity index, is the future climate of the mapped raised bogs outside the
+   training data? Is it outside the climate of the training *raised bogs*?
+2. What recall can be attached to the projection at the mapped raised bogs, and how far can
+   it be trusted?
+3. Does the model become more reliable at the mapped bogs in the future than today?
