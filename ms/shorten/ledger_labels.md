@@ -1,7 +1,7 @@
 # Decision table: "Labels, land-use screen and absence draw" (pilot)
 
 Status (2026-12-11): **JV decided; applied to `ms/ms.qmd` (570 -> 320 words; budget 250).
-Outside reader done (below); JV cold read pending.**
+Outside reader and JV cold read done (below); 365 words, 115 over.**
 
 Placement: **B** body, **S** Supplement (S1 Text unless noted), **C** code only, **X** cut
 (redundant with another section). Claims are those in `claims.md`.
@@ -48,9 +48,29 @@ to Discussion note (vii).
 ## Cold-read questions for JV (step 4)
 
 1. Why is a cell that is one-third peatland not in the training data?
+
+> Because mixed cells were excluded (using either AR50 or EPM)
+
 2. Why was the land-use screen applied to the European block too, not only to Norway?
+
+Both blocks have absences of raised bogs that we know not to be attributable to climate (e.g. lost raised bogs in urban areas or under cropland).
+
 3. What does drawing the same number of absences from every 1 °C stratum do to the warm end
    of the training data, and which later analysis has to undo it?
+
+> It maintains the same raised bog prevalance in each stratum (which does not reflect true prevalences across the study area), and the occupancy analysis has to undo it by design-weighting the results.
+
+**Outcome (2026-12-11):**
+1. Pass on *what*, but the text gave no *why*. Fixed: "mixed cells, which fit neither class,
+   were excluded".
+2. JV gave a different reason from the text: both blocks hold absences that are not climatic
+   (bogs lost under towns or cropland), not the text's symmetry argument. **Open, for JV:**
+   replace the third screen sentence with "Both blocks contain such land, so both were
+   screened" (saves about 15 words)?
+3. **Fail, caused by the text.** "Same raised-bog prevalence in each stratum" is the 25:1-per-
+   stratum misreading the reader agent also made. Fixed: the total is stated first, then split
+   equally among strata "however many raised bogs a stratum held", and the consequence for
+   prevalence is spelled out, with a pointer to the model-free reading.
 
 ## Outside reader (2026-12-11)
 
@@ -68,3 +88,15 @@ whether oversampling warm absences pushes the forest's raised-bog score down at 
 "land-resource map" (TODO cite); (4) stratum edges and range are not given (S2 Table? S1 Text).
 **Length:** the fixes cost 45 words. Candidates to win them back: drop "Norway needs no such
 mask, because its survey is complete" (12) or the 3% / 23% example (about 20).
+
+## Calibration from the pilot (2026-12-11)
+
+Cutting reached 275 words; making it readable to the outside reader and to JV brought it back
+to 365. The *how* moved to the Supplement easily; what cost words was spelling out *why* and
+*what follows*, which both readers needed. Implications for the other sections:
+- Budgets assumed cutting alone; a section that has to explain its reasoning needs more.
+  Expect about 1.3-1.5 x budget after the reading tests, or cut harder elsewhere.
+- Some of the explanation here can be paid for by a later section: the model-free subsection
+  repeats why the draw distorts prevalence, and can now just refer back.
+- Run the outside reader *before* JV's cold read, and rerun it after its fixes: the first round
+  of fixes did not remove the misreading that JV then made (question 3).

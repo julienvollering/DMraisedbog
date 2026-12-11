@@ -1,8 +1,8 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **claims (with literature context) approved; pilot section rewritten in
-`ms/ms.qmd` and read by the outside-reader agent; waiting for JV's cold read and a decision on
-length (320 against 250).**
+Status (2026-12-11): **pilot section through both reading tests (365 words against 250); open:
+JV's choice on the screen reason and on the length. Calibration notes at the end of
+`ms/shorten/ledger_labels.md`.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -116,4 +116,4 @@ before the rest.
 | Section | Before | Budget | After | Decision table | Outside reader | JV cold read |
 |---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | |
-| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 320 (~309 without TODO cite) | `ledger_labels.md` (JV decided) | done, 6 fixes | |
+| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 365 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 open, 1 fail (fixed) |
