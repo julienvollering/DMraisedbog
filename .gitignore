@@ -3,7 +3,7 @@
 .RData
 .Ruserdata
 .claude
-.positai
+.posit/assistant
 *.lnk
 * alias
 *.qgs
