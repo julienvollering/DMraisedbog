@@ -20,19 +20,19 @@ C6 throughout; terms are listed below the tables).
 
 | # | Unit (current) | Prop. | Reason | JV |
 |---|---|---|---|---|
-| A1 | 47 of 4,911,929 future cells exceed the applicability threshold (2.16; SSP1-2.6: none); 0% of mapped-bog polygons do | B; X (threshold value) | The finding. The threshold value is in Methods and the Fig 7 caption. Write "none of the 563 mapped raised bogs" with a guard (no-inline-conditionals rule), and name the population as elsewhere in Results | |
-| A2 | "Optimistic in a specific way": the index measures distance to *any* training cell; the bogs' future climate is close to European non-peat and other-peatland cells, not to raised bogs | B (finding); M (Methods, Area of applicability: that the index ignores class) | How the index works is Methods. The finding has no number in the body: give one, or point to where it is shown | |
-| A3 | On the signed temperature axis the same cells sit beyond the warmest training bog (Fig 7A) | B, shorter | The 86% is already in "Skill against warming", so point to it, don't repeat it. "The same cells" is unclear: domain cells, or the mapped bogs? | |
-| A4 | "The two layers say different things and both are part of the answer": supported by the two other classes, extrapolation for raised bogs | B, as the lead sentence; merged with A2 | This sentence is C6 itself. At present it comes last and repeats A2 | |
+| A1 | 47 of 4,911,929 future cells exceed the applicability threshold (2.16; SSP1-2.6: none); 0% of mapped-bog polygons do | B; X (threshold value) | The finding. The threshold value is in Methods and the Fig 7 caption. Write "none of the 563 mapped raised bogs" with a guard (no-inline-conditionals rule), and name the population as elsewhere in Results | ok |
+| A2 | "Optimistic in a specific way": the index measures distance to *any* training cell; the bogs' future climate is close to European non-peat and other-peatland cells, not to raised bogs | B (finding); M (Methods, Area of applicability: that the index ignores class) | How the index works is Methods. The finding has no number in the body: give one, or point to where it is shown | ok. (that the bogs' future climate is close to European non-peat and other-peatland cells is easily deduced from figure 2) |
+| A3 | On the signed temperature axis the same cells sit beyond the warmest training bog (Fig 7A) | B, shorter | The 86% is already in "Skill against warming", so point to it, don't repeat it. "The same cells" is unclear: domain cells, or the mapped bogs? | ok |
+| A4 | "The two layers say different things and both are part of the answer": supported by the two other classes, extrapolation for raised bogs | B, as the lead sentence; merged with A2 | This sentence is C6 itself. At present it comes last and repeats A2 | B, but I'm not sure it should come first. It could also conclude the paragraph with "In other words, the projection is well..." |
 
 ## Paragraph 2: the expected-skill layer
 
 | # | Unit (current) | Prop. | Reason | JV |
 |---|---|---|---|---|
-| B1 | Warm bin's recall over the south-eastern and coastal lowlands; cold bin's over the mountains and the north (Fig 7B) | F | Describes the map. No claim rests on it | |
-| B2 | At the mapped bogs: expected recall 0.57 (0.00–0.77) future against 0.22 today; false-positive rate 0.36 against 0.05 | B (one clause: "the warm bin's values"); X (repeated numbers); see note | The future values are the warm bin's by construction (cells beyond the last bin inherit it), so they repeat "Skill against warming" word for word | |
-| B3 | The operating point favours calling raised bog, so the non-peat verdict at these polygons is stronger evidence than it would be from a neutral operating point | M (Discussion ii), or B as one plain clause | Interpretation, which by the rule in the milder ledger (P8) goes to the Discussion. "Operating point" is not on the term list | |
-| B4 | The interval is wide (0.00–0.77), so the verdict is weaker than the point estimate suggests | B, merged with B2 | The interval is stated twice. Its width is part of C6; give it once | |
+| B1 | Warm bin's recall over the south-eastern and coastal lowlands; cold bin's over the mountains and the north (Fig 7B) | F | Describes the map. No claim rests on it | ok |
+| B2 | At the mapped bogs: expected recall 0.57 (0.00–0.77) future against 0.22 today; false-positive rate 0.36 against 0.05 | B (one clause: "the warm bin's values"); X (repeated numbers); see note | The future values are the warm bin's by construction (cells beyond the last bin inherit it), so they repeat "Skill against warming" word for word | pk |
+| B3 | The operating point favours calling raised bog, so the non-peat verdict at these polygons is stronger evidence than it would be from a neutral operating point | M (Discussion ii), or B as one plain clause | Interpretation, which by the rule in the milder ledger (P8) goes to the Discussion. "Operating point" is not on the term list | M as proposed |
+| B4 | The interval is wide (0.00–0.77), so the verdict is weaker than the point estimate suggests | B, merged with B2 | The interval is stated twice. Its width is part of C6; give it once | ok |
 
 **Note on B2, today's 0.22 (for JV).** Today the mapped bogs sit in bin 4, where the
 pairwise models recovered fewer raised bogs than in the warm bin. A reader can take "0.57
@@ -42,13 +42,15 @@ the opposite of C6. It is the operating point that moves (C5), not trust in the 
 say in one clause that recall rises because the forest calls raised bog more readily, with
 the false-positive rate rising alongside it. Proposed: (a).
 
+> JV: I agree with (a).
+
 **Order (proposed).** A4+A2 (C6, in one or two sentences) -> A1 (the index: almost nothing
 beyond the threshold) -> A3 (the offset: beyond the warmest training bog) -> B2+B4 (the warm
 bin's skill, wide interval) -> B3 if kept. Expected length about 150–190 words.
 
 **Terms not on the allowed list:**
 - *false-positive rate*: defined in the Table 3 caption. Proposed: add it to the list, as
-  the partner of recall.
+  the partner of recall. JV: yes, allowed.
 - *operating point*: proposed to rewrite (e.g. "in this climate the forest calls raised bog
   readily").
 - *expected-skill layer*, *signed temperature axis*: proposed to use the list's term,
