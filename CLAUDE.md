@@ -45,6 +45,14 @@ one-line description each, and knits them to HTML. **If a script is not listed t
 not part of the analysis** — retired and exploratory scripts live in `R/archive/`, and
 RUNALL prints a warning for anything in `R/` that is neither listed nor archived.
 
+**Logs.** Knitted HTMLs go to `output/logs/<script>.html` (latest knit of each script
+only), RUNALL's console to `output/logs/RUNALL_console.txt`, and one row per script to
+`output/run_manifest.csv` with the branch and commit it ran from. They live under the
+shared `output/` so they survive the worktree that ran them. **Rerun a single script with
+`Rscript --vanilla tools/knit_one.R R/<script>.R`**, never bare `Rscript`, or the rerun
+leaves no log and no manifest row. A number in a log that a rerun will overwrite and that
+someone may need later belongs in `notebook.md` first.
+
 Stages: `pl0_` shared upstream (raw data, predictor stacks, the two labelled training
 blocks), `pl2_` the production pipeline, `pl3_` reliability mapping (parallel to pl2, not
 nested). **There is no `pl1_`** — those were the retired hierarchical cascade; the
@@ -116,7 +124,7 @@ predictor. The hierarchical `rf_global` covariate was retired — see
 - **Messages**: use `cat()` sparingly — for critical checkpoints only; otherwise rely on
   good workflow comments.
 - **sessionInfo**: every script ends with a `# sessionInfo ####` top-level heading so it
-  is documented when RUNALL.R knits to HTML.
+  is documented in its knitted HTML in `output/logs/`.
 - **Manuscript prose (`ms/*.qmd`): one sentence per line**, no fixed-width wrapping.
   Inline R and citations change line length on every rerun, so hard wrapping decays into
   ragged lines; with one sentence per line an edit touches only its own line and diffs
@@ -129,7 +137,7 @@ predictor. The hierarchical `rf_global` covariate was retired — see
 
 - **Do not create shareable artifacts unless explicitly asked.** Written output belongs in
   the repo as plain files — `notebook.md` for dated project state, a markdown file at the
-  root for standing references (e.g. `plan_EUintegration.md`), knitted HTML via `RUNALL.R`
+  root for standing references (e.g. `plan_EUintegration.md`), knitted HTML in `output/logs/`
   for script output. Deliver in the terminal and in the repo; publishing to an external
   host is opt-in, on request only.
 

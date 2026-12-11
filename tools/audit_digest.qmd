@@ -18,7 +18,7 @@ execute:
 <!--
 Render from the repository root, after R/RUNALL.R (which does this at the end of a full run):
   quarto render tools/audit_digest.qmd
-The HTML is written next to this file and RUNALL copies it to output/audit_digest.html.
+The HTML is written next to this file and RUNALL moves it to output/audit_digest.html.
 Read-only over output/; the checks themselves are in tools/audit_checks.R.
 From a worktree, point at the shared outputs by setting AUDIT_DATA_ROOT to the main checkout's path.
 Plan: plan_qualityControl.md, Part B.
