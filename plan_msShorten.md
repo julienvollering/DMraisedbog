@@ -1,6 +1,8 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **set up; next is step 1 (list of claims), then the pilot section.**
+Status (2026-12-11): **claims list and pilot decision table drafted; waiting for JV's JV column
+in `ms/shorten/claims.md` and `ms/shorten/ledger_labels.md` before the pilot is rewritten in
+`ms/ms.qmd`.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -109,5 +111,5 @@ before the rest.
 
 | Section | Before | Budget | After | Decision table | Outside reader | JV cold read |
 |---|---|---|---|---|---|---|
-| Claims list | - | - | - | | | |
-| Labels, land-use screen and absence draw (pilot) | 570 | 250 | | | | |
+| Claims list | - | - | - | `claims.md` (draft) | | |
+| Labels, land-use screen and absence draw (pilot) | 570 | 250 | (draft ~255) | `ledger_labels.md` (draft) | | |
