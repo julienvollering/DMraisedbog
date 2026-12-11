@@ -1,0 +1,28 @@
+part,section,budget
+Introduction,Introduction,900
+Materials and methods,Materials and methods,2900
+Materials and methods,"Study system, question and design",250
+Materials and methods,Norway: a complete aerial-photo inventory,200
+Materials and methods,Europe: raised-bog records from the typical raised bog region,200
+Materials and methods,Why three classes,100
+Materials and methods,"Labels, land-use screen and absence draw",250
+Materials and methods,Predictors,150
+Materials and methods,Model-free description of the projection problem,200
+Materials and methods,The climate history of today's raised bogs,300
+Materials and methods,The model,150
+Materials and methods,Partitions and cross-validation arms,200
+Materials and methods,Skill as a function of warming beyond the training bogs,200
+Materials and methods,Area of applicability,120
+Materials and methods,Projection and reliability mapping,250
+Materials and methods,Which raised bogs persist under the milder scenario,80
+Materials and methods,Software,50
+Results,Results,2400
+Results,Training data,120
+Results,"Where the future takes today's raised bogs, and what is observed there",350
+Results,The future against the bogs' own past,330
+Results,Cross-validated skill,220
+Results,Skill against warming beyond the training bogs,300
+Results,Projected change at the mapped raised bogs,280
+Results,A milder scenario,250
+Results,Reliability of the projection where it is read,200
+Discussion,Discussion,1800

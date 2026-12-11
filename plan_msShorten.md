@@ -1,0 +1,113 @@
+# Plan: shorten Methods and Results and make them readable
+
+Status (2026-12-11): **set up; next is step 1 (list of claims), then the pilot section.**
+Branch `ms-shorten`, scratch worktree.
+
+## 0. Goal and targets
+
+Target journals (Global Change Biology and similar) allow about 8,000 words of body text
+(IMRD, captions excluded). Methods + Results alone are about 7,600 now, so they must shrink to
+make room for the Introduction and Discussion. The same work should make Methods and Results
+readable for ecologists who are not machine-learning specialists.
+
+**Budget (JV, 2026-12-11; adjust as we go):** Introduction 900, Discussion 1,800, leaving
+**Methods + Results 5,300**, proposed as Methods 2,900 and Results 2,400. Subsection budgets are
+in `ms/shorten/budget.csv`. Each part keeps a reserve (Methods 200, Results 350) that its
+subsection budgets do not use.
+
+**Count:** `Rscript --vanilla tools/ms_wordcount.R` (from the repository root). It counts
+body prose from `# Introduction` to `# Supporting information`, without code chunks, table or
+figure captions, HTML comments or citations; each inline R value counts as one word. This is a
+relative gauge; the journal's own count may differ a little.
+
+Baseline (2026-12-11, `main` 522f1df): Introduction 70, Methods 5,055, Results 2,524,
+Discussion 562; total 8,211. **Nearly all the cutting falls on Methods** (about 2,150 words
+over budget); Results are 124 over.
+
+## 1. The reader and the allowed technical terms (JV agreed to try, 2026-12-11)
+
+**Reader:** a peatland or vegetation ecologist who has read SDM papers but has never fitted a
+random forest and has not seen this project.
+
+**Allowed technical terms:** a short list of terms allowed in the body, each defined once in plain
+words where it first appears. Any other term is rewritten in plain words, moved to the
+Supplement, or kept only with JV's explicit approval (it is then added to the list).
+Draft list, for JV to edit:
+
+| Term | Status | Plain-words definition (first use) |
+|---|---|---|
+| random forest | allowed | |
+| cross-validation | allowed | |
+| recall | allowed | |
+| extrapolation | allowed | |
+| bio10 (warmest-quarter temperature) | allowed | |
+| offset from the training bogs | ? | |
+| pairwise / leave-one-partition-out arms | ? | |
+| dissimilarity index (DI), area of applicability | ? | |
+| design-weighted prevalence | ? | |
+| argmax, simplex, VIMP | probably Supplement/code only | |
+
+## 2. Placement rules: body, Supplement, or code only
+
+- **Body:** the reader needs it to understand or trust a claim in the Results or Discussion,
+  or a reviewer would ask about it on the first read. Usually the *what* and *why* of a choice.
+- **Supplement:** needed to reproduce the work or to answer a specialist reviewer. Usually the
+  *how*: thresholds, weighting formulas, extra cross-validation variants, the second
+  palaeoclimate record, sensitivity sweeps.
+- **Code only:** implementation details (seeds, tree counts, package arguments, file names).
+  Cut from the manuscript only after confirming that code comments, the registry or
+  `notebook.md` record them.
+
+A body sentence may point to the Supplement in one clause ("thresholds in S1 Text").
+Reasons for a choice are given once, in Methods; Results do not repeat them.
+
+## 3. Workflow
+
+1. **List the claims, working back from the Discussion.** Draft the 6-8 main findings the
+   paper argues, each one sentence, with the Results paragraph and the Methods subsections it
+   depends on. JV approves or edits. File: `ms/shorten/claims.md`. Text that supports no claim is
+   a candidate for the Supplement.
+2. **One decision table per section** (`ms/shorten/ledger_<section>.md`): one row per unit of
+   text (a design choice, justification, number or caveat), with the claim it supports, the
+   proposed placement and a one-line reason, the technical terms it uses, and an empty **JV**
+   column. JV fills in the JV column; that is the main way JV's decisions come in.
+3. **Rewrite** the section following those decisions. Text bound for the Supplement is moved
+   verbatim first and edited later, so nothing is lost. Inline `S()` values and cross-references
+   stay intact.
+4. **Test readability, twice:**
+   - *Outside reader first:* a reviewer agent playing the reader, with no access to the code,
+     writes a one-line summary of each paragraph and flags where it got lost (as in the
+     2026-12-06 spec-diff review).
+   - *Cold read by JV:* JV reads the rendered section and answers 2-3 questions set in the
+     decision table ("Why three classes?", "What does the offset axis measure?"). An answer that
+     misses what the text intends counts as a failure. Wording is then reviewed in
+     `git diff --word-diff`.
+5. **Commit** one section per commit, with words before -> after in the message.
+
+**Order:** claims -> pilot -> Results sections -> Methods sections -> Supplement rewrite ->
+whole-manuscript pass (word count, outside reader again, render check of every `S()` and
+cross-reference). Results go before Methods because the trimmed Results show which Methods
+are needed.
+
+**Pilot:** "Labels, land-use screen and absence draw" (570 words, budget 250), the most
+technical section. It calibrates how aggressive the cuts are and refines the placement rules
+before the rest.
+
+## 4. Structural options (decide early; they save more than line edits)
+
+- [ ] A method schematic figure (data blocks -> three classes -> bio10 partitions -> offset
+      skill curve -> projection) replacing much of "Study system, question and design" and
+      its list of five design decisions.
+- [ ] Reasons for each choice in Methods only; Results report findings.
+- [ ] Software (190 words) mostly to the Supplement.
+- [ ] Milder scenario (Results, 536 words): numbers to S6 Table, two sentences of findings in
+      the body.
+- [ ] Two model-free lines (occupancy, climate history): consider one shared Methods
+      subsection.
+
+## 5. Progress
+
+| Section | Before | Budget | After | Decision table | Outside reader | JV cold read |
+|---|---|---|---|---|---|---|
+| Claims list | - | - | - | | | |
+| Labels, land-use screen and absence draw (pilot) | 570 | 250 | | | | |
