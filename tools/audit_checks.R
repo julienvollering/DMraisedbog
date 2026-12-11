@@ -323,13 +323,34 @@ for (ds in c("NO", "EU")) {
 run_check(
   "Lineage",
   "L3",
-  "EU bog rows in the frame vs EU presence cells before the screen (drop must be explained)",
+  "EU bog rows in the frame equal the EU presence cells that pass the land-use / water screen",
   {
+    # The screen drops presence cells by design (cells over half water or human land), so
+    # the frame is compared with the screened count, recomputed here from Presences_EU on
+    # the same rule pl0_sampleEUabsences.R and pl2_createModelingFrame.R apply. The
+    # pre-screen total from eu_mask_summary.csv is reported for the lineage.
+    pres <- terra::vect(file.path(data_root, "data/DMraisedbog.gpkg"), layer = "Presences_EU")
+    grid_250m <- rast(out("pl0/epm_map_cat_250m.tif"))
+    xy <- as_tibble(terra::crds(pres)) |>
+      mutate(cell = cellFromXY(grid_250m, cbind(x, y))) |>
+      filter(!is.na(cell)) |>
+      distinct(cell, .keep_all = TRUE)
+    keep <- landuse_screen_keep(
+      xy,
+      screen_path = out("pl0/landuse_screen_250m.tif"),
+      verbose = FALSE
+    )
     a <- as.numeric(quantity(eu_mask_summary, "presence cells total"))
+    s <- sum(keep)
     b <- n_of("EU", "bog")
-    list(ok = a == b, detail = sprintf("%s presence cells -> %s frame rows (%s dropped)", a, b, a - b))
-  },
-  fail_as = "warn"
+    list(
+      ok = s == b && nrow(xy) == a,
+      detail = sprintf(
+        "%s presence cells (summary %s), %s removed by the screen -> %s screened; frame %s",
+        nrow(xy), a, sum(!keep), s, b
+      )
+    )
+  }
 )
 run_check(
   "Lineage",
