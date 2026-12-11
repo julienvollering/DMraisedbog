@@ -45,6 +45,9 @@ run_check <- function(section, id, description, expr, fail_as = "fail") {
     expr,
     error = function(e) list(ok = NA, detail = paste("ERROR:", conditionMessage(e)))
   )
+  # A check may set its own fail status (res$fail_as) when how bad a failure is depends on
+  # what it found.
+  if (!is.null(res$fail_as)) fail_as <- res$fail_as
   status <- if (is.na(res$ok)) "error" else if (isTRUE(res$ok)) "pass" else fail_as
   checks <<- add_row(
     checks,
@@ -359,11 +362,29 @@ run_check(
 run_check(
   "Lineage",
   "L7",
-  "Production OOB counts per class equal the frame's class totals",
+  "Production OOB counts per class (scored + never OOB) equal the frame's class totals",
   {
+    # A bog row is OOB in only ~1.4% of the production trees, so a few can be in-bag in
+    # every tree and have no OOB prediction; pl2_predict.R leaves them out of the metrics
+    # and records them as n_never_oob. Only rows lost any other way are a lineage error.
     tot <- frame |> count(response)
-    j <- inner_join(tot, select(oob, response = class, n_true), by = "response")
-    list(ok = nrow(j) == 3 && all(j$n == j$n_true), detail = paste(sprintf("%s %s/%s", j$response, j$n_true, j$n), collapse = "; "))
+    if ("n_never_oob" %in% names(oob)) {
+      j <- inner_join(tot, select(oob, response = class, n_true, n_never_oob), by = "response")
+      list(
+        ok = nrow(j) == 3 && all(j$n == j$n_true + j$n_never_oob),
+        detail = paste(sprintf("%s %s + %s never OOB / %s", j$response, j$n_true, j$n_never_oob, j$n), collapse = "; ")
+      )
+    } else {
+      j <- inner_join(tot, select(oob, response = class, n_true), by = "response")
+      list(
+        ok = nrow(j) == 3 && all(j$n == j$n_true),
+        fail_as = "warn",
+        detail = paste0(
+          paste(sprintf("%s %s/%s", j$response, j$n_true, j$n), collapse = "; "),
+          "; output predates the never-OOB count (rerun pl2_predict.R), so a gap may be never-OOB rows"
+        )
+      )
+    }
   }
 )
 

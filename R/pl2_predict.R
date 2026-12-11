@@ -115,25 +115,39 @@ cat("Top 10 most important variables:\n")
 print(head(importance_df, 10))
 cat("\n")
 
+# OOB skill of the production fit: a diagnostic, not the skill the manuscript reports.
+# make.size draws 3 x n_bog rows per tree without replacement at equal class weight, so
+# each tree takes ~98.6% of the bog rows and a bog row is OOB in only ~1.4% of the trees
+# (~14 of 1,000; unevenly, from 0 to a few hundred). Bog OOB scores therefore rest on a
+# handful of trees, and a bog row can be in-bag in every tree and have no OOB prediction
+# at all (all-NA row). Skill is reported from the cross-validation, and OOB scores at the
+# mapped bogs from the many-tree reference fit in pl2_calibrationCheck.R.
+oob_prob <- model_brf$predicted.oob[, RESPONSE_LEVELS]
+has_oob <- complete.cases(oob_prob)
+never_oob <- table(factor(train_data_model$response[!has_oob], levels = RESPONSE_LEVELS))
+cat(
+  "Training rows with no OOB prediction (in-bag in every tree):", sum(!has_oob),
+  paste0("(", paste(names(never_oob), never_oob, sep = " ", collapse = ", "), ")"),
+  "-- left out of the OOB metrics.\n\n"
+)
+
 cat("Out-of-bag confusion matrix (rows = actual):\n")
-oob_class <- RESPONSE_LEVELS[max.col(
-  model_brf$predicted.oob[, RESPONSE_LEVELS],
-  ties.method = "first"
-)]
+oob_class <- RESPONSE_LEVELS[max.col(oob_prob[has_oob, , drop = FALSE], ties.method = "first")]
 oob_metrics <- calculate_multiclass_metrics(
   predicted_class = oob_class,
-  true_class = train_data_model$response,
-  predicted_prob = model_brf$predicted.oob,
+  true_class = train_data_model$response[has_oob],
+  predicted_prob = oob_prob[has_oob, , drop = FALSE],
   levels = RESPONSE_LEVELS
 )
 print(oob_metrics$confusion)
 cat("\n")
 print(as.data.frame(oob_metrics$by_class), row.names = FALSE)
 
-# Saved, not only printed: the production fit's own skill is quoted in the manuscript and
-# compared against the cross-validation, so it has to exist as a file, not as knit output.
+# Saved as a file so the audit can trace it (n_true + n_never_oob = the frame's class
+# totals). n_true counts only the rows that were scored.
 oob_metrics$by_class |>
   mutate(
+    n_never_oob = as.integer(never_oob[class]),
     accuracy = oob_metrics$summary$accuracy,
     Gmean_macro = oob_metrics$summary$Gmean_macro,
     macro_auc = oob_metrics$summary$macro_auc
