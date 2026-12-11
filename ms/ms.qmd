@@ -292,6 +292,10 @@ stopifnot(
     "n_bog_kept_harsh"
   ) <
     0.05 * S("n_bog_today_polygons"),
+  "SSP1-2.6 does not lower the polygons' raised-bog score less than SSP3-7.0 on average (the prose says less)" = S(
+    "polygon_pbog_change_mean_mild"
+  ) >
+    S("polygon_pbog_change_mean_harsh"),
   "SSP3-7.0 keeps more raised-bog polygons than SSP1-2.6" = S(
     "n_bog_kept_harsh"
   ) <

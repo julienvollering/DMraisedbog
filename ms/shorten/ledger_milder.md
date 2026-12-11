@@ -199,3 +199,9 @@ already over 563; three labels said 564, now fixed; Methods says 563 of 564 once
 are named where used: the 543 predicted raised bog today (Fig 6, transitions), and kept
 against become non-peat for the bio10 medians and the gdd10 AUC (same groups as
 "Which raised bogs persist"). Strict criterion over all 563 (still none).
+
+**Second round of JV's edits (c807f1d), section closed (2026-12-11).** 265 -> 267 words.
+JV rewrote the score sentence ("Although SSP1-2.6 lowers the raised-bog scores less than
+SSP3-7.0, ..."), which settles QC point 1's wording; a guard now checks the comparison
+(mean polygon change, SSP1-2.6 above SSP3-7.0; values in the S6 caption). Points 2, 3 and
+5: no change. Final: 536 -> 267 words (budget 250, guide only).
