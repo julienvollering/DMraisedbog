@@ -183,4 +183,4 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
 | A milder scenario (Results) | 536 | 250 | 267 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open, resolved | done: 3 pass | done, two rounds (323 -> 267); closed |
-| Reliability of the projection where it is read (Results) | 266 | 200 | | `ledger_reliability.md` (draft, for JV) | | | |
+| Reliability of the projection where it is read (Results) | 266 | 200 | 186 | `ledger_reliability.md` (JV decided) | | | |

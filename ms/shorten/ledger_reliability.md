@@ -1,6 +1,6 @@
 # Decision table: Results, "Reliability of the projection where it is read"
 
-Status (2026-12-11): **draft, for JV.** 266 words, budget 200 (a guide only; the Results
+Status (2026-12-11): **decided by JV, applied (266 -> 186); outside reader next.** 266 words, budget 200 (a guide only; the Results
 total is 2,257 against 2,400). Values below are from the current render (`ms/ms.html`) and
 are there only to help with the decisions; the text lives in `ms/ms.qmd`.
 
@@ -70,3 +70,17 @@ what makes B2 a repeat.
 2. What recall can be attached to the projection at the mapped raised bogs, and how far can
    it be trusted?
 3. Does the model become more reliable at the mapped bogs in the future than today?
+
+## Where the text is
+
+Only in `ms/ms.qmd`. Rewrite: the commit after this ledger's "JV's decisions" commit
+(`git log --oneline -- ms/shorten/ledger_reliability.md`). 266 -> 186 words.
+
+**Departures from the table when applying it:**
+- A4: put last, as "In other words, ...", following JV's note.
+- A2: the body keeps the finding with a pointer to @fig-occupancy (A) (JV); the
+  class-blindness went to Methods, "Area of applicability", as one sentence.
+- B3: moved into Discussion note (ii) with the warm-bin false-positive rate as its number.
+- New guards in the setup chunk: no mapped raised bog beyond the applicability threshold
+  under SSP3-7.0 (prose says "none"), and the reliability summary covers the same 563
+  polygons as the rest of Results.

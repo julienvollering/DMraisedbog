@@ -304,6 +304,16 @@ stopifnot(
     "lyngstad_share_beyond_bog_edge_mild"
   ) ==
     0,
+  "a mapped raised bog exceeds the applicability threshold under SSP3-7.0 (the prose says none)" = rL(
+    "future",
+    "pct_outside_aoa"
+  ) ==
+    0,
+  "the reliability summary covers a different set of mapped raised bogs from the rest of Results" = rL(
+    "future",
+    "n_polygons"
+  ) ==
+    S("n_polygons_scenario"),
   "a cell exceeds the applicability threshold under SSP1-2.6 (the prose says none)" = n_out(
     "future_ssp126"
   ) ==
@@ -723,6 +733,7 @@ Nor are they a uniform lower bound on it: binned the same way, the leave-one-par
 
 Warming along one axis is not the only way a projected cell can differ from the training data.
 As an applicability mask we computed the dissimilarity index of @meyerPredictingUnknownSpace2021: the Euclidean distance from a cell to its nearest training cell in standardised, importance-weighted predictor space, divided by the mean distance between training cells.
+The index does not distinguish classes: a cell is close to the training data if it is close to training cells of any class.
 Weights and standardisation were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are the raised-bog-class permutation importance (randomForestSRC's out-of-bag "anti" importance for the raised-bog class), as the median over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
 The raised-bog column was used rather than the overall one because the balanced sample puts raised-bog cells out of bag in few trees, so the overall importance is driven by errors between the two abundant classes and measures what separates peatland from non-peat more than what separates raised bog from the rest.
 Only the 32 climate predictors entered the distance: terrain and palaeoclimate are identical in both scenarios (and so cannot register projected change) and would only dilute the distance (they carry `r pc(static_share)` of the importance mass).
@@ -978,24 +989,21 @@ The `r n0(S("n_bog_kept_harsh"))` polygons still predicted raised bog under SSP3
 
 ## Reliability of the projection where it is read
 
-By the multivariate dissimilarity index the SSP3-7.0 projection domain is not extreme: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (`r f2(S("aoa_threshold"))`; SSP1-2.6: none), and `r f1(rL("future", "pct_outside_aoa"), 0)`% of the mapped-bog polygons do.
-That reading is optimistic in a specific way: the index measures distance to any training cell, and the future climate of the bogs is close to European non-peat and other-peatland cells, not to raised bogs.
-On the signed temperature axis the same cells sit beyond the warmest training bog (@fig-reliability (A)).
-The two layers say different things and both are part of the answer: the projection is well supported by labelled data of the two other classes, and it is an extrapolation with respect to raised bogs specifically.
+By the dissimilarity index, the SSP3-7.0 projection hardly leaves the training data: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (SSP1-2.6: none), and none of the `r n0(rL("future", "n_polygons"))` mapped raised bogs do.
+Their future climate lies among European non-peat and other-peatland cells, beyond the training raised bogs (@fig-occupancy (A)).
+On the offset from the training bogs, most of the mapped raised bogs lie beyond the warmest training bog (see Skill against warming; @fig-reliability (A)).
+In other words, the projection is well supported by labelled cells of the two other classes, but it is an extrapolation with respect to raised bogs.
 
-The expected-skill layer (@fig-reliability (B)) carries the warm bin's recall over the south-eastern and coastal lowlands and the cold bin's recall over the mountains and the north.
-At the mapped raised bogs the expected recall is `r f2(rL("future", "exp_recall_bog"))` (`r f2(rL("future", "exp_recall_bog_lo"))`--`r f2(rL("future", "exp_recall_bog_hi"))`) under the future climate against `r f2(rL("current", "exp_recall_bog"))` today, and the expected false-positive rate `r f2(rL("future", "exp_fpr_bog"))` against `r f2(rL("current", "exp_fpr_bog"))`.
-The operating point the projection is read at favours calling raised bog, which makes the non-peat verdict at these polygons stronger evidence than the same verdict from a neutral operating point would be.
-The interval on the future recall is wide, however (`r f2(rL("future", "exp_recall_bog_lo"))`--`r f2(rL("future", "exp_recall_bog_hi"))`), so the verdict is weaker than the point estimate suggests.
+The expected recall that can be attached to the mapped raised bogs under SSP3-7.0 is therefore the warm bin's, with its wide interval (`r f2(rL("future", "exp_recall_bog_lo"))`--`r f2(rL("future", "exp_recall_bog_hi"))`; @fig-reliability (B)).
 
 ![**Reliability layers over the 2071--2100 projection domain (SSP3-7.0).** (A) Warmest-quarter temperature offset from the production model's training raised bogs.
-(B) Expected recall of raised bog, read from the offset bins of @fig-skill; cells beyond the applicability threshold of the dissimilarity index (`r f2(S("aoa_threshold"))`; `r n0(n_out("future"))` cells, too few to see at this scale) carry no estimate.
+(B) Expected recall of raised bog, read from the offset bins of @fig-skill: the warm bin's recall over the south-eastern and coastal lowlands, the cold bin's over the mountains and the north; cells beyond the applicability threshold of the dissimilarity index (`r f2(S("aoa_threshold"))`; `r n0(n_out("future"))` cells, too few to see at this scale) carry no estimate.
 Rasters aggregated to 2 km.](figures/fig_reliability.png){#fig-reliability}
 
 # Discussion
 
 TODO(JV): not drafted.
-Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the held-out warm partition and the warm offset bin show the forest extends the raised-bog label into warmer climates when the warm labels are withheld, which is the reply to "the model just defaults to absence outside its range"; (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).
+Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the held-out warm partition and the warm offset bin show the forest extends the raised-bog label into warmer climates when the warm labels are withheld, which is the reply to "the model just defaults to absence outside its range"; in the warm bin the forest calls raised bog readily (false-positive rate `r f2(rL("future", "exp_fpr_bog"))` at the mapped raised bogs), so its non-peat verdict there is stronger evidence than it would be from a forest that did not lean that way; (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).
 Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
