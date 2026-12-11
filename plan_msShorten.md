@@ -2,7 +2,8 @@
 
 Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
-decided (`ms/shorten/ledger_milder.md`) and rewritten (536 -> 326); outside reader next. A new session should read
+decided (`ms/shorten/ledger_milder.md`), rewritten and through two outside-reader passes
+(536 -> 336); JV cold read next. A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -143,4 +144,4 @@ before the rest.
 |---|---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
-| A milder scenario (Results) | 536 | 250 | 326 | `ledger_milder.md` (JV decided) | | | |
+| A milder scenario (Results) | 536 | 250 | 336 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open for JV | | |

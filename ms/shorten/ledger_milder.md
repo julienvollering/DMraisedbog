@@ -1,7 +1,7 @@
 # Decision table: Results, "A milder scenario"
 
-Status (2026-12-11): **draft, for JV to decide.** 536 words, budget 250 (guide only; the
-Results total of 2,400 holds, and Results are 124 over in all). Furthest over budget of the
+Status (2026-12-11): **decided by JV, applied, outside reader done twice; JV cold read next.**
+536 -> 336 words, budget 250 (guide only; the Results total of 2,400 holds, now 2,326). Was the furthest over budget of the
 Results sections. Values quoted below are from the current render (`ms/ms.html`) and only
 help with the decisions; the text lives in `ms/ms.qmd`.
 
@@ -82,3 +82,39 @@ parentheses); *raised-bog score* and *strict cut* (check they are defined in pla
    is the optimistic one?
 3. Which raised bogs keep the class under SSP1-2.6, and why is that more than a statement about
    where they are on the map?
+
+## Where the text is
+
+Only in `ms/ms.qmd`. Rewrite: `git diff 4638e78 5c48b04 -- ms/ms.qmd`; reader fixes after it.
+
+**Departures from the table when applying it:**
+- K4 (JV: S only): the highest scores (0.55, 0.37) had no home in S8 Table; added as one
+  caption sentence there. P6's mean changes likewise went into the S6 caption.
+- M2 ("not an extrapolation") got a new guard in the setup chunk (share of mapped bogs beyond
+  the warmest training bog under SSP1-2.6 < 5%).
+
+## Outside reader (2026-12-11)
+
+**First pass:** answered a-c correctly. Fixed (326 -> 347): denominator of the 20% named;
+the strict cut said as "a score that nine in ten mapped raised bogs reach today"; "differs in
+kind" replaced by what differs; "typical training bog" -> "median training bog" (collided
+with the habitat name); the reference set (pooled) and axis named for "not an extrapolation";
+the 132,390 cells located; "keep the class" and "strict cut" aligned with the Methods terms.
+**Second pass:** answered a-c correctly (b only by going back to Methods, as decided). Fixed
+(347 -> 336): "summer warmth (bio10)"; "less far" -> "lowers the score less"; "cool end" ->
+"cooler" (medians differ by 0.6 °C); gdd10 is present-day; "place" -> "location".
+
+**Not fixed, for JV:**
+1. Table 4 gives 108 polygons as 19.2% (of all 563); the text gives 20% (of the 543 predicted
+   raised bog today). Both readers tripped. Give Table 4 the same denominator, or drop the %
+   from the lead and keep the count?
+2. The strict criterion exists only for cells, so "none by the strict one" in a sentence about
+   polygons reads as polygons. A polygon-level strict count (polygon-mean score against the
+   cut) would make the lead consistent with "polygons are the ecological unit"; it needs a
+   small addition to `pl2_calibrationCheck.R`.
+3. Table 4 shows 30 polygons (5.5%) becoming other peatland under SSP1-2.6; Methods ("Which
+   raised bogs persist") calls them "the few". Methods wording, for that section's table.
+4. Static-predictor AUCs only in S9 Table (as decided); the second reader wanted a number for
+   "lose much of their separation". Readers also asked why neighbouring bogs differ in gdd10
+   (elevation?), which the text does not say.
+5. gdd10 is defined only in the last Methods subsection, not under Predictors.
