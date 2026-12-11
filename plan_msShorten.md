@@ -1,9 +1,10 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250). Next, per the order below:
-the Results sections, starting with a decision table. Calibration notes from the pilot are at
-the end of `ms/shorten/ledger_labels.md`; open question there: section budgets versus the cost
-of explaining.**
+Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
+(option A, section 0). Next: the Results sections, one decision table each
+(`ms/shorten/ledger_<section>.md`), starting with the section furthest over budget, "A milder
+scenario" (536 against 250). A new session should read this plan, `ms/shorten/claims.md` and the
+calibration notes at the end of `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -17,6 +18,14 @@ readable for ecologists who are not machine-learning specialists.
 **Methods + Results 5,300**, proposed as Methods 2,900 and Results 2,400. Subsection budgets are
 in `ms/shorten/budget.csv`. Each part keeps a reserve (Methods 200, Results 350) that its
 subsection budgets do not use.
+
+**Budgets after the pilot (JV, 2026-12-11): option A.** The Methods total (2,900) and the
+Results total (2,400) hold; the subsection budgets are guides only. The pilot showed that
+making a section readable costs words (275 after cutting, 355 after the reading tests), so
+savings come from moving or cutting whole topics (structural options, section 4; text no
+claim needs, `ms/shorten/claims.md`), not from tighter sentences. The Methods reserve (200)
+is counted against the pilot's overrun (105). Decide the structural options before the
+Methods decision tables.
 
 **Count:** `Rscript --vanilla tools/ms_wordcount.R` (from the repository root). It counts
 body prose from `# Introduction` to `# Supporting information`, without code chunks, table or
