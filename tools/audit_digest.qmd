@@ -213,78 +213,17 @@ weight_mass |>
 
 ## 6 Manuscript
 
-### Stated parameters against the registry
-
-```{r}
-#| label: ms-params-prep
-if (!is.null(ms_params)) {
-  ms_params_view <- ms_params |>
-    mutate(
-      status = case_when(drifted ~ "fail", status == "mismatch" ~ "warn", status == "match" ~ "pass", TRUE ~ "none"),
-      status = factor(status, levels = c("fail", "warn", "pass", "none"))
-    ) |>
-    arrange(status, suppressWarnings(as.integer(ms_line))) |>
-    mutate(status = as.character(status))
-  n_status <- table(factor(ms_params_view$status, levels = c("fail", "warn", "pass", "none")))
-}
-```
-
-`r if (is.null(ms_params)) "review/ms_parameters.csv is not on this branch yet: it is produced by the spec diff (plan Part A)." else sprintf("The spec diff (\x60review/ms_parameters.csv\x60) lists %d parameters the manuscript states: %d agree with the code and a registry entry, %d have no registry entry (the spec diff compared them with the code only), %d disagree with the code and %d sit on a registry value that has changed since the spec diff ran.", nrow(ms_params_view), n_status[["pass"]], n_status[["none"]], n_status[["warn"]], n_status[["fail"]])`
-The table lists the last two kinds, which need a change to the text or the code; red rows first, because their sentence may have become wrong after the spec diff checked it.
-Line numbers are those of `ms/ms.qmd` when the spec diff ran; see `review/specdiff_report.md` for each disagreement.
-
-```{r}
-#| label: ms-params
-if (!is.null(ms_params)) {
-  attention <- filter(ms_params_view, status %in% c("fail", "warn"))
-  if (nrow(attention) == 0) {
-    cat("None.")
-  } else {
-    attention |>
-      mutate(registry_now = if_else(status == "fail", registry_now, NA_character_)) |> # shown only where it moved
-      select(parameter, ms_line, ms_value, code_value, code_location, registry_setting, registry_value, registry_now, status) |>
-      tbl() |>
-      cols_label(ms_line = "line", ms_value = "manuscript", code_value = "code", code_location = "where",
-                 registry_setting = "setting", registry_value = "registry then", registry_now = "registry now") |>
-      style_status() |>
-      cols_hide(status) |>
-      sub_missing(missing_text = "") |>
-      tab_style(style = cell_text(size = px(12)), locations = cells_body(columns = c(code_value, code_location)))
-  }
-}
-```
-
-<details><summary>All stated parameters</summary>
-
-```{r}
-#| label: ms-params-all
-if (!is.null(ms_params)) {
-  ms_params_view |>
-    select(parameter, ms_line, ms_value, code_value, registry_setting, registry_now, status) |>
-    tbl() |>
-    cols_label(ms_line = "line", ms_value = "manuscript", code_value = "code",
-               registry_setting = "setting", registry_now = "registry") |>
-    style_status() |>
-    sub_missing(missing_text = "") |>
-    tab_style(style = cell_text(size = px(12)), locations = cells_body())
-}
-```
-
-</details>
-
-### Numbers typed into the prose
-
 A number written into the text, not computed by inline R, does not follow the pipeline when a rerun changes it.
 The scan reads `ms/ms.qmd` without its YAML, code chunks, headings, comments and `TODO` drafting notes, and blanks what only contains digits: citations and DOIs, cross-references, years, SSP codes, predictor and table names, versions, percentile and interval labels.
-Each number left is traced to the spec diff (a stated parameter with that value within three lines), to a registry value, or to a citation in the same sentence.
+Each number left is traced to a registry value or to a citation in the same sentence.
 
 ```{r}
 #| label: typed-numbers-prep
-n_by_trace <- table(factor(sub(",.*", "", ms_numbers$traced), levels = c("spec diff", "registry", "cited", "typed")))
+n_by_trace <- table(factor(sub(",.*", "", ms_numbers$traced), levels = c("registry", "cited", "typed")))
 ```
 
-Of `r nrow(ms_numbers)` numbers, `r n_by_trace[["spec diff"]]` are stated parameters, `r n_by_trace[["registry"]]` match a registry value and `r n_by_trace[["cited"]]` sit in a cited sentence.
-**The `r n_by_trace[["typed"]]` untraced numbers (bold) are listed below**: a result here should become inline R; a design constant should be added to the registry (and so to the spec diff), or the line accepted as it is.
+Of `r nrow(ms_numbers)` numbers, `r n_by_trace[["registry"]]` match a registry value and `r n_by_trace[["cited"]]` sit in a cited sentence.
+**The `r n_by_trace[["typed"]]` untraced numbers (bold) are listed below**: a result here should become inline R; a design constant should be added to the registry and read with `S()`, or the line accepted as it is.
 
 ```{r}
 #| label: typed-numbers

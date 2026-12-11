@@ -111,7 +111,8 @@ every Mismatch against the code itself before reporting it.
 - `review/specdiff_report.md`: the findings table, sorted by severity, with a column
   for JV to mark *fix ms / fix code / ignore*. Fixes go on their own branches.
 - `review/ms_parameters.csv`: every parameter the manuscript states, with its ms line
-  and the registry key it should equal. Input to the digest (B6).
+  and the registry key it should equal. Was an input to the digest (B6) until
+  2026-12-11; now a record of this run only (see B6, item 6).
 
 Cost: 7 read-only agent sessions plus one alignment pass. Nothing under `output/` or
 `data/` is touched, so this can run alongside a pipeline run.
@@ -169,7 +170,10 @@ Cost: 7 read-only agent sessions plus one alignment pass. Nothing under `output/
    them; NA counts per column; bio10 by fold; DI-ruler weight mass (static vs dynamic).
    Small tables, plus one or two plots where a table hides the shape.
 6. **Manuscript tie.**
-   - Each row of `review/ms_parameters.csv` against the registry.
+   - ~~Each row of `review/ms_parameters.csv` against the registry.~~ Retired
+     2026-12-11: the table is a one-off record of the spec diff, so its line numbers
+     and verdicts go stale as ms.qmd is edited. Rerun the spec diff before submission
+     instead.
    - Each value in `ms/tables/study_numbers.csv` traced to the output file it comes
      from.
    - A grep of the manuscript prose (outside code chunks and inline R) for digits that

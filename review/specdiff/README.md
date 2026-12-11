@@ -24,4 +24,5 @@ slices, run the six readers, then the alignment.
 - `spec_methods.md`, `spec_code_B1..B5.md`: the raw specs.
 - `../specdiff_report.md`: the aligned findings, for triage.
 - `../ms_parameters.csv`: the parameters the manuscript states, checked against the
-  settings registry; input to the audit digest.
+  settings registry, as of this run. No longer read by the audit digest (retired
+  2026-12-11: its line numbers and verdicts go stale as ms.qmd is edited).

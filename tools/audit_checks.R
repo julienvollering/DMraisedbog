@@ -728,55 +728,6 @@ weight_mass <- read_csv(out("pl2/ruler_weight_mass.csv"), show_col_types = FALSE
 ## 6 Manuscript tie ####
 
 ms_path <- file.path(code_root, "ms/ms.qmd")
-ms_params_path <- file.path(code_root, "review/ms_parameters.csv")
-
-# The spec diff (review/ms_parameters.csv) lists every parameter the manuscript states
-# and the registry entry it should equal. Re-checked here against the current registry,
-# so a setting changed after the manuscript was written shows up.
-# Prose and registry values are written differently ("250 m" vs "250"), so the
-# comparison of meaning was made once, by the spec diff, and recorded in `status`. What
-# this check adds is drift: a registry value that has changed since the spec diff read it,
-# which means the manuscript sentence may now be wrong.
-ms_params <- if (file.exists(ms_params_path)) {
-  read_csv(ms_params_path, col_types = cols(.default = "c")) |>
-    left_join(
-      rename(settings, registry_script = script, registry_setting = setting, registry_now = value),
-      by = c("registry_script", "registry_setting")
-    ) |>
-    mutate(
-      in_registry = !is.na(registry_setting) & registry_setting != "",
-      # format() in record_settings() pads vector elements; compare without whitespace.
-      drifted = in_registry &
-        coalesce(gsub("[[:space:]]", "", registry_now) != gsub("[[:space:]]", "", registry_value), TRUE)
-    )
-} else {
-  NULL
-}
-run_check(
-  "Manuscript",
-  "M1",
-  "Registry values behind stated parameters are unchanged since the spec diff",
-  {
-    if (is.null(ms_params)) stop("review/ms_parameters.csv not found (produced by the spec diff)")
-    d <- filter(ms_params, drifted)
-    list(
-      ok = nrow(d) == 0,
-      detail = sprintf("%d stated parameters with a registry entry; changed: %s",
-                       sum(ms_params$in_registry), if (nrow(d)) paste(d$parameter, collapse = ", ") else "none")
-    )
-  }
-)
-run_check(
-  "Manuscript",
-  "M1b",
-  "Stated parameters the spec diff found to disagree with the code",
-  {
-    if (is.null(ms_params)) stop("review/ms_parameters.csv not found (produced by the spec diff)")
-    d <- filter(ms_params, status == "mismatch")
-    list(ok = nrow(d) == 0, detail = sprintf("%d: %s", nrow(d), paste(d$parameter, collapse = "; ")))
-  },
-  fail_as = "warn"
-)
 
 # Numbers typed into the prose. A number in the manuscript text that is not inline R is
 # not read from the pipeline and will not follow it when it changes. The prose is ms.qmd
@@ -788,10 +739,9 @@ run_check(
 # text by as many spaces, so a position in the stripped line is a position in the
 # original, and the numbers left can be marked in place.
 #
-# Each number left is traced, first match wins:
-#   spec diff  review/ms_parameters.csv states a parameter with this value within 3 lines
-#              (the spec diff has compared it with the code; its line numbers are those
-#              of ms.qmd when it ran, hence the tolerance)
+# Each number left is traced, first match wins. (The spec diff's stated-parameter table,
+# review/ms_parameters.csv, used to be a first tier here and fed checks M1/M1b; it was
+# retired because it is a one-off record whose line numbers go stale as ms.qmd is edited.)
 #   registry   a value in output/pipeline_settings.csv (not for whole numbers up to 10,
 #              which would match by accident)
 #   cited      the sentence carries a citation, so the number is probably the source's
@@ -869,21 +819,8 @@ num_values <- function(x) {
 }
 registry_numbers <- unique(num_values(settings$value))
 registry_numbers <- registry_numbers[!(registry_numbers <= 10 & registry_numbers == round(registry_numbers))]
-spec_numbers <- if (is.null(ms_params)) {
-  NULL
-} else {
-  transmute(ms_params, ms_line = suppressWarnings(as.integer(ms_line)), parameter, status,
-            values = lapply(ms_value, num_values))
-}
 cited <- grepl("@(?!(fig|tbl|sec|eq)-)[A-Za-z]|\\[TODO cite", ms_lines, perl = TRUE)
 trace_number <- function(line, value) {
-  if (!is.null(spec_numbers)) {
-    near <- which(
-      abs(spec_numbers$ms_line - line) <= 3 &
-        vapply(spec_numbers$values, function(v) any(abs(v - value) < 1e-9), logical(1))
-    )
-    if (length(near)) return(sprintf("spec diff, %s (%s)", spec_numbers$parameter[near[1]], spec_numbers$status[near[1]]))
-  }
   if (any(abs(registry_numbers - value) < 1e-9)) return("registry")
   if (cited[line]) return("cited")
   "typed"
@@ -927,7 +864,7 @@ typed_numbers <- ms_numbers |>
 run_check(
   "Manuscript",
   "M2",
-  "Numbers typed into the prose and not traced to the spec diff, the registry or a citation",
+  "Numbers typed into the prose and not traced to the registry or a citation",
   list(
     ok = sum(typed_numbers$n_typed) == 0,
     detail = sprintf("%d numbers on %d lines (listed in section 6)",
