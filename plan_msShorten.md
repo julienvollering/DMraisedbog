@@ -41,11 +41,11 @@ Draft list, for JV to edit:
 | recall | allowed | |
 | extrapolation | allowed | |
 | bio10 (warmest-quarter temperature) | allowed | |
-| offset from the training bogs | ? | |
-| pairwise / leave-one-partition-out arms | ? | |
-| dissimilarity index (DI), area of applicability | ? | |
-| design-weighted prevalence | ? | |
-| argmax, simplex, VIMP | probably Supplement/code only | |
+| offset from the training bogs | allowed | |
+| pairwise / leave-one-partition-out arms | allowed | |
+| dissimilarity index (DI), area of applicability | allowed, after definition | |
+| design-weighted prevalence | allowed, after definition | |
+| argmax, simplex, VIMP | not allowed without explanation, probably Supplement/code only | |
 
 ## 2. Placement rules: body, Supplement, or code only
 
