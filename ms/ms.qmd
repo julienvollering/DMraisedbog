@@ -296,6 +296,10 @@ stopifnot(
     "n_bog_kept_harsh"
   ) <
     S("n_bog_kept_mild"),
+  "5% or more of the mapped bogs lie beyond the warmest training bog under SSP1-2.6 (the prose says the projection is not an extrapolation for raised bogs)" = S(
+    "lyngstad_share_beyond_bog_edge_mild"
+  ) <
+    0.05,
   "SSP1-2.6 has more cells outside the applicability threshold than SSP3-7.0" = rl(
     "future_ssp126",
     "pct_outside_aoa"
@@ -932,27 +936,16 @@ Rasters aggregated to 2 km for display; outlines show the survey footprint.](fig
 
 ## A milder scenario
 
-Under SSP1-2.6 the median bio10 at the cells predicted raised bog today rises by `r f1(scc(MILD, "shift_bog_cells"))` °C, against `r f1(scc(HARSH, "shift_bog_cells"))` °C under SSP3-7.0.
-The mapped bogs then sit at a median offset of `r sg(S("lyngstad_offset_mild_median"))` °C from the typical training bog (SSP3-7.0: `r sg(S("lyngstad_offset_future_median"))` °C; @fig-skill), and `r pc(S("lyngstad_share_beyond_bog_edge_mild"))` of them lie beyond the warmest training bog, against `r pc(S("lyngstad_share_beyond_bog_edge"))`.
-By the applicability mask neither projection is extreme: `r if (n_out("future_ssp126") == 0) "no" else n0(n_out("future_ssp126"))` cells exceed the threshold under SSP1-2.6, against `r n0(n_out("future"))` under SSP3-7.0.
+Under SSP1-2.6, how much of today's raised bog persists depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_bog_today_polygons"))` of the polygons by the lenient one, the predicted class, to `r if (cr(POP_ARG, MILD, P10, "cells_suitable") == 0) "none" else "practically none"` by the strict one, a raised-bog score as high as nine in ten mapped raised bogs have today.
+Under SSP3-7.0 practically none persist by either.
+SSP1-2.6 differs from SSP3-7.0 in kind, not only in degree: the mapped bogs move to a median offset of `r sg(S("lyngstad_offset_mild_median"))` °C from the typical training bog (SSP3-7.0: `r sg(S("lyngstad_offset_future_median"))` °C; @fig-skill), and `r pc(S("lyngstad_share_beyond_bog_edge_mild"))` of them lie beyond the warmest training bog (SSP3-7.0: `r pc(S("lyngstad_share_beyond_bog_edge"))`), so for raised bogs the projection under SSP1-2.6 is not an extrapolation (climate shifts and areas in S6 Table).
 
-The loss is smaller but remains the rule (@tbl-transitions, @fig-scenarios).
-Of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, `r n0(S("n_bog_kept_mild"))` (`r pc(S("n_bog_kept_mild") / S("n_bog_today_polygons"))`) are still predicted raised bog under SSP1-2.6, and `r n0(S("n_bog_kept_harsh"))` under SSP3-7.0.
-These are the sites whose climate stays within the raised-bog class if warming stays near SSP1-2.6.
-They are cooler today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("lost_bio10_current_median"))` °C) and lie further north (median `r f1(S("kept_lat_median"))` against `r f1(S("lost_lat_median"))` °N), but on the map the two groups are interleaved (@fig-scenarios B).
-In climate they nonetheless separate well: current gdd10 alone ranks them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out, whereas terrain and palaeoclimate fall from `r f2(ps("static", min(PS_KM)))` with `r min(PS_KM)` km blocks to `r f2(ps("static", max(PS_KM)))` (S9 Table).
-The raised bogs that persist are those at the cool end of today's raised-bog climate.
-The raised-bog score still falls at `r pc(S("polygon_share_declining_mild"))` of all polygons (mean change `r f2(S("polygon_pbog_change_mean_mild"))`, against `r f2(S("polygon_pbog_change_mean_harsh"))` under SSP3-7.0), so the milder scenario moves most polygons less far but not out of decline.
-Cell-level areas and the climate shift under each scenario are in S6 Table.
-The climate history places SSP1-2.6 at the same edge from the other side: the model takes most polygons out of the raised-bog class under it, but bogs at least `r S("ch_ssp126_t0_annot")`--`r S("ch_t0_band_hi")` ka old have lived through most of it (@fig-climatehistory).
+By predicted class, `r n0(S("n_bog_kept_mild"))` of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today are still predicted raised bog under SSP1-2.6, against `r n0(S("n_bog_kept_harsh"))` under SSP3-7.0 (@tbl-transitions, @fig-scenarios).
+By score, `r if (cr(POP_ARG, MILD, P10, "cells_suitable") == 0) "none" else "practically none"` of the `r n0(cr(POP_ARG, MILD, P10, "n_population"))` cells predicted raised bog today reaches the strict cut under SSP1-2.6, and none under SSP3-7.0 (S8 Table).
+The raised-bog score still falls at `r pc(S("polygon_share_declining_mild"))` of the polygons, so the milder scenario moves most polygons less far, but not out of decline.
 
-How much persists under SSP1-2.6 depends on the criterion for loss, and the predicted class is the lenient one.
-Of the 250 m cells predicted raised bog today, `r fp(cr(POP_ARG, MILD, FLIP))` (`r n0(cr(POP_ARG, MILD, FLIP, "km2_suitable"))` km²) are still predicted raised bog under SSP1-2.6, but `r if (cr(POP_ARG, MILD, P10, "cells_suitable") == 0) "none" else paste("only", n0(cr(POP_ARG, MILD, P10, "cells_suitable")))` of the `r n0(cr(POP_ARG, MILD, P10, "n_population"))` cells keeps a raised-bog score at or above the strict cut (`r f2(ref_p10)`).
-Of the mapped raised-bog cells in the survey footprint, `r fp(cr(POP_MAP, MILD, FLIP))` keep the class and `r if (cr(POP_MAP, MILD, P10, "cells_suitable") == 0) "none" else n0(cr(POP_MAP, MILD, P10, "cells_suitable"))` keep the score (S8 Table).
-The strict result does not hinge on the exact cut.
-Under SSP1-2.6 no cell predicted raised bog today reaches a score above `r f2(max_pbog(POP_ARG, MILD))`, and the share kept approaches the class value only if the cut is lowered to 0.40 (`r fp(swp(POP_ARG, MILD, 0.4))`; at 0.50, `r fp(swp(POP_ARG, MILD, 0.5))`).
-Under SSP3-7.0 the class keeps `r fp(cr(POP_ARG, HARSH, FLIP))` of today's raised-bog cells (`r n0(cr(POP_ARG, HARSH, FLIP, "cells_suitable"))` cells) and `r fp(cr(POP_MAP, HARSH, FLIP))` of the mapped ones, the strict criterion keeps none, and the highest score at today's raised-bog cells is `r f2(max_pbog(POP_ARG, HARSH))`.
-Under SSP1-2.6, persistence of raised-bog climate is therefore a range, from `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells by class to practically none by the score of the mapped bogs; under SSP3-7.0 there is practically none by class and none by score.
+The polygons that keep the class are at the cool end of today's raised-bog climate (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("lost_bio10_current_median"))` °C), but on the map they are interleaved with those lost (@fig-scenarios B).
+Their climate, not their place, sets them apart: growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out, whereas terrain and palaeoclimate lose much of their separation once places are held out (S9 Table).
 
 ![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
 (B) The same polygons (centroids) in the survey area: those still predicted raised bog under SSP1-2.6 (amber) and those predicted raised bog under neither scenario (red).
@@ -960,7 +953,7 @@ The `r n0(S("n_bog_kept_harsh"))` polygons still predicted raised bog under SSP3
 
 ## Reliability of the projection where it is read
 
-By the multivariate dissimilarity index the SSP3-7.0 projection domain is not extreme: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (`r f2(S("aoa_threshold"))`), and `r f1(rL("future", "pct_outside_aoa"), 0)`% of the mapped-bog polygons do.
+By the multivariate dissimilarity index the SSP3-7.0 projection domain is not extreme: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (`r f2(S("aoa_threshold"))`; SSP1-2.6: `r if (n_out("future_ssp126") == 0) "none" else n0(n_out("future_ssp126"))`), and `r f1(rL("future", "pct_outside_aoa"), 0)`% of the mapped-bog polygons do.
 That reading is optimistic in a specific way: the index measures distance to any training cell, and the future climate of the bogs is close to European non-peat and other-peatland cells, not to raised bogs.
 On the signed temperature axis the same cells sit beyond the warmest training bog (@fig-reliability (A)).
 The two layers say different things and both are part of the answer: the projection is well supported by labelled data of the two other classes, and it is an extrapolation with respect to raised bogs specifically.
@@ -1208,6 +1201,7 @@ The bio10 rows refer to the cells predicted raised bog today.
 Areas are areas of cells *predicted* to be each class, not estimates of raised-bog extent: the forest is fitted under a rebalanced prior and over-calls raised bog relative to its prevalence in the landscape (inside the survey footprint the cells predicted raised bog cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area).
 The comparison between scenarios, not the level, is the result.
 Percentages in parentheses are changes against current climate.
+Per mapped raised-bog polygon, the raised-bog score changes on average by `r f2(S("polygon_pbog_change_mean_mild"))` under SSP1-2.6 and `r f2(S("polygon_pbog_change_mean_harsh"))` under SSP3-7.0.
 
 ```{r}
 #| label: tbl-scenarios
@@ -1325,6 +1319,7 @@ Values are percentages of each population.
 *Class*: still predicted raised bog.
 *Score at least cut*: raised-bog score at or above the cut; the reference cut (`r f2(ref_p10)`) is the 10th percentile of the out-of-bag score at the mapped raised bogs under current climate, from a `r n0(cal_ref$ntree)`-tree forest with the production settings (Methods).
 The other cuts show how the result depends on where the cut is put.
+The highest raised-bog score at any cell predicted raised bog today is `r f2(max_pbog(POP_ARG, MILD))` under SSP1-2.6 and `r f2(max_pbog(POP_ARG, HARSH))` under SSP3-7.0.
 
 ```{r}
 #| label: tbl-criteria
