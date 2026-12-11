@@ -10,23 +10,23 @@ Placement: **B** body, **S** Supplement (S1 Text unless noted), **C** code only,
 
 | # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
 |---|---|---|---|---|---|---|
-| N1 | Norway labels from AR50 peatland class (60, myr), rasterised at 50 m, aggregated to a peat fraction per 250 m cell | C2 | B (source and idea); S (class code, 50 m route) | The reader needs to know where "other peatland" comes from; the raster route is *how* | absence | |
-| N2 | Fraction >= 0.5 other peatland, < 0.1 non-peat, in between and no AR50 value excluded | C2 | B ("mixed cells excluded"); S (thresholds) | That mixed cells are left out matters for trust; the cut values are for reproduction | | |
-| E1 | Europe labels from European Peatland Map 2025, a compilation of national maps, majority resampling to 250 m | C2 | B (source); S (majority resampling) | As N1 | | |
-| E2 | Category 0 -> non-peat, 1 -> other peatland, 2 (soil mosaic) excluded "exactly as Norway's mixed cells" | C2 | B, one clause, no category numbers | The parallel with Norway is design decision 3 | | |
-| E3 | Cells outside the mapped countries excluded as unknown | - | X | Already true by construction: the European domain is intersected with the map's country coverage (Europe section) | | |
-| E4 | Map composition on the buffered grid (x% non-peat, y% peat-dominated, z% mosaic) | - | S | Descriptive of the source, supports no claim | | |
-| E5 | Generous raised-bog mask before the draw (components, one-cell dilation, Austria gap, mask share), purpose: unqualified bogs unlabelled rather than false absences | C1, C3 | B (purpose, one sentence); S (components, share) | Purpose is what a reviewer asks; the recipe is *how* | absence | |
-| L1 | Why screen: cropland, built-up and water carry no information about peat climate; would charge drainage, cultivation and the sea to warming | C1, C2 | B | The *why* of a choice | | |
-| L2 | Rule: ESA WorldCover 2021, 10 m; dropped if > 50% cropland + built-up or > 50% water + unmapped | C1 | B ("more than half"); S ("+ unmapped", 10 m) | Short enough to keep in plain words | | |
-| L3 | Screen removed 2% of Norwegian (21 of 1,137) and x% of European raised-bog cells | - | S | A result, not a method; no claim depends on it | | |
-| L4 | Removed more absence candidates (water in Norway, human land cover in Europe); why both blocks: one-block screen "would have manufactured a warm-flank asymmetry" | C3 | B (why both blocks, plain words); S (where it removed what) | Design decision 3; "warm-flank asymmetry" is not plain | | |
-| D1 | Why stratify: absences far more numerous, non-peat pool dominated by climates far from bogs; random draw fills the set with cold uplands, leaves warm edge thin | C1, C5 | B, compressed | The *why* | | |
-| D2 | 25 absences per raised-bog cell per absence class per block; same number per 1 °C stratum of bio10 | C3, C5 | B | Needed to read the design weights (C3) and the frame table | bio10, stratum | |
-| D3 | Cap by available candidates; shortfall redistributed equally over other strata | - | S | *How* | | |
-| D4 | Equal allocation samples warm strata at far higher rates; Europe contributes cells beyond the Norwegian envelope without a separate rule | C3, C5 | B | Explains why the occupancy reading must be design-weighted, and Discussion (vii) | | |
-| D5 | Within a stratum, random without replacement | - | S | *How*; standard | | |
-| D6 | "The pooled training frame held N cells (@tbl-frame)" | - | X | Results, Training data gives the frame and the table | | |
+| N1 | Norway labels from AR50 peatland class (60, myr), rasterised at 50 m, aggregated to a peat fraction per 250 m cell | C2 | B (source and idea); S (class code, 50 m route) | The reader needs to know where "other peatland" comes from; the raster route is *how* | absence | ok |
+| N2 | Fraction >= 0.5 other peatland, < 0.1 non-peat, in between and no AR50 value excluded | C2 | B ("mixed cells excluded"); S (thresholds) | That mixed cells are left out matters for trust; the cut values are for reproduction | | ok |
+| E1 | Europe labels from European Peatland Map 2025, a compilation of national maps, majority resampling to 250 m | C2 | B (source); S (majority resampling) | As N1 | | ok |
+| E2 | Category 0 -> non-peat, 1 -> other peatland, 2 (soil mosaic) excluded "exactly as Norway's mixed cells" | C2 | B, one clause, no category numbers | The parallel with Norway is design decision 3 | | ok |
+| E3 | Cells outside the mapped countries excluded as unknown | - | X | Already true by construction: the European domain is intersected with the map's country coverage (Europe section) | | ok |
+| E4 | Map composition on the buffered grid (x% non-peat, y% peat-dominated, z% mosaic) | - | S | Descriptive of the source, supports no claim | | X, purely descriptive of an external product |
+| E5 | Generous raised-bog mask before the draw (components, one-cell dilation, Austria gap, mask share), purpose: unqualified bogs unlabelled rather than false absences | C1, C3 | B (purpose, one sentence); S (components, share) | Purpose is what a reviewer asks; the recipe is *how* | absence | ok |
+| L1 | Why screen: cropland, built-up and water carry no information about peat climate; would charge drainage, cultivation and the sea to warming | C1, C2 | B | The *why* of a choice | | ok |
+| L2 | Rule: ESA WorldCover 2021, 10 m; dropped if > 50% cropland + built-up or > 50% water + unmapped | C1 | B ("more than half"); S ("+ unmapped", 10 m) | Short enough to keep in plain words | | ok |
+| L3 | Screen removed 2% of Norwegian (21 of 1,137) and x% of European raised-bog cells | - | S | A result, not a method; no claim depends on it | | ok, but could be raised as a concern by reviewers so could also be B |
+| L4 | Removed more absence candidates (water in Norway, human land cover in Europe); why both blocks: one-block screen "would have manufactured a warm-flank asymmetry" | C3 | B (why both blocks, plain words); S (where it removed what) | Design decision 3; "warm-flank asymmetry" is not plain | | ok |
+| D1 | Why stratify: absences far more numerous, non-peat pool dominated by climates far from bogs; random draw fills the set with cold uplands, leaves warm edge thin | C1, C5 | B, compressed | The *why* | | ok, but explain why random would prefer cold uplands over warm lowlands |
+| D2 | 25 absences per raised-bog cell per absence class per block; same number per 1 °C stratum of bio10 | C3, C5 | B | Needed to read the design weights (C3) and the frame table | bio10, stratum | ok |
+| D3 | Cap by available candidates; shortfall redistributed equally over other strata | - | S | *How* | | ok |
+| D4 | Equal allocation samples warm strata at far higher rates; Europe contributes cells beyond the Norwegian envelope without a separate rule | C3, C5 | B | Explains why the occupancy reading must be design-weighted, and Discussion (vii) | | ok |
+| D5 | Within a stratum, random without replacement | - | S | *How*; standard | | C |
+| D6 | "The pooled training frame held N cells (@tbl-frame)" | - | X | Results, Training data gives the frame and the table | | ok |
 
 **Terms not on the allowed list:** *absence* / *presence* (standard SDM words; propose adding
 them to the list), *stratum* (propose: keep, defined in D2 as "1 °C band of bio10"; the

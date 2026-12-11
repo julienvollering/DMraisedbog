@@ -444,8 +444,15 @@ eu_alloc <- rd(OUT, "pl0", "eu_absence_allocation.csv")
 # European non-peat strata wholly beyond the warmest Norwegian training cell
 np_warm <- eu_alloc |>
   filter(response == "nonpeat", bio10_from >= S("no_train_bio10_max"), drawn > 0)
-epm <- rd(OUT, "pl0", "epm_map_cat_summary.csv")
-epm_share <- function(lab) epm$share[epm$label == lab]
+# Share of European non-peat absences above 18 °C (the warm band of the occupancy grid):
+# what a random draw from the candidates would give, against the stratified draw
+eu_np_warm18 <- eu_alloc |>
+  filter(response == "nonpeat") |>
+  summarise(
+    random = sum(available[bio10_from >= 18]) / sum(available),
+    drawn = sum(drawn[bio10_from >= 18]) / sum(drawn)
+  ) |>
+  unlist()
 msk <- tibble::deframe(rd(OUT, "pl0", "eu_mask_summary.csv"))
 dom <- rd(OUT, "pl0", "eu_domain_area_by_country.csv")
 aud <- rd(OUT, "pl0", "eu_presence_audit.csv")
@@ -547,26 +554,18 @@ The same three labels were built on both blocks, from different sources but by t
 
 ### Labels, land-use screen and absence draw
 
-*Norway.* Absence candidates were labelled from the peatland class (class 60, myr) of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply], rasterised at 50 m and aggregated to the fraction of each 250 m cell mapped as peatland.
-Cells with a peatland fraction of at least 0.5 were *other peatland*; cells with a fraction below 0.1 were *non-peat*; cells in between and cells without an AR50 value were excluded rather than assigned to either class.
+*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with almost none were *non-peat*, and mixed cells were excluded (thresholds in S1 Text).
 
-*Europe.* Absence candidates were labelled from the European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, resampled by majority to the 250 m grid.
-Map category 0 (no peatland) became *non-peat* and category 1 (peat-dominated) became *other peatland*; category 2 (peat in a soil mosaic) was excluded, exactly as Norway's mixed cells were.
-Cells outside the mapped countries were excluded as unknown.
-On the 250 m grid of the domain plus a 5 km buffer, the map was `r pc(epm_share("non-peat"), 0)` non-peat, `r pc(epm_share("other-peat"), 0)` peat-dominated and `r pc(epm_share("excluded (soil mosaic)"), 0)` soil mosaic.
-Before absences were drawn, every cell that could be a raised bog was removed from the European candidate pool with a deliberately generous mask (all Natura 2000 raised-bog and blanket-bog sites of any quality, raised-bog and blanket-bog vegetation plots, and the bog peatland polygons of the European Peatland Map, which are available for every domain country except Austria, all dilated by one cell; `r pc(msk[["mask share of domain"]], 0)` of the same buffered grid), so that a mapped raised bog that did not qualify as a presence became unlabelled rather than a false absence.
+*Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its soil-mosaic category counting as mixed.
+A deliberately generous mask first removed every cell that could be a raised bog (S1 Text), so that raised bogs not qualifying as presences were unlabelled, not false absences.
 
-*One land-use and water screen.* Cells dominated by cropland, built-up land or open water carry no information about whether climate can support peat, and their inclusion as non-peat would charge drainage, cultivation and the sea to warming.
-Every candidate cell of every class on both blocks was therefore screened with one rule built from the 10 m ESA WorldCover map for 2021 [@zanagaESAWorldCover102022]: a cell was dropped if more than 50% of its area was cropland plus built-up land, or more than 50% was water plus unmapped.
-The screen removed 2% of Norwegian (21 of 1,137) and `r pc(1 - fr("raised bog", "Europe") / S("n_eu_presence_cells"), 0)` of European raised-bog cells (`r n0(S("n_eu_presence_cells") - fr("raised bog", "Europe"))` of `r n0(S("n_eu_presence_cells"))`).
-It removed more absence candidates, mostly water in Norway and human land cover in Europe, which is why it had to be applied to both blocks: screening Norway alone would have manufactured a warm-flank asymmetry instead of removing one.
+*One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peat; counted as non-peat, they would charge drainage, cultivation and the sea to warming.
+Every candidate cell of both blocks was dropped if more than half of it was cropland and built-up land, or water, in the ESA WorldCover map for 2021 [@zanagaESAWorldCover102022].
+It removes mostly water in Norway and farmland in Europe, so it was applied to both blocks, lest their absences differ for reasons other than climate.
 
-*A climate-stratified absence draw.* The two absence classes are far more numerous than raised bogs, and the non-peat pool in particular is dominated by climates far from any raised bog.
-Drawing absences at random would fill the training set with cold uplands and leave the warm edge, where the European data are needed, thin.
-We therefore drew 25 absences per raised-bog cell per absence class from each block, and gave every 1 °C stratum of bio10 (mean temperature of the warmest quarter) the same number of them, capped by the candidates available: a stratum with fewer candidates than its share gave all it had, and the shortfall was redistributed equally over the other strata.
-Equal allocation samples the warm strata, where candidates are few, at far higher rates than the cool ones, so the European block contributes labelled cells well beyond the Norwegian envelope without a separate rule for them.
-Within a stratum the cells were drawn at random without replacement.
-The pooled training frame held `r n0(n_all)` cells (@tbl-frame).
+*A climate-stratified absence draw.* A random draw would crowd absences into the commonest summers and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat absences above 18 °C).
+We therefore drew 25 absences per raised-bog cell for each absence class and block, the same number from every 1 °C stratum of bio10 (mean temperature of the warmest quarter) where candidates allowed (S1 Text).
+This samples the rare cold and warm climates at far higher rates than the common middle, and raised the share above 18 °C to `r pc(eu_np_warm18["drawn"])`.
 
 ## Predictors
 
@@ -958,7 +957,7 @@ Points the Results are written to support: (i) three lines of evidence that fail
 Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
-Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md); (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples warm strata at far higher rates than cool ones; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md); (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
 
 # Supporting information
 
@@ -972,7 +971,19 @@ Site size was the summed area of a site's polygon parts, so a small part of a la
 Presence cells were not clipped to the area absences were drawn from: a Norwegian raised-bog cell need not lie inside the reconstructed survey footprint, and a European presence cell need only lie on the 250 m grid of the domain plus its 5 km buffer.
 The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^.
 
-*Label counts.* Norway: of the absence candidates, 1.32 million were non-peat, 61,181 other peatland, 175,356 mixed and 197,158 without an AR50 value (after the bog-edge buffer, before the land-use screen).
+*Labels.* Norway: absence candidates were labelled from the peatland class (class 60, myr) of the AR50 land-resource map, rasterised at 50 m and aggregated to the fraction of each 250 m cell mapped as peatland.
+Cells with a peatland fraction of at least 0.5 were *other peatland*; cells with a fraction below 0.1 were *non-peat*; cells in between and cells without an AR50 value were excluded rather than assigned to either class.
+Of the Norwegian absence candidates, 1.32 million were non-peat, 61,181 other peatland, 175,356 mixed and 197,158 without an AR50 value (after the bog-edge buffer, before the land-use screen).
+Europe: the European Peatland Map 2025 was resampled by majority to the 250 m grid.
+Map category 0 (no peatland) became *non-peat* and category 1 (peat-dominated) became *other peatland*; category 2 (peat in a soil mosaic) was excluded.
+
+*Raised-bog mask (Europe).* The mask removed from the European candidate pool all Natura 2000 raised-bog and blanket-bog sites of any quality, raised-bog and blanket-bog vegetation plots, and the bog peatland polygons of the European Peatland Map, which are available for every domain country except Austria, all dilated by one cell (`r pc(msk[["mask share of domain"]], 0)` of the 250 m grid of the domain plus a 5 km buffer).
+
+*Land-use and water screen.* A cell was dropped if more than 50% of its area in the 10 m ESA WorldCover map was cropland plus built-up land, or more than 50% was water plus unmapped.
+The screen removed 2% of Norwegian (21 of 1,137) and `r pc(1 - fr("raised bog", "Europe") / S("n_eu_presence_cells"), 0)` of European raised-bog cells (`r n0(S("n_eu_presence_cells") - fr("raised bog", "Europe"))` of `r n0(S("n_eu_presence_cells"))`).
+It removed more absence candidates, mostly water in Norway and human land cover in Europe.
+
+*Absence draw.* A stratum with fewer candidates than its share gave all it had, and the shortfall was redistributed equally over the other strata.
 
 *Predictor extraction.* Climate and palaeoclimate layers were projected from their native 30 arc-second grid to a 250 m grid for Norway, which is both the training surface for the Norwegian block and the projection domain.
 No European surface was built: predictor values for the European cells were extracted at 250 m cell centres by bilinear interpolation from the same native grids (terrain from the 250 m European terrain raster), so that both blocks are bilinear samples of the same native field.
