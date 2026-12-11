@@ -1,8 +1,7 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **pilot section through both reading tests (365 words against 250); open:
-JV's choice on the screen reason and on the length. Calibration notes at the end of
-`ms/shorten/ledger_labels.md`.**
+Status (2026-12-11): **pilot section through both reading tests (348 words against 250); next is
+step 5, JV's direct edits. Calibration notes at the end of `ms/shorten/ledger_labels.md`.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -88,7 +87,17 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
      decision table ("Why three classes?", "What does the offset axis measure?"). An answer that
      misses what the text intends counts as a failure. Wording is then reviewed in
      `git diff --word-diff`.
-5. **Commit** one section per commit, with words before -> after in the message.
+   - *Rerun the outside reader after fixing what it flagged*, before JV's cold read: in the
+     pilot, the first round of fixes left the misreading JV then made.
+5. **JV's direct edits** (JV, 2026-12-11). Once the reading tests are through, JV edits the
+   section in `ms/ms.qmd` directly: style, wording, minor tweaks. Claude does not touch the
+   section while JV edits. When JV says it is done, Claude commits the edits on their own
+   ("JV's edits: <section>") so they stay separable from Claude's, then recounts, renders
+   and checks that every inline value and cross-reference still resolves. Claude does not
+   reword JV's edits; a problem it finds (a broken value, a reintroduced term not on the
+   list) is reported to JV, not fixed silently.
+6. **Close the section** with a commit giving words before -> after, and update the progress
+   table. Only then move to the next section.
 
 **Order:** claims -> pilot -> Results sections -> Methods sections -> Supplement rewrite ->
 whole-manuscript pass (word count, outside reader again, render check of every `S()` and
@@ -113,7 +122,7 @@ before the rest.
 
 ## 5. Progress
 
-| Section | Before | Budget | After | Decision table | Outside reader | JV cold read |
-|---|---|---|---|---|---|---|
-| Claims list | - | - | - | `claims.md` (JV approved) | | |
-| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 365 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 open, 1 fail (fixed) |
+| Section | Before | Budget | After | Decision table | Outside reader | JV cold read | JV edits |
+|---|---|---|---|---|---|---|---|
+| Claims list | - | - | - | `claims.md` (JV approved) | | | |
+| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 348 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | pending |

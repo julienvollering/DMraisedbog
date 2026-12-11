@@ -66,7 +66,7 @@ Both blocks have absences of raised bogs that we know not to be attributable to 
 2. JV gave a different reason from the text: both blocks hold absences that are not climatic
    (bogs lost under towns or cropland), not the text's symmetry argument. **Open, for JV:**
    replace the third screen sentence with "Both blocks contain such land, so both were
-   screened" (saves about 15 words)?
+   screened" (saves about 15 words)? **JV: yes; applied.**
 3. **Fail, caused by the text.** "Same raised-bog prevalence in each stratum" is the 25:1-per-
    stratum misreading the reader agent also made. Fixed: the total is stated first, then split
    equally among strata "however many raised bogs a stratum held", and the consequence for

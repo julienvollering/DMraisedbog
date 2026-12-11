@@ -561,7 +561,7 @@ A deliberately generous mask first excluded every cell near any Natura 2000 bog 
 
 *One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peat; counted as non-peat, they would charge drainage, cultivation and the sea to warming.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
-It removes mostly water in Norway and farmland in Europe, so it was applied to both blocks, lest their absences differ for reasons other than climate.
+Both blocks contain such land, so both were screened.
 
 *A climate-stratified absence draw.* A random draw would crowd absences into the commonest summers and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat absences above 18 °C).
 We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter), however many raised bogs a stratum held; a stratum short of candidates passed its shortfall to the others (S1 Text).
