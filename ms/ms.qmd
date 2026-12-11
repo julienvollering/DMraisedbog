@@ -412,6 +412,15 @@ stopifnot(
     "n_bog_strict_mild"
   ) ==
     0,
+  "the offsets of the mapped bogs cover other polygons than the scenario table" = S(
+    "n_polygons_offset"
+  ) ==
+    S("n_polygons_scenario"),
+  "more than one mapped polygon lies outside the projection domain (the prose says one)" = S(
+    "n_lyngstad_polygons"
+  ) -
+    S("n_polygons_scenario") ==
+    1,
   "the polygons of the milder-scenario prose are not those of Table 4" = S(
     "n_polygons_scenario"
   ) ==
@@ -722,7 +731,7 @@ The index was used only as a mask; expected skill was read on the signed tempera
 The production forest, fitted on all `r n0(n_all)` cells, was applied to every 250 m land cell of mainland Norway that passes the land-use and water screen of the training cells (`r n0(rl("current", "n_cells"))` cells; land is every cell whose centre falls in a land-resource map polygon other than sea or unmapped) under current climate and under each 2071--2100 scenario, giving three class-probability layers per scenario.
 Lakes, glaciers, built-up land and cropland that fail the screen are therefore outside the projection, as they are outside the training data, and areas in S6 and S8 Tables are of the screened domain.
 Neither scenario enters the fit, so the two projections differ only in the climate they are given.
-Change at the mapped raised bogs was summarised per polygon as the mean of each layer over the polygon's cells, the predicted class before and after, and the change in the raised-bog score.
+Change at the mapped raised bogs was summarised per polygon (`r n0(S("n_polygons_scenario"))` of the `r n0(S("n_lyngstad_polygons"))`; one has no cell that passes the screen) as the mean of each layer over the polygon's cells, the predicted class before and after, and the change in the raised-bog score.
 The polygons' cells are training cells, so their present-day scores in the production projection are in-bag: they restate the fit, not skill, and the present-day class of a polygon is the starting point of the comparison, not evidence that the model is right there.
 To compare the scenarios we followed the polygons predicted raised bog today (and, in S6 Table, the 250 m cells) to their predicted class under each.
 
@@ -908,7 +917,7 @@ In the warm bin (`r sg(bins$axis_lo[WARM])` to `r sg(bins$axis_hi[WARM])` °C) r
 Each bin is scored by only `r rng(range(bins$n_models))` of the five forests, so the intervals are wide, in the warm bin as elsewhere.
 The forest asked about a climate warmer than its training bogs thus extends the raised-bog label rather than withholding it, consistent with the held-out warmest partition above, and ranks raised bogs about as well as in cooler bins.
 
-The `r n0(S("n_lyngstad_polygons"))` mapped raised bogs sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
+The `r n0(S("n_polygons_scenario"))` mapped raised bogs sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
 Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warm bin, and `r pc(S("lyngstad_share_beyond_bog_edge"))` of the polygons lie beyond the warmest raised bog in the production training set (`r sg(S("bog_edge_offset"))` °C).
 The skill the map can attach to them is the warm bin's.
 
@@ -918,7 +927,7 @@ The skill the map can attach to them is the warm bin's.
 Ribbons are 95% cluster-bootstrap intervals over the five training partitions.
 Thin dashed lines: point estimates of the leave-one-partition-out arm, whose training sets are the production model's size, for reference.
 Dashed vertical line: the warmest training bog.
-Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs under SSP1-2.6 (amber) and SSP3-7.0 (red); their current offsets lie near zero.](figures/fig_skill_offset.png){#fig-skill}
+Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_polygons_scenario"))` mapped raised bogs under SSP1-2.6 (amber) and SSP3-7.0 (red); their current offsets lie near zero.](figures/fig_skill_offset.png){#fig-skill}
 
 ## Projected change at the mapped raised bogs
 
@@ -956,7 +965,7 @@ Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion
 Unlike SSP3-7.0, SSP1-2.6 keeps the mapped bogs within the summer warmth (bio10) of the pooled training bogs: they move to a median offset of `r sg(S("lyngstad_offset_mild_median"))` °C from the median training bog (SSP3-7.0: `r sg(S("lyngstad_offset_future_median"))` °C; @fig-skill), and none of them lie beyond the warmest training bog (SSP3-7.0: `r pc(S("lyngstad_share_beyond_bog_edge"))`), so on this axis the SSP1-2.6 projection is not an extrapolation for raised bogs (cell-level climate shifts and class areas in S6 Table).
 
 The raised-bog score still falls at `r pc(S("polygon_share_declining_mild"))` of the polygons, so the milder scenario lowers the score less, but almost everywhere.
-The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("lost_bio10_current_median"))` °C for those lost), but on the map they are interleaved with those lost (@fig-scenarios B).
+The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but on the map they are interleaved with those lost (@fig-scenarios B).
 Their climate, not their location, sets them apart: present-day growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out (S9 Table).
 
 ![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
@@ -1413,7 +1422,7 @@ pers_sep |>
 ::: {.supp}
 ## S1 Fig. {#s1-fig}
 
-Change at the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs.
+Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs.
 
 ![(A) Polygon-mean raised-bog score under current against future climate (dotted line: no change).
 (B) The polygons coloured by their 2071--2100 raised-bog score.](figures/fig_lyngstad_change.png)

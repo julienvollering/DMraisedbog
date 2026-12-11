@@ -912,6 +912,9 @@ numbers$lyngstad_share_beyond_bog_edge <- mean(
 numbers$lyngstad_offset_mild_q10 <- quantile(lyng_off_mild, 0.10, na.rm = TRUE)
 numbers$lyngstad_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
 numbers$lyngstad_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
+# Polygons with no cell in the projection domain have no offset (one, with no cell that
+# passes the land-use screen); the offsets cover the same polygons as the scenario table.
+numbers$n_polygons_offset <- sum(!is.na(lyng_off_cur))
 numbers$lyngstad_share_beyond_bog_edge_mild <- mean(
   lyng_off_mild > bog_edge,
   na.rm = TRUE
@@ -1392,8 +1395,10 @@ numbers$n_bog_kept_harsh <- sum(today_bog$class_harsh == "bog")
 numbers$kept_bio10_current_median <- median(kept_cmp$bio10_current[
   kept_cmp$kept
 ])
-numbers$lost_bio10_current_median <- median(kept_cmp$bio10_current[
-  !kept_cmp$kept
+# Compared with the polygons that become non-peat, the same two groups as the persistence
+# exploration in pl2 (the few that become other peat are left out there too).
+numbers$nonpeat_bio10_current_median <- median(kept_cmp$bio10_current[
+  kept_cmp$class_mild == "nonpeat"
 ])
 numbers$kept_lat_median <- median(kept_cmp$lat[kept_cmp$kept])
 numbers$lost_lat_median <- median(kept_cmp$lat[!kept_cmp$kept])
@@ -1410,8 +1415,8 @@ numbers$polygon_share_declining_harsh <- mean(
   poly_sc$pbog_harsh < poly_sc$pbog_current
 )
 
-# The strict loss criterion per polygon: a polygon predicted raised bog today stays
-# suitable if the mean of its future raised-bog score over its cells reaches the reference
+# The strict loss criterion per polygon, over all mapped polygons in the projection domain
+# (the population of every share in the text): a polygon stays suitable if the mean of its future raised-bog score over its cells reaches the reference
 # cut (10th percentile of the OOB score at the mapped raised-bog cells), the cut that
 # pl2_calibrationCheck.R applies per cell. Polygons are the ecological unit of the text.
 ref_cut <- read_csv(
@@ -1425,10 +1430,10 @@ ref_cut <- read_csv(
   ) |>
   pull(threshold)
 stopifnot(length(ref_cut) == 1)
-numbers$n_bog_strict_mild <- sum(today_bog$pbog_mild >= ref_cut)
-numbers$n_bog_strict_harsh <- sum(today_bog$pbog_harsh >= ref_cut)
-numbers$polygon_pbog_max_mild <- max(today_bog$pbog_mild)
-numbers$polygon_pbog_max_harsh <- max(today_bog$pbog_harsh)
+numbers$n_bog_strict_mild <- sum(poly_sc$pbog_mild >= ref_cut)
+numbers$n_bog_strict_harsh <- sum(poly_sc$pbog_harsh >= ref_cut)
+numbers$polygon_pbog_max_mild <- max(poly_sc$pbog_mild)
+numbers$polygon_pbog_max_harsh <- max(poly_sc$pbog_harsh)
 
 ## Table 1: training frame ####
 

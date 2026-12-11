@@ -85,6 +85,7 @@ lyngstad_share_beyond_bog_edge,0.8632326820603907
 lyngstad_offset_mild_q10,-0.6468833923339842
 lyngstad_offset_mild_median,0.8237056732177734
 lyngstad_offset_mild_q90,1.4026411056518555
+n_polygons_offset,563
 lyngstad_share_beyond_bog_edge_mild,0
 aoa_threshold,2.164251209468272
 lyngstad_pbog_current_mean,0.9182334522204189
@@ -99,7 +100,7 @@ n_bog_today_polygons,543
 n_bog_kept_mild,108
 n_bog_kept_harsh,3
 kept_bio10_current_median,14.69704294204712
-lost_bio10_current_median,15.340053081512451
+nonpeat_bio10_current_median,15.36452865600586
 kept_lat_median,60.250938111403514
 lost_lat_median,59.902752750723096
 polygon_pbog_change_mean_mild,-0.603653619615792
