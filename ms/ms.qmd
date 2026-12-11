@@ -556,16 +556,16 @@ The same three labels were built on both blocks, from different sources but by t
 
 *Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with almost none were *non-peat*, and mixed cells were excluded (thresholds in S1 Text).
 
-*Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its soil-mosaic category counting as mixed.
-A deliberately generous mask first removed every cell that could be a raised bog (S1 Text), so that raised bogs not qualifying as presences were unlabelled, not false absences.
+*Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
+A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
 
 *One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peat; counted as non-peat, they would charge drainage, cultivation and the sea to warming.
-Every candidate cell of both blocks was dropped if more than half of it was cropland and built-up land, or water, in the ESA WorldCover map for 2021 [@zanagaESAWorldCover102022].
+Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
 It removes mostly water in Norway and farmland in Europe, so it was applied to both blocks, lest their absences differ for reasons other than climate.
 
 *A climate-stratified absence draw.* A random draw would crowd absences into the commonest summers and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat absences above 18 °C).
-We therefore drew 25 absences per raised-bog cell for each absence class and block, the same number from every 1 °C stratum of bio10 (mean temperature of the warmest quarter) where candidates allowed (S1 Text).
-This samples the rare cold and warm climates at far higher rates than the common middle, and raised the share above 18 °C to `r pc(eu_np_warm18["drawn"])`.
+We therefore drew, for each block and absence class, 25 times as many absences as raised-bog cells, spread equally over the 1 °C strata of bio10 (mean temperature of the warmest quarter), with any shortfall in a stratum moved to the others (S1 Text).
+This samples the rare cold and warm climates at far higher rates than the common middle, and raised the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`.
 
 ## Predictors
 

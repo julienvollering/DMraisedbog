@@ -1,7 +1,7 @@
 # Decision table: "Labels, land-use screen and absence draw" (pilot)
 
-Status (2026-12-11): **proposals filled in, JV column empty.** Before: 570 words; budget 250.
-Not yet applied to `ms/ms.qmd`: the rewrite waits for the JV column.
+Status (2026-12-11): **JV decided; applied to `ms/ms.qmd` (570 -> 320 words; budget 250).
+Outside reader done (below); JV cold read pending.**
 
 Placement: **B** body, **S** Supplement (S1 Text unless noted), **C** code only, **X** cut
 (redundant with another section). Claims are those in `claims.md`.
@@ -76,3 +76,20 @@ Results, Training data).
 2. Why was the land-use screen applied to the European block too, not only to Norway?
 3. What does drawing the same number of absences from every 1 °C stratum do to the warm end
    of the training data, and which later analysis has to undo it?
+
+## Outside reader (2026-12-11)
+
+A reader agent (ecologist persona, no code access) read the rendered Methods up to this section.
+It got all four paragraphs right and answered question b; a and c only partly (it inferred
+the mixed-cell exclusion, and missed what the warm-end oversampling does to the model).
+**Fixed** (275 -> 320 words): the screen rule ("and ... or" read ambiguously); "25 per
+raised-bog cell" against "the same number per stratum" (read as contradictory; now a total
+spread over strata, shortfall moved); the 23% now names its set (European non-peat); the mask
+now says what it covers, names the large sites without plot records, and why Norway needs none;
+"unlabelled" vs "excluded" unified; the soil-mosaic category is "likewise excluded".
+**Not fixed, for JV:** (1) *why* mixed cells are dropped is not said; (2) a reviewer would ask
+whether oversampling warm absences pushes the forest's raised-bog score down at the warm end
+(Discussion vii; Methods could point there in one clause); (3) AR50 is undefined beyond
+"land-resource map" (TODO cite); (4) stratum edges and range are not given (S2 Table? S1 Text).
+**Length:** the fixes cost 45 words. Candidates to win them back: drop "Norway needs no such
+mask, because its survey is complete" (12) or the 3% / 23% example (about 20).
