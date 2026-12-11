@@ -113,6 +113,9 @@ must prevent. No text changed. New points, for JV:
 5. **Paragraph 2 repeats** the last sentence of "Skill against warming" ("The skill the map
    can attach to them is the warm bin's"). One of the two could go. Or Reliability could
    keep it and "Skill against warming" stop at the 86%.
+
+> JV: Yes drop the repeat here.
+
 6. "European" in "lies among European non-peat and other-peatland cells" cannot be seen in
    Fig 2A, whose caption does not mark the blocks. The reader inferred it from "Training
    data" (no Norwegian cell warmer than 17.1 °C). Options: drop "European", or say in the
