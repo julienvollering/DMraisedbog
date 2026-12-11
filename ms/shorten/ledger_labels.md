@@ -1,7 +1,7 @@
 # Decision table: "Labels, land-use screen and absence draw" (pilot)
 
-Status (2026-12-11): **JV decided; applied to `ms/ms.qmd` (570 -> 320 words; budget 250).
-Outside reader and JV cold read done (below); 365 words, 115 over.**
+Status (2026-12-11): **closed.** 570 -> 355 words (budget 250). Decided, applied, both reading
+tests done, JV's edits committed (1c85b40) and two small fixes after them.
 
 Placement: **B** body, **S** Supplement (S1 Text unless noted), **C** code only, **X** cut
 (redundant with another section). Claims are those in `claims.md`.

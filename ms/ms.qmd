@@ -573,7 +573,7 @@ The same three labels were built on both blocks, from different sources but by t
 
 ### Labels, land-use screen and absence draw
 
-*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with noe or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
 
 *Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
 A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
@@ -584,7 +584,7 @@ Both blocks contain such land, so both were screened.
 
 *A climate-stratified absence draw.* A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C).
 We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
-This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to back-transform this deliberate distortion.
+This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to undo this deliberate distortion.
 
 ## Predictors
 

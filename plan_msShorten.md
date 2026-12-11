@@ -1,7 +1,9 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **pilot section through both reading tests (348 words against 250); next is
-step 5, JV's direct edits. Calibration notes at the end of `ms/shorten/ledger_labels.md`.**
+Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250). Next, per the order below:
+the Results sections, starting with a decision table. Calibration notes from the pilot are at
+the end of `ms/shorten/ledger_labels.md`; open question there: section budgets versus the cost
+of explaining.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -125,4 +127,4 @@ before the rest.
 | Section | Before | Budget | After | Decision table | Outside reader | JV cold read | JV edits |
 |---|---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
-| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 348 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | pending |
+| Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
