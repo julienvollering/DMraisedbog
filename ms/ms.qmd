@@ -358,7 +358,6 @@ stopifnot(
   "mapped raised-bog cells in the footprint differ from the Norwegian training bogs" = cal_fp$n_mapped_bog ==
     fr("raised bog", "Norway")
 )
-bog_oob_rate <- cal_trees$oob_rate_mean[cal_trees$response == "bog"]
 stopifnot(
   # GUARDS: claims the loss-criterion prose relies on
   "class-flip persistence no longer reproduces pl2_compareScenarios.R" = cr(
@@ -693,7 +692,7 @@ A change of predicted class is a lenient criterion for loss.
 The class is decided at equal priors, so a cell stays raised bog as long as its raised-bog score beats the two others, and that can happen at scores below those of most mapped raised bogs.
 We therefore also applied a strict criterion, in the manner of a percentile training-presence threshold [TODO cite: Pearson et al. 2007, doi:10.1111/j.1365-2699.2006.01594.x; Radosavljevic & Anderson 2014, doi:10.1111/jbi.12227 -- verify]: a cell counts as still suitable if its future raised-bog score is at least the 10th percentile of the score at the mapped raised bogs under current climate (`r f2(ref_p10)`).
 Inside the projection domain every mapped raised-bog cell is a training cell (`r n0(cal_fp$n_mapped_bog)`; the mapped cells that fail the land-use screen are outside both), so these reference scores were out-of-bag.
-The balanced sample takes nearly every raised-bog cell into every tree, and a raised-bog cell is out of bag in only `r pc(bog_oob_rate, 1)` of the trees.
+The balanced sample draws nearly every raised-bog cell into every tree.
 An out-of-bag score averages only the trees that left the cell out, so at a raised-bog cell it rests on about `r n0(cal_trees$oob_trees_production[cal_trees$response == "bog"])` of the 1,000 production trees on average, too few for a stable percentile, and a cell drawn into every tree has none.
 The out-of-bag scores were therefore taken from a second forest with the same data and settings but `r n0(cal_ref$ntree)` trees, which leaves a raised-bog cell out of about `r n0(cal_ref$oob_trees_per_bog_row)` trees on average and differs from the production forest only by Monte-Carlo error.
 It supplied these scores alone: the projections average all trees of the production forest at every cell, so they do not have this shortage, and a forest of that size would be far costlier to apply across Norway.
