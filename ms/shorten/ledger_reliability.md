@@ -84,3 +84,25 @@ Only in `ms/ms.qmd`. Rewrite: the commit after this ledger's "JV's decisions" co
 - New guards in the setup chunk: no mapped raised bog beyond the applicability threshold
   under SSP3-7.0 (prose says "none"), and the reliability summary covers the same 563
   polygons as the rest of Results.
+
+## Outside reader (2026-12-11)
+
+**First pass:** got a and b right; c only by inference ("no, the false-positive rate rises
+too"), and noted that a reader could misread the section as "recall improves". Fixed
+(186 -> 192):
+- "In other words" did not follow without the Methods sentence on class-blindness. The
+  index sentence now says, in one clause, that the index measures closeness to training
+  cells of any class. *Departure from A2* (JV: "how the index works is Methods"): this one
+  clause is the bridge the conclusion needs.
+- "see Skill against warming" -> @fig-skill (its dashed line is the warmest training bog).
+- Fig 7 caption: "cold bin" was undefined -> "coldest bin".
+
+**Not fixed, for JV:**
+1. Fig 2A is the only evidence that the bogs' future climate lies beyond the training raised
+   bogs, and the reader could not see the figure (as decided under A2).
+2. Section 2 gives the interval but not the point estimate (0.57), and leaves out the warm
+   bin's false-positive rate and the "not production skill" caveat, so "expected recall"
+   sounds more solid than the Methods allow (as decided under B2/B3).
+3. "Most" instead of 86% (as decided under A3).
+4. The threshold value (2.16) is only in the caption, and "Tukey upper fence" in Methods is
+   jargon (Methods, for M4).
