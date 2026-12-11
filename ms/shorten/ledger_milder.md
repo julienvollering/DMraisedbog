@@ -162,3 +162,33 @@ chunk.
 **Noticed, not changed:** S1 Fig's caption says 564 mapped raised bogs; Table 4 and this
 section have 563 (one polygon has no class, presumably no screened cell). Worth one clause
 in the caption or Methods.
+
+## JV's direct edits (2026-12-11, commit da9c83f)
+
+323 -> 265 words. Render clean; every inline value and cross-reference resolves. JV changed:
+the lead now gives the count (108 / 563) and carries the @tbl-transitions / @fig-scenarios
+pointers; the SSP3-7.0 persistence sentence and the "By predicted class / By score"
+paragraph are cut; "none of them lie beyond the warmest training bog" replaces the
+percentage (guard tightened from < 5% to == 0, value is exactly 0); the terrain and
+palaeoclimate contrast is cut from the gdd10 sentence (S9 Table only).
+
+**QC points for JV (reported, not changed):**
+1. "lowers the score less" has no evidence in the body. The 98% does not show it (SSP3-7.0
+   is 99%, "Projected change"); the evidence is the mean changes (-0.60 against -0.79),
+   which went to the S6 caption. The "so" also reads as if the 98% implied it. Predates
+   JV's edits, but the cut paragraph used to carry the scenario comparison next to it.
+2. SSP3-7.0 persistence (3 polygons by class, none by score) is no longer in the body
+   Results; it remains in Table 4, the Fig 6 caption and Discussion notes (v). C7 is
+   about SSP1-2.6, so this may be fine; the guards on the SSP3-7.0 values now protect only
+   the Discussion notes.
+3. "Their climate, not their location": the body now gives only the climate half. That
+   gdd10 survives 200 km held-out blocks does imply location is not doing the work, but
+   only to a reader who has the Methods reason for held-out blocks.
+4. Denominators in this section (JV's noted inconsistency, for later): 108 / 563 (all
+   mapped polygons with a class; the 108 are among the 543 predicted raised bog today);
+   strict "none" over the 543; offset and "beyond the warmest" over 564
+   (`n_lyngstad_polygons`, includes the polygon without a class); score falls over 563;
+   kept against lost bio10 over the 543 (lost includes the 30 that become other peat);
+   gdd10 AUC kept against non-peat only. Fig 6 caption: 543.
+5. "nine in ten mapped raised bogs reach today" is the cell-level definition of the cut; per
+   polygon, 532 of 563 (94%) reach it today. True enough as written.
