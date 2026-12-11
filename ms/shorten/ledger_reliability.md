@@ -143,3 +143,20 @@ more readily; false-positive rate 0.36 against 0.05 today), with guards that bot
 the two paragraphs merged into one (JV). Point 5 (repeat of the last sentence of "Skill
 against warming") has no answer yet, so both sentences stay. Cutting the one in "Skill
 against warming" would save 9 words there.
+
+## JV's direct edits (2026-12-11, commit edfc2fb)
+
+231 -> 221 words. Render clean; every inline value and cross-reference resolves. JV changed
+the last sentence: "This recall"; "predicts" for "calls"; the false-positive comparison is
+now a parenthesis pointing to @fig-skill, without its numbers; "not because it is more
+reliable there" is cut.
+
+**QC points for JV (reported, not changed):**
+1. Point 5, "drop the repeat here": which copy? Dropping the Reliability sentence ("The
+   recall ... is therefore the warm bin's") leaves "This recall" without its antecedent and
+   removes the section's only statement of the interval. Dropping the last sentence of
+   "Skill against warming" (9 words) leaves Reliability as is.
+2. Cutting "not because it is more reliable there" removes the only explicit answer to
+   cold-read question c; the reader must now infer it from the rising false-positive rate.
+3. The guard on the false-positive rate still protects "also rises"; its numbers now appear
+   only in Discussion (ii) (0.36) and S5 Table.
