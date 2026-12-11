@@ -1,10 +1,10 @@
 # Plan: shorten Methods and Results and make them readable
 
 Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
-(option A, section 0). Next: the Results sections, one decision table each
-(`ms/shorten/ledger_<section>.md`), starting with the section furthest over budget, "A milder
-scenario" (536 against 250). A new session should read this plan, `ms/shorten/claims.md` and the
-calibration notes at the end of `ms/shorten/ledger_labels.md` first.**
+(option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
+drafted in `ms/shorten/ledger_milder.md`, waiting for JV's column. A new session should read
+this plan, `ms/shorten/claims.md` and the calibration notes at the end of
+`ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
 
 ## 0. Goal and targets
@@ -137,3 +137,4 @@ before the rest.
 |---|---|---|---|---|---|---|---|
 | Claims list | - | - | - | `claims.md` (JV approved) | | | |
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
+| A milder scenario (Results) | 536 | 250 | | `ledger_milder.md` (draft, for JV) | | | |

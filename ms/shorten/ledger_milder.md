@@ -1,0 +1,78 @@
+# Decision table: Results, "A milder scenario"
+
+Status (2026-12-11): **draft, for JV to decide.** 536 words, budget 250 (guide only; the
+Results total of 2,400 holds, and Results are 124 over in all). Furthest over budget of the
+Results sections. Values quoted below are from the current render (`ms/ms.html`) and only
+help with the decisions; the text lives in `ms/ms.qmd`.
+
+Placement: **B** body, **S** Supplement (table named), **C** code only, **X** cut (said
+elsewhere), **M** move to another body section (named). Claims are those in `claims.md`; the
+section exists for **C7** (under SSP1-2.6, persistence is a range set by the loss criterion,
+and the bogs that keep the class are the coolest).
+
+**JV:** write `ok` or your own placement (and a note) in the JV column.
+
+This table also decides the structural option in plan section 4 ("Milder scenario: numbers to
+S6 Table, two sentences of findings in the body"), in a milder form: the findings take about
+four short paragraphs' worth of sentences, not two, because C7 has three parts (how much
+milder, how much persists by each criterion, which bogs persist).
+
+## Paragraph 1: how much milder the climate is
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| M1 | Median bio10 at cells predicted raised bog today rises 1.2 °C (SSP1-2.6) against 3.5 °C (SSP3-7.0) | C7 | S (S6 Table, which already has these bio10 rows) | M2 says the same thing on the axis the reader already knows from @fig-skill | bio10 | |
+| M2 | Mapped bogs sit at median offset +0.8 °C (SSP3-7.0: +3.1); 0% lie beyond the warmest training bog (against 86%) | C6, C7 | B, and lead the section with it | The one fact that makes this scenario different in kind, not just in degree: under SSP1-2.6 the mapped bogs stay *inside* the raised-bog training range, so the loss there is not an extrapolation. The current text states the number but not what follows from it | offset from the training bogs | |
+| M3 | Applicability mask: no cell exceeds the threshold under SSP1-2.6, against 47 under SSP3-7.0 | C6 | M (Reliability section, one clause next to the SSP3-7.0 count) | Reliability is where the mask is read; here it repeats the SSP3-7.0 number | applicability threshold | |
+
+## Paragraph 2: how many polygons keep the class, and which
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| P1 | "The loss is smaller but remains the rule"; 108 of 543 polygons (20%) keep the class under SSP1-2.6, 3 under SSP3-7.0 | C7 | B | The headline number of C7 | | |
+| P2 | "These are the sites whose climate stays within the raised-bog class if warming stays near SSP1-2.6" | - | X | Restates P1 | | |
+| P3 | Kept polygons are cooler today (median bio10 14.7 against 15.3 °C) and further north (60.3 against 59.9 °N), but interleaved on the map (@fig-scenarios B) | C7 | B (cooler; interleaved); X (latitude) | "Coolest" is the claim; "interleaved" is why the next test is needed. A 0.4° latitude difference adds nothing once they are said to be interleaved | bio10 | |
+| P4 | gdd10 alone ranks them with AUC 0.94; a gdd10-only forest keeps 0.89 with 200 km blocks held out; terrain and palaeoclimate fall from 0.90 (20 km) to 0.77 | C7 | B (one sentence: present-day summer warmth separates them even across 200 km blocks, terrain and palaeoclimate do not once places are held out; gdd10 numbers); S (S9 Table: the static numbers, block sizes) | The finding is the contrast; why held-out blocks matter is Methods ("Which raised bogs persist"), not repeated here | gdd10, AUC, cross-validated, blocks | |
+| P5 | "The raised bogs that persist are those at the cool end of today's raised-bog climate" | C7 | B, merged into P3 (said once) | Currently the conclusion comes two sentences after its evidence and repeats P3 | | |
+| P6 | Raised-bog score still falls at 98% of polygons (mean change -0.60, against -0.79 under SSP3-7.0); "less far but not out of decline" | C7 | B (98% and the phrase); S (mean changes, S6 Table note) | That nearly every polygon still declines is the reason the strict criterion keeps nothing; the means are detail | raised-bog score | |
+| P7 | "Cell-level areas and the climate shift under each scenario are in S6 Table" | - | B (folded into M2 or P1 as a parenthesis) | Pointer, not a sentence | | |
+| P8 | Climate history "places SSP1-2.6 at the same edge from the other side": the model removes most polygons, but bogs at least 5-6 ka old have lived through most of it | C4 | X (Discussion viii carries the juxtaposition; "The future against the bogs' own past" carries the numbers) | Interpretation that joins two lines of evidence: Discussion material. Results do not argue | | |
+
+## Paragraph 3: the two loss criteria
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| K1 | "How much persists under SSP1-2.6 depends on the criterion for loss, and the predicted class is the lenient one" | C7 | B, as the opening sentence of the section (with K6) | This is C7 itself; the claims context note suggests leading with it. *Why* the class is lenient stays in Methods only | | |
+| K2 | Of cells predicted raised bog today, 8.3% (683 km²) keep the class under SSP1-2.6; none of 132,390 keeps a score at or above the strict cut (0.58) | C7 | B ("none keeps a score as high as most mapped bogs have today"); S (S8 Table: 8.3%, km², cell count; the cut value is in Methods) | See **population** below: the body states the class result in polygons (P1) and the score result in cells, once each | raised-bog score, strict cut | |
+| K3 | Mapped raised-bog cells in the survey footprint: 14.7% keep the class, none keep the score | C7 | S (S8 Table has both populations) | A third population for the same finding; the footprint population matters for the calibration check, not here | | |
+| K4 | Strict result does not hinge on the cut: no cell exceeds 0.55; share kept nears the class value only at cut 0.40 (5.3%; at 0.50, 0.05%) | C7 | B (one clause: "and none would at any cut above 0.55 (S8 Table)"); S (the sweep values) | A reviewer will ask whether the cut decides the result; the answer fits in a clause, the sweep is already in S8 Table | | |
+| K5 | Under SSP3-7.0 the class keeps 0.12% of cells (153) and 0.90% of mapped ones, strict keeps none, highest score 0.37 | C1, C7 | B (one clause: practically none by class, none by score); S (the shares and the maximum, S8 Table) | The contrast between scenarios is C7; the SSP3-7.0 numbers themselves belong to "Projected change" and S8 Table | | |
+| K6 | Summary: persistence under SSP1-2.6 "is therefore a range, from 8.3% by class to practically none by score"; under SSP3-7.0 practically none and none | C7 | B, merged with K1 at the top (not repeated at the end) | Stated once, first; the paragraph then gives the numbers | | |
+
+**Population (for JV).** The current text mixes three populations for one finding: polygons
+(20% keep the class), cells predicted raised bog today (8.3%), and mapped cells in the
+footprint (14.7%). The strict criterion was only computed for the two cell populations.
+Proposed: class in **polygons** (matches @tbl-transitions, @fig-scenarios and C7's "about a
+fifth of the polygons"), strict criterion in **cells predicted raised bog today** ("none of
+them"), both other cell-level shares to S8 Table. Alternative: report both criteria in cells
+(8.3% against none) and keep polygons only in P1; consistent, but the 20% in C7 and in
+Discussion (v) would then need a second number next to it.
+
+**Order (proposed).** K1+K6 (the range) -> M2 (why SSP1-2.6 is different: inside the training
+range) -> P1, K2, K4, K5 (the numbers for each criterion and scenario) -> P6 (scores still fall)
+-> P3+P5, P4 (which bogs persist). Expected length about 260-290 words.
+
+**Terms not on the allowed list:** *AUC* (propose adding: the reader has read SDM papers);
+*gdd10* (defined in Methods "Which raised bogs persist"; propose writing it out once here as
+"growing degree days above 10 °C" or using "present-day summer warmth" with gdd10 in
+parentheses); *raised-bog score* and *strict cut* (check they are defined in plain words in
+"Projection and reliability mapping" when that section's table is made).
+
+## Cold-read questions for JV (step 4)
+
+1. Under SSP1-2.6, are the mapped raised bogs outside the climate of the raised bogs the model
+   was trained on?
+2. Why does the section give two answers to "how much persists under SSP1-2.6", and which one
+   is the optimistic one?
+3. Which raised bogs keep the class under SSP1-2.6, and why is that more than a statement about
+   where they are on the map?
