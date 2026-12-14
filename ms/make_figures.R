@@ -417,6 +417,129 @@ save_tbl(
   "tbl_occupancy"
 )
 
+## Author check: where the warm (bio10 > 18) evidence lies ####
+
+# For the authors, not the manuscript (JV, 2026-12-14): verifies the place names in
+# Results ("the Massif Central, Jura, Alpine foothills and the Bohemian belt") and the
+# one-degree-square counts read from output/pl2/occupancy_warm_evidence_cells.csv
+# (R/pl2_exploreOccupancy.R draws the same cells without a basemap). Written to ms/checks/.
+CHECK_DIR <- "ms/checks"
+dir.create(CHECK_DIR, showWarnings = FALSE, recursive = TRUE)
+
+warm_sf <- train |>
+  filter(bio10 > 18) |>
+  st_as_sf(coords = c("x", "y"), crs = CRS) |>
+  st_transform(4326)
+warm_ll <- warm_sf |>
+  mutate(lon = st_coordinates(warm_sf)[, 1], lat = st_coordinates(warm_sf)[, 2]) |>
+  st_drop_geometry()
+sq <- warm_ll |>
+  count(sq_lon = floor(lon), sq_lat = floor(lat), sort = TRUE) |>
+  mutate(rank = row_number())
+
+towns <- tribble(
+  ~name, ~lon, ~lat,
+  "Clermont-Ferrand", 3.08, 45.78,
+  "Le Puy", 3.88, 45.04,
+  "Lyon", 4.84, 45.76,
+  "Bourg-en-Bresse", 5.23, 46.21,
+  "Dijon", 5.04, 47.32,
+  "Besançon", 6.02, 47.24,
+  "Geneva", 6.14, 46.20,
+  "Grenoble", 5.72, 45.19,
+  "Munich", 11.58, 48.14,
+  "Innsbruck", 11.40, 47.27,
+  "Salzburg", 13.05, 47.80,
+  "Passau", 13.46, 48.57,
+  "Linz", 14.29, 48.31,
+  "České Budějovice", 14.47, 48.97,
+  "Vienna", 16.37, 48.21
+)
+
+countries <- rnaturalearth::ne_countries(scale = 50, returnclass = "sf")
+dom_poly <- rast("output/pl0/eu_domain_5km.tif") |>
+  as.polygons() |>
+  st_as_sf() |>
+  st_transform(4326)
+terrain <- rast("output/pl0/eu_terrain_250m.tif")[["elevation"]]
+
+warm_window <- function(xlim, ylim, title) {
+  bb <- st_bbox(
+    c(xmin = xlim[1], xmax = xlim[2], ymin = ylim[1], ymax = ylim[2]),
+    crs = 4326
+  ) |>
+    st_as_sfc() |>
+    st_transform(CRS)
+  dem <- terrain |>
+    crop(vect(bb)) |>
+    aggregate(8, na.rm = TRUE) |>
+    project("EPSG:4326") |>
+    as.data.frame(xy = TRUE)
+  ggplot() +
+    geom_raster(data = dem, aes(x, y, fill = elevation)) +
+    scale_fill_gradient(low = "grey97", high = "grey35", name = "elevation (m)") +
+    geom_sf(data = dom_poly, fill = NA, colour = "#2b6a3f", linewidth = 0.4, linetype = 2) +
+    geom_sf(data = countries, fill = NA, colour = "grey20", linewidth = 0.3) +
+    geom_point(
+      data = warm_ll,
+      aes(lon, lat, colour = CLASS_LAB[response]),
+      size = 0.15,
+      alpha = 0.6
+    ) +
+    geom_point(
+      data = filter(warm_ll, response == "bog"),
+      aes(lon, lat),
+      shape = 4,
+      size = 3,
+      stroke = 1.2,
+      colour = "#c1462c"
+    ) +
+    geom_label(
+      data = sq,
+      aes(sq_lon + 0.5, sq_lat + 0.5, label = sprintf("#%d: %d", rank, n)),
+      size = 2.3,
+      alpha = 0.7,
+      label.size = 0
+    ) +
+    geom_point(data = towns, aes(lon, lat), shape = 21, fill = "white", size = 1.6) +
+    geom_text(data = towns, aes(lon, lat, label = name), size = 2.4, vjust = -0.8) +
+    scale_colour_manual(values = CLASS_COL[1:3], name = NULL) +
+    guides(colour = guide_legend(override.aes = list(size = 2, alpha = 1))) +
+    scale_x_continuous(breaks = seq(floor(xlim[1]), ceiling(xlim[2]))) +
+    scale_y_continuous(breaks = seq(floor(ylim[1]), ceiling(ylim[2]))) +
+    coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
+    labs(title = title, x = NULL, y = NULL) +
+    theme_ms +
+    theme(
+      panel.grid.major = element_line(colour = "grey50", linewidth = 0.2),
+      panel.ontop = TRUE,
+      panel.background = element_rect(fill = NA, colour = NA)
+    )
+}
+
+p_chk <- warm_window(c(1.5, 7.5), c(44.2, 47.8), "West") +
+  warm_window(c(10.5, 17), c(46.8, 49.5), "East") +
+  plot_layout(ncol = 1, guides = "collect") +
+  plot_annotation(
+    title = sprintf(
+      "Training cells with bio10 > 18 °C (n = %s; raised bog = red cross)",
+      prettyNum(nrow(warm_ll), big.mark = ",")
+    ),
+    subtitle = paste(
+      "Labels: rank and number of cells in each one-degree square;\n",
+      "dashed green = European absence domain; grid = whole degrees"
+    )
+  )
+ggsave(
+  file.path(CHECK_DIR, "warm_evidence_map.png"),
+  p_chk,
+  width = 9,
+  height = 10,
+  dpi = 200,
+  bg = "white"
+)
+cat("wrote", file.path(CHECK_DIR, "warm_evidence_map.png"), "\n")
+
 ## Fig: climate history of today's bogs against the future ####
 
 # From R/pl2_exploreClimateHistory.R (plan_climateHistory.md). Two independent records of

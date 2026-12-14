@@ -129,3 +129,25 @@ counts, and that Norway is in S4 Table. The fixes cost words (384 -> 409).
 3. "large protected sites without a plot record" and "typical raised bog region" are
    Methods terms the reader could not place; both are defined in Methods ("Europe").
    Proposed: leave.
+
+## After JV's edits (2026-12-14)
+
+JV: open point 1 -> Discussion; point 2 -> prototype (two versions shown, not yet
+adopted); asked for an authors' map to verify the place names.
+
+**Place names checked** (`ms/checks/warm_evidence_map.png`, built by the "Author check"
+section of `ms/make_figures.R`): the two largest squares (#1, #2, half the warm cells) are
+the Bresse and Dombes lowlands between Lyon, Bourg-en-Bresse and Dijon, west of the Jura,
+not the Jura; #3, #5 and #13 are the eastern Massif Central (correct); #4 is the Alpine
+foreland around the Chiemsee and Salzburg, with the one raised bog (correct as "Alpine
+foothills"); #6-#8 are partly the Alpine foreland around Linz and partly the southern
+edge of the Bohemian Massif. The same list is in the printed caveat of
+`R/pl2_exploreOccupancy.R` (line 391). For JV to word.
+
+**Reported, not fixed (JV's edits):**
+- "In total, 90% ... land where the grid holds only a single raised bog today": the 15%
+  in the middle moisture band above 18 °C is no longer in the text, so the 90% cannot be
+  traced from the 83% before it. "Only a single" is true of the two > 18 °C bands taken
+  together (1 + 0), but `fut_sparse` sums grid cells with at most one raised bog each, so
+  the wording and the number could part if the data change. The guard for "none of 111"
+  now protects text that is gone (harmless).
