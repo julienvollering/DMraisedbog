@@ -929,8 +929,8 @@ tf |>
   kable(align = "lrrr")
 ```
 
-![**Study area.** (A) The European absence domain (green: mire region IV within the EU-27, the countries mapped by the European Peatland Map, and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points; `r n0(fr("raised bog", "Europe"))` after the land-use screen), and the Norwegian survey footprint (orange) with the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs (orange points).
-(B) Norway with the survey footprint (black outline) and the mapped raised bogs over mean temperature of the warmest quarter, 1981--2010.](figures/fig_studyarea.png){#fig-studyarea}
+![**Study area.** (A) The European absence domain (green: the intersection of the typical raised bog region (region IV) with the EU-27, the countries mapped by the European Peatland Map and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points; `r n0(fr("raised bog", "Europe"))` after the land-use screen), and the Norwegian survey footprint (orange) with the `r n0(S("n_polygons_scenario"))` mapped raised bogs that keep at least one cell after the land-use screen (orange points; `r n0(fr("raised bog", "Norway"))` raised-bog cells).
+(B) Norway with the survey footprint (black outline) over mean temperature of the warmest quarter, 1981--2010.](figures/fig_studyarea.png){#fig-studyarea}
 
 ## Where the future takes today's raised bogs, and what is observed there
 

@@ -111,6 +111,14 @@ numbers$eu_domain_km2 <- as.numeric(sum(st_area(domain))) / 1e6
 
 ## Fig 1: study area ####
 
+# Fig 1 shows the mapped polygons the Results count: the one polygon with no cell that
+# passes the land-use screen is left out, as in the projection summaries.
+fig1_ids <- read_csv(
+  "output/pl2/scenario_comparison_polygons.csv",
+  show_col_types = FALSE
+)$ID
+bog_pts_fig1 <- bog_pts[fig1_ids]
+
 bb_a <- st_bbox(st_union(st_union(st_geometry(domain)), no_bbox))
 pad <- 150000
 p1a <- ggplot() +
@@ -133,7 +141,7 @@ p1a <- ggplot() +
     linewidth = 0.25
   ) +
   geom_sf(data = eu_pres, colour = "#2b6a3f", size = 0.35) +
-  geom_sf(data = bog_pts, colour = "#c1462c", size = 0.35) +
+  geom_sf(data = bog_pts_fig1, colour = "#c1462c", size = 0.35) +
   coord_sf(
     xlim = c(bb_a["xmin"] - pad, bb_a["xmax"] + pad),
     ylim = c(bb_a["ymin"] - pad, bb_a["ymax"] + pad),
@@ -150,7 +158,6 @@ p1b <- ggplot() +
   geom_raster(data = bio10_df, aes(x, y, fill = bio10)) +
   scale_fill_viridis_c(option = "magma", name = "bio10 (°C)\n1981-2010") +
   geom_sf(data = footprint, fill = NA, colour = "black", linewidth = 0.3) +
-  geom_sf(data = bog_pts, colour = "#c1462c", size = 0.5) +
   coord_sf(expand = FALSE) +
   labs(title = "B") +
   theme_map +

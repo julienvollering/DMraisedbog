@@ -25,8 +25,13 @@ so the model has seen warm climates, just not warm raised bogs).
 **Open, for JV (not changed):**
 1. Fig 1 caption: 564 mapped raised bogs; later Results use 563 (the polygons with a
    screened cell, Methods "Projection"). Proposed: leave (the figure shows all 564).
+
+> I dont see anything wrong with removing the Land-use screened bog for consistency.
+
 2. Fig 1 caption: "mire region IV" where the Methods heading says "typical raised bog
    region". Proposed: "the typical raised bog region (region IV)", as the Methods do.
+
+> Good.
 
 ## Cold-read questions (for JV, optional)
 
@@ -72,6 +77,8 @@ references.
    1,116; S1 Text). Proposed: leave the colours; add the Norwegian count only if you want
    the caption symmetric.
 
+> Yes, add the Norwegian count, but keep the colours. The caption should be clear about what is being shown.
+
 ## Outside reader, second pass (2026-12-14)
 
 Summaries right. Fixed:
@@ -96,6 +103,33 @@ references.
 4. Fig 1 caption: "region IV within the EU-27, the countries mapped ..., and the
    climate-data extent" reads as a list; the Methods intersect them. Proposed: "the
    intersection of ...", with open point 2's wording.
+
+> Good.
+
 5. Both readers wanted the bogs' projected bio10 against the 18.0 °C edge here; the next
    subsection opens with it (median 15.5 -> future, share beyond 18.0 °C). Proposed:
    leave (no repetition across subsections).
+
+> Follow proposal.
+
+6. Bad color contrast of points in panel B against the inferno colormap. 
+
+> JV: remove the points from panel B?
+
+## JV's answers applied (2026-12-14)
+
+- 1: Fig 1 now shows the 563 polygons the Results count. The one polygon with no cell
+  left after the land-use screen is dropped (`ms/make_figures.R`, Fig 1 block, IDs from
+  `scenario_comparison_polygons.csv`), and the caption counts `n_polygons_scenario`.
+  The Methods sentence on the 564 dissolved polygons still points to the figure; the
+  Methods ("Projection") say why one is missing.
+- 2 and 4: caption reads "the intersection of the typical raised bog region (region IV)
+  with the EU-27, the countries mapped by the European Peatland Map and the climate-data
+  extent".
+- 3: Norwegian count added ("1,116 raised-bog cells", inline). Colours kept.
+- 5: left, as proposed.
+- 6: points removed from panel B. B now shows the footprint over bio10 only; caption
+  changed to match.
+
+Only the Fig 1 block was rerun (it rewrote `fig_studyarea.png`; no table). Text counts
+unchanged (107; captions not counted). Rendered: no unresolved references.
