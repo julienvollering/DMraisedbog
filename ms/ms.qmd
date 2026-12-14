@@ -921,16 +921,13 @@ The fading shows how plausible each t0 is for a typical raised-bog cell (S2 Text
 
 ## Cross-validated skill
 
-Held-out skill depended on how much the training set resembled the production model (@tbl-cv).
-Leave-one-partition-out folds, with training sets of the production model's size, reached a macro AUC of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised bogs at a false-positive rate of `r f2(cvv("lopo", "all", "fpr_bog"))`; pairwise folds, trained on a median of `r n0(cvv("pairwise", "all", "median_n_train"))` cells (`r pc(cvv("pairwise", "all", "median_n_train") / n_all)` of the production set), reached `r f2(cvv("pairwise", "all", "macro_auc"))` and recovered `r pc(cvv("pairwise", "all", "recall_bog"))`.
-The pairwise folds have both less training data and a longer extrapolation distance, so we quote the leave-one-partition-out arm as the estimate of production skill under climate transfer.
-Raised bogs were recovered on both data blocks (`r pc(cvv("lopo", "NO", "recall_bog"))` in Norway, `r pc(cvv("lopo", "EU", "recall_bog"))` in Europe).
-Norwegian other peatland was recovered less well (`r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))` in Europe; S3 Table), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
-This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
+Leave-one-partition-out folds, whose training sets are the size of the production model's, reached a macro AUC (the mean of the three one-vs-rest AUCs) of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of non-bog cells raised bog (@tbl-cv).
+Skill was lower in the pairwise arm, whose forests were trained on `r pc(cvv("pairwise", "all", "median_n_train") / n_all)` of the cells.
+Raised bogs were recovered in both Norway (`r pc(cvv("lopo", "NO", "recall_bog"))`) and Europe (`r pc(cvv("lopo", "EU", "recall_bog"))`; S3 Table).
 
-Beyond the temperature range of the training bogs the model was asymmetric.
+The decisive test is what the forest does with a climate warmer than any raised bog it has seen.
 When the warmest partition was held out, `r n0(cvv("lopo", "above", "n_test_rows"))` test cells were warmer than every training bog, none of them a raised bog, and the model called `r pc(cvv("lopo", "above", "fpr_bog"))` of them raised bog (pairwise arm: `r pc(cvv("pairwise", "above", "fpr_bog"))`).
-The forest, asked about a climate warmer than any raised bog it has seen, does not withdraw the raised-bog label; it extends it.
+The forest does not withdraw the raised-bog label beyond its training range; it extends it.
 The projected loss reported below is therefore not an artefact of a model that defaults to absence outside its training range.
 
 ```{r}
@@ -949,7 +946,7 @@ cv |>
     `Median training cells` = n0(median_n_train),
     `Macro AUC` = f2(macro_auc),
     `Recall raised bog` = f2(recall_bog),
-    `FPR raised bog` = f2(fpr_bog)
+    `False-positive rate, raised bog` = f2(fpr_bog)
   ) |>
   kable(align = "lrrrrr")
 ```
@@ -1193,6 +1190,8 @@ cv |>
 
 Means over folds.
 The two envelope rows (test cells warmer or colder than every training bog on bio10) contain no raised bogs, so raised-bog recall and the G-mean are undefined there and the false-positive rate is the informative column.
+Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
+This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
 :::
 
 ::: {.supp}
