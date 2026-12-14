@@ -1,8 +1,8 @@
 # Decision table: "Projection and reliability mapping" (M1)
 
-Status (2026-12-14): **decided (JV: all rows ok), applied, outside reader done twice.**
-610 -> 409 words after the cut, 498 after the reading tests (budget 250). Next: JV's cold
-read (optional) and edits.
+Status (2026-12-14): **closed.** 610 -> 409 words after the cut, 498 after the reading tests,
+457 after JV's edits (1baff0e: cut the scenario-comparison sentence and the "outside the
+training data" clause) and the footprint sentence split at JV's request (6379f2d). Budget 250.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. Section 4 decisions apply: reasons may also
