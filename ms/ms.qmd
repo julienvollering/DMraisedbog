@@ -879,7 +879,7 @@ The climates the bogs are moving into are already sampled, by the European block
 In total, `r pc(fut_sparse)` of the future raised-bog cells land where the grid holds only a single raised bog today.
 
 The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach about `r f1(aud_bio10("large sites, discarded")[["max"]] - aud_bio10("large sites with Q11, retained")[["max"]])` °C further into warm summers than the sites that were used (S1 Text).
-The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^ (@fig-studyarea (A)), partly because it is confined to the typical raised bog region.
+The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^ (@fig-studyarea (A)), because we confined it to the typical raised bog region.
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells).
 Raised-bog cells are light green in Europe and dark green in Norway; faint lines lead each of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells to its 2071--2100 climate under SSP3-7.0 (red).
