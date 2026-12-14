@@ -995,12 +995,13 @@ Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_p
 
 ## Projected change at the mapped raised bogs
 
-Under current climate `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` polygons (`r pc(tr_n(cur = "raised bog") / sum(trans$n_polygons))`) are predicted raised bog (@fig-projection (A, C)); these scores are in-bag, so this is the starting point of the projection, not a measure of fit (out-of-bag recall in the survey footprint is given below).
-Under the SSP3-7.0 climate of 2071--2100 the raised-bog score falls at `r pc(S("lyngstad_share_declining"))` of the polygons (median change `r f2(S("lyngstad_pbog_change_median"))`), and `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of the `r n0(tr_n(cur = "raised bog"))` predicted raised bogs are predicted non-peat and `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland (@tbl-transitions; @fig-projection (B, D); S1 Fig; the milder scenario is in the next subsection).
-The direction of the transition is the point of the three-class response: the mapped raised bogs are not projected to become other kinds of mire but to leave the peat-supporting climate altogether.
-Over mainland Norway as a whole, the share of 250 m cells whose majority class is raised bog falls from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
+Under current climate `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` mapped raised-bog polygons (`r pc(tr_n(cur = "raised bog") / sum(trans$n_polygons))`) are predicted raised bog (@fig-projection (A, C)).
+These polygons are training data, so this is the starting point of the projection, not a test of the model (a test on cells the trees did not see follows below).
+Under the SSP3-7.0 climate of 2071--2100 the raised-bog score (the forest's probability for that class, read as a score on a 0--1 scale; Methods) falls at `r pc(S("lyngstad_share_declining"))` of the polygons (median change `r f2(S("lyngstad_pbog_change_median"))`), and `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of the `r n0(tr_n(cur = "raised bog"))` predicted raised bogs are predicted non-peat and `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland (@tbl-transitions; @fig-projection (B, D); S1 Fig; the milder scenario is in the next subsection).
+The mapped raised bogs are thus not projected to become another kind of peatland but to move into climates where the model predicts no peatland at all.
+Over all of mainland Norway that passes the land-use screen, the share of 250 m cells predicted raised bog falls from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
 These are areas of raised-bog-like climate, not of raised bog.
-Inside the survey footprint, where `r fp(100 * cal_fp$prevalence)` of the 250 m cells are mapped raised bog, the cells predicted raised bog today cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area (`r n0(cal_fp$n_pred_bog)` against `r n0(cal_fp$n_mapped_bog)` cells) and include `r pc(cal_fp$recall)` of the mapped raised-bog cells (out-of-bag).
+Inside the survey footprint, where `r fp(100 * cal_fp$prevalence)` of the 250 m cells are mapped raised bog, the cells predicted raised bog today cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area (`r n0(cal_fp$n_pred_bog)` against `r n0(cal_fp$n_mapped_bog)` cells) and include `r pc(cal_fp$recall)` of the mapped raised-bog cells, each scored only by the trees that did not see it.
 The map says where the climate resembles that of raised bogs; the other controls on where a raised bog forms are not in the model.
 
 <!-- TODO(JV): whether to report "newly suitable" area at all; notebook 2026-06-05 frames
@@ -1009,7 +1010,7 @@ question. -->
 
 ```{r}
 #| label: tbl-transitions
-#| tbl-cap: !expr 'sprintf("**Predicted class of the %s mapped raised bogs under current and 2071--2100 climate, by scenario** (argmax of the polygon-mean class probabilities). Cells are numbers of polygons, with the share of all polygons in parentheses.", format(sum(trans$n_polygons), big.mark = ","))'
+#| tbl-cap: !expr 'sprintf("**Predicted class of the %s mapped raised bogs under current and 2071--2100 climate, by scenario** (the most probable class, from the class probabilities averaged over each polygon). Cells are numbers of polygons, with the share of all polygons in parentheses.", format(sum(trans$n_polygons), big.mark = ","))'
 trs |>
   transmute(
     `Predicted today` = cap1(class_current),
@@ -1020,7 +1021,7 @@ trs |>
   kable(align = "llrr")
 ```
 
-![**Projected class probabilities over mainland Norway under SSP3-7.0.** Raised-bog score under (A) 1981--2010 and (B) 2071--2100 climate, and the majority class under (C) 1981--2010 and (D) 2071--2100.
+![**Projected class probabilities over mainland Norway under SSP3-7.0.** Raised-bog score under (A) 1981--2010 and (B) 2071--2100 climate, and the predicted (most probable) class under (C) 1981--2010 and (D) 2071--2100.
 Rasters aggregated to 2 km for display; outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
 
 ## A milder scenario
