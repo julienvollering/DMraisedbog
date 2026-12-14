@@ -777,31 +777,26 @@ Under the scenario its mean over the Norwegian training cells shifts by `r f2(sh
 
 ## The climate history of today's raised bogs
 
-The occupancy grid compares the future with the climates raised bogs occupy today.
-A raised bog, however, is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through.
-We therefore asked what share of the palaeoclimate pixels holding today's Norwegian raised bogs face a 2071--2100 climate that none of these sites has had since the bogs became raised bogs; the shares count pixels, each once, however many raised-bog cells it holds.
+The occupancy grid compares the future with the climates where raised bogs occur today, but a raised bog is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through.
 
 *Sites, axes and records.* The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
 Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available for the past.
 The past came from two records that reach the mid-Holocene by different routes, run in parallel and never combined.
-CHELSA-TraCE21k [@kargerCHELSATraCE21kHighresolution1thinspkm2023] downscales a transient climate-model simulation in centennial slices; it understates the warmth of the Holocene thermal maximum (HTM) at high northern latitudes [@kargerCHELSATraCE21kHighresolution1thinspkm2023], and at our sites its 8--6 ka summers are only `r sg(S("ch_htm_trace_bio10_mean"))` °C warmer than its last slice, against about +1.5 °C in pollen-based reconstructions for the region [@seppaLastNinethousandYears2009; @sjogrenOverviewHoloceneClimate2021].
-EPOCH-2 [@mauriClimateEuropeHolocene2015] reconstructs summer temperature and annual precipitation from pollen on a 1° grid in millennial slices; at our sites its warmest HTM slice is `r sg(S("ch_htm_epoch2_jja_max"))` °C above about 1850.
-Each record was added as an anomaly to the CHELSA 1981--2010 climate of each pixel, after subtracting the summer warming observed at the pixel between the record's own reference period and 1981--2010 (Berkeley Earth gridded land temperature [TODO cite: Rohde & Hausfather 2020]; median `r sg(S("ch_D_trace_median"))` °C for TraCE21k's 1900--1990 and `r sg(S("ch_D_epoch2_median"))` °C for EPOCH-2's ~1850).
-Without that step every past slice would carry the warming already observed.
-The future climate is the CHELSA climate used for the projection, at the same pixels.
+CHELSA-TraCE21k [@kargerCHELSATraCE21kHighresolution1thinspkm2023] downscales a transient climate-model simulation in centennial slices; because it understates the warmth of the Holocene thermal maximum (HTM) at high northern latitudes [@kargerCHELSATraCE21kHighresolution1thinspkm2023], we added EPOCH-2 [@mauriClimateEuropeHolocene2015], which reconstructs summer temperature and annual precipitation from pollen on a 1° grid in millennial slices.
+Each record was added as an anomaly (its change from its own reference period) to the CHELSA 1981--2010 climate of each pixel, after subtracting the summer warming observed at the pixel between that reference period and 1981--2010 (Berkeley Earth gridded land temperature [TODO cite: Rohde & Hausfather 2020]), so that warming already observed is not counted as past climate.
 
-*Window and measure.* For an assumed age of the fen-to-bog transition, t0, a pixel's past is its slices younger than t0, cut at the pixel's deglaciation.
-The bogs' past is the convex hull, in bio10 × bio12, of all pixels' pasts pooled, and a pixel's future is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since t0.
-Pooling is generous on purpose: it credits each bog with every other bog's past. t0 was swept from 0 to 10 ka in 0.5 ka steps and the result is reported as a function of it.
+*Window and measure.* For an assumed age of the fen-to-bog transition, t0, a pixel's past is its slices younger than t0, from the pixel's deglaciation onwards.
+The bogs' past is the smallest convex region of bio10 × bio12 that encloses all pixels' pasts pooled (their convex hull), and a pixel's 2071--2100 climate is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since t0.
+t0 was swept from 0 to 10 ka, and the share of unprecedented pixels is reported as a function of it.
 
 *How old are the bogs?* A bog's age is that of its fen-to-bog transition, not of its basal peat, and it varies within a bog, because domes start at a centre and spread outwards [@almquist-jacobsonIntegratedModelRaisedBog1995; @granlundRecentLateralExpansion2022].
-The dated Norwegian transitions are 6.4--5.9 ka at the centre of the northernmost concentric raised bog [@vorrenHighresolutionStratigraphyNorthernmost2007], about 3.7 ka and after 2.0 ka in two Lofoten bogs [@vorrenClimateChangesLast2012], and gradual between 7.0 and 2.5 ka in south-eastern Norway [@sorensenHolocenVegetasjonshistorieOg2015]; the regional bounds are 7.7 ka in southern Sweden [@edvardssonHolocenePeatlandDevelopment2012] and 5.7--4.5 ka at the raised-bog limit in central Sweden [@almquist-jacobsonIntegratedModelRaisedBog1995].
+Dated transitions in Norway and neighbouring Sweden span about 7.7 to 2 ka [@vorrenHighresolutionStratigraphyNorthernmost2007; @vorrenClimateChangesLast2012; @sorensenHolocenVegetasjonshistorieOg2015; @edvardssonHolocenePeatlandDevelopment2012; @almquist-jacobsonIntegratedModelRaisedBog1995; S2 Text].
 We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as the outer range.
 
-Three limits bias the analysis in known directions (S2 Text).
+*Limits.* Two biases run in opposite directions (S2 Text).
 The past is a centennial or millennial mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away, which favours "unprecedented"; we state this rather than correct for it.
-Pooling, as above, favours "precedented".
-And the pixels share the anomalies of a few coarse cells in each record (`r S("ch_n_gcm_cells")` climate-model cells in TraCE21k, 1° cells in EPOCH-2), so the shares are descriptive, not estimates with a sampling error.
+Pooling credits each bog with every other bog's past, which favours "precedented".
+And because the pixels share the anomalies of a few coarse cells in each record, the shares are descriptive, not estimates with a sampling error.
 
 ## The model
 
@@ -1142,12 +1137,14 @@ The future climate of each pixel (bio10 and bio12, 2071--2100, GFDL-ESM4, SSP1-2
 Its ages count from 2000 CE (b2k) rather than 1950 (cal BP, as the bog dates), a 50-year difference far below the resolution of the analysis.
 The youngest slice averages 1900--1990.
 Each slice was expressed as an anomaly from that youngest slice (bio10 as a difference, bio12 as a ratio, because a precipitation difference can go negative at dry sites) and applied to the CHELSA 1981--2010 climate of the pixel.
+TraCE21k understates the warmth of the HTM at high northern latitudes: at our sites its 8--6 ka summers are only `r sg(S("ch_htm_trace_bio10_mean"))` °C warmer than its last slice, against about +1.5 °C in pollen-based reconstructions for the region [@seppaLastNinethousandYears2009; @sjogrenOverviewHoloceneClimate2021].
 
 *EPOCH-2.* The reconstruction of @mauriClimateEuropeHolocene2015 gives summer (June--August) temperature and annual precipitation anomalies on a 1° grid for 12 slices from 12 to 1 ka and one at 100 cal BP, against which the anomalies are expressed (that slice is exactly zero over Norway).
 Values were interpolated bilinearly to the pixels.
 Summer temperature anomalies were added to bio10 and annual precipitation anomalies (mm d^-1^ × 365) to bio12, floored at 1 mm.
 Only the slices themselves were used; nothing was interpolated between them.
 The reconstruction's standard error is shown in @fig-climatehistory (A) but does not enter the shares.
+At our sites its warmest HTM slice is `r sg(S("ch_htm_epoch2_jja_max"))` °C above about 1850.
 
 *Baseline offsets.* Both records give anomalies against their own reference period, not against 1981--2010.
 The summer warming between each reference period and 1981--2010 was taken from Berkeley Earth gridded land temperature (1°, monthly) at each pixel, as the difference of June--August means: 1981--2010 minus 1900--1990 for TraCE21k (median `r sg(S("ch_D_trace_median"))` °C) and 1981--2010 minus 1850--1900 for EPOCH-2 (median `r sg(S("ch_D_epoch2_median"))` °C).
@@ -1156,7 +1153,7 @@ The offset was subtracted from every past bio10 value of the record.
 *Deglaciation.* A pixel's past begins at its deglaciation, the time-since-deglaciation predictor (Methods; @stroevenDeglaciationFennoscandia2016), so a bog is never credited with a climate from before its ground was free of ice.
 Every pixel has a deglaciation date.
 
-*The age of the bogs.* The fen-to-bog transition dates behind the plausible range are given in the Methods.
+*The age of the bogs.* The dated Norwegian transitions are 6.4--5.9 ka at the centre of the northernmost concentric raised bog [@vorrenHighresolutionStratigraphyNorthernmost2007], about 3.7 ka and after 2.0 ka in two Lofoten bogs [@vorrenClimateChangesLast2012], and gradual between 7.0 and 2.5 ka in south-eastern Norway [@sorensenHolocenVegetasjonshistorieOg2015]; the regional bounds are 7.7 ka in southern Sweden [@edvardssonHolocenePeatlandDevelopment2012] and 5.7--4.5 ka at the raised-bog limit in central Sweden [@almquist-jacobsonIntegratedModelRaisedBog1995].
 Basal peat dates were not used: they date the start of peat formation in a basin, typically as fen, and are an upper bound on the age of the bog.
 Within a bog the transition is oldest at the dome's centre and younger towards its margins [@vorrenHighresolutionStratigraphyNorthernmost2007; @sorensenHolocenVegetasjonshistorieOg2015; @granlundRecentLateralExpansion2022], and the mapped cells cover whole bogs, so the plausible range is for a typical cell, not for the oldest point in a bog.
 
@@ -1166,6 +1163,7 @@ Sensitivities: the hull with uncorrected TraCE21k values (no anomaly, no offset)
 
 *Limits.* The past is a centennial (TraCE21k) or millennial (EPOCH-2) mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away; this biases the shares toward "unprecedented" and was not corrected.
 Pooling over sites biases them toward "precedented".
+The pixels share the anomalies of a few coarse cells in each record (`r S("ch_n_gcm_cells")` climate-model cells in TraCE21k, 1° cells in EPOCH-2), so the shares are descriptive, not estimates with a sampling error.
 Precipitation alone does not measure the water balance of a bog, and a warm, dry past is not a warm, wet future.
 Holocene change was about a hundred times slower than the projected one and at preindustrial CO~2~, so a precedent is not an analogue.
 The sites are fixed: bogs that existed in warmer places and have since disappeared are not seen.
