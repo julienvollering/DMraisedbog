@@ -921,12 +921,12 @@ The fading shows how plausible each t0 is for a typical raised-bog cell (S2 Text
 
 ## Cross-validated skill
 
-Leave-one-partition-out folds, whose training sets are the size of the production model's, reached a macro AUC (the mean of the three one-vs-rest AUCs) of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of non-bog cells raised bog (@tbl-cv).
-Skill was lower in the pairwise arm, whose forests were trained on `r pc(cvv("pairwise", "all", "median_n_train") / n_all)` of the cells.
-Raised bogs were recovered in both Norway (`r pc(cvv("lopo", "NO", "recall_bog"))`) and Europe (`r pc(cvv("lopo", "EU", "recall_bog"))`; S3 Table).
+Leave-one-partition-out folds, each trained on four of the five partitions and so on nearly as many cells as the production model, reached a macro AUC (the mean of the three one-vs-rest AUCs) of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of non-bog cells (other peatland and non-peat) raised bog (@tbl-cv).
+Skill was lower in the pairwise arm, whose forests were each trained on one partition, `r pc(cvv("pairwise", "all", "median_n_train") / n_all)` of the production model's cells.
+In the leave-one-partition-out arm, raised-bog recall was higher in Norway (`r pc(cvv("lopo", "NO", "recall_bog"))`) than in Europe (`r pc(cvv("lopo", "EU", "recall_bog"))`; S3 Table).
 
-The decisive test is what the forest does with a climate warmer than any raised bog it has seen.
-When the warmest partition was held out, `r n0(cvv("lopo", "above", "n_test_rows"))` test cells were warmer than every training bog, none of them a raised bog, and the model called `r pc(cvv("lopo", "above", "fpr_bog"))` of them raised bog (pairwise arm: `r pc(cvv("pairwise", "above", "fpr_bog"))`).
+The test that bears on the projection is what the forest does with a climate warmer than any raised bog it has seen.
+When the warmest partition was held out, its `r n0(cvv("lopo", "above", "n_test_rows"))` cells warmer than the warmest raised bog in the whole training frame contained no raised bog, so every raised-bog call there was wrong; the model called `r pc(cvv("lopo", "above", "fpr_bog"))` of them raised bog (pairwise arm: `r pc(cvv("pairwise", "above", "fpr_bog"))`).
 The forest does not withdraw the raised-bog label beyond its training range; it extends it.
 The projected loss reported below is therefore not an artefact of a model that defaults to absence outside its training range.
 
@@ -1189,7 +1189,7 @@ cv |>
 ```
 
 Means over folds.
-The two envelope rows (test cells warmer or colder than every training bog on bio10) contain no raised bogs, so raised-bog recall and the G-mean are undefined there and the false-positive rate is the informative column.
+The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and the G-mean are undefined there and the false-positive rate is the informative column.
 Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
 :::
