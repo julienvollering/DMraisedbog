@@ -106,3 +106,34 @@ Counts: 158 -> 193.
 4. Norwegian other-peatland recall (13%) is now only in the S3 note (JV decided, K6); the
    reader called it a serious weakness for a model read in Norway. Flagged for the
    Discussion.
+
+## Outside reader, second pass (2026-12-14)
+
+Summaries right; (b) from the Results alone; (a) half from the Results, as intended.
+Fixed:
+- **Per-block recall without the false-positive rate read as selective**: S3 Table gives
+  Norway 81% recall at a 52% false-positive rate (Europe 43% at 20%). Both now in the
+  body, framed as the forest calling raised bog more readily in Norway.
+- Production cell count stated (95,064, Table 1), so "nearly as many" can be checked.
+- "Skill was lower in the pairwise arm" -> "Macro AUC and recall were lower" (its
+  false-positive rate is lower too).
+- Warm slice: "the held-out partition included".
+- S3 Table arm label "Leave-one-out" (read as leave-one-cell-out) -> "Leave-one-partition-out".
+- Checked, not a bug: the two pairwise envelope rows share a median training size (3,502);
+  the middle two of the four training partitions are the same in both.
+
+Counts: 193 -> 221.
+
+**Open, for JV (not changed), adding to the first pass's list:**
+5. Norway: 52% false-positive rate with 13% other-peatland recall suggests Norwegian other
+   peatland is mostly called raised bog. The reader expected this said in the Results;
+   the S3 note gives only the slope explanation. Bears on the Norwegian map and on point 4.
+6. The implication that over-calling raised bog in warm climates makes the projected loss
+   conservative is not stated here (Discussion ii). Proposed: leave to the Discussion.
+7. The cold side (false-positive rate 0.00 below every training bog, S3 Table) is the
+   asymmetry Methods uses for the signed offset; the Results do not mention it. Proposed:
+   leave.
+
+## Cold-read questions
+
+Not asked yet (optional).
