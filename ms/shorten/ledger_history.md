@@ -142,3 +142,51 @@ Counts: 211 -> 223.
 2. Panel B annotations say "of bogs" / "for any bog"; axis and text say "bog pixels".
    Flagged by both passes. Proposed: "of bog pixels" / "for any bog pixel" in
    `ms/make_figures.R`.
+
+## Why the records disagree at 2–4 ka (investigated 2026-12-14, JV asked)
+
+Scratch scripts only (session scratchpad); no pipeline output written. My recomputation
+of EPOCH-2's hull share from `output/pl2/climatehistory_series.csv` and the EPOCH-2 tifs
+reproduces the pipeline exactly (82.4, 58.3, 10.9% at 2, 4, 6 ka under SSP1-2.6).
+
+**Mechanism: the hull's warm edge is set by the warmest single slices, and TraCE21k has
+more of them.** 376 of the 614 bog pixels have a future annual precipitation of
+800–1,000 mm, with a median future bio10 of 16.65 °C. In that precipitation band the
+pooled past's warmest point is:
+
+| t0 | TraCE21k | EPOCH-2 |
+|---|---|---|
+| 1 ka | 16.03 °C (0.0 ka slice) | 15.91 °C (0.1 ka) |
+| 2 ka | 16.63 °C (a 1.6 ka century) | 15.91 °C (0.1 ka) |
+| 3 ka | 16.83 °C (a 3.0 ka century) | 15.91 °C (0.1 ka) |
+
+TraCE21k adds ten centennial slices per millennium, and the warmest century in a
+millennium is a median 0.48 °C above that millennium's mean. Its warm edge therefore
+climbs past the future median by 2–3 ka. EPOCH-2 adds one millennial mean per millennium,
+and its 1–3 ka means are no warmer at these precipitation values than its present. So
+EPOCH-2's late-Holocene mean is warmer (median warmest slice per pixel 15.3 against
+15.1 °C at t0 = 2 ka), but its hull is smaller: the averaging bias Methods names ("the
+warm decades the bogs lived through are averaged away, which favours unprecedented") is
+stronger for millennial means than for centennial ones. That is the reason the old text
+gave ("millennial slices change later"), stated more precisely.
+
+**Found on the way: EPOCH-2's precipitation units are doubtful.**
+`R/pl2_exploreClimateHistory.R` (line 256) builds EPOCH-2's bio12 as CHELSA bio12 +
+365 × `panom_ann`, floored at 1 mm, because the netCDF labels `panom_ann` "mm day-1".
+At the bog pixels the anomalies run from about −12 to +9 (median −2.1 at 1 ka, −4.2 at
+2 ka). In mm/day that is up to ±4,000 mm a year. As a result **2,347 of 7,051 EPOCH-2
+pixel-slices (33%) hit the 1 mm floor, at every age**. The values are plausible as
+mm/month or mm/yr, not as mm/day. Recomputed EPOCH-2 unprecedented shares (%):
+
+| `panom_ann` read as | SSP1-2.6, 1 ka | 2 ka | 3 ka | 4 ka | 6 ka | 8 ka | SSP3-7.0, 8 ka |
+|---|---|---|---|---|---|---|---|
+| mm/day (as run) | 82.4 | 82.4 | 82.4 | 58.3 | 10.9 | 10.9 | 99.0 |
+| mm/month | 76.1 | 70.4 | 69.9 | 54.6 | 13.0 | 13.0 | 99.0 |
+| mm/yr | 76.2 | 70.5 | 69.9 | 54.2 | 17.9 | 17.8 | 99.0 |
+
+SSP3-7.0 and the conclusions do not change. The SSP1-2.6 ranges would: 54–70% at 2 ka
+(now 54–82%) and 7–13% or 7–18% at 6 ka (now 7–11%). TraCE21k is unaffected: its
+precipitation is a ratio. **For JV:** check the unit against Mauri et al. (2015) or the
+EPOCH-2 documentation before anything is rerun. A fix belongs in
+`pl2_exploreClimateHistory.R` (a pipeline rerun, then `ms/make_figures.R`), not in this
+branch's prose.
