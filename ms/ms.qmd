@@ -926,7 +926,7 @@ Macro AUC and recall were lower in the pairwise arm, whose forests were each tra
 In the leave-one-partition-out arm, the forest called raised bog more readily in Norway than in Europe: it recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe (S3 Table).
 
 The test that bears on the projection is what the forest does with a climate warmer than any raised bog it has seen.
-The warmest partition contains the warmest raised bog in the training frame and `r n0(cvv("lopo", "above", "n_test_rows"))` cells warmer still, none of them a raised bog.
+The warmest partition holds the warmest fifth of the raised bogs (`r n0(part$n_bog[part$partition == 5])` cells) and, beyond the warmest of them, `r n0(cvv("lopo", "above", "n_test_rows"))` cells of the other two classes.
 When that partition was held out, the model called `r pc(cvv("lopo", "above", "fpr_bog"))` of them raised bog (pairwise arm: `r pc(cvv("pairwise", "above", "fpr_bog"))`).
 The forest does not withdraw the raised-bog label beyond its training range; it extends it.
 The projected loss reported below is therefore not an artefact of a model that defaults to absence outside its training range.
