@@ -36,7 +36,7 @@ ch_t0_band_lo,2
 ch_t0_band_hi,6
 ch_t0_outer_lo,1
 ch_t0_outer_hi,8
-ch_ssp126_t0_annot,5
+ch_ssp126_t0_annot,6
 ch_ssp370_t0_annot,8
 ch_htm_trace_bio10_max,0.6999998092651367
 ch_htm_trace_bio10_mean,0.1119049163091752
@@ -63,12 +63,12 @@ ch_ssp370_ref_hull,0.0749185667752443
 ch_ssp126_delta_unprec_band_lo,0.5407166123778502
 ch_ssp126_delta_unprec_band_mid,0.3843648208469055
 ch_ssp126_delta_unprec_band_hi,0.0651465798045604
-ch_ssp126_delta_unprec_annot,0.23778501628664495
+ch_ssp126_delta_unprec_annot,0.0651465798045604
 ch_ssp126_delta_unprec_min_outer,0.057003257328990364
 ch_ssp126_epoch2_unprec_band_lo,0.8241042345276873
 ch_ssp126_epoch2_unprec_band_mid,0.5830618892508144
 ch_ssp126_epoch2_unprec_band_hi,0.10912052117263848
-ch_ssp126_epoch2_unprec_annot,0.3583061889250815
+ch_ssp126_epoch2_unprec_annot,0.10912052117263848
 ch_ssp126_epoch2_unprec_min_outer,0.10912052117263848
 ch_ssp126_raw_unprec_band_hi,0.0895765472312704
 ch_ssp126_bio18_unprec_band_hi,0.024429967426709998

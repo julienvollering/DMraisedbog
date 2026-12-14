@@ -907,7 +907,7 @@ If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "b
 The two records differ most in the younger half of that range, where EPOCH-2's share stays flat while TraCE21k's falls, and agree once the HTM is included.
 Neither scenario's result changes with raw TraCE21k values instead of anomalies, or with warmest-quarter precipitation (bio18) instead of annual precipitation (S7 Table).
 
-![**The climate history of today's raised bogs against their 2071--2100 climate.** (A) Mean temperature of the warmest quarter (bio10) at the `r n0(S("ch_n_pixels"))` palaeoclimate pixels that hold Norway's mapped raised bogs, placed on the 1981--2010 climate of each pixel.
+![**The climate history of today's raised bogs against their 2071--2100 climate.** (A) Mean temperature of the warmest quarter (bio10) at the `r n0(S("ch_n_pixels"))` palaeoclimate pixels that hold Norway's mapped raised bogs, added as anomalies to the 1981--2010 climate of each pixel.
 TraCE21k (green; climate-model simulation, centennial slices): one thin line per pixel, the median and the 5--95% range.
 EPOCH-2 (blue; pollen-based, millennial slices): median over pixels, with error bars of ±1 standard error of the reconstruction.
 Bars at the right: 5--95% range (point: median) of the same pixels in 2071--2100 under SSP1-2.6 (amber) and SSP3-7.0 (red).

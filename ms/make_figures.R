@@ -825,10 +825,10 @@ ch_pct_range <- function(v) {
   if (r[1] == r[2]) sprintf("%d%%", r[1]) else sprintf("%d-%d%%", r[1], r[2])
 }
 # SSP3-7.0 is read at the OLD edge of the plausible range (the strongest claim: even bogs this
-# old have not lived through it); SSP1-2.6 near the top of the core range, with a bracket
+# old have not lived through it); SSP1-2.6 at the top of the core range, with a bracket
 # spanning the two records' points, because the quoted range IS the gap between them.
 ch_t0_370 <- T0_OUTER[2]
-ch_t0_126 <- 5
+ch_t0_126 <- T0_BAND[2] # the old edge of the core band, the value the Results quote
 ch_370 <- ch_at("SSP3-7.0", ch_t0_370)
 ch_126 <- ch_at("SSP1-2.6", ch_t0_126)
 ch_brk_x <- ch_t0_126 - 0.28 # reversed axis: smaller t0 is to the right of the points
@@ -883,9 +883,9 @@ p_ch_b <- ggplot(ch_unprec, aes(t0, unprecedented)) +
   annotate(
     "segment",
     x = ch_brk_x,
-    xend = 3.75,
+    xend = 4.62,
     y = mean(ch_126),
-    yend = 0.245,
+    yend = 0.165,
     linewidth = 0.3
   ) +
   annotate(
