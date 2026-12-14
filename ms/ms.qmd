@@ -889,16 +889,15 @@ Dotted lines are the bands of panels B and C.
 
 ## The future against the bogs' own past
 
-Both palaeoclimate records put the warmest summers the bogs have lived through in the HTM, and EPOCH-2 puts them warmer than TraCE21k, by up to about a degree (@fig-climatehistory (A)).
+Both palaeoclimate records put the warmest summers the bogs have lived through in the Holocene thermal maximum (HTM), and EPOCH-2 puts them warmer than TraCE21k (@fig-climatehistory (A)).
 Under SSP3-7.0 the future lies beyond both.
-`r ch_rng("ssp370", "annot")` of bog pixels face a climate that no site among today's raised bogs has had in the last `r S("ch_ssp370_t0_annot")` ka, even if every bog is assumed to be that old, and the share never falls below `r pc(min(CH("ssp370", "delta", "min_outer"), CH("ssp370", "epoch2", "min_outer")), 1)` anywhere in the outer range of plausible ages under either record (@fig-climatehistory (B)).
-Today's raised bogs in the pooled training data, Norwegian and European, contain only `r pc(S("ch_ssp370_ref_hull"))` of this future in the same climate space.
+@fig-climatehistory (A) shows summer temperature alone; the shares below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs formed.
+Under SSP3-7.0, at least `r pc(floor(100 * min(CH("ssp370", "delta", "min_outer"), CH("ssp370", "epoch2", "min_outer"))) / 100)` of bog pixels face an unprecedented climate under either record, whatever age between `r S("ch_t0_outer_lo")` and `r S("ch_t0_outer_hi")` ka the bogs are assumed to have (@fig-climatehistory (B)).
 
-Under SSP1-2.6 the answer depends on how old the bogs are.
-If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of pixels face an unprecedented climate; at `r S("ch_ssp126_t0_annot")` ka the share is `r ch_rng("ssp126", "annot")`, and at `r S("ch_t0_band_hi")` ka, when the window reaches into the HTM, `r ch_rng("ssp126", "band_hi")`.
-The two records differ most at young ages, where EPOCH-2's millennial slices change later than TraCE21k's centennial ones, and agree once the HTM is in the window.
-Today's pooled raised bogs contain `r pc(S("ch_ssp126_ref_hull"))` of the SSP1-2.6 future.
-Neither reading changes with raw TraCE21k values instead of anomalies, or with warmest-quarter precipitation (bio18) as the moisture axis: at `r S("ch_t0_band_hi")` ka, `r pc(S("ch_ssp370_raw_unprec_band_hi"))` and `r pc(S("ch_ssp370_bio18_unprec_band_hi"))` of pixels are unprecedented under SSP3-7.0, and `r pc(S("ch_ssp126_raw_unprec_band_hi"))` and `r pc(S("ch_ssp126_bio18_unprec_band_hi"))` under SSP1-2.6 (S7 Table).
+Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
+If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of pixels face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the window reaches into the HTM, `r ch_rng("ssp126", "band_hi")` do.
+The two records differ most for young bogs, because EPOCH-2's millennial slices change later than TraCE21k's centennial ones, and agree once the HTM is in the window.
+Neither reading changes with raw TraCE21k values instead of anomalies, or with warmest-quarter precipitation (bio18) instead of annual precipitation (S7 Table).
 
 ![**The climate history of today's raised bogs against their 2071--2100 climate.** (A) Mean temperature of the warmest quarter (bio10) at the `r n0(S("ch_n_pixels"))` palaeoclimate pixels that hold Norway's mapped raised bogs, placed on the 1981--2010 climate of each pixel.
 TraCE21k (green; climate-model simulation, centennial slices): one thin line per pixel, the median and the 5--95% range.
