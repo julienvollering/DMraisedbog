@@ -133,3 +133,12 @@ references.
 
 Only the Fig 1 block was rerun (it rewrote `fig_studyarea.png`; no table). Text counts
 unchanged (107; captions not counted). Rendered: no unresolved references.
+
+## Fig 1 layout (JV, 2026-12-14)
+
+A larger relative to B, B's legend inside the plot area, to show the surveyed presences
+in eastern Norway in more detail; inset map only if needed. Done in `ms/make_figures.R`:
+A cropped to the domain and the survey footprint (Finnmark and the far north out, pad
+150 -> 60 km), widths 1.1:1 -> 1.9:1, legend top-left inside B. At 7.5 x 4.6 in, A is
+bound by the height: it is about 25% larger than before, and more width only adds white
+space. Variant at 7.5 x 6 in (scratchpad, not committed) fills A's width; offered to JV.

@@ -119,8 +119,10 @@ fig1_ids <- read_csv(
 )$ID
 bog_pts_fig1 <- bog_pts[fig1_ids]
 
-bb_a <- st_bbox(st_union(st_union(st_geometry(domain)), no_bbox))
-pad <- 150000
+# A is cropped to the domain and the survey footprint (not all of Norway), so that it can
+# be drawn wider and the Norwegian presences in the east show in more detail
+bb_a <- st_bbox(st_union(st_union(st_geometry(domain)), st_union(footprint)))
+pad <- 60000
 p1a <- ggplot() +
   geom_sf(
     data = countries,
@@ -161,9 +163,13 @@ p1b <- ggplot() +
   coord_sf(expand = FALSE) +
   labs(title = "B") +
   theme_map +
-  theme(legend.position = "right")
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(0.02, 0.98),
+    legend.justification = c(0, 1)
+  )
 
-save_fig(p1a + p1b + plot_layout(widths = c(1.1, 1)), "fig_studyarea", 7.5, 4.6)
+save_fig(p1a + p1b + plot_layout(widths = c(1.9, 1)), "fig_studyarea", 7.5, 4.6)
 
 ## Fig 2: climate space and occupancy ####
 
