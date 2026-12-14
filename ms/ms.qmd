@@ -590,6 +590,23 @@ np_warm <- eu_alloc |>
     bio10_from >= S("no_train_bio10_max"),
     drawn > 0
   )
+# Other-peatland cells drawn in the same warm strata; the prose says "all the candidates
+# there", so every warm other-peatland stratum must have been drawn out
+op_warm <- eu_alloc |>
+  filter(
+    response == "otherpeat",
+    bio10_from >= S("no_train_bio10_max"),
+    available > 0
+  )
+stopifnot(
+  "warm other-peatland strata no longer drawn out (Results, Training data)" = all(
+    op_warm$drawn == op_warm$available
+  ),
+  "warm non-peat and other-peatland strata differ (Results, Training data)" = min(
+    op_warm$bio10_from
+  ) ==
+    min(np_warm$bio10_from)
+)
 # Share of European non-peat absences above 18 °C (the warm band of the occupancy grid):
 # what a random draw from the candidates would give, against the stratified draw
 eu_np_warm18 <- eu_alloc |>
@@ -879,10 +896,11 @@ TODO(JV): archive a release (Zenodo) and cite it.
 
 ## Training data
 
-The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, against 25 absences per bog cell in each of the two other classes (@tbl-frame).
+The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, against 25 cells of each of the two other classes per raised-bog cell (@tbl-frame).
 The Norwegian raised-bog cells span warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C.
 The European raised-bog cells span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C, which moves the warm edge of the raised-bog class from `r f1(S("no_bog_bio10_max"))` to `r f1(S("eu_bog_bio10_max"))` °C.
-The European absences reach `r f1(S("eu_absence_bio10_max"), 0)` °C, with `r n0(sum(np_warm$drawn))` non-peat cells (`r rng(n0(range(np_warm$drawn)))` per 1 °C stratum) in the strata wholly warmer than any Norwegian training cell.
+European cells of the two other classes reach `r f1(S("eu_absence_bio10_max"), 0)` °C.
+Above `r min(np_warm$bio10_from)` °C, warmer than any Norwegian training cell, they include `r n0(sum(np_warm$drawn))` non-peat cells (`r rng(n0(range(np_warm$drawn)))` per 1 °C stratum) but only `r n0(sum(op_warm$drawn))` other-peatland cells, all the candidates there.
 
 ```{r}
 #| label: tbl-frame

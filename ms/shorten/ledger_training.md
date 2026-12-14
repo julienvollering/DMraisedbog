@@ -35,3 +35,39 @@ so the model has seen warm climates, just not warm raised bogs).
 2. Has the model seen climates warmer than 18 °C at all? (Expected: yes, European absences up
    to 21 °C, among them 4,332 non-peat cells above the Norwegian maximum, but no raised
    bog.)
+
+## Outside reader, first pass (2026-12-14)
+
+Summaries right; it read the section as setting up the model-free grid, the offset curves
+and the projection. Fixed:
+- "25 absences per bog cell in each of the two other classes": absent of what, when one
+  class is other peatland? -> "25 cells of each of the two other classes per raised-bog
+  cell". (Table 1 caption and Methods keep "absences", the draw's name.)
+- "The strata wholly warmer than any Norwegian training cell": which strata, which lower
+  end? -> "Above 18 °C, warmer than any Norwegian training cell" (inline, from the strata
+  read in setup).
+- "European absences reach 21 °C": both classes? -> "European cells of the two other
+  classes".
+- Only non-peat was reported in the warm strata; the three-class argument needs other
+  peatland too. Added: only 586 other-peatland cells above 18 °C, all the candidates
+  there (setup `op_warm`; guards: every warm other-peatland stratum drawn out, and it
+  starts at the same 18 °C as the non-peat strata). This also answers R6 open point 3
+  (does the pooled data hold warm other-peatland cells?): a few, all there are.
+
+Not changed:
+- "Median 15.5 °C" against 15.55 °C in Methods ("Projection"): different quantities
+  (Norwegian bog cells; pooled training bogs), both right.
+- The link to the bogs' future bio10 against 18.0 °C: the next subsection opens with it.
+- The 25x rule stated in Methods, prose and caption: left (the prose number is the
+  section's denominator).
+- **For M9 (Methods, Partitions):** "five equal groups of 373" cannot hold for 1,864
+  cells (5 x 373 = 1,865); the partitions are 373 or 372. Fix there.
+
+Counts: 100 -> 113 (budget 120; Results 1,724 against 2,400). Rendered: no unresolved
+references.
+
+**Open, for JV (not changed), adding to the list above:**
+3. Fig 1: green points on the green domain in A; the footprint is orange in A and a
+   black outline in B; Europe gets a before/after-screen count, Norway does not (1,137 ->
+   1,116; S1 Text). Proposed: leave the colours; add the Norwegian count only if you want
+   the caption symmetric.
