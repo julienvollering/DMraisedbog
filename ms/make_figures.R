@@ -284,9 +284,8 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
 
 # Per block and design-weighted since spec diff P3 (pl2_exploreOccupancy.R): `prevalence`
 # is the weighted share of landscape cells that are bog, `prevalence_sampled` the share as
-# drawn. The blocks are not on one scale, so they are drawn as separate panels. Layout is
-# provisional until the ms is rewritten against the weighted numbers (branch
-# ms-specdiff-results).
+# drawn. The blocks are not on one scale; the figure draws Europe only (below), the table
+# keeps both.
 occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
   mutate(
     dataset = factor(dataset, levels = c("NO", "EU"), labels = c("Norway", "Europe")),
@@ -298,30 +297,79 @@ occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
     )
   )
 
-p2b <- ggplot(occ, aes(temp_band, moist_band)) +
-  geom_tile(aes(fill = prevalence), colour = "white", linewidth = 0.8) +
-  geom_text(
-    aes(
-      label = sprintf(
-        "%.2g%% bog\n%d of %s\nfuture bogs: %.0f%%",
-        100 * prevalence,
-        n_bog,
-        format(n_train, big.mark = ","),
-        pct_future_bog
-      )
+# Panel B shows the European block only (JV, 2026-12-14): the claim is read within Europe,
+# since Norway does not reach 18 °C, and the blocks' prevalences are not on one scale (each
+# is weighted to its own landscape), so a shared fill scale washed Europe's grid out.
+# Norway's numbers stay in tbl_occupancy. The red outline's thickness is the share of the
+# future (SSP3-7.0) Norwegian raised-bog cells that land in each grid cell.
+occ_eu <- occ |>
+  filter(dataset == "Europe") |>
+  mutate(xi = as.integer(temp_band), yi = as.integer(moist_band))
+# GUARD: every future raised-bog cell must land in a cell of the European grid.
+stopifnot(abs(sum(occ_eu$pct_future_bog) - 100) < 0.5)
+occ_fut <- occ_eu |> filter(n_future_bog > 0)
+
+# One white label per cell: the raised-bog cells over the training cells (green, as the
+# class), and below it in red the share of future raised-bog cells, where there is one. The
+# outline's thickness repeats that share; it has no legend of its own (the caption says it).
+RED <- CLASS_COL[["raised bog, future climate"]]
+occ_eu <- occ_eu |>
+  mutate(
+    share = case_when(
+      n_future_bog == 0 ~ NA_character_,
+      pct_future_bog < 1 ~ "&lt;1%",
+      .default = sprintf("%.0f%%", pct_future_bog)
     ),
-    size = 2.2,
-    lineheight = 0.9
+    label = paste0(
+      n_bog,
+      " of ",
+      prettyNum(n_train, big.mark = ","),
+      ifelse(
+        is.na(share),
+        "",
+        sprintf("<br><b><span style='color:%s'>%s</span></b>", RED, share)
+      )
+    )
+  )
+
+p2b <- ggplot(occ_eu, aes(xi, yi)) +
+  geom_tile(aes(fill = prevalence), colour = "white", linewidth = 0.8) +
+  geom_tile(
+    data = occ_fut,
+    aes(linewidth = pct_future_bog),
+    fill = NA,
+    colour = RED,
+    width = 0.88,
+    height = 0.88
   ) +
-  facet_wrap(~dataset, ncol = 1) +
+  ggtext::geom_richtext(
+    aes(label = label),
+    colour = CLASS_COL[["raised bog"]],
+    fill = "white",
+    label.colour = NA,
+    label.padding = unit(c(0.2, 0.3, 0.15, 0.3), "lines"),
+    size = 2.4,
+    lineheight = 1.3
+  ) +
+  scale_x_continuous(
+    breaks = 1:4,
+    labels = levels(occ_eu$temp_band),
+    expand = c(0, 0)
+  ) +
+  scale_y_continuous(
+    breaks = 1:3,
+    labels = levels(occ_eu$moist_band),
+    expand = c(0, 0)
+  ) +
   scale_fill_gradient(
     low = "#f7f7f7",
     high = "#2b6a3f",
-    labels = scales::percent,
-    name = "bog prevalence (design-weighted)"
+    labels = scales::label_percent(0.01),
+    name = "raised-bog prevalence,\nEurope (design-weighted)"
   ) +
+  scale_linewidth(range = c(0.4, 2.6), guide = "none") +
   guides(
-    fill = guide_colourbar(title.position = "top", barwidth = unit(4, "cm"))
+    fill = guide_colourbar(title.position = "top", barwidth = unit(3, "cm"))
   ) +
   labs(
     title = "B",
@@ -329,13 +377,18 @@ p2b <- ggplot(occ, aes(temp_band, moist_band)) +
     y = "Growing-season precipitation, gsp (mm)"
   ) +
   theme_ms +
-  theme(legend.position = "bottom")
+  theme(panel.grid = element_blank())
 
+# No coord_equal() on B, so that both panels share one plot area and patchwork lines up
+# the axis titles; legends are collected into one row below.
 save_fig(
-  p2a + p2b + plot_layout(widths = c(1.15, 1)),
+  p2a +
+    p2b +
+    plot_layout(widths = c(1.15, 1), guides = "collect") &
+    theme(legend.position = "bottom"),
   "fig_occupancy",
   7.5,
-  6.2
+  4.3
 )
 
 save_tbl(

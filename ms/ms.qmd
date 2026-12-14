@@ -875,7 +875,9 @@ fut_grid |>
 ```
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells), with the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells at their 2071--2100 climate under SSP3-7.0 (red).
-Dotted lines are the bands of panel B. (B) Design-weighted prevalence of raised bog per band and block (each absence weighted by candidate cells over drawn cells in its block, class and 1 °C stratum), with the number of raised-bog cells over the number of training cells, and the share of the future raised-bog cells that land in each band.](figures/fig_occupancy.png){#fig-occupancy}
+Dotted lines are the bands of panel B.
+(B) Design-weighted prevalence of raised bog in the European block per band (fill), with the number of raised-bog cells over the number of training cells.
+Red outlines mark where the Norwegian raised-bog cells land at their 2071--2100 climate: the thicker the outline, the larger the share (in red).](figures/fig_occupancy.png){#fig-occupancy}
 
 ## The future against the bogs' own past
 
