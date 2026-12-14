@@ -1,6 +1,6 @@
 # Decision table: Results, "Cross-validated skill"
 
-Status (2026-12-14): **draft, for JV.** 258 words (corrected count), budget 220 (a guide
+Status (2026-12-14): **closed (258 -> 217).** Decided by JV (all ok), applied, outside reader twice, JV's corrections to the warm-tail sentence. Originally 258 words (corrected count), budget 220 (a guide
 only; the Results total is 1,675 against 2,400). Values below are from the current render
 (`ms/ms.html`, 2026-12-14) and are there only to help with the decisions; the text lives in
 `ms/ms.qmd`.
@@ -136,4 +136,24 @@ Counts: 193 -> 221.
 
 ## Cold-read questions
 
-Not asked yet (optional).
+Not answered (JV closed after corrections).
+
+## JV's corrections and closing (2026-12-14)
+
+The warm-tail sentence (C5's evidence) took three rounds after the outside reader:
+- "the held-out partition included" contradicted "contained no raised bog" (it named the
+  reference bogs, not the cells) -> split and simplified (4a6d8af), still contradictory
+  (113ba11 rewrote it around the cells).
+- "contains the warmest raised bog ... and cells warmer still" read as if one bog was in
+  the partition -> "holds the warmest fifth of the raised bogs (372 cells) and, beyond the
+  warmest of them, 4,589 cells of the other two classes" (f84296f). No guard: the warm
+  slice is defined as beyond the frame's warmest bog, so it is bog-free and in the
+  open-ended top partition by construction; 372 is read from `tbl_partitions.csv`.
+
+**For the Methods pass (M9):** "five equal groups of 373" is not exact: 1,864 bogs split
+as four groups of 373 and one of 372 (partition 5).
+
+Open points 1-7 above were not taken up; point 5 (Norwegian other peatland called raised
+bog) is left for the Discussion.
+
+Closed at 217 words. Results total 1,634 against 2,400.
