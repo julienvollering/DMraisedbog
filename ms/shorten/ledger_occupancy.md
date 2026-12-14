@@ -19,15 +19,15 @@ body section (named), **X** cut (said elsewhere).
 | # | Unit | Prop. | Reason | JV |
 |---|---|---|---|---|
 | F1 | Panel B split into a Norway and a Europe facet on one fill scale | Europe only; Norway's numbers in the table (see T1) | The blocks' prevalences are each weighted to their own landscape and are not compared; the shared scale washed Europe's grid out, and the claim is read within Europe, since Norway does not reach 18 °C | ok (JV) |
-| F2 | "future bogs: x%" printed in every cell, in both facets | Red outline, thickness = share of future raised-bog cells, no legend of its own (the caption says it); one white label per cell, the raised-bog fraction in green and the share in bold red below it; patchwork-aligned axes, legends in one row | The main message (75% land where 1 of 4,646 cells is a raised bog) should read without the small text; the share belongs to the future cells, not to a block, so it was printed twice | ok (JV) |
+| F2 | "future bogs: x%" printed in every cell, in both facets | Own panel C: the same grid, filled red by the share of future raised-bog cells; panel B keeps the green prevalence. One shared y-axis title, legends centred under their panels. (Outlines, label boxes and red discs were tried and dropped: boxes within boxes) | The main message (75% land where 1 of 4,646 cells is a raised bog) should read without small text; one variable per grid is the cleanest; the share belongs to the future cells, not to a block | ok (JV, V2) |
 | F3 | Prevalence printed in each cell (e.g. 0.027%) | X (fill colour and legend carry it; exact values in the table and S4 Table) | Less text per cell | ok (JV) |
-| F4 | Caption, panel B: the design-weight formula; "per band and block" | F, rewritten: Europe only, outlines explained; weighting by pointer to Methods | The formula is in Methods ("Model-free description") and in the table caption; give it once | ok |
+| F4 | Caption, panel B: the design-weight formula; "per band and block" | F, rewritten: B (Europe's prevalence) and C (share of future cells); weighting by pointer to Methods | The formula is in Methods ("Model-free description") and in the table caption; give it once | ok |
 
 ## The table (tbl-occupancy)
 
 | # | Unit | Prop. | Reason | JV |
 |---|---|---|---|---|
-| T1 | Table 2: wet column, Norway and Europe, with the future share | S (merge into S4 Table, the full grid) | With the redrawn Fig 2B, Europe's wet row and the future shares are in the figure; what the table adds is Norway's wet column, which is one sentence of text (P5). One body table fewer | ok |
+| T1 | Table 2: wet column, Norway and Europe, with the future share | S (merge into S4 Table, the full grid) | With the redrawn Fig 2B and 2C, Europe's wet row and the future shares are in the figure; what the table adds is Norway's wet column, which is one sentence of text (P5). One body table fewer | ok |
 | T2 | Table caption: the design-weight formula | X with T1 (S4 Table keeps it) | Said in Methods | ok |
 
 ## Paragraph 1: how far the bogs move
