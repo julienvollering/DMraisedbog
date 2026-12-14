@@ -248,15 +248,42 @@ bg <- train |>
   ungroup() |>
   mutate(group = unname(CLASS_LAB[response]))
 
+# Panel A splits the raised bogs by block (JV, 2026-12-14), so that today's Norwegian bogs
+# (dark green) can be followed to their 2071-2100 climate (red) along faint lines; the
+# European bogs are light green. Other figures keep CLASS_COL.
+COL_2A <- c(
+  "non-peat" = CLASS_COL[["non-peat"]],
+  "other peatland" = CLASS_COL[["other peatland"]],
+  "raised bog, Europe" = "#8fc29b",
+  "raised bog, Norway" = "#1f4d2d",
+  "raised bog, Norway, future climate" = CLASS_COL[["raised bog, future climate"]]
+)
+no_bog_now <- train |>
+  filter(response == "bog", dataset == "NO") |>
+  select(x, y, bio10, gsp)
+bog_moves <- no_bog_now |>
+  inner_join(future_xy, by = c("x", "y"), suffix = c("", "_fut"))
+
 pts <- bind_rows(
   bg,
-  train |> filter(response == "bog") |> mutate(group = "raised bog"),
-  future_bog |> mutate(group = "raised bog, future climate")
+  train |>
+    filter(response == "bog", dataset == "EU") |>
+    mutate(group = "raised bog, Europe"),
+  no_bog_now |> mutate(group = "raised bog, Norway"),
+  future_bog |> mutate(group = "raised bog, Norway, future climate")
 ) |>
-  mutate(group = factor(group, levels = names(CLASS_COL))) |>
+  mutate(group = factor(group, levels = names(COL_2A))) |>
   filter(gsp <= GSP_MAX_PLAUSIBLE)
 
 p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
+  geom_segment(
+    data = bog_moves,
+    aes(x = bio10, y = gsp, xend = bio10_fut, yend = gsp_fut),
+    inherit.aes = FALSE,
+    colour = COL_2A[["raised bog, Norway, future climate"]],
+    alpha = 0.04,
+    linewidth = 0.25
+  ) +
   geom_point(
     data = ~ filter(.x, group %in% c("non-peat", "other peatland")),
     size = 0.25,
@@ -265,14 +292,14 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
   geom_point(
     data = ~ filter(.x, !group %in% c("non-peat", "other peatland")),
     size = 0.45,
-    alpha = 0.7
+    alpha = 0.75
   ) +
   geom_vline(xintercept = c(14, 16, 18), linetype = 3, colour = "grey40") +
   geom_hline(yintercept = c(500, 650), linetype = 3, colour = "grey40") +
-  scale_colour_manual(values = CLASS_COL, name = NULL) +
+  scale_colour_manual(values = COL_2A, name = NULL) +
   coord_cartesian(ylim = c(0, quantile(pts$gsp, 0.999))) +
   guides(
-    colour = guide_legend(override.aes = list(size = 2, alpha = 1), nrow = 2)
+    colour = guide_legend(override.aes = list(size = 2, alpha = 1), ncol = 2)
   ) +
   labs(
     title = "A",
@@ -284,9 +311,8 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
 
 # Per block and design-weighted since spec diff P3 (pl2_exploreOccupancy.R): `prevalence`
 # is the weighted share of landscape cells that are bog, `prevalence_sampled` the share as
-# drawn. The blocks are not on one scale, so they are drawn as separate panels. Layout is
-# provisional until the ms is rewritten against the weighted numbers (branch
-# ms-specdiff-results).
+# drawn. The blocks are not on one scale; the figure draws Europe only (below), the table
+# keeps both.
 occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
   mutate(
     dataset = factor(dataset, levels = c("NO", "EU"), labels = c("Norway", "Europe")),
@@ -298,44 +324,108 @@ occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
     )
   )
 
-p2b <- ggplot(occ, aes(temp_band, moist_band)) +
-  geom_tile(aes(fill = prevalence), colour = "white", linewidth = 0.8) +
-  geom_text(
-    aes(
-      label = sprintf(
-        "%.2g%% bog\n%d of %s\nfuture bogs: %.0f%%",
-        100 * prevalence,
-        n_bog,
-        format(n_train, big.mark = ","),
-        pct_future_bog
+# Panels B and C show the European block only (JV, 2026-12-14): the claim is read within Europe,
+# since Norway does not reach 18 °C, and the blocks' prevalences are not on one scale (each
+# is weighted to its own landscape), so a shared fill scale washed Europe's grid out.
+# Norway's numbers stay in tbl_occupancy.
+occ_eu <- occ |>
+  filter(dataset == "Europe") |>
+  mutate(xi = as.integer(temp_band), yi = as.integer(moist_band))
+# GUARD: every future raised-bog cell must land in a cell of the European grid.
+stopifnot(abs(sum(occ_eu$pct_future_bog) - 100) < 0.5)
+
+# Two small grids on the same bands, one variable each (JV, 2026-12-14): B the European
+# prevalence of raised bog (green), C where the future (SSP3-7.0) Norwegian raised-bog
+# cells land (red). The eye compares positions; no outlines or label boxes. Text is white on
+# dark tiles, dark on light ones.
+RED <- CLASS_COL[["raised bog, future climate"]]
+occ_eu <- occ_eu |>
+  mutate(
+    frac = paste(n_bog, "of", prettyNum(n_train, big.mark = ",")),
+    pf = pct_future_bog / 100,
+    share = case_when(
+      n_future_bog == 0 ~ "",
+      pct_future_bog < 1 ~ "<1%",
+      .default = sprintf("%.0f%%", pct_future_bog)
+    )
+  )
+
+occ_grid <- function(fill, label, low_high, fill_lab, fill_name, title, xlab) {
+  ggplot(occ_eu, aes(xi, yi)) +
+    geom_tile(aes(fill = {{ fill }}), colour = "white", linewidth = 0.6) +
+    geom_text(
+      aes(label = {{ label }}, colour = {{ fill }} > 0.6 * max({{ fill }})),
+      size = 2.3
+    ) +
+    scale_colour_manual(
+      values = c(`TRUE` = "white", `FALSE` = "grey15"),
+      guide = "none"
+    ) +
+    scale_fill_gradient(
+      low = "#f7f7f7",
+      high = low_high,
+      labels = fill_lab,
+      name = fill_name
+    ) +
+    guides(
+      fill = guide_colourbar(
+        title.position = "top",
+        title.hjust = 0.5,
+        barwidth = unit(3, "cm"),
+        barheight = unit(0.3, "cm")
       )
-    ),
-    size = 2.2,
-    lineheight = 0.9
-  ) +
-  facet_wrap(~dataset, ncol = 1) +
-  scale_fill_gradient(
-    low = "#f7f7f7",
-    high = "#2b6a3f",
-    labels = scales::percent,
-    name = "bog prevalence (design-weighted)"
-  ) +
-  guides(
-    fill = guide_colourbar(title.position = "top", barwidth = unit(4, "cm"))
-  ) +
-  labs(
-    title = "B",
-    x = "Mean temperature of the warmest quarter, bio10 (°C)",
-    y = "Growing-season precipitation, gsp (mm)"
-  ) +
-  theme_ms +
-  theme(legend.position = "bottom")
+    ) +
+    scale_x_continuous(
+      breaks = 1:4,
+      labels = levels(occ_eu$temp_band),
+      expand = c(0, 0)
+    ) +
+    scale_y_continuous(
+      breaks = 1:3,
+      labels = levels(occ_eu$moist_band),
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = title,
+      x = xlab,
+      y = "Growing-season precipitation, gsp (mm)"
+    ) +
+    theme_ms +
+    theme(panel.grid = element_blank(), legend.position = "bottom")
+}
+
+p2b <- occ_grid(
+  prevalence,
+  frac,
+  CLASS_COL[["raised bog"]],
+  scales::label_percent(0.01),
+  "raised-bog prevalence, Europe",
+  "B",
+  NULL
+) +
+  theme(axis.text.x = element_blank())
+p2c <- occ_grid(
+  pf,
+  share,
+  RED,
+  scales::label_percent(),
+  "share of future raised-bog cells",
+  "C",
+  "Mean temperature of the warmest quarter, bio10 (°C)"
+)
 
 save_fig(
-  p2a + p2b + plot_layout(widths = c(1.15, 1)),
+  p2a +
+    p2b +
+    p2c +
+    plot_layout(
+      design = "AB\nAC",
+      widths = c(1.15, 1),
+      axis_titles = "collect"
+    ),
   "fig_occupancy",
   7.5,
-  6.2
+  5.6
 )
 
 save_tbl(
@@ -353,6 +443,129 @@ save_tbl(
     ),
   "tbl_occupancy"
 )
+
+## Author check: where the warm (bio10 > 18) evidence lies ####
+
+# For the authors, not the manuscript (JV, 2026-12-14): verifies the place names in
+# Results ("the Massif Central, Jura, Alpine foothills and the Bohemian belt") and the
+# one-degree-square counts read from output/pl2/occupancy_warm_evidence_cells.csv
+# (R/pl2_exploreOccupancy.R draws the same cells without a basemap). Written to ms/checks/.
+CHECK_DIR <- "ms/checks"
+dir.create(CHECK_DIR, showWarnings = FALSE, recursive = TRUE)
+
+warm_sf <- train |>
+  filter(bio10 > 18) |>
+  st_as_sf(coords = c("x", "y"), crs = CRS) |>
+  st_transform(4326)
+warm_ll <- warm_sf |>
+  mutate(lon = st_coordinates(warm_sf)[, 1], lat = st_coordinates(warm_sf)[, 2]) |>
+  st_drop_geometry()
+sq <- warm_ll |>
+  count(sq_lon = floor(lon), sq_lat = floor(lat), sort = TRUE) |>
+  mutate(rank = row_number())
+
+towns <- tribble(
+  ~name, ~lon, ~lat,
+  "Clermont-Ferrand", 3.08, 45.78,
+  "Le Puy", 3.88, 45.04,
+  "Lyon", 4.84, 45.76,
+  "Bourg-en-Bresse", 5.23, 46.21,
+  "Dijon", 5.04, 47.32,
+  "Besançon", 6.02, 47.24,
+  "Geneva", 6.14, 46.20,
+  "Grenoble", 5.72, 45.19,
+  "Munich", 11.58, 48.14,
+  "Innsbruck", 11.40, 47.27,
+  "Salzburg", 13.05, 47.80,
+  "Passau", 13.46, 48.57,
+  "Linz", 14.29, 48.31,
+  "České Budějovice", 14.47, 48.97,
+  "Vienna", 16.37, 48.21
+)
+
+countries <- rnaturalearth::ne_countries(scale = 50, returnclass = "sf")
+dom_poly <- rast("output/pl0/eu_domain_5km.tif") |>
+  as.polygons() |>
+  st_as_sf() |>
+  st_transform(4326)
+terrain <- rast("output/pl0/eu_terrain_250m.tif")[["elevation"]]
+
+warm_window <- function(xlim, ylim, title) {
+  bb <- st_bbox(
+    c(xmin = xlim[1], xmax = xlim[2], ymin = ylim[1], ymax = ylim[2]),
+    crs = 4326
+  ) |>
+    st_as_sfc() |>
+    st_transform(CRS)
+  dem <- terrain |>
+    crop(vect(bb)) |>
+    aggregate(8, na.rm = TRUE) |>
+    project("EPSG:4326") |>
+    as.data.frame(xy = TRUE)
+  ggplot() +
+    geom_raster(data = dem, aes(x, y, fill = elevation)) +
+    scale_fill_gradient(low = "grey97", high = "grey35", name = "elevation (m)") +
+    geom_sf(data = dom_poly, fill = NA, colour = "#2b6a3f", linewidth = 0.4, linetype = 2) +
+    geom_sf(data = countries, fill = NA, colour = "grey20", linewidth = 0.3) +
+    geom_point(
+      data = warm_ll,
+      aes(lon, lat, colour = CLASS_LAB[response]),
+      size = 0.15,
+      alpha = 0.6
+    ) +
+    geom_point(
+      data = filter(warm_ll, response == "bog"),
+      aes(lon, lat),
+      shape = 4,
+      size = 3,
+      stroke = 1.2,
+      colour = "#c1462c"
+    ) +
+    geom_label(
+      data = sq,
+      aes(sq_lon + 0.5, sq_lat + 0.5, label = sprintf("#%d: %d", rank, n)),
+      size = 2.3,
+      alpha = 0.7,
+      label.size = 0
+    ) +
+    geom_point(data = towns, aes(lon, lat), shape = 21, fill = "white", size = 1.6) +
+    geom_text(data = towns, aes(lon, lat, label = name), size = 2.4, vjust = -0.8) +
+    scale_colour_manual(values = CLASS_COL[1:3], name = NULL) +
+    guides(colour = guide_legend(override.aes = list(size = 2, alpha = 1))) +
+    scale_x_continuous(breaks = seq(floor(xlim[1]), ceiling(xlim[2]))) +
+    scale_y_continuous(breaks = seq(floor(ylim[1]), ceiling(ylim[2]))) +
+    coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
+    labs(title = title, x = NULL, y = NULL) +
+    theme_ms +
+    theme(
+      panel.grid.major = element_line(colour = "grey50", linewidth = 0.2),
+      panel.ontop = TRUE,
+      panel.background = element_rect(fill = NA, colour = NA)
+    )
+}
+
+p_chk <- warm_window(c(1.5, 7.5), c(44.2, 47.8), "West") +
+  warm_window(c(10.5, 17), c(46.8, 49.5), "East") +
+  plot_layout(ncol = 1, guides = "collect") +
+  plot_annotation(
+    title = sprintf(
+      "Training cells with bio10 > 18 °C (n = %s; raised bog = red cross)",
+      prettyNum(nrow(warm_ll), big.mark = ",")
+    ),
+    subtitle = paste(
+      "Labels: rank and number of cells in each one-degree square;\n",
+      "dashed green = European absence domain; grid = whole degrees"
+    )
+  )
+ggsave(
+  file.path(CHECK_DIR, "warm_evidence_map.png"),
+  p_chk,
+  width = 9,
+  height = 10,
+  dpi = 200,
+  bg = "white"
+)
+cat("wrote", file.path(CHECK_DIR, "warm_evidence_map.png"), "\n")
 
 ## Fig: climate history of today's bogs against the future ####
 

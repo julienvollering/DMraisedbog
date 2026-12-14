@@ -1,9 +1,9 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-11): **pilot closed (570 -> 355 words, budget 250); budget rule decided
+Status (2026-12-14): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). Next: "Where the future takes today's raised bogs, and what is observed there" (405 against 350). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). Next: "The future against the bogs' own past" (383 against 330). A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -94,6 +94,8 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
    text (a design choice, justification, number or caveat), with the claim it supports, the
    proposed placement and a one-line reason, the technical terms it uses, and an empty **JV**
    column. JV fills in the JV column; that is the main way JV's decisions come in.
+   **Default JV: ok (JV, 2026-12-14):** Claude pre-fills every JV cell with "ok"; JV
+   overwrites only the rows they disagree with, and the table is then taken as decided.
    **A ledger holds decisions, never text** (JV, 2026-12-11): no proposed wording and no copy
    of text moved to the Supplement, because both go stale as soon as `ms/ms.qmd` changes. The
    text lives only in `ms/ms.qmd`; the ledger records departures from its decisions and points
@@ -105,7 +107,8 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
    - *Outside reader first:* a reviewer agent playing the reader, with no access to the code,
      writes a one-line summary of each paragraph and flags where it got lost (as in the
      2026-12-06 spec-diff review).
-   - *Cold read by JV:* JV reads the rendered section and answers 2-3 questions set in the
+   - *Cold read by JV (optional from 2026-12-14; JV may skip it, but the 2-3 questions are
+     still written into the decision table):* JV reads the rendered section and answers 2-3 questions set in the
      decision table ("Why three classes?", "What does the offset axis measure?"). An answer that
      misses what the text intends counts as a failure. Wording is then reviewed in
      `git diff --word-diff`.
@@ -140,8 +143,8 @@ update this table.
 |---|---|---|---|---|---|
 | | **Results** | | | | Part total is already 143 under budget: these are mainly readability passes |
 | R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Done (221) |
-| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Next |
-| R3 | The future against the bogs' own past | 383 | 330 | 53 | |
+| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Done (363) |
+| R3 | The future against the bogs' own past | 383 | 330 | 53 | Next |
 | R4 | Cross-validated skill | 258 | 220 | 38 | Norwegian other-peat recall is text no claim needs (`claims.md`) |
 | R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Under budget: outside reader only, full decision table only if it gets lost |
 | R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | As R5 |
@@ -162,7 +165,7 @@ update this table.
 | M13 | Why three classes | 120 | 100 | 20 | |
 | M14 | Study system, question and design | 453 | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and depends on the schematic-figure decision (section 4) |
 
-Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results).
+Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results); Where the future takes today's raised bogs (Results).
 
 ## 4. Structural options (decide early; they save more than line edits)
 
@@ -184,3 +187,4 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 | Labels, land-use screen and absence draw (pilot) | 570 | 250 | 355 | `ledger_labels.md` (JV decided) | done, 6 fixes | done: 1 pass, 1 different reason (adopted), 1 fail (fixed) | done |
 | A milder scenario (Results) | 536 | 250 | 267 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open, resolved | done: 3 pass | done, two rounds (323 -> 267); closed |
 | Reliability of the projection where it is read (Results) | 266 | 200 | 221 | `ledger_reliability.md` (JV decided) | done twice, 3 fixes; 8 open, resolved | not answered (JV closed after edits) | done (231 -> 221); closed |
+| Where the future takes today's raised bogs (Results) | 405 | 350 | 363 | `ledger_occupancy.md` (JV decided; default ok) | done once, 7 fixes; 3 open, resolved | 2 of 3 answered (pass) | done, two rounds; closed. Fig 2 redrawn (B Europe only, new C, A follows the Norwegian bogs); Table 2 to S4 Table |
