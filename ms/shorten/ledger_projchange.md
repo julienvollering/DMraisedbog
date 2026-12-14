@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **closed (253 -> 229); reopened for the transition and Norway-wide sentences.** Under budget (253 words
+Status (2026-12-14): **closed (253 -> 231).** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -184,3 +184,10 @@ mapped raised-bog area (S6 Table), so these shares are of raised-bog-like climat
 raised bog").
 
 Counts: 215 -> 229. Results 1,706 against 2,400. Closed again.
+
+## JV's last edit and closing (2026-12-14)
+
+JV reworded the origin sentence ("their predicted class today is 92% other peatland and
+6% non-peat"). Rendered to HTML: no unresolved references.
+
+Closed at 231 words. Results total 1,708 against 2,400.
