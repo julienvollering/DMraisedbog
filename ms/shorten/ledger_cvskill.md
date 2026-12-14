@@ -67,3 +67,42 @@ warmest partition). Expected length about 170–200 words before the reading tes
 2. What did the forest do with cells warmer than every training bog, and why does that
    matter for the projected loss?
 3. How well does the model recognise raised bogs in Norway, where the projection is read?
+
+## JV's decisions (2026-12-14)
+
+All rows ok. Rewritten in cbe62a3 (258 -> 158).
+
+## Outside reader (2026-12-14, first pass)
+
+Understood both paragraphs; answered (b) from the Results, (a) only from Methods (as
+intended: reasons once, in Methods), (c) partly (arm not named). Fixed in f9ab849:
+- **"warmer than every training bog, none of them a raised bog" read as wrong.** In the
+  fold that holds out partition 5, its 373 bogs are warmer than every bog the fold trained
+  on, so the reader expected bogs in that set. The slice (`envelope_side == "above"`,
+  `pl2_partitionDataByTopFeature.R`) is cells warmer than the warmest raised bog in the
+  *whole training frame*. Now said so, and that every raised-bog call there is wrong.
+- "the size of the production model's" -> "four of the five partitions and so on nearly
+  as many cells".
+- "5% of the cells" -> "5% of the production model's cells" (one partition each).
+- Per-block recall: arm named; "recovered in both" (43% is under half) -> "higher in
+  Norway than in Europe".
+- "non-bog" spelled out as other peatland and non-peat.
+- "The decisive test" -> "The test that bears on the projection".
+- S3 note: "envelope rows" (the word appears nowhere else) -> plain description.
+
+Counts: 158 -> 193.
+
+**Open, for JV (not changed):**
+1. A 32% false-positive rate with raised bogs a small minority of cells means most cells
+   called raised bog are wrong; the text does not say so. That is the balanced learner's
+   operating point (Methods, "The model"). Proposed: leave; the Discussion (ii) uses the
+   lean towards raised bog as the argument.
+2. Pairwise raised-bog recall (0.33) is about what three balanced classes give by chance,
+   so "lower" understates it; its AUC (0.72) is not chance. Proposed: leave (Table 2 shows
+   it; the next section reads the pairwise arm by bin).
+3. Reviewer question: if the forest extends the label into warm climates, what drives the
+   projected loss? Answered by R5/R6 (warm-bin AUC, the non-peat verdict) and Discussion
+   (ii), not here. Proposed: leave.
+4. Norwegian other-peatland recall (13%) is now only in the S3 note (JV decided, K6); the
+   reader called it a serious weakness for a model read in Norway. Flagged for the
+   Discussion.
