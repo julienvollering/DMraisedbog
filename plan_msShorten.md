@@ -94,6 +94,8 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
    text (a design choice, justification, number or caveat), with the claim it supports, the
    proposed placement and a one-line reason, the technical terms it uses, and an empty **JV**
    column. JV fills in the JV column; that is the main way JV's decisions come in.
+   **Default JV: ok (JV, 2026-12-14):** Claude pre-fills every JV cell with "ok"; JV
+   overwrites only the rows they disagree with, and the table is then taken as decided.
    **A ledger holds decisions, never text** (JV, 2026-12-11): no proposed wording and no copy
    of text moved to the Supplement, because both go stale as soon as `ms/ms.qmd` changes. The
    text lives only in `ms/ms.qmd`; the ledger records departures from its decisions and points
@@ -105,7 +107,8 @@ Reasons for a choice are given once, in Methods; Results do not repeat them.
    - *Outside reader first:* a reviewer agent playing the reader, with no access to the code,
      writes a one-line summary of each paragraph and flags where it got lost (as in the
      2026-12-06 spec-diff review).
-   - *Cold read by JV:* JV reads the rendered section and answers 2-3 questions set in the
+   - *Cold read by JV (optional from 2026-12-14; JV may skip it, but the 2-3 questions are
+     still written into the decision table):* JV reads the rendered section and answers 2-3 questions set in the
      decision table ("Why three classes?", "What does the offset axis measure?"). An answer that
      misses what the text intends counts as a failure. Wording is then reviewed in
      `git diff --word-diff`.
