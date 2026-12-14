@@ -1,6 +1,6 @@
 # Decision table: Results, "Where the future takes today's raised bogs, and what is observed there"
 
-Status (2026-12-14): **table drafted; JV cells pre-filled "ok" (plan, step 2).** 405 words,
+Status (2026-12-14): **decided by JV; rewritten (405 -> 384).** Next: outside reader. 405 words,
 budget 350 (a guide only; the Results total is 2,200 against 2,400). Values below are from
 the current render (`ms/ms.html`, 2026-12-11) and are there only to help with the decisions;
 the text lives in `ms/ms.qmd`.
@@ -84,4 +84,22 @@ M3 should point to Fig 2B instead of the table.
 ## Where the text is
 
 Only in `ms/ms.qmd`. Figure: `ms/make_figures.R`, section "Fig 2: climate space and
-occupancy".
+occupancy". Rewrite: the commit after "JV's decisions: ledger_occupancy"
+(`git log --oneline -- ms/shorten/ledger_occupancy.md`). 405 -> 384 words, above the
+280–320 expected: P8 and the region clause (P11) were added, and P1, P3 and P4 kept as
+whole sentences.
+
+**Departures from the table when applying it:**
+- T1: the table chunk was deleted, not merged: S4 Table already holds every column of it
+  for both blocks.
+- P9 (JV: "the drop" ambiguous): the paragraph now opens "The low prevalence above 18 °C".
+- P10: the ledger said S1 Text already held the maxima; it did not. The sentence (all
+  three maxima, "one interior point per polygon") was added to S1 Text, *Data
+  processing*, *European presences*. The body reads 19.5 against 18.1 °C "for the sites
+  that were used"; a guard in the setup chunk stops the render if the small sites ever
+  become the warmer retained set.
+- P11 (JV: mention the region filter): read as the domain's two filters, the typical
+  raised bog region (region IV) and the country coverage of the European Peatland Map.
+  JV to check that both are meant.
+- P8: "none of 111" is a fixed word, with a guard; the 90% is `fut_sparse` (future share
+  in European grid cells with at most one raised-bog cell).

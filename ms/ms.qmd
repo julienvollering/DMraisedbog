@@ -233,6 +233,24 @@ fut <- function(b, g) {
     100
 }
 fut_wet <- sum(fut_grid$future_bog_pct[fut_grid$gsp_band == WET]) / 100
+MID <- "500-650"
+# Share of the future raised-bog cells that land in grid cells holding at most one
+# European raised-bog cell today (the prose: "at most one raised bog").
+fut_sparse <- occ |>
+  filter(block == "Europe", n_bog <= 1) |>
+  pull(future_bog_pct) |>
+  sum() /
+  100
+stopifnot(
+  # GUARD: the prose says "none" of the middle-moisture cells above 18 degC is a raised bog
+  "EU 500-650 > 18 now holds a raised bog (the prose says none)" = oc(
+    "Europe",
+    ">18",
+    MID,
+    "n_bog"
+  ) ==
+    0
+)
 warm_cells <- rd(OUT, "pl2", "occupancy_warm_evidence_cells.csv")
 stopifnot(
   # GUARD: within the European block, the wet > 18 degC cell has the lowest weighted
@@ -445,7 +463,7 @@ stopifnot(
   ) -
     S("n_polygons_scenario") ==
     1,
-  "the polygons of the milder-scenario prose are not those of Table 4" = S(
+  "the polygons of the milder-scenario prose are not those of tbl-transitions" = S(
     "n_polygons_scenario"
   ) ==
     sum(rd("tables", "tbl_transitions.csv")$n_polygons),
@@ -543,6 +561,14 @@ aud_bio10 <- function(set) {
   ]])
   setNames(v, c("min", "q25", "median", "q75", "max"))
 }
+stopifnot(
+  # GUARD: Results read the discarded sites' maximum against the plot-confirmed sites'
+  # as "the sites that were used", so it must be the warmer of the two retained sets
+  "a retained presence set is now warmer than the plot-confirmed one" = aud_bio10(
+    "large sites with Q11, retained"
+  )[["max"]] >=
+    aud_bio10("small sites, retained")[["max"]]
+)
 ```
 
 # Introduction
@@ -830,49 +856,16 @@ tf |>
 
 ## Where the future takes today's raised bogs, and what is observed there
 
-This section is exploratory and uses the high-warming scenario (SSP3-7.0) throughout; it is not repeated under SSP1-2.6, which is compared with it in the subsection on the milder scenario below.
-Under SSP3-7.0 the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median"))` °C (range `r f1(S("future_bog_bio10_min"))`--`r f1(S("future_bog_bio10_max"))` °C), so that `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f1(S("pooled_bog_bio10_max"))` °C, a European one).
-Growing-season precipitation shifts too (mean over the Norwegian training cells, all classes), by `r f2(shift("gsp"))` standard deviations of its spread in the pooled training frame, so moisture is not held constant.
+Under SSP3-7.0 (the milder scenario is compared with it in a later subsection), the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median"))` °C (range `r f1(S("future_bog_bio10_min"))`--`r f1(S("future_bog_bio10_max"))` °C), so that `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f1(S("pooled_bog_bio10_max"))` °C, a European one).
+Growing-season precipitation shifts too, by `r f2(shift("gsp"))` standard deviations, so moisture is not held constant.
 
-The climates the bogs are moving into under SSP3-7.0 are already sampled, by the European block.
-In the wet column of the occupancy grid (growing-season precipitation above 650 mm), which holds `r pc(fut_wet)` of the future raised-bog cells, the design-weighted prevalence of raised bog in the European block is `r fps(oc("Europe", "14-16", WET, "prevalence_pct"))` at 14--16 °C, `r fps(oc("Europe", "16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fps(oc("Europe", ">18", WET, "prevalence_pct"))` above 18 °C (@fig-occupancy (B), @tbl-occupancy; the full grid is S4 Table).
-`r cap1(pc(fut(">18", WET)))` of all future (SSP3-7.0) raised-bog cells fall in that last cell, where `r n0(oc("Europe", ">18", WET, "n_bog"))` of `r n0(oc("Europe", ">18", WET, "n_cells"))` training cells is a raised bog: a `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold drop in prevalence from the adjacent band at constant moisture, with the moisture that raised bogs need still present.
-Norway does not reach 18 °C today; its wet-column prevalence is `r fps(oc("Norway", "14-16", WET, "prevalence_pct"))` at 14--16 °C and `r fps(oc("Norway", "16-18", WET, "prevalence_pct"))` at 16--18 °C.
+The climates the bogs are moving into are already sampled, by the European block; Norway does not reach 18 °C today, so what is observed there is read in Europe alone (@fig-occupancy (B, C); the full grid of temperature and moisture bands, for both blocks, is S4 Table).
+`r cap1(pc(fut_wet))` of the future raised-bog cells stay in the wettest band of the grid (growing-season precipitation above 650 mm), where the design-weighted prevalence of raised bog in Europe is `r fps(oc("Europe", "16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fps(oc("Europe", ">18", WET, "prevalence_pct"))` above 18 °C.
+`r cap1(pc(fut(">18", WET)))` of the future raised-bog cells fall in that last cell, where `r n0(oc("Europe", ">18", WET, "n_bog"))` of `r n0(oc("Europe", ">18", WET, "n_cells"))` training cells is a raised bog: a `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold drop in prevalence from the adjacent band at constant moisture.
+Another `r pc(fut(">18", MID))` fall in the middle moisture band above 18 °C, where none of `r n0(oc("Europe", ">18", MID, "n_cells"))` training cells is a raised bog, so `r pc(fut_sparse)` of the future raised-bog cells land in cells of the grid that hold at most one raised bog today.
 
-The drop rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach `r f1(aud_bio10("large sites, discarded")[["max"]])` °C (at one interior point per polygon), against `r f1(aud_bio10("small sites, retained")[["max"]])` °C for the presence cells of the small sites and `r f1(aud_bio10("large sites with Q11, retained")[["max"]])` °C for the plot-confirmed ones (S1 Text).
-The warm evidence is also entirely European and geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in three squares, so the effective sample size is far below the cell count.
-
-```{r}
-#| label: tbl-occupancy
-#| tbl-cap: !expr 'sprintf("**Prevalence of raised bog in the wet column of the climate grid, by block, and where the future raised-bog cells land.** Training cells (current climate) with growing-season precipitation above 650 mm, by mean temperature of the warmest quarter (bio10). Prevalence is design-weighted: each absence counts as the number of candidate cells of its class in its block and 1 °C stratum divided by the number drawn there. The blocks are not compared with each other. The last column is the share of the %s Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in that cell of the grid; the other moisture columns together hold %s%% of them (full grid: S4 Table).", format(fr("raised bog", "Norway"), big.mark = ","), round(100 * (1 - fut_wet)))'
-wet_block <- function(blk, lab) {
-  occ |>
-    filter(block == blk, gsp_band == WET) |>
-    transmute(
-      bio10_band,
-      "{lab} cells" := n0(n_cells),
-      "{lab} raised bog" := n0(n_bog),
-      "{lab} prevalence" := fps(prevalence_pct)
-    )
-}
-fut_grid |>
-  filter(gsp_band == WET) |>
-  select(bio10_band, future_bog_pct) |>
-  left_join(wet_block("Norway", "Norway"), by = "bio10_band") |>
-  left_join(wet_block("Europe", "Europe"), by = "bio10_band") |>
-  mutate(
-    `bio10 (°C)` = sub("-", "–", bio10_band),
-    `Future raised-bog cells` = sprintf("%.1f%%", future_bog_pct),
-    across(starts_with(c("Norway", "Europe")), \(x) ifelse(is.na(x), "--", x))
-  ) |>
-  select(
-    `bio10 (°C)`,
-    starts_with("Norway"),
-    starts_with("Europe"),
-    `Future raised-bog cells`
-  ) |>
-  kable(align = "lrrrrrrr")
-```
+The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach `r f1(aud_bio10("large sites, discarded")[["max"]])` °C, against `r f1(aud_bio10("large sites with Q11, retained")[["max"]])` °C for the sites that were used (S1 Text).
+The warm cells are also geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in three, partly because the European domain is confined to the typical raised bog region and to the countries the European Peatland Map covers.
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells), with the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells at their 2071--2100 climate under SSP3-7.0 (red).
 Dotted lines are the bands of panels B and C.
@@ -1028,6 +1021,7 @@ Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_
 Data processing.
 
 *European presences.* Of the good-quality raised-bog sites in region IV, `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record (`r n0(aud_col("large sites, discarded", "polygon_parts"))` polygon parts, `r n0(aud_col("large sites, discarded", "area_km2"))` km^2^) were not used as presences.
+At one interior point per polygon they reach a warmest-quarter temperature of `r f1(aud_bio10("large sites, discarded")[["max"]])` °C, against `r f1(aud_bio10("small sites, retained")[["max"]])` °C for the presence cells of the small sites and `r f1(aud_bio10("large sites with Q11, retained")[["max"]])` °C for the plot-confirmed ones.
 Site size was the summed area of a site's polygon parts, so a small part of a large site counts as large.
 Presence cells were not clipped to the area absences were drawn from: a Norwegian raised-bog cell need not lie inside the reconstructed survey footprint, and a European presence cell need only lie on the 250 m grid of the domain plus its 5 km buffer.
 The small sites cover `r n0(aud_col("small sites, retained", "area_km2"))` km^2^.
