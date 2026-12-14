@@ -59,3 +59,52 @@ sensitivities). Expected length about 260–290 words before the reading tests.
    result stronger or weaker?
 2. Why does the SSP1-2.6 answer depend on how old the bogs are?
 3. Why are there two palaeoclimate records, and why do they disagree most for young bogs?
+
+## JV's decisions (2026-12-14)
+
+P4 and P8 cut (X). P5: "the answer" is ambiguous -> "whether the future is unprecedented".
+P9: add a reminder of how precipitation enters (panel A shows warmth only; the shares
+judge warmth and precipitation together). Rewritten in 8aad074.
+
+## Outside reader (2026-12-14, one pass)
+
+Understood both paragraphs and the figure; answered (b) from the Results, (a) and (c) only
+from Methods. Fixed:
+- "since the bogs formed" -> "since the bogs became raised bogs (their assumed age, t0)":
+  "formed" reopened the transition-versus-peat-initiation confusion Methods settles.
+- "when the window reaches into the HTM" -> "when the bogs' past reaches back into the HTM".
+- The two records are named by kind (climate-model simulation, pollen-based
+  reconstruction), so the reason for two records is hinted without repeating Methods.
+- SSP3-7.0: "at least 96%" did not match the figure's annotation (97–99% at 8 ka). The text
+  now gives the annotated value at 8 ka "and more if they are younger"; a new guard stops
+  the render if 8 ka stops being both the annotated age and the old edge of the outer
+  range, or the share is lower at any younger age.
+- **"The records differ most for young bogs" was wrong.** On the 0.5 ka sweep
+  (`output/pl2/climatehistory_coverage.csv`, SSP1-2.6) the records agree at 1 ka (0.3
+  points apart), differ by 28 points at 2 ka and most at 3–3.5 ka (44 points), and by 4
+  points at 6 ka. EPOCH-2's share stays flat from 1 to 4 ka while TraCE21k's falls. Now
+  stated as such, with no mechanism (see open point 1).
+- "Neither reading" -> "Neither scenario's result".
+
+Counts: 191 -> 211 (corrected counter).
+
+**Open, for JV:**
+1. Mechanism of the flat EPOCH-2 stretch. The old text said EPOCH-2's millennial slices
+   "change later" than TraCE21k's centennial ones, but EPOCH-2's share steps at 1, 4, 5
+   and 6 ka, not at every millennium, so slice length alone does not explain 1–4 ka
+   (perhaps its 2 and 3 ka slices lie inside the hull its 1 ka slice already spans).
+   Proposed: leave the mechanism out of the body unless JV knows it.
+2. Why pooling makes the SSP3-7.0 result conservative is said only in Methods (reasons
+   once, in Methods). Proposed: leave.
+3. Panel A: EPOCH-2's HTM median looks only marginally above TraCE21k's peak, while the
+   text says "warmer" and Methods gives +1.4 against +0.1 °C (each record against its own
+   reference). Proposed: leave; the dropped "up to about a degree" was the number.
+4. Figure 3: panel B's x-axis runs 10 -> 0 ka (young bogs on the right; first read
+   backwards); the annotations say "bogs", the text "bog pixels"; the text's 2 and 6 ka
+   values are not annotated and the 5 ka bracket is not in the text; the amber SSP1-2.6 bar,
+   which overlaps the HTM, is the visual reason for the age dependence but the text does not
+   point to it; panel A's fade starts at 6 ka (`T0_BAND[2]`) but reads as about 7 ka.
+   Proposed: move the panel B bracket from 5 to 6 ka (`ch_ssp126_t0_annot`), so that the
+   figure shows a value the text gives; the rest for JV.
+5. Caption (A): "placed on the 1981–2010 climate of each pixel" is opaque without the
+   anomaly step. Proposed: "added as anomalies to the 1981–2010 climate of each pixel".
