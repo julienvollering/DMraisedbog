@@ -1,6 +1,6 @@
 # Decision table: Results, "The future against the bogs' own past"
 
-Status (2026-12-14): **for JV to decide (default ok).** 383 words, budget 330 (a guide
+Status (2026-12-14): **closed (231 -> 235, corrected count; 383 on the old count).** Decided by JV (default ok), applied, outside reader twice, JV's edits. EPOCH-2 precipitation kept in its documented unit (JV: the plausible alternatives do not change the conclusions). Originally 383 words, budget 330 (a guide
 only; the Results total is 2,158 against 2,400). Values below are from the current render
 (`ms/ms.html`, 2026-12-14) and are there only to help with the decisions; the text lives in
 `ms/ms.qmd`.
@@ -223,3 +223,6 @@ the bog pixel-slices floor at 1 mm, and every smaller unit (mm/month, mm/yr) giv
 the same shares (70% at 2 ka; 13–18% at 6 ka), because precipitation then barely moves
 the hull. Suggestion for the pipeline (JV's call): ask the authors, or treat the unit as
 unknown and report EPOCH-2 on the smaller-unit reading with the as-run one as a sensitivity.
+
+
+**JV (2026-12-14), closing:** keep EPOCH-2 precipitation in the documented unit (mm/day), even if unlikely; the more plausible units were checked and do not change the conclusions. Section closed with the current numbers.
