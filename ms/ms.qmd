@@ -1018,7 +1018,7 @@ The SSP1-2.6 column of @tbl-transitions is compared in the next subsection.
 
 Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls under SSP3-7.0 from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and that of other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
 In the survey footprint, the cells predicted raised bog today cover about `r n0(round(cal_fp$pred_to_mapped_ratio, -2))` times the mapped raised-bog area (S6 Table), so these shares are of raised-bog-like climate, not of raised bog.
-Of the `r n0(sum(fut_bog$n_cells))` cells predicted raised bog in 2071--2100 under SSP3-7.0, `r pc(fut_from("otherpeat"))` are predicted other peatland today and `r pc(fut_from("nonpeat"))` non-peat.
+Of the `r n0(sum(fut_bog$n_cells))` cells predicted raised bog in 2071--2100 under SSP3-7.0, their predicted class today is `r pc(fut_from("otherpeat"))` other peatland and `r pc(fut_from("nonpeat"))` non-peat.
 
 ```{r}
 #| label: tbl-transitions
