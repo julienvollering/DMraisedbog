@@ -896,11 +896,11 @@ TODO(JV): archive a release (Zenodo) and cite it.
 
 ## Training data
 
-The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, against 25 cells of each of the two other classes per raised-bog cell (@tbl-frame).
+The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, with 25 cells of each of the two other classes per raised-bog cell (@tbl-frame).
 The Norwegian raised-bog cells span warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C.
 The European raised-bog cells span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C, which moves the warm edge of the raised-bog class from `r f1(S("no_bog_bio10_max"))` to `r f1(S("eu_bog_bio10_max"))` °C.
-European cells of the two other classes reach `r f1(S("eu_absence_bio10_max"), 0)` °C.
-Above `r min(np_warm$bio10_from)` °C, warmer than any Norwegian training cell, they include `r n0(sum(np_warm$drawn))` non-peat cells (`r rng(n0(range(np_warm$drawn)))` per 1 °C stratum) but only `r n0(sum(op_warm$drawn))` other-peatland cells, all the candidates there.
+European cells of the two other classes reach `r f1(S("eu_absence_bio10_max"))` °C.
+Above `r min(np_warm$bio10_from)` °C they include `r n0(sum(np_warm$drawn))` non-peat cells (`r rng(n0(range(np_warm$drawn)))` per 1 °C stratum) but only `r n0(sum(op_warm$drawn))` other-peatland cells, all the candidates there.
 
 ```{r}
 #| label: tbl-frame

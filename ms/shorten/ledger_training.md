@@ -71,3 +71,31 @@ references.
    black outline in B; Europe gets a before/after-screen count, Norway does not (1,137 ->
    1,116; S1 Text). Proposed: leave the colours; add the Norwegian count only if you want
    the caption symmetric.
+
+## Outside reader, second pass (2026-12-14)
+
+Summaries right. Fixed:
+- "Against 25 cells ..." read as needing work to see a 25:1 ratio -> "with 25 cells".
+- "Above 18 °C, warmer than any Norwegian training cell": why 18 when the Norwegian
+  maximum is 17.1? -> the clause dropped; "Above 18 °C they include ..." now follows the
+  18.0 °C warm edge of the raised-bog class directly.
+- "Reach 21 °C" against four 1 °C strata above 18 (18-22): now one decimal (21.1 °C).
+
+Not changed (some open, for JV below):
+- Table 1 caption "Absences" for other peatland: the draw's name in Methods; left.
+- "(current climate)" in the Table 1 caption: it dates the bio10 values, not the counts;
+  left.
+- "All the candidates there" needs the Methods' shortfall rule; left (Methods give it).
+- Fig 1 caption: polygons (564) against cells (1,116), green on green, and the domain
+  read as a list rather than an intersection -> open point 4.
+
+Counts: 113 -> 107 (budget 120; Results 1,718 against 2,400). Rendered: no unresolved
+references.
+
+**Open, for JV (not changed):**
+4. Fig 1 caption: "region IV within the EU-27, the countries mapped ..., and the
+   climate-data extent" reads as a list; the Methods intersect them. Proposed: "the
+   intersection of ...", with open point 2's wording.
+5. Both readers wanted the bogs' projected bio10 against the 18.0 °C edge here; the next
+   subsection opens with it (median 15.5 -> future, share beyond 18.0 °C). Proposed:
+   leave (no repetition across subsections).
