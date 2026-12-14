@@ -215,13 +215,14 @@ bint <- function(b, metric) {
 bins <- ci |>
   distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
 WARM <- max(bins$bin)
-# The prose of "Skill against warming": "only four of the five forests" score each bin,
+# The prose of "Skill against warming": "only a few of the five forests" score each bin,
 # the false-positive rate "rose in every bin" beyond bin 5 and is highest in the warm bin
 # ("calls raised bog most readily"), the warm-bin AUC is below bins 4--5, and the mapped
 # bogs' future median offset lies "inside the warm bin".
 fpr_by_bin <- ci$estimate[ci$metric == "fpr_bog"][order(ci$bin[ci$metric == "fpr_bog"])]
 stopifnot(
-  all(bins$n_models == 4),
+  nrow(bins) == 8, # "eight bins"
+  all(bins$n_models <= 4),
   all(diff(fpr_by_bin[5:WARM]) > 0),
   # "below that of bins 4--5"
   ci$estimate[ci$metric == "auc_bog" & ci$bin == WARM] <
@@ -977,11 +978,12 @@ cv |>
 
 ## Skill against warming beyond the training bogs
 
-Along the offset from the training bogs, warming changed how often the forest called a cell raised bog (recall and false-positive rate) more than how well it ranked raised-bog cells above the others (AUC; @fig-skill, S5 Table).
+The previous section scored whole held-out partitions; this one places each held-out cell of the pairwise arm by its offset from the training bogs of the forest that scored it, and scores skill in eight bins of that offset, so that it can be read wherever a projected cell lies on the same axis (@fig-skill, S5 Table).
+Warming changed how often the forest called a cell raised bog (recall and false-positive rate) more than how well it ranked raised-bog cells above the others (AUC).
 Up to +`r f1(bins$axis_hi[5])` °C above the median training bog (bins 1--5) the pairwise models recovered `r pc(min(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))`--`r pc(max(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))` of raised bogs at false-positive rates of `r pc(min(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`--`r pc(max(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`.
 Beyond +`r f1(bins$axis_hi[5])` °C the false-positive rate rose in every bin, to `r pc(bn(WARM, "fpr_bog"))` in the warmest bin (the warm bin, `r sg(bins$axis_lo[WARM])` to `r sg(bins$axis_hi[WARM])` °C), where recall was `r pc(bn(WARM, "recall_bog"))` (95% intervals `r bint(WARM, "fpr_bog")` and `r bint(WARM, "recall_bog")`).
 The raised-bog AUC in the warm bin, `r bci(WARM, "auc_bog")`, was close to that of the three coldest bins (`r f2(min(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 1:3]))`--`r f2(max(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 1:3]))`) and below that of bins 4--5 (`r f2(min(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 4:5]))`--`r f2(max(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 4:5]))`).
-The intervals rest on only four of the five forests per bin, and most are wide.
+Each bin is scored by only a few of the five forests, and the intervals resample forests, so most are wide.
 As in the held-out warmest partition, the forest calls raised bog more readily in a warmer climate, and it ranks raised bogs about as well as in the coldest bins.
 
 The `r n0(S("n_polygons_scenario"))` polygons of the Norwegian survey, measured against the production model's training bogs (Norwegian and European), sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.

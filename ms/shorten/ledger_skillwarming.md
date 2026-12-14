@@ -71,14 +71,42 @@ Summaries right; (a) from the section, (b) position yes, (c) still inferred. Fix
 Counts: 231 -> 240.
 
 **Open, for JV (not changed), adding to the first pass's list:**
+
 5. Why each bin is scored by only four of the five forests is not explained (S5 Table's
    "Train-test pairs" column neither). Methods (M10) could say it in a clause; the
    Results can't without guessing.
+
+> It because the forest trained on the warm data (1 of 5 CV partitions) is not included, right? Perhaps we should explain the wide bins in terms of "few forests" to avoid unncessary confsion?
+
 6. AUC peaks in bin 5 (0.81) and is equally low in bins 6-8 (0.66-0.69); "about as well
    as in the coldest bins" is true but the reader felt it hides that the warm side is
    worse than the middle. The previous sentence states the drop from bins 4-5.
+
+> Ok to leave since stated in previous sentence.
+
 7. Lower interval bounds of 0% sit under a trend read from point estimates; with four
    clusters, is any bin difference distinguishable from noise? Reviewer question.
 8. Reviewer: does a 36% warm-bin false-positive rate make the projected loss
    conservative? Discussion (ii).
 9. Fig 4 caption names SSP1-2.6; the text does not. Left to the caption.
+
+10. Difference from previous section canbe hard to articulate.
+
+> JV: I thikn we should start this section with a quick reminnder of the conceptual difference in the way skill is evaluated in this section. In my mind, this section is sort of a pixel-wise version of the CV...
+## JV's notes (2026-12-14), applied
+
+- Point 5: JV's reading (the warm-trained forest is missing) holds for the warm bin: a
+  bin's forest count is the training partitions whose held-out cells land in it
+  (`pl2_fitErrorProfiles.R`, `n_models`); the warmest-partition forest scores only colder
+  partitions, the coldest-partition forest only warmer ones (missing from bin 1), and
+  the middle bins each miss some other forest. As JV suggested, the text now says "only
+  a few of the five forests" and that the intervals resample forests; guard relaxed to
+  at most four.
+- Point 6: left (the drop from bins 4-5 is stated in the sentence before).
+- Point 10: the section now opens with what it does differently from the previous one
+  (whole held-out partitions there; here each held-out cell placed by its offset and
+  skill scored in eight bins, so it can be read wherever a projected cell lies): a
+  pixel-wise version of the cross-validation.
+- Points 1-4, 7-9: no note, left as proposed.
+
+Counts: 240 -> 292 (budget 300).
