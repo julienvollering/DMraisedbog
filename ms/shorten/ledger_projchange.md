@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **known fixes applied; outside reader next.** Under budget (253 words
+Status (2026-12-14): **known fixes and first outside-reader pass applied (253 -> 295); second pass next.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -37,3 +37,36 @@ about 100 times the mapped area in the footprint).
    other peatland: they leave peatland climate, C2.)
 3. What does the Norway-wide map show, if not raised bog? (Expected: raised-bog-like
    climate, about 100 times the mapped area in the footprint.)
+
+## Outside reader, first pass (2026-12-14)
+
+Summaries right; (a) and (c) from the section, (b) the fact yes, why it matters guessed.
+Fixed:
+- "A test ... follows below" sent the reader looking for a paragraph; the test was a
+  trailing clause. Now points to "the footprint comparison at the end of this
+  subsection", and that sentence opens with how the cells were scored.
+- Two 96%s (polygons predicted today, in-sample; mapped cells recovered, out-of-sample)
+  read as one result: the polygon percentage dropped (543 of 563 stays).
+- "Trees that did not see it" -> "the trees of the forest that were grown without it
+  (Methods)"; does it cover the 117,562 cells too? Now it qualifies the whole comparison.
+- Norway-wide shares did not name the scenario -> "under SSP3-7.0".
+- "Land-use screen" undefined here -> what it leaves out, in a parenthesis.
+- "Raised-bog-like climate" asserted before the 105x that justifies it -> the assertion
+  now closes the paragraph, after the numbers ("therefore").
+- Table 2's SSP1-2.6 column vs "milder scenario in the next subsection" -> the pointer
+  now names the column.
+- Own fix: "other controls ... such as hydrology and topography" was wrong (terrain is a
+  predictor) -> "such as local hydrology".
+
+Counts: 280 -> 295 (budget 280; Results 1,772 against 2,400).
+
+**Open, for JV (not changed), adding to the list above:**
+2. Why the non-peat direction matters is left to Discussion (i) and Methods ("Why three
+   classes"); the reader guessed. Proposed: leave (Results do not repeat reasons).
+3. Reviewer questions, proposed for the Discussion, not this section: is non-peat a real
+   verdict or what the forest outputs beyond its warm edge (answered by R4/R5 and
+   Discussion ii); does the pooled data hold warm other-peatland cells, so that a shift
+   to other peatland was possible at all; what non-peat means for an existing peat body
+   (Discussion iii); why 20 mapped polygons are not predicted raised bog today; is 24%
+   of Norway as other peatland plausible against mapped mire cover; what a score drop of
+   0.86 means under balanced scores; is the polygon mean sensitive to polygon size.
