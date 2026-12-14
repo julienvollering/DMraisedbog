@@ -219,7 +219,9 @@ WARM <- max(bins$bin)
 # the false-positive rate "rose in every bin" beyond bin 5 and is highest in the warm bin
 # ("calls raised bog most readily"), the warm-bin AUC is below bins 4--5, and the mapped
 # bogs' future median offset lies "inside the warm bin".
-fpr_by_bin <- ci$estimate[ci$metric == "fpr_bog"][order(ci$bin[ci$metric == "fpr_bog"])]
+fpr_by_bin <- ci$estimate[ci$metric == "fpr_bog"][order(ci$bin[
+  ci$metric == "fpr_bog"
+])]
 stopifnot(
   nrow(bins) == 8, # "eight bins"
   all(bins$n_models <= 4),
@@ -981,13 +983,13 @@ cv |>
 The previous section scored whole held-out partitions; this one places each held-out cell of the pairwise arm by its offset from the training bogs of the forest that scored it, and scores skill in eight bins of that offset, so that it can be read wherever a projected cell lies on the same axis (@fig-skill, S5 Table).
 Warming changed how often the forest called a cell raised bog (recall and false-positive rate) more than how well it ranked raised-bog cells above the others (AUC).
 Up to +`r f1(bins$axis_hi[5])` °C above the median training bog (bins 1--5) the pairwise models recovered `r pc(min(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))`--`r pc(max(ci$estimate[ci$metric == "recall_bog" & ci$bin <= 5]))` of raised bogs at false-positive rates of `r pc(min(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`--`r pc(max(ci$estimate[ci$metric == "fpr_bog" & ci$bin <= 5]))`.
-Beyond +`r f1(bins$axis_hi[5])` °C the false-positive rate rose in every bin, to `r pc(bn(WARM, "fpr_bog"))` in the warmest bin (the warm bin, `r sg(bins$axis_lo[WARM])` to `r sg(bins$axis_hi[WARM])` °C), where recall was `r pc(bn(WARM, "recall_bog"))` (95% intervals `r bint(WARM, "fpr_bog")` and `r bint(WARM, "recall_bog")`).
+Beyond +`r f1(bins$axis_hi[5])` °C the false-positive rate rose in every bin, to `r pc(bn(WARM, "fpr_bog"))` in the warmest bin (the warm bin, `r sg(bins$axis_lo[WARM])` to `r sg(bins$axis_hi[WARM])` °C), where recall was `r pc(bn(WARM, "recall_bog"))`.
 The raised-bog AUC in the warm bin, `r bci(WARM, "auc_bog")`, was close to that of the three coldest bins (`r f2(min(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 1:3]))`--`r f2(max(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 1:3]))`) and below that of bins 4--5 (`r f2(min(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 4:5]))`--`r f2(max(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 4:5]))`).
 Each bin is scored by only a few of the five forests, and the intervals resample forests, so most are wide.
 As in the held-out warmest partition, the forest calls raised bog more readily in a warmer climate, and it ranks raised bogs about as well as in the coldest bins.
 
 The `r n0(S("n_polygons_scenario"))` polygons of the Norwegian survey, measured against the production model's training bogs (Norwegian and European), sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
-Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warm bin, where the forest calls raised bog most readily, rightly and wrongly; `r pc(S("lyngstad_share_beyond_bog_edge"))` of the polygons lie beyond the warmest raised bog of the pooled training set (`r sg(S("bog_edge_offset"))` °C).
+Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warmest bin, where the forest calls raised bog most readily, rightly and wrongly.
 
 ![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog cells; points at bin medians).
 (A) Share of true raised-bog cells called raised bog (recall) and share of non-bog cells wrongly called raised bog (false-positive rate), each cell assigned its most probable class.
@@ -1188,7 +1190,9 @@ cv |>
     Arm = ifelse(
       duplicated(arm),
       "",
-      c(lopo = "Leave-one-partition-out", pairwise = "Pairwise")[as.character(arm)]
+      c(lopo = "Leave-one-partition-out", pairwise = "Pairwise")[as.character(
+        arm
+      )]
     ),
     `Test cells` = unname(lab_slice[as.character(slice)]),
     Folds = n_folds,
