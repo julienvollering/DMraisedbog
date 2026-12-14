@@ -1,6 +1,6 @@
 # Ledger: Results, "Training data" (R7)
 
-Status (2026-12-14): **open.** Under budget (97 words, budget 120), so no full decision
+Status (2026-12-14): **closed (97 -> 107).** Under budget (97 words, budget 120), so no full decision
 table (plan, section 3 table): known fixes, then the outside reader. The section sets up
 **C1** (the warm edge of the raised-bog class in the pooled data, 18.0 °C, against which
 the mapped bogs' future is read) and **C5** (warm non-peat cells beyond anything Norwegian,
@@ -142,3 +142,12 @@ A cropped to the domain and the survey footprint (Finnmark and the far north out
 150 -> 60 km), widths 1.1:1 -> 1.9:1, legend top-left inside B. At 7.5 x 4.6 in, A is
 bound by the height: it is about 25% larger than before, and more width only adds white
 space. Variant at 7.5 x 6 in (scratchpad, not committed) fills A's width; offered to JV.
+
+JV chose the 7.5 x 6 in version (Norway about the same size in A and B); committed.
+
+## Closing (2026-12-14)
+
+No direct edits from JV; closed after the Fig 1 changes. Cold-read questions not
+answered. Rendered to HTML: no unresolved references.
+
+Closed at 107 words. Results total 1,718 against 2,400.

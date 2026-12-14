@@ -169,7 +169,7 @@ p1b <- ggplot() +
     legend.justification = c(0, 1)
   )
 
-save_fig(p1a + p1b + plot_layout(widths = c(1.9, 1)), "fig_studyarea", 7.5, 4.6)
+save_fig(p1a + p1b + plot_layout(widths = c(1.9, 1)), "fig_studyarea", 7.5, 6)
 
 ## Fig 2: climate space and occupancy ####
 
