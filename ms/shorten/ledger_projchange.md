@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **JV's edits and requests applied (306 -> 262); to close on JV's ok of the new sentence.** Under budget (253 words
+Status (2026-12-14): **JV's edits and requests applied (306 -> 248); to close on JV's ok of the new sentence.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -128,3 +128,13 @@ cells are scattered over 1,400 display cells (median 3 of 64 per display cell), 
 60 display cells come out raised bog (current: 2,587). Proposed: say so in the caption.
 
 Counts: 257 -> 262.
+
+## Newly suitable sentence, third round (JV, 2026-12-14)
+
+No double negative (JV): the sentence now gives where the 9,824 future raised-bog cells
+come from, other peatland (92%) and non-peat (6%) today. Guard: the 2% already raised
+bog today, which the sentence leaves out, stays under 5%. Fig 5D option 2 prototyped
+(scratchpad, not in `ms/`): "any 250 m cell is raised bog" per 2 km block, and the share
+of raised-bog cells per block. Waiting for JV's choice.
+
+Counts: 262 -> 248.
