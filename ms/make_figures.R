@@ -696,7 +696,7 @@ ch_fut_band <- ch_future |>
 
 # The "few bogs this ..." labels sit at the same relative height in both panels: a fraction of
 # each panel's data range (panel B runs 0-1).
-CH_LABEL_REL <- 0.68
+CH_LABEL_REL <- 0.53
 ch_a_range <- range(
   ch_trace$bio10,
   ch_fut_band$q05,

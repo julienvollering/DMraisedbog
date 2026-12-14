@@ -907,7 +907,7 @@ Under SSP3-7.0, `r ch_rng("ssp370", "annot")` of bog pixels (the range spans the
 
 Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
 If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of pixels face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the bogs' past reaches back into the HTM, `r ch_rng("ssp126", "band_hi")` do.
-The two records differ most in the younger half of the plausible range (`r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka), where EPOCH-2's share stays flat while TraCE21k's falls, and agree once the HTM is included.
+The two records differ most in the younger half of the plausible range (`r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka), where EPOCH-2's share stays flat while TraCE21k's falls, because TraCE21k's centennial slices include warm centuries that EPOCH-2's millennial means average away; they agree once the HTM is included.
 Neither scenario's conclusion changes with raw TraCE21k values instead of anomalies, or with warmest-quarter precipitation (bio18) instead of annual precipitation (S7 Table).
 
 ![**The climate history of today's raised bogs against their 2071--2100 climate.** (A) Mean temperature of the warmest quarter (bio10) at the `r n0(S("ch_n_pixels"))` palaeoclimate pixels that hold Norway's mapped raised bogs, added as anomalies to the 1981--2010 climate of each pixel.
