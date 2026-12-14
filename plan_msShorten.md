@@ -147,8 +147,8 @@ update this table.
 | R3 | The future against the bogs' own past | 383 | 330 | 53 | Done (235, corrected count) |
 | R4 | Cross-validated skill | 258 | 220 | 38 | Done (217). Norwegian other-peat recall is text no claim needs (`claims.md`) |
 | R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Done (282, corrected count) |
-| R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | As R5 |
-| R7 | Training data | 118 | 120 | -2 | As R5 |
+| R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | Under budget: outside reader only, full decision table only if it gets lost |
+| R7 | Training data | 118 | 120 | -2 | As R6 |
 | | **Methods** | | | | Decide the structural options (section 4) first |
 | M1 | Projection and reliability mapping | 610 | 250 | 360 | |
 | M2 | The climate history of today's raised bogs | 605 | 300 | 305 | M2 and M3 together if the shared model-free subsection (section 4) is adopted |
