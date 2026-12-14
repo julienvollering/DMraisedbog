@@ -1,6 +1,6 @@
 # Decision table: "The climate history of today's raised bogs" (M2)
 
-Status (2026-12-14): **for JV to decide (default ok).** 605 words, budget 300 (a guide only;
+Status (2026-12-14): **decided (JV: all ok), applied, outside reader twice; waiting for JV's edits.** 605 -> 449 after the cut, 492 after the reading tests. Originally 605 words, budget 300 (a guide only;
 Methods is 4,736 against 2,900, so this section should give back as much as it can).
 
 Placement: **B** body, **S** Supplement (S2 Text unless named), **C** code only, **X** cut
@@ -75,3 +75,42 @@ H17 within-bog detail are already there: cut, not moved.
 2. Which way does pooling the sites' pasts push the shares, and which way does comparing a
    30-year future with millennial means push them?
 3. Why is the result reported for a range of ages rather than one age?
+
+## Where the text is
+
+Only in `ms/ms.qmd` (section and S2 Text); this file holds decisions, not text. To see what
+the decisions did: `git diff 03ac570 -- ms/ms.qmd`.
+
+**Departures when applying it:**
+- H18: the "S2 Text" pointer is outside the citation bracket ("..., listed in S2 Text"), since
+  pandoc does not parse a bracket item without a key.
+- H9/H10 values went to the ends of the S2 *TraCE21k* and *EPOCH-2* paragraphs, H18's list to
+  the start of S2 *The age of the bogs* (replacing its pointer back to the Methods), H20 (c)'s
+  cell count into S2 *Limits*. All verbatim, to be edited with the Supplement.
+- Length: 449 after the cut, not the expected 280-320. The kept units (H5-H8, H11, H13-H14,
+  H17, H19-H20) are long by nature.
+
+## Outside reader (step 4)
+
+**Round 1** (449 words; (a) "fairly sure", (b) and (c) "sure"). Fixed: the opening argument
+now says it outright (a bog may persist in a climate in which it could no longer form);
+cell size (250 m); every share is given for each record; "removing" instead of
+"subtracting" (the sign was misread); the hull's interior credits combinations no site had,
+added to the pooling bias; why the outer range (1-8 ka) is wider than the dated span (older
+centres, younger margins). 449 -> 492.
+
+**Round 2** (492 words): every fix worked. **Open, not taken up** (all answered in S2 Text,
+or reviewer-level):
+- The records' reference periods are not named (S2 *Baseline offsets* has them).
+- Is precipitation corrected for the observed change? No: only bio10 is (S2 says "every past
+  bio10 value"). Could be one word in the body ("summer warming" already implies it).
+- What the hull holds at t0 = 0.
+- Why the averaging bias is stated rather than corrected.
+- How to read a difference between scenarios or records when the shares are descriptive.
+- 30 arc-seconds not given in metres (about 1 km x 0.5 km at these latitudes).
+- **Most important, for JV:** the two biases run in opposite directions and neither has a
+  size, so the net direction is unknown. A bound exists in the data: under SSP3-7.0 the
+  future summer exceeds the warmest slice of a pixel's own past by a median of about
+  3.5 °C (TraCE21k) and 3.2 °C (EPOCH-2) at mid t0 (`ch_ssp370_exceedance_*`, S7 Table),
+  far beyond decadal departures from a 30-year mean. One sentence in Results or Discussion
+  could say so; under SSP1-2.6 the margin is about 1 °C, where the bias could matter.
