@@ -29,6 +29,8 @@ about 100 times the mapped area in the footprint).
    fixing it needs a rerun of the figure in `ms/make_figures.R` (`class_map()`,
    `prob_map()`). Proposed: "predicted class" and "raised-bog score".
 
+  > JV: yes change.
+
 ## Cold-read questions (for JV, optional)
 
 1. Why is the share of polygons predicted raised bog today (543 of 563) not evidence that the
