@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **JV's edits and requests applied (306 -> 248); to close on JV's ok of the new sentence.** Under budget (253 words
+Status (2026-12-14): **closed (253 -> 212).** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -145,3 +145,21 @@ C and D now show a 2 km block as raised bog if any of its 250 m cells is predict
 bog, else its most probable class from the averaged scores (`ms/make_figures.R`, Fig 4
 block; only that block rerun). Caption says so, and that the raised-bog area is
 overstated in both panels. Text counts unchanged (captions are not counted).
+
+## JV's edits (f73566c) and closing (2026-12-14)
+
+JV's edits: paragraph break before the Norway-wide shares; the newly suitable sentence
+reordered ("Of the ... under SSP3-7.0"), which was swept into 088a900.
+
+The footprint comparison cut from the section (JV: the skill sections are the model
+evaluation as designed; calling the footprint a "test" distracts). Its role in the
+section, warning that the Norway-wide shares are not raised-bog area, is kept as a clause
+on the raised-bog shares ("today's is about 100 times the mapped raised-bog area in the
+survey footprint; S6 Table"). The 105x stays in the S6 Table note and Discussion (v); the
+Methods sentence on the footprint comparison stays for both. "Not a test of the model's
+skill" -> "not a test of the model (that is the cross-validation above)".
+
+Cold-read questions not answered (JV closed after edits). Rendered to HTML: no unresolved
+references.
+
+Closed at 212 words. Results total 1,689 against 2,400.
