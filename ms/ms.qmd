@@ -880,7 +880,9 @@ TODO(JV): archive a release (Zenodo) and cite it.
 ## Training data
 
 The pooled training frame held `r n0(fr("raised bog"))` raised-bog cells, `r n0(fr("raised bog", "Norway"))` Norwegian and `r n0(fr("raised bog", "Europe"))` European, against 25 absences per bog cell in each of the two other classes (@tbl-frame).
-The Norwegian raised bogs occupy warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C. The European presences span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C and so extend the warm edge of the raised-bog class by `r f1(S("eu_bog_bio10_max") - S("no_bog_bio10_max"))` °C, and the European absences reach `r f1(S("eu_absence_bio10_max"), 0)` °C, with `r n0(sum(np_warm$drawn))` non-peat cells in the `r nrow(np_warm)` 1 °C strata beyond the Norwegian envelope (`r rng(n0(range(np_warm$drawn)))` per stratum).
+The Norwegian raised-bog cells span warmest-quarter temperatures (bio10) of `r f1(S("no_bog_bio10_min"))`--`r f1(S("no_bog_bio10_max"))` °C (median `r f1(S("no_bog_bio10_median"))` °C), and no Norwegian training cell of any class is warmer than `r f1(S("no_train_bio10_max"))` °C.
+The European raised-bog cells span `r f1(S("eu_bog_bio10_min"))`--`r f1(S("eu_bog_bio10_max"))` °C, which moves the warm edge of the raised-bog class from `r f1(S("no_bog_bio10_max"))` to `r f1(S("eu_bog_bio10_max"))` °C.
+The European absences reach `r f1(S("eu_absence_bio10_max"), 0)` °C, with `r n0(sum(np_warm$drawn))` non-peat cells (`r rng(n0(range(np_warm$drawn)))` per 1 °C stratum) in the strata wholly warmer than any Norwegian training cell.
 
 ```{r}
 #| label: tbl-frame
@@ -909,7 +911,7 @@ tf |>
   kable(align = "lrrr")
 ```
 
-![**Study area.** (A) The European absence domain (green: mire region IV within the EU-27, the countries mapped by the European Peatland Map, and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points), and the Norwegian survey footprint (orange) with the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs (orange points).
+![**Study area.** (A) The European absence domain (green: mire region IV within the EU-27, the countries mapped by the European Peatland Map, and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points; `r n0(fr("raised bog", "Europe"))` after the land-use screen), and the Norwegian survey footprint (orange) with the `r n0(S("n_lyngstad_polygons"))` mapped raised bogs (orange points).
 (B) Norway with the survey footprint (black outline) and the mapped raised bogs over mean temperature of the warmest quarter, 1981--2010.](figures/fig_studyarea.png){#fig-studyarea}
 
 ## Where the future takes today's raised bogs, and what is observed there
