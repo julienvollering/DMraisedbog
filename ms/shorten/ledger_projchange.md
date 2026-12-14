@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **JV's edits and requests applied (306 -> 257); to close on JV's ok of the new sentence.** Under budget (253 words
+Status (2026-12-14): **JV's edits and requests applied (306 -> 262); to close on JV's ok of the new sentence.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -113,3 +113,18 @@ Counts: 295 -> 306 (budget 280; Results 1,783 against 2,400).
 
 Counts: 306 -> 257 (Results 1,734 against 2,400). Rendered to HTML: no unresolved
 references.
+
+## Newly suitable sentence, second round (JV, 2026-12-14)
+
+JV read it against Table 2 (no mapped polygon becomes newly suitable): the sentence did
+not say it was about all cells of the domain, not the mapped polygons. Reworded, scenario
+named; no nearest-bog distance (JV). Guards now "mostly" (> 50%) for both shares.
+Checked, not in the text: 82% of the newly suitable cells are inside the survey
+footprint, median about 20 km from a mapped raised bog.
+
+**Why Fig 5D hardly shows them:** the display averages the class probabilities over
+2 km (8 x 8 cells), then takes the most probable class. The 9,824 future raised-bog
+cells are scattered over 1,400 display cells (median 3 of 64 per display cell), so only
+60 display cells come out raised bog (current: 2,587). Proposed: say so in the caption.
+
+Counts: 257 -> 262.

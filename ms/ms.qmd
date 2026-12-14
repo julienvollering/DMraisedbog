@@ -302,10 +302,10 @@ new_bog_n <- sum(new_bog$n_cells)
 new_bog_op <- sum(new_bog$n_cells[new_bog$class_current == "otherpeat"]) / new_bog_n
 new_bog_of_future <- new_bog_n / sum(dtr$n_cells[dtr$class_future == "bog"])
 stopifnot(
-  # GUARD: the prose says the newly suitable cells are "mostly" other peatland today and
-  # make up "nearly all" of the future raised-bog cells
+  # GUARD: the prose says raised bog is predicted in 2071-2100 "mostly where it is not
+  # predicted today", and that those cells are "mostly" other peatland today
   "the newly suitable cells are no longer mostly other peatland today" = new_bog_op > 0.5,
-  "the newly suitable cells are no longer nearly all of the future raised-bog cells" = new_bog_of_future > 0.9
+  "the future raised-bog cells are no longer mostly newly suitable" = new_bog_of_future > 0.5
 )
 tr_n <- function(cur = NULL, fut = NULL) {
   ok <- rep(TRUE, nrow(trans))
@@ -1012,7 +1012,7 @@ These polygons are training data, so this is the starting point of the projectio
 Under the SSP3-7.0 climate of 2071--2100 the raised-bog score (the forest's probability for that class, read as a score on a 0--1 scale; Methods) falls at `r pc(S("lyngstad_share_declining"))` of the `r n0(sum(trans$n_polygons))` polygons (median change `r f2(S("lyngstad_pbog_change_median"))`), and `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of the `r n0(tr_n(cur = "raised bog"))` predicted raised bogs are predicted non-peat and `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland (@tbl-transitions, whose SSP1-2.6 column is compared in the next subsection; @fig-projection (B, D); S1 Fig).
 The mapped raised bogs are thus not projected to become another kind of peatland but to move into climates where the model predicts no peatland at all.
 Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls under SSP3-7.0 from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
-Nearly all (`r pc(new_bog_of_future)`) of the cells predicted raised bog in 2071--2100 are newly suitable, not predicted raised bog today: `r n0(new_bog_n)` cells (`r n0(new_bog_n * 0.0625)` km^2^), mostly (`r pc(new_bog_op)`) predicted other peatland today.
+Under SSP3-7.0, raised bog is predicted in 2071--2100 mostly where it is not predicted today: of the `r n0(sum(dtr$n_cells[dtr$class_future == "bog"]))` cells predicted raised bog then, `r pc(new_bog_of_future)` are not predicted raised bog today, mostly (`r pc(new_bog_op)`) other peatland.
 Inside the survey footprint, where `r fp(100 * cal_fp$prevalence)` of the 250 m cells are mapped raised bog, we scored every cell only with the trees of the forest that were grown without it (Methods).
 Scored this way, the cells predicted raised bog today include `r pc(cal_fp$recall)` of the mapped raised-bog cells but cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area (`r n0(cal_fp$n_pred_bog)` against `r n0(cal_fp$n_mapped_bog)` cells).
 
