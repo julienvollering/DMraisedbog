@@ -857,7 +857,7 @@ p_ch_b <- ggplot(ch_unprec, aes(t0, unprecedented)) +
     size = 2.4,
     lineheight = 0.9,
     label = sprintf(
-      "Under SSP3-7.0, %s of bogs\nface a climate unprecedented\nfor any bog in the last %d ka",
+      "Under SSP3-7.0, %s of bog pixels\nface a climate unprecedented\nfor any bog pixel in the last %d ka",
       ch_pct_range(ch_370),
       ch_t0_370
     )
@@ -883,21 +883,21 @@ p_ch_b <- ggplot(ch_unprec, aes(t0, unprecedented)) +
   annotate(
     "segment",
     x = ch_brk_x,
-    xend = 4.62,
+    xend = 4.5,
     y = mean(ch_126),
-    yend = 0.165,
+    yend = 0.152,
     linewidth = 0.3
   ) +
   annotate(
     "text",
-    x = 2.1,
+    x = 2.2,
     y = 0.225,
     hjust = 0.5,
     vjust = 1,
     size = 2.4,
     lineheight = 0.9,
     label = sprintf(
-      "Under SSP1-2.6, %s of bogs\nface a climate unprecedented\nfor any bog in the last %d ka",
+      "Under SSP1-2.6, %s\nof bog pixels face a climate\nunprecedented for any bog\npixel in the last %d ka",
       ch_pct_range(ch_126),
       ch_t0_126
     )
