@@ -116,3 +116,29 @@ Counts: 191 -> 211 (corrected counter).
    anomaly step. Proposed: "added as anomalies to the 1981–2010 climate of each pixel".
 
 > Yes, good.
+Applied (c0a92bb): Fig 3B bracket moved to 6 ka; caption (A) "added as anomalies to".
+Not decided by JV, left as is: panel B's reversed axis; "of bogs" in the annotations.
+
+## Outside reader, second pass (2026-12-14)
+
+Summaries and answers right; (a) still from Methods only (as decided, point 2). Fixed:
+- Ranges ("97–99%") read as uncertainty intervals: first one now says the range spans the
+  two records.
+- "8 ka, the oldest plausible age" clashed with Methods (plausible = 2–6 ka; outer = 1–8
+  ka) -> "the oldest age in the outer range" (the guard ties the annotated age to it).
+- "younger half of that range": which range? -> "of the plausible range (2–6 ka)".
+- "Neither scenario's result changes": the numbers do change (S7 Table), the conclusion
+  does not -> "conclusion".
+- Caption (B) "range" suggested a box -> "joint range (convex hull)".
+
+Counts: 211 -> 223.
+
+**Open, for JV:**
+1. Direction of the records' disagreement. EPOCH-2 has the warmer HTM, yet at 2–4 ka it
+   gives the *higher* unprecedented share (82% against 54% at 2 ka); the reader expected the
+   opposite and nothing explains it. Consistent with point 1 above (EPOCH-2's share does
+   not change between 1 and 4 ka, so its younger slices add nothing to the hull), but the
+   mechanism is not established. Proposed: leave, or one clause if JV knows why.
+2. Panel B annotations say "of bogs" / "for any bog"; axis and text say "bog pixels".
+   Flagged by both passes. Proposed: "of bog pixels" / "for any bog pixel" in
+   `ms/make_figures.R`.
