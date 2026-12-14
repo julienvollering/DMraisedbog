@@ -194,3 +194,13 @@ EPOCH-2 documentation before anything is rerun. A fix belongs in
 branch's prose.
 
 > Mauri 2015 shows figures with precip annomalies in mm/month, but the "“Full results are available to download as netcdf and tiff files from http://arve.unil.ch/pub/EPOCH-2_Mauri_etal_QSR.tar.gz.” carries a broken link, so I cannot check the docs. Where did we download the data?
+**Where the data came from (2026-12-14):** NOAA NCEI paleo archive,
+`https://www.ncei.noaa.gov/pub/data/paleo/pollen/epoch2/` (`EPOCH2_URL` in
+`R/pl0_prepareEPOCH2.R`): `epoch-2.nc` and `epoch-2_uncertainties.nc`. The directory's only
+documentation, `epoch-2-readme.txt`, also says "Annual precipitation: panom_ann, mm day-1"
+(and mm day-1 for the other precipitation variables), with no reference period or scale
+factor. So both labels say mm/day, while the values (−12 to +9 over Norway) only make sense
+at the scale of the paper's figures in mm/month. Not resolved from the documentation: the
+test is whether the netCDF values match, in magnitude, the Pann anomaly maps in Mauri et al.
+(2015) at the same slice. Not fetched: `epoch-2.txt` and the study page
+(ncdc.noaa.gov/paleo/study/18317; NCEI timed out).
