@@ -1,6 +1,6 @@
 # Decision table: Results, "Where the future takes today's raised bogs, and what is observed there"
 
-Status (2026-12-14): **decided by JV; rewritten (405 -> 384).** Next: outside reader. 405 words,
+Status (2026-12-14): **decided by JV; rewritten (405 -> 384); outside reader once, fixes applied (384 -> 409).** Next: JV's edits (cold read optional). 405 words,
 budget 350 (a guide only; the Results total is 2,200 against 2,400). Values below are from
 the current render (`ms/ms.html`, 2026-12-11) and are there only to help with the decisions;
 the text lives in `ms/ms.qmd`.
@@ -103,3 +103,24 @@ whole sentences.
   JV to check that both are meant.
 - P8: "none of 111" is a fixed word, with a guard; the 90% is `fut_sparse` (future share
   in European grid cells with at most one raised-bog cell).
+
+## Outside reader (2026-12-14, one pass)
+
+Understood all three paragraphs and the figure's main message. Fixed (commit after the
+rewrite): "future range"; precipitation "rises", with its reference (mean over the
+Norwegian training cells; guard on the sign); "stay" -> "fall in"; "cell" no longer used
+for grid units in the prose; the 19.5-against-18.1 contrast, which read as a clash with
+the 18.0 °C warmest training bog, is now a like-for-like difference ("about 1.4 °C further
+into warm summers"); Fig 2B caption says why the shading does not follow the printed
+counts, and that Norway is in S4 Table. The fixes cost words (384 -> 409).
+
+**Open, for JV:**
+1. "What the clustering implies" and "evidence of absence or absence of evidence": the
+   reader wanted one closing sentence. JV ruled the sample-size clause Discussion material
+   (P11); same here? Proposed: leave to Discussion (iv).
+2. Panel A draws Norwegian and European raised bogs in one green, so the move from today's
+   Norwegian bogs to their red future positions cannot be seen. Option: Norwegian bogs in a
+   darker or outlined green. Proposed: yes, if JV wants the arrow of the story in A.
+3. "large protected sites without a plot record" and "typical raised bog region" are
+   Methods terms the reader could not place; both are defined in Methods ("Europe").
+   Proposed: leave.

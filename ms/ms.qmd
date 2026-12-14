@@ -281,6 +281,10 @@ tr_n <- function(cur = NULL, fut = NULL) {
 }
 pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
+stopifnot(
+  # GUARD: the prose says growing-season precipitation "rises"
+  "gsp no longer rises under SSP3-7.0 (the prose says it rises)" = shift("gsp") > 0
+)
 rel <- rd(OUT, "pl2", "reliability_summary.csv")
 rl <- function(scn, col) rel[[col]][rel$scenario == scn]
 n_out <- function(scn) {
@@ -856,20 +860,20 @@ tf |>
 
 ## Where the future takes today's raised bogs, and what is observed there
 
-Under SSP3-7.0 (the milder scenario is compared with it in a later subsection), the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median"))` °C (range `r f1(S("future_bog_bio10_min"))`--`r f1(S("future_bog_bio10_max"))` °C), so that `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f1(S("pooled_bog_bio10_max"))` °C, a European one).
-Growing-season precipitation shifts too, by `r f2(shift("gsp"))` standard deviations, so moisture is not held constant.
+Under SSP3-7.0 (the milder scenario is compared with it in a later subsection), the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median"))` °C (future range `r f1(S("future_bog_bio10_min"))`--`r f1(S("future_bog_bio10_max"))` °C), so that `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f1(S("pooled_bog_bio10_max"))` °C, a European one).
+Growing-season precipitation rises too, by `r f2(shift("gsp"))` standard deviations on average over the Norwegian training cells, so moisture is not held constant.
 
-The climates the bogs are moving into are already sampled, by the European block; Norway does not reach 18 °C today, so what is observed there is read in Europe alone (@fig-occupancy (B, C); the full grid of temperature and moisture bands, for both blocks, is S4 Table).
-`r cap1(pc(fut_wet))` of the future raised-bog cells stay in the wettest band of the grid (growing-season precipitation above 650 mm), where the design-weighted prevalence of raised bog in Europe is `r fps(oc("Europe", "16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fps(oc("Europe", ">18", WET, "prevalence_pct"))` above 18 °C.
-`r cap1(pc(fut(">18", WET)))` of the future raised-bog cells fall in that last cell, where `r n0(oc("Europe", ">18", WET, "n_bog"))` of `r n0(oc("Europe", ">18", WET, "n_cells"))` training cells is a raised bog: a `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold drop in prevalence from the adjacent band at constant moisture.
-Another `r pc(fut(">18", MID))` fall in the middle moisture band above 18 °C, where none of `r n0(oc("Europe", ">18", MID, "n_cells"))` training cells is a raised bog, so `r pc(fut_sparse)` of the future raised-bog cells land in cells of the grid that hold at most one raised bog today.
+The climates the bogs are moving into are already sampled, by the European block; Norway does not reach 18 °C today, so what is observed there is read in Europe alone, on a grid of temperature and moisture bands (@fig-occupancy (B, C); both blocks in S4 Table).
+`r cap1(pc(fut_wet))` of the future raised-bog cells fall in the wettest band of the grid (growing-season precipitation above 650 mm), where the design-weighted prevalence of raised bog in Europe is `r fps(oc("Europe", "16-18", WET, "prevalence_pct"))` at 16--18 °C and `r fps(oc("Europe", ">18", WET, "prevalence_pct"))` above 18 °C.
+`r cap1(pc(fut(">18", WET)))` of them fall above 18 °C in this band, where `r n0(oc("Europe", ">18", WET, "n_bog"))` of `r n0(oc("Europe", ">18", WET, "n_cells"))` training cells is a raised bog: a `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold drop in prevalence from the adjacent band at constant moisture.
+Another `r pc(fut(">18", MID))` fall in the middle moisture band above 18 °C, where none of `r n0(oc("Europe", ">18", MID, "n_cells"))` training cells is a raised bog, so `r pc(fut_sparse)` of the future raised-bog cells land where the grid holds at most one raised bog today.
 
-The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach `r f1(aud_bio10("large sites, discarded")[["max"]])` °C, against `r f1(aud_bio10("large sites with Q11, retained")[["max"]])` °C for the sites that were used (S1 Text).
+The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach about `r f1(aud_bio10("large sites, discarded")[["max"]] - aud_bio10("large sites with Q11, retained")[["max"]])` °C further into warm summers than the sites that were used (S1 Text).
 The warm cells are also geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in three, partly because the European domain is confined to the typical raised bog region and to the countries the European Peatland Map covers.
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells), with the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells at their 2071--2100 climate under SSP3-7.0 (red).
 Dotted lines are the bands of panels B and C.
-(B) Design-weighted prevalence of raised bog in the European block, per band, with the number of raised-bog cells over the number of training cells.
+(B) Prevalence of raised bog in the European block, per band, design-weighted (absences weighted back to their frequency in the landscape, so the shading does not follow the raw counts printed in the cells: raised-bog cells over training cells); Norway is in S4 Table.
 (C) Share of the Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in each band.](figures/fig_occupancy.png){#fig-occupancy}
 
 ## The future against the bogs' own past
