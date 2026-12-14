@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **closed (253 -> 215); reopened once for the transition sentence.** Under budget (253 words
+Status (2026-12-14): **closed (253 -> 229); reopened for the transition and Norway-wide sentences.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -173,3 +173,14 @@ sentence unchanged; the score change in its own sentence ("by a median of 0.86 o
 0-1 scale"); the SSP1-2.6 pointer as a short sentence of its own.
 
 Counts: 212 -> 215. Results 1,692 against 2,400. Closed again.
+
+## Reopened: the Norway-wide sentence (JV, 2026-12-14)
+
+JV: the parenthetical on raised-bog-like climate, placed between the raised-bog and the
+other-peatland shares, made "and other peatland from 24% to 16%" hard to follow. The
+shares now stand alone ("and that of other peatland"); the warning is its own sentence
+("In the survey footprint, the cells predicted raised bog today cover about 100 times the
+mapped raised-bog area (S6 Table), so these shares are of raised-bog-like climate, not of
+raised bog").
+
+Counts: 215 -> 229. Results 1,706 against 2,400. Closed again.
