@@ -59,3 +59,26 @@ Counts: 201 -> 231.
    to the caption.
 4. Fig 4 caption says the current offsets "lie near zero"; the text gives -0.4 °C.
    Consistent, left.
+
+## Outside reader, second pass (2026-12-14)
+
+Summaries right; (a) from the section, (b) position yes, (c) still inferred. Fixed:
+- "57% (0-77%)" read as a range -> point values first, then "(95% intervals 0-74% and
+  0-77%)" (`bint()` replaces `bcp()`).
+- (c) and why the future position matters -> the warm bin is "where the forest calls
+  raised bog most readily, rightly and wrongly" (guarded: highest false-positive rate).
+
+Counts: 231 -> 240.
+
+**Open, for JV (not changed), adding to the first pass's list:**
+5. Why each bin is scored by only four of the five forests is not explained (S5 Table's
+   "Train-test pairs" column neither). Methods (M10) could say it in a clause; the
+   Results can't without guessing.
+6. AUC peaks in bin 5 (0.81) and is equally low in bins 6-8 (0.66-0.69); "about as well
+   as in the coldest bins" is true but the reader felt it hides that the warm side is
+   worse than the middle. The previous sentence states the drop from bins 4-5.
+7. Lower interval bounds of 0% sit under a trend read from point estimates; with four
+   clusters, is any bin difference distinguishable from noise? Reviewer question.
+8. Reviewer: does a 36% warm-bin false-positive rate make the projected loss
+   conservative? Discussion (ii).
+9. Fig 4 caption names SSP1-2.6; the text does not. Left to the caption.
