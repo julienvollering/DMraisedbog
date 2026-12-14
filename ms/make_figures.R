@@ -1255,9 +1255,25 @@ save_tbl(tbl_bins, "tbl_offset_bins")
 
 ## Fig 4: projected class probabilities over Norway ####
 
-pred <- rast("output/pl2/rf_local_pred_brf.tif") |>
-  aggregate(fact = AGG, fun = "mean", na.rm = TRUE)
-pred_df <- as.data.frame(pred, xy = TRUE) |>
+# Panels A-B: scores averaged over 2 km display blocks. Panels C-D: the class is decided
+# per 250 m cell first, and a block is shown raised bog if any of its cells is predicted
+# raised bog (otherwise its most probable class from the averaged scores). Taking the
+# most probable class of the averaged scores alone hides the scattered future raised-bog
+# cells: they are a median 3 of 64 cells in the blocks that hold any.
+pred250_fig <- rast("output/pl2/rf_local_pred_brf.tif")
+pred <- aggregate(pred250_fig, fact = AGG, fun = "mean", na.rm = TRUE)
+any_bog <- c(
+  aggregate(
+    app(pred250_fig[[c("current_nonpeat", "current_otherpeat", "current_bog")]], which.max) == 3,
+    fact = AGG, fun = "max", na.rm = TRUE
+  ),
+  aggregate(
+    app(pred250_fig[[c("future_nonpeat", "future_otherpeat", "future_bog")]], which.max) == 3,
+    fact = AGG, fun = "max", na.rm = TRUE
+  )
+)
+names(any_bog) <- c("current_anybog", "future_anybog")
+pred_df <- as.data.frame(c(pred, any_bog), xy = TRUE) |>
   mutate(
     current_class = c("nonpeat", "otherpeat", "bog")[
       max.col(
@@ -1271,6 +1287,8 @@ pred_df <- as.data.frame(pred, xy = TRUE) |>
         ties.method = "first"
       )
     ],
+    current_class = ifelse(current_anybog == 1, "bog", current_class),
+    future_class = ifelse(future_anybog == 1, "bog", future_class),
     current_class = factor(CLASS_LAB[current_class], levels = CLASS_LAB),
     future_class = factor(CLASS_LAB[future_class], levels = CLASS_LAB)
   )

@@ -135,6 +135,13 @@ No double negative (JV): the sentence now gives where the 9,824 future raised-bo
 come from, other peatland (92%) and non-peat (6%) today. Guard: the 2% already raised
 bog today, which the sentence leaves out, stays under 5%. Fig 5D option 2 prototyped
 (scratchpad, not in `ms/`): "any 250 m cell is raised bog" per 2 km block, and the share
-of raised-bog cells per block. Waiting for JV's choice.
+of raised-bog cells per block. JV chose the any rule for C and D (below).
 
 Counts: 262 -> 248.
+
+## Fig 5 C-D: any rule (JV, 2026-12-14)
+
+C and D now show a 2 km block as raised bog if any of its 250 m cells is predicted raised
+bog, else its most probable class from the averaged scores (`ms/make_figures.R`, Fig 4
+block; only that block rerun). Caption says so, and that the raised-bog area is
+overstated in both panels. Text counts unchanged (captions are not counted).

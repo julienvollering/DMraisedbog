@@ -1032,7 +1032,7 @@ trs |>
 ```
 
 ![**Projected class probabilities over mainland Norway under SSP3-7.0.** Raised-bog score under (A) 1981--2010 and (B) 2071--2100 climate, and the predicted (most probable) class under (C) 1981--2010 and (D) 2071--2100.
-Rasters aggregated to 2 km for display; outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
+Rasters aggregated to 2 km for display: scores are averaged, and a 2 km block is shown raised bog if any of its 250 m cells is predicted raised bog (otherwise its most probable class), so the raised-bog area is overstated in both C and D; outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
 
 ## A milder scenario
 
