@@ -3,7 +3,7 @@
 Status (2026-12-14): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). Next: "The future against the bogs' own past" (383 against 330). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" (383 against 330): decision table drafted (`ms/shorten/ledger_history.md`), awaiting JV. A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -144,7 +144,7 @@ update this table.
 | | **Results** | | | | Part total is already 143 under budget: these are mainly readability passes |
 | R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Done (221) |
 | R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Done (363) |
-| R3 | The future against the bogs' own past | 383 | 330 | 53 | Next |
+| R3 | The future against the bogs' own past | 383 | 330 | 53 | In progress: decision table for JV |
 | R4 | Cross-validated skill | 258 | 220 | 38 | Norwegian other-peat recall is text no claim needs (`claims.md`) |
 | R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Under budget: outside reader only, full decision table only if it gets lost |
 | R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | As R5 |
@@ -188,3 +188,4 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 | A milder scenario (Results) | 536 | 250 | 267 | `ledger_milder.md` (JV decided) | done twice, 8 + 4 fixes; 5 open, resolved | done: 3 pass | done, two rounds (323 -> 267); closed |
 | Reliability of the projection where it is read (Results) | 266 | 200 | 221 | `ledger_reliability.md` (JV decided) | done twice, 3 fixes; 8 open, resolved | not answered (JV closed after edits) | done (231 -> 221); closed |
 | Where the future takes today's raised bogs (Results) | 405 | 350 | 363 | `ledger_occupancy.md` (JV decided; default ok) | done once, 7 fixes; 3 open, resolved | 2 of 3 answered (pass) | done, two rounds; closed. Fig 2 redrawn (B Europe only, new C, A follows the Norwegian bogs); Table 2 to S4 Table |
+| The future against the bogs' own past (Results) | 383 | 330 | | `ledger_history.md` (for JV; default ok) | | | |
