@@ -3,7 +3,7 @@
 Status (2026-12-14): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. Next: "Cross-validated skill" (R4). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4): decision table drafted (`ms/shorten/ledger_cvskill.md`), waiting for JV. A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -145,7 +145,7 @@ update this table.
 | R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Done (221) |
 | R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Done (363) |
 | R3 | The future against the bogs' own past | 383 | 330 | 53 | Done (235, corrected count) |
-| R4 | Cross-validated skill | 258 | 220 | 38 | Next. Norwegian other-peat recall is text no claim needs (`claims.md`) |
+| R4 | Cross-validated skill | 258 | 220 | 38 | In progress: decision table for JV (`ledger_cvskill.md`). Norwegian other-peat recall is text no claim needs (`claims.md`) |
 | R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Under budget: outside reader only, full decision table only if it gets lost |
 | R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | As R5 |
 | R7 | Training data | 118 | 120 | -2 | As R5 |
@@ -189,3 +189,4 @@ Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Resul
 | Reliability of the projection where it is read (Results) | 266 | 200 | 221 | `ledger_reliability.md` (JV decided) | done twice, 3 fixes; 8 open, resolved | not answered (JV closed after edits) | done (231 -> 221); closed |
 | Where the future takes today's raised bogs (Results) | 405 | 350 | 363 | `ledger_occupancy.md` (JV decided; default ok) | done once, 7 fixes; 3 open, resolved | 2 of 3 answered (pass) | done, two rounds; closed. Fig 2 redrawn (B Europe only, new C, A follows the Norwegian bogs); Table 2 to S4 Table |
 | The future against the bogs' own past (Results) | 231 (383 on the old count) | 330 | 235 | `ledger_history.md` (JV decided; default ok) | done twice, 6 + 5 fixes; open points resolved | not answered (JV closed after edits) | done; closed. Fig 3B bracket at 6 ka, 'bog pixels', labels lowered. EPOCH-2 units: kept as documented |
+| Cross-validated skill (Results) | 258 | 220 | | `ledger_cvskill.md` (draft, for JV; default ok) | | | |
