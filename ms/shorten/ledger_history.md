@@ -204,3 +204,22 @@ at the scale of the paper's figures in mm/month. Not resolved from the documenta
 test is whether the netCDF values match, in magnitude, the Pann anomaly maps in Mauri et al.
 (2015) at the same slice. Not fetched: `epoch-2.txt` and the study page
 (ncdc.noaa.gov/paleo/study/18317; NCEI timed out).
+
+**JV (2026-12-14):** "stays flat" reads wrong against Fig 3A (it described EPOCH-2's
+*share* in panel B, not its temperatures). Rewritten to say what panel B shows and why:
+TraCE21k's past already includes single warm centuries that EPOCH-2's millennial means
+average away, so fewer pixels are unprecedented under TraCE21k; the records agree once the
+HTM is included. The direction holds under every precipitation reading tested
+(TraCE21k 54% / 39% at 2 / 3 ka against EPOCH-2 70–82%).
+
+**EPOCH-2 units, magnitude check against Mauri et al. (2015) Fig 6** (JV: colour scale
+−2.5 to +2.5 mm/month, Europe and North Africa, 1–12 ka). Over the full EPOCH-2 domain
+(`epoch-2.nc`, 1° grid, 12° W–51° E, 28–72° N), half the grid cells lie outside ±2.5 in
+most slices; 5th–95th percentiles about −5 to +7 from 6 ka on (−9 to +5 earlier). So the
+netCDF values run 2–3 times past the figure's scale (the figure may clip its ends, but not
+half the map). Neither mm/day (values ×30 too large on the figure) nor mm/month fits
+cleanly; the README and netCDF both say mm/day. What is clear: read as mm/day, a third of
+the bog pixel-slices floor at 1 mm, and every smaller unit (mm/month, mm/yr) gives nearly
+the same shares (70% at 2 ka; 13–18% at 6 ka), because precipitation then barely moves
+the hull. Suggestion for the pipeline (JV's call): ask the authors, or treat the unit as
+unknown and report EPOCH-2 on the smaller-unit reading with the as-run one as a sensitivity.
