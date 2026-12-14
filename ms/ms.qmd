@@ -777,13 +777,13 @@ Under the scenario its mean over the Norwegian training cells shifts by `r f2(sh
 
 ## The climate history of today's raised bogs
 
-The occupancy grid compares the future with the climates where raised bogs occur today, but a raised bog is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through.
+The occupancy grid compares the future with the climates where raised bogs occur today, but a raised bog is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through: a bog may persist in a climate in which it could no longer form.
 
-*Sites, axes and records.* The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
+*Sites, axes and records.* The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells (250 m) fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
 Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available for the past.
-The past came from two records that reach the mid-Holocene by different routes, run in parallel and never combined.
+The past came from two records that reach the mid-Holocene by different routes, run in parallel and never combined, so every share is given for each record.
 CHELSA-TraCE21k [@kargerCHELSATraCE21kHighresolution1thinspkm2023] downscales a transient climate-model simulation in centennial slices; because it understates the warmth of the Holocene thermal maximum (HTM) at high northern latitudes [@kargerCHELSATraCE21kHighresolution1thinspkm2023], we added EPOCH-2 [@mauriClimateEuropeHolocene2015], which reconstructs summer temperature and annual precipitation from pollen on a 1° grid in millennial slices.
-Each record was added as an anomaly (its change from its own reference period) to the CHELSA 1981--2010 climate of each pixel, after subtracting the summer warming observed at the pixel between that reference period and 1981--2010 (Berkeley Earth gridded land temperature [TODO cite: Rohde & Hausfather 2020]), so that warming already observed is not counted as past climate.
+Each record was added as an anomaly (its change from its own reference period) to the CHELSA 1981--2010 climate of each pixel, after removing the summer warming observed at the pixel between that reference period and 1981--2010 (Berkeley Earth gridded land temperature [TODO cite: Rohde & Hausfather 2020]), so that warming already observed is not counted as past climate.
 
 *Window and measure.* For an assumed age of the fen-to-bog transition, t0, a pixel's past is its slices younger than t0, from the pixel's deglaciation onwards.
 The bogs' past is the smallest convex region of bio10 × bio12 that encloses all pixels' pasts pooled (their convex hull), and a pixel's 2071--2100 climate is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since t0.
@@ -791,11 +791,11 @@ t0 was swept from 0 to 10 ka, and the share of unprecedented pixels is reported 
 
 *How old are the bogs?* A bog's age is that of its fen-to-bog transition, not of its basal peat, and it varies within a bog, because domes start at a centre and spread outwards [@almquist-jacobsonIntegratedModelRaisedBog1995; @granlundRecentLateralExpansion2022].
 Dated transitions in Norway and neighbouring Sweden span about 7.7 to 2 ka [@vorrenHighresolutionStratigraphyNorthernmost2007; @vorrenClimateChangesLast2012; @sorensenHolocenVegetasjonshistorieOg2015; @edvardssonHolocenePeatlandDevelopment2012; @almquist-jacobsonIntegratedModelRaisedBog1995], listed in S2 Text.
-We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as the outer range.
+We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and, allowing for older centres and younger margins, `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as the outer range.
 
 *Limits.* Two biases run in opposite directions (S2 Text).
 The past is a centennial or millennial mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away, which favours "unprecedented"; we state this rather than correct for it.
-Pooling credits each bog with every other bog's past, which favours "precedented".
+Pooling credits each bog with every other bog's past, and the hull credits every combination between them, which favours "precedented".
 And because the pixels share the anomalies of a few coarse cells in each record, the shares are descriptive, not estimates with a sampling error.
 
 ## The model
