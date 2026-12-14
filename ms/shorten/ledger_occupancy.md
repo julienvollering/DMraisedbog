@@ -1,6 +1,6 @@
 # Decision table: Results, "Where the future takes today's raised bogs, and what is observed there"
 
-Status (2026-12-14): **decided by JV; rewritten (405 -> 384); outside reader once, fixes applied (384 -> 409).** Next: JV's edits (cold read optional). 405 words,
+Status (2026-12-14): **closed (405 -> 363).** Decided by JV (default ok), applied, outside reader once, JV's edits in two rounds; cold-read questions 2 and 3 answered (pass; on 2, Norway has no cells above 18 °C rather than zero prevalence there). Originally 405 words,
 budget 350 (a guide only; the Results total is 2,200 against 2,400). Values below are from
 the current render (`ms/ms.html`, 2026-12-11) and are there only to help with the decisions;
 the text lives in `ms/ms.qmd`.
