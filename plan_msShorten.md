@@ -3,7 +3,7 @@
 Status (2026-12-14): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4) closed (258 -> 217; `ms/shorten/ledger_cvskill.md`). Results is now 1,634 against 2,400. "Skill against warming beyond the training bogs" (R5) closed (186 -> 282; `ms/shorten/ledger_skillwarming.md`). Results is now 1,730 against 2,400. "Projected change at the mapped raised bogs" (R6) closed (253 -> 231; `ms/shorten/ledger_projchange.md`): newly suitable area added, footprint comparison cut to a clause, closing sentence to Discussion (v), Fig 5 C-D redrawn (any-cell rule). Results is now 1,708 against 2,400. "Training data" (R7) closed (97 -> 107; `ms/shorten/ledger_training.md`; Fig 1 redrawn: 563 polygons, A cropped and larger, no points in B, 7.5 x 6 in). **All Results sections are closed: Results 1,718 against 2,400.** Next: Methods, starting with the structural options still open (section 4), then M1. **For M10 (Methods):** say why each offset bin is scored by only some of the five forests (a forest never scores its own partition, so the warmest-partition forest is missing from the warm bin). **For M9:** "five equal groups of 373" cannot hold for 1,864 cells (373 or 372). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4) closed (258 -> 217; `ms/shorten/ledger_cvskill.md`). Results is now 1,634 against 2,400. "Skill against warming beyond the training bogs" (R5) closed (186 -> 282; `ms/shorten/ledger_skillwarming.md`). Results is now 1,730 against 2,400. "Projected change at the mapped raised bogs" (R6) closed (253 -> 231; `ms/shorten/ledger_projchange.md`): newly suitable area added, footprint comparison cut to a clause, closing sentence to Discussion (v), Fig 5 C-D redrawn (any-cell rule). Results is now 1,708 against 2,400. "Training data" (R7) closed (97 -> 107; `ms/shorten/ledger_training.md`; Fig 1 redrawn: 563 polygons, A cropped and larger, no points in B, 7.5 x 6 in). **All Results sections are closed: Results 1,718 against 2,400.** Section 4 decided (JV, 2026-12-14): only the schematic figure adopted. Next: Methods, starting with M1. **For M10 (Methods):** say why each offset bin is scored by only some of the five forests (a forest never scores its own partition, so the warmest-partition forest is missing from the warm bin). **For M9:** "five equal groups of 373" cannot hold for 1,864 cells (373 or 372). A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -151,11 +151,11 @@ update this table.
 | R7 | Training data | 97 | 120 | -23 | Done (107) |
 | | **Methods** | | | | Decide the structural options (section 4) first |
 | M1 | Projection and reliability mapping | 610 | 250 | 360 | |
-| M2 | The climate history of today's raised bogs | 605 | 300 | 305 | M2 and M3 together if the shared model-free subsection (section 4) is adopted |
+| M2 | The climate history of today's raised bogs | 605 | 300 | 305 | Separate from M3 (shared subsection not adopted, section 4) |
 | M3 | Model-free description of the projection problem | 406 | 200 | 206 | |
 | M4 | Area of applicability | 283 | 120 | 163 | Cite Meyer for the method, keep the two departures (`claims.md`, C6) |
 | M5 | Europe: raised-bog records from the typical raised bog region | 357 | 200 | 157 | |
-| M6 | Software | 190 | 50 | 140 | Mostly a move to the Supplement (section 4); quick |
+| M6 | Software | 190 | 50 | 140 | Stays in the body (section 4: no move); cut in place |
 | M7 | Predictors | 283 | 150 | 133 | |
 | M8 | Norway: a complete aerial-photo inventory | 303 | 200 | 103 | |
 | M9 | Partitions and cross-validation arms | 296 | 200 | 96 | |
@@ -163,17 +163,22 @@ update this table.
 | M11 | Which raised bogs persist under the milder scenario | 138 | 80 | 58 | |
 | M12 | The model | 204 | 150 | 54 | |
 | M13 | Why three classes | 120 | 100 | 20 | |
-| M14 | Study system, question and design | 453 | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and depends on the schematic-figure decision (section 4) |
+| M14 | Study system, question and design | 453 | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
 
 Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results); Where the future takes today's raised bogs (Results); The future against the bogs' own past (Results); Cross-validated skill (Results); Skill against warming (Results); Projected change (Results); Training data (Results).
 
 ## 4. Structural options (decide early; they save more than line edits)
 
+**Decided (JV, 2026-12-14): yes to the schematic figure only; no to the other four.**
+Software stays in the body (to be cut in place, M6); reasons are not policed into Methods
+only; the milder scenario stays as closed in Results; the two model-free lines keep
+their own Methods subsections (M2 and M3 separately).
+
 - [x] A method schematic figure (data blocks -> three classes -> bio10 partitions -> offset
       skill curve -> projection) replacing much of "Study system, question and design" and
       its list of five design decisions.
 - [ ] Reasons for each choice in Methods only; Results report findings.
-- [x] Software (190 words) mostly to the Supplement.
+- [ ] Software (190 words) mostly to the Supplement.
 - [ ] Milder scenario (Results, 536 words): numbers to S6 Table, two sentences of findings in
       the body.
 - [ ] Two model-free lines (occupancy, climate history): consider one shared Methods
