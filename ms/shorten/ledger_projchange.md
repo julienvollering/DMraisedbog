@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **known fixes and first outside-reader pass applied (253 -> 295); second pass next.** Under budget (253 words
+Status (2026-12-14): **through the outside reader twice (253 -> 306); waiting for JV's edits.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -31,7 +31,7 @@ about 100 times the mapped area in the footprint).
 
 ## Cold-read questions (for JV, optional)
 
-1. Why is the share of polygons predicted raised bog today (96%) not evidence that the
+1. Why is the share of polygons predicted raised bog today (543 of 563) not evidence that the
    model is right? (Expected: they are training data; the test is the footprint check.)
 2. What do the lost raised bogs become, and why does it matter? (Expected: non-peat, not
    other peatland: they leave peatland climate, C2.)
@@ -70,3 +70,25 @@ Counts: 280 -> 295 (budget 280; Results 1,772 against 2,400).
    (Discussion iii); why 20 mapped polygons are not predicted raised bog today; is 24%
    of Norway as other peatland plausible against mapped mire cover; what a score drop of
    0.86 means under balanced scores; is the polygon mean sensitive to polygon size.
+
+## Outside reader, second pass (2026-12-14)
+
+Summaries right; (a), (b) and (c) from the section ((c)'s "scored without its own trees"
+on rereading). Fixed:
+- "Each cell scored only by the trees ... grown without it" hung off "mapped raised bog"
+  and read as applying to bog cells only -> its own sentence ("we scored every cell ..."),
+  then "Scored this way, the cells predicted raised bog today include ...".
+- The test was read as pass/fail and the 105x left it unclear which -> the pointer now
+  says what is tested ("how well it finds raised bogs").
+- "99% of the polygons": of 563 or 543? -> "of the 563 polygons".
+
+Counts: 295 -> 306 (budget 280; Results 1,783 against 2,400).
+
+**Open, for JV (not changed):**
+4. 543 of 563 (about 96%) and 96% of mapped cells still invite a comparison; they are
+   different units and different tests. Proposed: leave (no percentage on the polygons).
+5. The 20 polygons not predicted raised bog today (12 non-peat, 8 other peatland) are in
+   Table 2 but not the text. Proposed: leave.
+6. Is the shift to non-peat an extrapolation, and does R4/R5 make it conservative? The
+   section does not link back; "Reliability" and Discussion (ii) do. Proposed: leave.
+7. Does "without the lakes, glaciers ..." apply to the map too? Yes (Methods); left.
