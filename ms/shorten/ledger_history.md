@@ -94,6 +94,9 @@ Counts: 191 -> 211 (corrected counter).
    and 6 ka, not at every millennium, so slice length alone does not explain 1–4 ka
    (perhaps its 2 and 3 ka slices lie inside the hull its 1 ka slice already spans).
    Proposed: leave the mechanism out of the body unless JV knows it.
+
+> Yes, leave it out
+
 2. Why pooling makes the SSP3-7.0 result conservative is said only in Methods (reasons
    once, in Methods). Proposed: leave.
 3. Panel A: EPOCH-2's HTM median looks only marginally above TraCE21k's peak, while the
@@ -106,5 +109,10 @@ Counts: 191 -> 211 (corrected counter).
    point to it; panel A's fade starts at 6 ka (`T0_BAND[2]`) but reads as about 7 ka.
    Proposed: move the panel B bracket from 5 to 6 ka (`ch_ssp126_t0_annot`), so that the
    figure shows a value the text gives; the rest for JV.
+
+> Ok, move annotation. Fade and ssp1.2-6 bar are okay as is.
+
 5. Caption (A): "placed on the 1981–2010 climate of each pixel" is opaque without the
    anomaly step. Proposed: "added as anomalies to the 1981–2010 climate of each pixel".
+
+> Yes, good.
