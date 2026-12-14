@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **through the outside reader twice (253 -> 306); waiting for JV's edits.** Under budget (253 words
+Status (2026-12-14): **JV's edits and requests applied (306 -> 257); to close on JV's ok of the new sentence.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -94,3 +94,22 @@ Counts: 295 -> 306 (budget 280; Results 1,783 against 2,400).
 6. Is the shift to non-peat an extrapolation, and does R4/R5 make it conservative? The
    section does not link back; "Reliability" and Discussion (ii) do. Proposed: leave.
 7. Does "without the lakes, glaciers ..." apply to the map too? Yes (Methods); left.
+
+## JV's edits (715af36) and requests (2026-12-14)
+
+- JV cut the forward pointer to the footprint test ("not a test of the model's skill").
+- Open point 1 (JV: yes): Fig 5 legend now "raised-bog score" and "predicted class"
+  (`ms/make_figures.R`; only the Fig 4/5 projection block rerun, which rewrote
+  `fig_projection.png` and `tbl_domain_class_share.csv`, the latter unchanged).
+- "The map therefore shows ... not in the model" moved verbatim to Discussion point (v).
+  The section now ends on the footprint numbers.
+- Newly suitable area, as the TODO asked (TODO removed): one sentence from a new table,
+  `tbl_domain_transitions.csv` (current x 2071-2100 SSP3-7.0 class per 250 m cell of the
+  domain, `ms/make_figures.R`). 9,671 cells (604 km^2), 98% of the future raised-bog
+  cells, 94% of them other peatland today. Guards: "mostly" (> 50%) and "nearly all"
+  (> 90%). Not said: where they lie (the map suggests inland south-east, the cold flank
+  of the notebook's 2026-06-05 framing); the SSP1-2.6 figure (no SSP1-2.6 layer in the
+  projection raster read here).
+
+Counts: 306 -> 257 (Results 1,734 against 2,400). Rendered to HTML: no unresolved
+references.

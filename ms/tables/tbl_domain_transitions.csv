@@ -1,0 +1,10 @@
+class_current,class_future,n_cells,km2
+nonpeat,nonpeat,3377290,211080.625
+otherpeat,nonpeat,613063,38316.4375
+bog,nonpeat,131099,8193.6875
+nonpeat,otherpeat,239907,14994.1875
+otherpeat,otherpeat,539608,33725.5
+bog,otherpeat,1138,71.125
+nonpeat,bog,602,37.625
+otherpeat,bog,9069,566.8125
+bog,bog,153,9.5625

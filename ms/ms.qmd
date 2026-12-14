@@ -295,6 +295,18 @@ shr <- rd("tables", "tbl_domain_class_share.csv")
 sh <- function(scn, cls, col = "majority_share") {
   shr[[col]][shr$scenario == scn & shr$class == cls]
 }
+# Cells predicted raised bog in 2071-2100 (SSP3-7.0) but not today: "newly suitable".
+dtr <- rd("tables", "tbl_domain_transitions.csv")
+new_bog <- dtr |> filter(class_future == "bog", class_current != "bog")
+new_bog_n <- sum(new_bog$n_cells)
+new_bog_op <- sum(new_bog$n_cells[new_bog$class_current == "otherpeat"]) / new_bog_n
+new_bog_of_future <- new_bog_n / sum(dtr$n_cells[dtr$class_future == "bog"])
+stopifnot(
+  # GUARD: the prose says the newly suitable cells are "mostly" other peatland today and
+  # make up "nearly all" of the future raised-bog cells
+  "the newly suitable cells are no longer mostly other peatland today" = new_bog_op > 0.5,
+  "the newly suitable cells are no longer nearly all of the future raised-bog cells" = new_bog_of_future > 0.9
+)
 tr_n <- function(cur = NULL, fut = NULL) {
   ok <- rep(TRUE, nrow(trans))
   if (!is.null(cur)) {
@@ -1000,13 +1012,9 @@ These polygons are training data, so this is the starting point of the projectio
 Under the SSP3-7.0 climate of 2071--2100 the raised-bog score (the forest's probability for that class, read as a score on a 0--1 scale; Methods) falls at `r pc(S("lyngstad_share_declining"))` of the `r n0(sum(trans$n_polygons))` polygons (median change `r f2(S("lyngstad_pbog_change_median"))`), and `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of the `r n0(tr_n(cur = "raised bog"))` predicted raised bogs are predicted non-peat and `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland (@tbl-transitions, whose SSP1-2.6 column is compared in the next subsection; @fig-projection (B, D); S1 Fig).
 The mapped raised bogs are thus not projected to become another kind of peatland but to move into climates where the model predicts no peatland at all.
 Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls under SSP3-7.0 from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
+Nearly all (`r pc(new_bog_of_future)`) of the cells predicted raised bog in 2071--2100 are newly suitable, not predicted raised bog today: `r n0(new_bog_n)` cells (`r n0(new_bog_n * 0.0625)` km^2^), mostly (`r pc(new_bog_op)`) predicted other peatland today.
 Inside the survey footprint, where `r fp(100 * cal_fp$prevalence)` of the 250 m cells are mapped raised bog, we scored every cell only with the trees of the forest that were grown without it (Methods).
 Scored this way, the cells predicted raised bog today include `r pc(cal_fp$recall)` of the mapped raised-bog cells but cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area (`r n0(cal_fp$n_pred_bog)` against `r n0(cal_fp$n_mapped_bog)` cells).
-The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model.
-
-<!-- TODO(JV): whether to report "newly suitable" area at all; notebook 2026-06-05 frames
-the cold-flank transition (other peatland warming into the bog window) as a second
-question. -->
 
 ```{r}
 #| label: tbl-transitions
@@ -1057,7 +1065,7 @@ Points the Results are written to support: (i) three lines of evidence that fail
 Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
-Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md); (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
 
 # Supporting information
 

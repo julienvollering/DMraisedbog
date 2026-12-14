@@ -1278,7 +1278,7 @@ pred_df <- as.data.frame(pred, xy = TRUE) |>
 prob_map <- function(col, title) {
   ggplot() +
     geom_raster(data = pred_df, aes(x, y, fill = .data[[col]])) +
-    scale_fill_viridis_c(limits = c(0, 1), name = "P(raised bog)") +
+    scale_fill_viridis_c(limits = c(0, 1), name = "raised-bog\nscore") +
     geom_sf(data = footprint, fill = NA, colour = "white", linewidth = 0.2) +
     coord_sf(expand = FALSE) +
     labs(title = title) +
@@ -1289,7 +1289,7 @@ class_map <- function(col, title) {
     geom_raster(data = pred_df, aes(x, y, fill = .data[[col]])) +
     scale_fill_manual(
       values = CLASS_COL,
-      name = "majority class",
+      name = "predicted class",
       drop = FALSE
     ) +
     geom_sf(data = footprint, fill = NA, colour = "black", linewidth = 0.2) +
@@ -1326,6 +1326,20 @@ class_share <- bind_rows(lapply(c("current", "future"), function(scn) {
 })) |>
   mutate(across(where(is.numeric), ~ round(.x, 4)))
 save_tbl(class_share, "tbl_domain_class_share")
+
+# Predicted class today against 2071-2100 (SSP3-7.0) per 250 m cell of the domain: the
+# cells predicted raised bog in the future but not today are the "newly suitable" ones.
+cls <- c("nonpeat", "otherpeat", "bog")
+cls_now <- app(pred250[[paste0("current_", cls)]], which.max)
+cls_fut <- app(pred250[[paste0("future_", cls)]], which.max)
+domain_transitions <- as.data.frame(crosstab(c(cls_now, cls_fut)), responseName = "n_cells") |>
+  setNames(c("class_current", "class_future", "n_cells")) |>
+  mutate(
+    class_current = cls[as.integer(as.character(class_current))],
+    class_future = cls[as.integer(as.character(class_future))],
+    km2 = n_cells * 0.0625
+  )
+save_tbl(domain_transitions, "tbl_domain_transitions")
 
 ## Fig 5 and Table 5: change at the Lyngstad raised bogs ####
 
