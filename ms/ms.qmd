@@ -866,9 +866,10 @@ The predicted class is the most probable of the three scores, with the classes b
 We therefore also applied a strict criterion, in the manner of a percentile training-presence threshold [TODO cite: Pearson et al. 2007, doi:10.1111/j.1365-2699.2006.01594.x; Radosavljevic & Anderson 2014, doi:10.1111/jbi.12227 -- verify]: a cell counts as still suitable if its future raised-bog score is at least the 10th percentile of the score at the mapped raised bogs under current climate (`r f2(ref_p10)`), and a polygon if the mean of that score over its cells reaches it.
 A score that high always wins the class, so the strict criterion keeps a subset of the bogs the lenient one keeps (both criteria, other cuts and the reference scores in S8 Table).
 Every mapped raised-bog cell in the projection domain is a training cell, and a forest scores the cells it was trained on too favourably, so these reference scores were taken only from trees that had not used the cell, in a forest with the same data and settings but enough trees that each raised-bog cell is left out of many of them.
-The same scores were used to measure how much more area the present-day map calls raised bog than is mapped in the survey footprint, where raised bog is mapped completely.
+Future scores need no such correction, because a cell's future climate is not in the training data.
+For the same reason, these scores replaced the present-day scores at the training cells when the area the present-day map calls raised bog was compared with the mapped area in the survey footprint, where raised bog is mapped completely.
 
-For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the recall and false-positive rate for raised bog of the pairwise skill curves, interpolated linearly between the bins' median offsets.
+For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's pooled training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the recall and false-positive rate for raised bog of the pairwise skill curves, interpolated linearly between the bins' median offsets.
 Cells beyond the outermost bin medians, on either side, take the end bin's values; cells beyond the applicability threshold are flagged, and no skill is read there.
 
 ## Which raised bogs persist under the milder scenario

@@ -1,7 +1,8 @@
 # Decision table: "Projection and reliability mapping" (M1)
 
-Status (2026-12-14): **decided (JV: all rows ok), applied.** 610 -> 409 words (budget 250)
-before the reading tests.
+Status (2026-12-14): **decided (JV: all rows ok), applied, outside reader done twice.**
+610 -> 409 words after the cut, 498 after the reading tests (budget 250). Next: JV's cold
+read (optional) and edits.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. Section 4 decisions apply: reasons may also
@@ -52,6 +53,34 @@ the decided table).
   went there too. P2 went to a new *Projection domain* paragraph at the end of S1 Text.
 - Length: 409, not the expected 250-300. The kept units (P1, P5, P8-P10, P16-P17) are
   long by nature; the inline values and the TODO citation each count as words.
+
+## Outside reader (step 4)
+
+**Round 1** (on 409 words; 3 questions answered, (a) only by inference). Fixed (906bdb5): why
+the class is lenient (a winning score can be just above a third); that the strict criterion
+keeps a subset of the lenient one (setup guard: reference cut > 0.5); unfinished polygon
+clause; one S8 Table pointer instead of two; why the reference forest has more trees; what
+the footprint comparison measures; recall and false-positive rate from the pairwise curves,
+interpolated linearly between bin median offsets (as `R/pl2_mapReliability.R` does).
+
+**Round 2** (on 470 words; all 3 answered, (a) "sure"). Fixed: the footprint sentence said
+"the same scores" with no setup; it now says the out-of-bag scores replace the present-day
+scores at the training cells in that comparison (as `R/pl2_calibrationCheck.R` does). Added
+that future scores need no correction (a cell's future climate is not training data), which
+the reader raised as a doubt about the strict test. "Training bogs" -> "pooled training bogs".
+
+**Open, not taken up:**
+- The reader did not know that the skill curves are recall and false-positive rate: the
+  excerpt of "Skill as a function of warming" (M10) names "skill per bin" and the AUC.
+  **For M10:** say the curves are recall, false-positive rate and AUC per bin.
+- "Change in the raised-bog score" read as possibly not a plain difference (the score is
+  "not a probability"); minor.
+
+**Length:** 498 is twice the budget guide and above the pilot's 1.3-1.5 x. The reading tests
+added 89 words, mostly answering *why* (lenient criterion, larger forest, future scores).
+Candidates if JV wants it shorter: the footprint sentence (Results already says the
+over-call; it could become a clause pointing to S6 Table), and the last sentence of P1 (the
+scenario comparison starts from polygons predicted raised bog today, which Results also says).
 
 ## Cold-read questions for JV (step 4)
 
