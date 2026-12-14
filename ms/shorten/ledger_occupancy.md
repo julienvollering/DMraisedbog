@@ -79,7 +79,12 @@ M3 should point to Fig 2B instead of the table.
 1. Where in climate space do most of today's Norwegian raised bogs end up under SSP3-7.0,
    and how common are raised bogs there today?
 2. Why is panel B European only?
+
+> JV: so that it can be compared to panel C, which mostly operates in the warmest band, but which has zero prevalence in Norway.
+
 3. Name two reasons this line of evidence is weak.
+
+> The presences from Europe might be too restricted because of filtering, and the whole exercise has limited geographical space to support it.
 
 ## Where the text is
 
