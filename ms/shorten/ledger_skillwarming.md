@@ -26,3 +26,36 @@ warm climates and ranks them about as well) and gives **C6** its warm-bin skill.
    (Expected: it calls raised bog more readily, both rightly and wrongly; ranking holds.)
 2. Why is the warm bin's higher recall not a sign that the model is more reliable there?
 3. Where do the mapped raised bogs sit on the offset axis today and in 2071-2100?
+
+## Outside reader, first pass (2026-12-14)
+
+Summaries right; (a) from the section alone, (b) the position yes but not why it matters,
+(c) only implied. Fixed:
+- "how readily called" vs "how well ranked" undefined -> named: recall and false-positive
+  rate against AUC.
+- Intervals not said to be intervals -> "95% intervals"; "wide, in the warm bin as
+  elsewhere" (bin 4 is narrow) -> "most are wide".
+- "Warm bin" read as bins 6-8 -> "the warmest bin (the warm bin, ...)".
+- **"Stayed within the range of the other bins" read as generous:** the warm-bin AUC (0.69)
+  is close to the three coldest bins but below bins 4-5 (0.76-0.81). Now said, guarded;
+  the closing sentence reads "as in the coldest bins", not "cooler bins".
+- Mapped polygons vs training cells unclear -> "polygons of the Norwegian survey, measured
+  against the production model's training bogs (Norwegian and European)"; "beyond the
+  warmest raised bog of the pooled training set" (the reader saw 86% here against Methods'
+  98% "warmer than any Norwegian training bog").
+- Why the position matters -> "inside the warm bin, where the false-positive rate is
+  highest" (guarded). R1 gives the consequence (the warm bin's recall attaches to them).
+
+Counts: 201 -> 231.
+
+**Open, for JV (not changed):**
+1. Recall fell from bin 5 to bin 6 (45% -> 33%); the text claims a monotone rise only
+   for the false-positive rate. Proposed: leave.
+2. The warm bin spans +1.2 to +6.6 °C; how many held-out bogs lie near +3.1 °C, where the
+   mapped bogs sit? A reviewer question about the bin width. Proposed: leave (S5 Table;
+   Discussion).
+3. The leave-one-partition-out curve and the macro AUC are in Fig 4 but not in the text;
+   Methods says the leave-one-partition-out curve has a different shape. Proposed: leave
+   to the caption.
+4. Fig 4 caption says the current offsets "lie near zero"; the text gives -0.4 °C.
+   Consistent, left.
