@@ -52,9 +52,9 @@ body section (named), **X** cut (said elsewhere).
 
 | # | Unit (current) | Prop. | Reason | JV |
 |---|---|---|---|---|
-| P9 | "The drop rests on few raised-bog cells" | B | C3's caveat, part 1 | ok |
+| P9 | "The drop rests on few raised-bog cells" | B | C3's caveat, part 1 | ok, but "the drop" at the start of new paragraph is ambiguous |
 | P10 | Presence rule: the large protected sites without a plot record (not used) reach 19.5 °C (one interior point per polygon), against 17.6 °C (small sites) and 18.1 °C (plot-confirmed) (S1 Text) | B: 19.5 °C against the warmer of the two retained maxima (18.1 °C, same measure); S: the other maximum and "one interior point per polygon" (S1 Text already holds them) | C3's caveat, part 2. One like-for-like contrast is enough: sites warmer than the retained ones were left out by the rule. (Not against the 18.0 °C of P2, which is measured per cell, not per polygon) | ok |
-| P11 | Warm evidence entirely European and clustered: the 4,919 cells above 18 °C lie in 18 one-degree squares (Massif Central, Jura, Alpine foothills, Bohemian belt), 61% in three; "so the effective sample size is far below the cell count" | B, shorter; regions kept; "effective sample size" rewritten | C3's caveat, part 3 (and Discussion iv). "Effective sample size" is not on the term list: "so the cells are far from independent observations" | ok |
+| P11 | Warm evidence entirely European and clustered: the 4,919 cells above 18 °C lie in 18 one-degree squares (Massif Central, Jura, Alpine foothills, Bohemian belt), 61% in three; "so the effective sample size is far below the cell count" | B, shorter; regions kept; "effective sample size" rewritten | C3's caveat, part 3 (and Discussion iv). "Effective sample size" is not on the term list: "so the cells are far from independent observations" | X the effective sample size clause -- discussion material. Perhaps a mention of the EPM region filter, which partly accounts for the geographic restriction? |
 
 **Order (proposed).** P1+P2+P3 (how far, one paragraph) -> P4, P5 clause, P6, P7, P8 (what is
 observed) -> P9–P11 (why it is the weakest line). Expected length about 280–320 words.
