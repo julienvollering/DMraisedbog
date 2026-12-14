@@ -398,7 +398,10 @@ stopifnot(
   ) ==
     S("ch_t0_outer_hi") &&
     all(
-      c(CH("ssp370", "delta", "min_outer"), CH("ssp370", "epoch2", "min_outer")) ==
+      c(
+        CH("ssp370", "delta", "min_outer"),
+        CH("ssp370", "epoch2", "min_outer")
+      ) ==
         c(CH("ssp370", "delta", "annot"), CH("ssp370", "epoch2", "annot"))
     ),
   "SSP1-2.6: the unprecedented share at the young edge of the core band is not a majority" = all(
@@ -898,9 +901,9 @@ Dotted lines are the bands of panels B and C.
 ## The future against the bogs' own past
 
 Both palaeoclimate records, the climate-model simulation (TraCE21k) and the pollen-based reconstruction (EPOCH-2), put the warmest summers the bogs have lived through in the Holocene thermal maximum (HTM), and EPOCH-2 puts them warmer (@fig-climatehistory (A)).
-Under SSP3-7.0 the future lies beyond both.
-@fig-climatehistory (A) shows summer temperature alone; the shares below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, t0).
-Under SSP3-7.0, `r ch_rng("ssp370", "annot")` of bog pixels (the range spans the two records) face an unprecedented climate even if the bogs are assumed to be `r S("ch_ssp370_t0_annot")` ka old, the oldest age in the outer range, and more do if they are younger (@fig-climatehistory (B)).
+Under SSP3-7.0 the future lies beyond both records.
+@fig-climatehistory (A) shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, t0).
+Under SSP3-7.0, `r ch_rng("ssp370", "annot")` of bog pixels (the range spans the two records) face an unprecedented climate even if the bogs are assumed to be `r S("ch_ssp370_t0_annot")` ka old, the oldest age in the outer range (@fig-climatehistory (B)).
 
 Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
 If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of pixels face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the bogs' past reaches back into the HTM, `r ch_rng("ssp126", "band_hi")` do.
@@ -911,10 +914,9 @@ Neither scenario's conclusion changes with raw TraCE21k values instead of anomal
 TraCE21k (green; climate-model simulation, centennial slices): one thin line per pixel, the median and the 5--95% range.
 EPOCH-2 (blue; pollen-based, millennial slices): median over pixels, with error bars of ±1 standard error of the reconstruction.
 Bars at the right: 5--95% range (point: median) of the same pixels in 2071--2100 under SSP1-2.6 (amber) and SSP3-7.0 (red).
-Climate older than `r S("ch_t0_band_hi")` ka is faded, because only bogs at least that old lived through it.
+Climate older than `r S("ch_t0_band_hi")` ka is faded, because few bogs are that old.
 (B) Share of bog pixels whose 2071--2100 climate lies outside the joint range (convex hull) of bio10 and annual precipitation that any of the pixels has had since t0, the assumed age of the fen-to-bog transition, for each record (shape) and scenario (colour).
-The fading shows how plausible each t0 is for a typical raised-bog cell (S2 Text): full weight at `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka, fading to `r S("ch_t0_outer_lo")` and `r S("ch_t0_outer_hi")` ka and further beyond them.
-The bracket at `r S("ch_ssp126_t0_annot")` ka spans the two records' values.](figures/fig_climatehistory.png){#fig-climatehistory}
+The fading shows how plausible each t0 is for a typical raised-bog cell (S2 Text): full weight at `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka, fading to `r S("ch_t0_outer_lo")` and `r S("ch_t0_outer_hi")` ka and further beyond them.](figures/fig_climatehistory.png){#fig-climatehistory}
 
 ## Cross-validated skill
 
