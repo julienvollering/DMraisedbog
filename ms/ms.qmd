@@ -204,14 +204,6 @@ bci <- function(b, metric) {
     f2(bn(b, metric, "upper"))
   )
 }
-bint <- function(b, metric) {
-  # the interval alone, in percent: "0--77%"
-  sprintf(
-    "%s--%s",
-    formatC(100 * bn(b, metric, "lower"), format = "f", digits = 0),
-    pc(bn(b, metric, "upper"))
-  )
-}
 bins <- ci |>
   distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
 WARM <- max(bins$bin)
