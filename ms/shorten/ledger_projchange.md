@@ -1,6 +1,6 @@
 # Ledger: Results, "Projected change at the mapped raised bogs" (R6)
 
-Status (2026-12-14): **closed (253 -> 212).** Under budget (253 words
+Status (2026-12-14): **closed (253 -> 215); reopened once for the transition sentence.** Under budget (253 words
 on the corrected count, budget 280), so no full decision table (plan, section 3 table):
 known fixes, then the outside reader. The section exists for **C1** (nearly all mapped
 raised bogs leave the raised-bog class under SSP3-7.0) and **C2** (they move to non-peat,
@@ -163,3 +163,13 @@ Cold-read questions not answered (JV closed after edits). Rendered to HTML: no u
 references.
 
 Closed at 212 words. Results total 1,689 against 2,400.
+
+## Reopened: the transition sentence (JV, 2026-12-14)
+
+JV: the SSP3-7.0 sentence (score change, class transitions, three references and the
+SSP1-2.6 pointer in one) was too long to follow. Split into: the transitions first
+(non-peat, other peatland and the 3 still raised bog, the C1/C2 numbers); the non-peat
+sentence unchanged; the score change in its own sentence ("by a median of 0.86 on its
+0-1 scale"); the SSP1-2.6 pointer as a short sentence of its own.
+
+Counts: 212 -> 215. Results 1,692 against 2,400. Closed again.
