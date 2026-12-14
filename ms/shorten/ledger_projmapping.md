@@ -1,7 +1,7 @@
 # Decision table: "Projection and reliability mapping" (M1)
 
-Status (2026-12-14): **draft, for JV.** 610 words (budget 250). Every JV cell is pre-filled
-`ok` (default since 2026-12-14): overwrite only the rows you disagree with.
+Status (2026-12-14): **decided (JV: all rows ok), applied.** 610 -> 409 words (budget 250)
+before the reading tests.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. Section 4 decisions apply: reasons may also
@@ -41,7 +41,17 @@ shortened). The reading tests usually add 30-50%.
 ## Where the text is
 
 Only in `ms/ms.qmd` (section, S1 Text, S6 and S8 Table notes); this file holds decisions,
-not text.
+not text. To see what the decisions did: `git diff df60f3d -- ms/ms.qmd` (the commit after
+the decided table).
+
+**Departures when applying it:**
+- P17: the reliability raster keeps a value beyond the threshold and a separate flag layer
+  (`R/pl2_mapReliability.R`); only the figure blanks it (`ms/make_figures.R`). The text now
+  says the cells "are flagged, and no skill is read there", which is true of both.
+- P11-P13 went to the S8 Table note verbatim (to be edited with the Supplement); the P10 count
+  went there too. P2 went to a new *Projection domain* paragraph at the end of S1 Text.
+- Length: 409, not the expected 250-300. The kept units (P1, P5, P8-P10, P16-P17) are
+  long by nature; the inline values and the TODO citation each count as words.
 
 ## Cold-read questions for JV (step 4)
 

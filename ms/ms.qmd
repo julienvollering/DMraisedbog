@@ -854,25 +854,19 @@ The index was used only as a mask; expected skill was read on the signed tempera
 
 ## Projection and reliability mapping
 
-The production forest, fitted on all `r n0(n_all)` cells, was applied to every 250 m land cell of mainland Norway that passes the land-use and water screen of the training cells (`r n0(rl("current", "n_cells"))` cells; land is every cell whose centre falls in a land-resource map polygon other than sea or unmapped) under current climate and under each 2071--2100 scenario, giving three class-probability layers per scenario.
-Lakes, glaciers, built-up land and cropland that fail the screen are therefore outside the projection, as they are outside the training data, and areas in S6 and S8 Tables are of the screened domain.
-Neither scenario enters the fit, so the two projections differ only in the climate they are given.
-Change at the mapped raised bogs was summarised per polygon (`r n0(S("n_polygons_scenario"))` of the `r n0(S("n_lyngstad_polygons"))`; one has no cell that passes the screen) as the mean of each layer over the polygon's cells, the predicted class before and after, and the change in the raised-bog score.
-The polygons' cells are training cells, so their present-day scores in the production projection are in-bag: they restate the fit, not skill, and the present-day class of a polygon is the starting point of the comparison, not evidence that the model is right there.
-To compare the scenarios we followed the polygons predicted raised bog today (and, in S6 Table, the 250 m cells) to their predicted class under each.
+The production forest, fitted on all `r n0(n_all)` cells, was applied to every 250 m land cell of mainland Norway that passes the land-use and water screen of the training cells (`r n0(rl("current", "n_cells"))` cells), under current climate and under each 2071--2100 scenario, giving each cell its three class scores per scenario.
+Lakes, glaciers, built-up land and cropland are therefore outside the projection, as they are outside the training data.
+Change at the mapped raised bogs was summarised per polygon (`r n0(S("n_polygons_scenario"))` of the `r n0(S("n_lyngstad_polygons"))`; one has no cell that passes the screen) by the mean of each score over the polygon's cells, the predicted class these means give today and in 2071--2100, and the change in the raised-bog score.
+The scenarios were compared on the polygons predicted raised bog today (and, in S6 Table, on the 250 m cells).
 
 A change of predicted class is a lenient criterion for loss.
-The class is decided at equal priors, so a cell stays raised bog as long as its raised-bog score beats the two others, and that can happen at scores below those of most mapped raised bogs.
-We therefore also applied a strict criterion, in the manner of a percentile training-presence threshold [TODO cite: Pearson et al. 2007, doi:10.1111/j.1365-2699.2006.01594.x; Radosavljevic & Anderson 2014, doi:10.1111/jbi.12227 -- verify]: a cell counts as still suitable if its future raised-bog score is at least the 10th percentile of the score at the mapped raised bogs under current climate (`r f2(ref_p10)`), and a polygon if the mean of that score over its cells is.
-Inside the projection domain every mapped raised-bog cell is a training cell (`r n0(cal_fp$n_mapped_bog)`; the mapped cells that fail the land-use screen are outside both), so these reference scores were out-of-bag.
-The balanced sample draws nearly every raised-bog cell into every tree.
-An out-of-bag score averages only the trees that left the cell out, so at a raised-bog cell it rests on about `r n0(cal_trees$oob_trees_production[cal_trees$response == "bog"])` of the 1,000 production trees on average, too few for a stable percentile, and a cell drawn into every tree has none.
-The out-of-bag scores were therefore taken from a second forest with the same data and settings but `r n0(cal_ref$ntree)` trees, which leaves a raised-bog cell out of about `r n0(cal_ref$oob_trees_per_bog_row)` trees on average and differs from the production forest only by Monte-Carlo error.
-It supplied these scores alone: the projections average all trees of the production forest at every cell, so they do not have this shortage, and a forest of that size would be far costlier to apply across Norway.
-The same out-of-bag scores were used to compare the present-day map with the survey footprint, where raised bog is mapped completely.
-Persistence under both criteria, and its dependence on the cut, is in S8 Table.
+The predicted class is the most probable of the three scores, with the classes balanced in training, so a cell stays raised bog as long as its raised-bog score beats the two others, even at scores below those of most mapped raised bogs.
+We therefore also applied a strict criterion, in the manner of a percentile training-presence threshold [TODO cite: Pearson et al. 2007, doi:10.1111/j.1365-2699.2006.01594.x; Radosavljevic & Anderson 2014, doi:10.1111/jbi.12227 -- verify]: a cell counts as still suitable if its future raised-bog score is at least the 10th percentile of the score at the mapped raised bogs under current climate (`r f2(ref_p10)`), and a polygon if the mean of that score over its cells is (both criteria, and other cuts, in S8 Table).
+Every mapped raised-bog cell in the projection domain is a training cell, and a forest scores the cells it was trained on too favourably, so these reference scores were taken only from trees that had not used the cell, in a larger forest with the same data and settings (S8 Table).
+The same scores were used to compare the present-day map with the survey footprint, where raised bog is mapped completely.
 
-For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the cross-validated recall and false-positive rate for raised bog interpolated from the offset bins to the cell's offset; cells beyond the outermost bins, on either side, inherit the end bin's values, and cells beyond the applicability threshold are flagged.
+For every projected cell, under each scenario, we also computed its signed bio10 offset from the production model's training bogs (median `r f2(S("axis_ref_bio10"))` °C), its dissimilarity index, and the cross-validated recall and false-positive rate for raised bog, interpolated from the offset bins to the cell's offset.
+Cells beyond the outermost bins, on either side, take the end bin's values; cells beyond the applicability threshold are flagged, and no skill is read there.
 
 ## Which raised bogs persist under the milder scenario
 
@@ -1129,6 +1123,8 @@ Elevation outside Norway was fetched with the elevatr package as zoom-10 terrain
 
 *Random forest settings.* All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
 These defaults depend on the package version.
+
+*Projection domain.* Land is every cell of mainland Norway whose centre falls in a land-resource map polygon other than sea or unmapped; the projection covers the land cells that pass the land-use and water screen.
 :::
 
 ::: {.supp}
@@ -1318,6 +1314,7 @@ ci |>
 
 The two scenarios over mainland Norway (250 m cells, argmax class).
 The bio10 rows refer to the cells predicted raised bog today.
+Areas are of the screened projection domain: lakes, glaciers, built-up land and cropland that fail the land-use and water screen are outside it, as they are outside the training data.
 Areas are areas of cells *predicted* to be each class, not estimates of raised-bog extent: the forest is fitted under a rebalanced prior and over-calls raised bog relative to its prevalence in the landscape (inside the survey footprint the cells predicted raised bog cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area).
 The comparison between scenarios, not the level, is the result.
 Percentages in parentheses are changes against current climate.
@@ -1438,6 +1435,12 @@ Two populations: the `r n0(cr(POP_MAP, "current", FLIP, "n_population"))` mapped
 Values are percentages of each population.
 *Class*: still predicted raised bog.
 *Score at least cut*: raised-bog score at or above the cut; the reference cut (`r f2(ref_p10)`) is the 10th percentile of the out-of-bag score at the mapped raised bogs under current climate, from a `r n0(cal_ref$ntree)`-tree forest with the production settings (Methods).
+Inside the projection domain every mapped raised-bog cell is a training cell (`r n0(cal_fp$n_mapped_bog)`; the mapped cells that fail the land-use screen are outside both), so these reference scores were out-of-bag.
+The balanced sample draws nearly every raised-bog cell into every tree.
+An out-of-bag score averages only the trees that left the cell out, so at a raised-bog cell it rests on about `r n0(cal_trees$oob_trees_production[cal_trees$response == "bog"])` of the 1,000 production trees on average, too few for a stable percentile, and a cell drawn into every tree has none.
+The out-of-bag scores were therefore taken from a second forest with the same data and settings but `r n0(cal_ref$ntree)` trees, which leaves a raised-bog cell out of about `r n0(cal_ref$oob_trees_per_bog_row)` trees on average and differs from the production forest only by Monte-Carlo error.
+It supplied these scores alone: the projections average all trees of the production forest at every cell, so they do not have this shortage, and a forest of that size would be far costlier to apply across Norway.
+Cells are of the screened projection domain (as in S6 Table).
 The other cuts show how the result depends on where the cut is put.
 The highest raised-bog score at any cell predicted raised bog today is `r f2(max_pbog(POP_ARG, MILD))` under SSP1-2.6 and `r f2(max_pbog(POP_ARG, HARSH))` under SSP3-7.0; per polygon (mean over its cells), no mapped polygon reaches the reference cut under either scenario, and the highest polygon mean is `r f2(S("polygon_pbog_max_mild"))` and `r f2(S("polygon_pbog_max_harsh"))`.
 
