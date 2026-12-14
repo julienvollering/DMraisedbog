@@ -1,6 +1,6 @@
 # Ledger: Results, "Skill against warming beyond the training bogs" (R5)
 
-Status (2026-12-14): **in progress.** Under budget (186 words on the corrected count,
+Status (2026-12-14): **closed (186 -> 282).** Known fixes, outside reader twice, JV's notes and edits, a reader on the new opening. Under budget (186 words on the corrected count,
 budget 300), so no full decision table (plan, section 3 table): known fixes, then the
 outside reader. The section exists for **C5** (the forest calls more cells raised bog in
 warm climates and ranks them about as well) and gives **C6** its warm-bin skill.
@@ -110,3 +110,23 @@ Counts: 231 -> 240.
 - Points 1-4, 7-9: no note, left as proposed.
 
 Counts: 240 -> 292 (budget 300).
+
+## JV's edits (2c6fc3e) and closing (2026-12-14)
+
+JV cut the warm-bin intervals from the prose (Fig 4 and S5 Table carry them; `bint()`
+dropped, d10337b) and the 86%-beyond-the-warmest-bog clause (it stays in "A milder
+scenario"; "Reliability" says "most of the mapped raised bogs lie beyond the warmest
+training bog" and points to the figures).
+
+**Reader on the new opening (one pass):** got what the section does differently, the
+"why" only on second reading. Flagged "places ... by its offset" (sounds spatial), offset
+of what variable (bio10 not named until later), "the forest that scored it", "read
+wherever a projected cell lies on the same axis" (vague), and one sentence doing three
+jobs. Rewritten as three sentences: partitions before; each held-out cell given its
+offset, defined as how much warmer in summer (bio10) it is than the median raised bog its
+forest was trained on; skill per bin, so a projected cell's skill can be looked up from
+its own offset. Not taken up: why the pairwise arm (Methods, M9).
+
+Cold-read questions not answered (JV closed after edits).
+
+Closed at 282 words. Results total 1,730 against 2,400.
