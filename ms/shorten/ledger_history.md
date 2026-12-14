@@ -170,6 +170,8 @@ warm decades the bogs lived through are averaged away, which favours unprecedent
 stronger for millennial means than for centennial ones. That is the reason the old text
 gave ("millennial slices change later"), stated more precisely.
 
+> Add the proposed clause:  "because TraCE21k's centennial slices include warm centuries that EPOCH-2's millennial means average away"
+
 **Found on the way: EPOCH-2's precipitation units are doubtful.**
 `R/pl2_exploreClimateHistory.R` (line 256) builds EPOCH-2's bio12 as CHELSA bio12 +
 365 × `panom_ann`, floored at 1 mm, because the netCDF labels `panom_ann` "mm day-1".
@@ -190,3 +192,5 @@ precipitation is a ratio. **For JV:** check the unit against Mauri et al. (2015)
 EPOCH-2 documentation before anything is rerun. A fix belongs in
 `pl2_exploreClimateHistory.R` (a pipeline rerun, then `ms/make_figures.R`), not in this
 branch's prose.
+
+> Mauri 2015 shows figures with precip annomalies in mm/month, but the "“Full results are available to download as netcdf and tiff files from http://arve.unil.ch/pub/EPOCH-2_Mauri_etal_QSR.tar.gz.” carries a broken link, so I cannot check the docs. Where did we download the data?
