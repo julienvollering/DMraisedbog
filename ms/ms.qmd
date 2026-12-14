@@ -790,7 +790,7 @@ The bogs' past is the smallest convex region of bio10 × bio12 that encloses all
 t0 was swept from 0 to 10 ka, and the share of unprecedented pixels is reported as a function of it.
 
 *How old are the bogs?* A bog's age is that of its fen-to-bog transition, not of its basal peat, and it varies within a bog, because domes start at a centre and spread outwards [@almquist-jacobsonIntegratedModelRaisedBog1995; @granlundRecentLateralExpansion2022].
-Dated transitions in Norway and neighbouring Sweden span about 7.7 to 2 ka [@vorrenHighresolutionStratigraphyNorthernmost2007; @vorrenClimateChangesLast2012; @sorensenHolocenVegetasjonshistorieOg2015; @edvardssonHolocenePeatlandDevelopment2012; @almquist-jacobsonIntegratedModelRaisedBog1995; S2 Text].
+Dated transitions in Norway and neighbouring Sweden span about 7.7 to 2 ka [@vorrenHighresolutionStratigraphyNorthernmost2007; @vorrenClimateChangesLast2012; @sorensenHolocenVegetasjonshistorieOg2015; @edvardssonHolocenePeatlandDevelopment2012; @almquist-jacobsonIntegratedModelRaisedBog1995], listed in S2 Text.
 We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as the outer range.
 
 *Limits.* Two biases run in opposite directions (S2 Text).
