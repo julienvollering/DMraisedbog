@@ -251,7 +251,15 @@ stopifnot(
   ) ==
     0
 )
-warm_cells <- rd(OUT, "pl2", "occupancy_warm_evidence_cells.csv")
+# Area of the European domain warmer than 18 degC: candidate cells of the absence draw in
+# the 1 degC strata above 18 (both absence classes) plus the raised-bog cells there, at
+# 250 m (0.0625 km^2 a cell). The landscape the warm training cells were drawn from.
+warm_km2 <- (rd(OUT, "pl0", "eu_absence_allocation.csv") |>
+  filter(bio10_from >= 18) |>
+  pull(available) |>
+  sum() +
+  sum(occ$n_bog[occ$block == "Europe" & occ$bio10_band == ">18"])) *
+  0.0625
 stopifnot(
   # GUARD: within the European block, the wet > 18 degC cell has the lowest weighted
   # prevalence of the wet column outside the cold band (the prose reads a drop into it)
@@ -871,9 +879,10 @@ The climates the bogs are moving into are already sampled, by the European block
 In total, `r pc(fut_sparse)` of the future raised-bog cells land where the grid holds only a single raised bog today.
 
 The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach about `r f1(aud_bio10("large sites, discarded")[["max"]] - aud_bio10("large sites with Q11, retained")[["max"]])` °C further into warm summers than the sites that were used (S1 Text).
-The warm cells are also geographically concentrated: the `r n0(S("warm18_n"))` training cells warmer than 18 °C lie in `r nrow(warm_cells)` one-degree squares (the Massif Central, Jura, Alpine foothills and the Bohemian belt), with `r pc(warm_cells$cumshare[3])` of them in just three squares, partly because the European domain is confined to the typical raised bog region.
+The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^ (@fig-studyarea (A)), partly because it is confined to the typical raised bog region.
 
-![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells), with the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells at their 2071--2100 climate under SSP3-7.0 (red).
+![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells).
+Raised-bog cells are light green in Europe and dark green in Norway; faint lines lead each of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells to its 2071--2100 climate under SSP3-7.0 (red).
 Dotted lines are the bands of panels B and C.
 (B) Prevalence of raised bog in the European block, per band, design-weighted (absences weighted back to their frequency in the landscape, so the shading does not follow the raw counts printed in the cells: raised-bog cells over training cells); Norway is in S4 Table.
 (C) Share of the Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in each band.](figures/fig_occupancy.png){#fig-occupancy}

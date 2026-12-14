@@ -151,3 +151,16 @@ edge of the Bohemian Massif. The same list is in the printed caveat of
   together (1 + 0), but `fut_sparse` sums grid cells with at most one raised bog each, so
   the wording and the number could part if the data change. The guard for "none of 111"
   now protects text that is gone (harmless).
+
+## JV's answers (2026-12-14)
+
+- The 90% sentence stays as JV wrote it.
+- Panel A: prototype (b) adopted. Raised bogs light green (Europe) and dark green
+  (Norway), faint red lines from each Norwegian raised-bog cell to its future climate.
+- One-degree squares were a convenience of `R/pl2_exploreOccupancy.R` (a clumping
+  summary), unrelated to CHELSA's resolution, and "18 squares" invited reading the warm
+  evidence as 18 climate observations. Replaced (JV) by the area of the European domain
+  warmer than 18 °C (candidate cells of the absence draw above 18 °C plus the raised-bog
+  cells there, 250 m cells): about 9,200 km², "a small part of central Europe" with a
+  pointer to Fig 1A. This also removes the wrong "Jura". The setup no longer reads
+  `occupancy_warm_evidence_cells.csv`. 349 -> 364 words.

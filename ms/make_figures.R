@@ -248,15 +248,42 @@ bg <- train |>
   ungroup() |>
   mutate(group = unname(CLASS_LAB[response]))
 
+# Panel A splits the raised bogs by block (JV, 2026-12-14), so that today's Norwegian bogs
+# (dark green) can be followed to their 2071-2100 climate (red) along faint lines; the
+# European bogs are light green. Other figures keep CLASS_COL.
+COL_2A <- c(
+  "non-peat" = CLASS_COL[["non-peat"]],
+  "other peatland" = CLASS_COL[["other peatland"]],
+  "raised bog, Europe" = "#8fc29b",
+  "raised bog, Norway" = "#1f4d2d",
+  "raised bog, Norway, future climate" = CLASS_COL[["raised bog, future climate"]]
+)
+no_bog_now <- train |>
+  filter(response == "bog", dataset == "NO") |>
+  select(x, y, bio10, gsp)
+bog_moves <- no_bog_now |>
+  inner_join(future_xy, by = c("x", "y"), suffix = c("", "_fut"))
+
 pts <- bind_rows(
   bg,
-  train |> filter(response == "bog") |> mutate(group = "raised bog"),
-  future_bog |> mutate(group = "raised bog, future climate")
+  train |>
+    filter(response == "bog", dataset == "EU") |>
+    mutate(group = "raised bog, Europe"),
+  no_bog_now |> mutate(group = "raised bog, Norway"),
+  future_bog |> mutate(group = "raised bog, Norway, future climate")
 ) |>
-  mutate(group = factor(group, levels = names(CLASS_COL))) |>
+  mutate(group = factor(group, levels = names(COL_2A))) |>
   filter(gsp <= GSP_MAX_PLAUSIBLE)
 
 p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
+  geom_segment(
+    data = bog_moves,
+    aes(x = bio10, y = gsp, xend = bio10_fut, yend = gsp_fut),
+    inherit.aes = FALSE,
+    colour = COL_2A[["raised bog, Norway, future climate"]],
+    alpha = 0.04,
+    linewidth = 0.25
+  ) +
   geom_point(
     data = ~ filter(.x, group %in% c("non-peat", "other peatland")),
     size = 0.25,
@@ -265,14 +292,14 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
   geom_point(
     data = ~ filter(.x, !group %in% c("non-peat", "other peatland")),
     size = 0.45,
-    alpha = 0.7
+    alpha = 0.75
   ) +
   geom_vline(xintercept = c(14, 16, 18), linetype = 3, colour = "grey40") +
   geom_hline(yintercept = c(500, 650), linetype = 3, colour = "grey40") +
-  scale_colour_manual(values = CLASS_COL, name = NULL) +
+  scale_colour_manual(values = COL_2A, name = NULL) +
   coord_cartesian(ylim = c(0, quantile(pts$gsp, 0.999))) +
   guides(
-    colour = guide_legend(override.aes = list(size = 2, alpha = 1), nrow = 2)
+    colour = guide_legend(override.aes = list(size = 2, alpha = 1), ncol = 2)
   ) +
   labs(
     title = "A",
