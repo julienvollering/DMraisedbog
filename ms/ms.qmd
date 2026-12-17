@@ -729,16 +729,16 @@ The same three labels were built on both blocks, from different sources but by t
 
 ### Labels, land-use screen and absence draw
 
-*Norway.* Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+In the Norway block, absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
 
-*Europe.* The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
+For the Europe block, the European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
 A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
 
-*One land-use and water screen.* Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
+Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
 Both blocks contain such land, so both were screened.
 
-*A climate-stratified absence draw.* A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C).
+A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C).
 We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
 This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to undo this deliberate distortion.
 
@@ -777,26 +777,28 @@ Under the scenario its mean over the Norwegian training cells shifts by `r f2(sh
 
 ## The climate history of today's raised bogs
 
-The occupancy grid compares the future with the climates where raised bogs occur today, but a raised bog is a landform built over millennia, and for its persistence the reference that matters is the climate it has already lived through: a bog may persist in a climate in which it could no longer form.
+The occupancy grid compares the future with the climates where raised bogs occur today (space-for-time), but a raised bog is a landform built over millennia, and the climate it has already lived through is also informative about its ability to persist.
 
-*Sites, axes and records.* The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells (250 m) fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
-Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available for the past.
-The past came from two records that reach the mid-Holocene by different routes, run in parallel and never combined, so every share is given for each record.
+The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells (250 m) fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
+Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available from the two palaeoclimate records we used.
+The two records reconstruct Holocene climates by different routes, and we used them in parallel.
 CHELSA-TraCE21k [@kargerCHELSATraCE21kHighresolution1thinspkm2023] downscales a transient climate-model simulation in centennial slices; because it understates the warmth of the Holocene thermal maximum (HTM) at high northern latitudes [@kargerCHELSATraCE21kHighresolution1thinspkm2023], we added EPOCH-2 [@mauriClimateEuropeHolocene2015], which reconstructs summer temperature and annual precipitation from pollen on a 1° grid in millennial slices.
-Each record was added as an anomaly (its change from its own reference period) to the CHELSA 1981--2010 climate of each pixel, after removing the summer warming observed at the pixel between that reference period and 1981--2010 (Berkeley Earth gridded land temperature [TODO cite: Rohde & Hausfather 2020]), so that warming already observed is not counted as past climate.
+Each record gives bio10 and bio12 as anomalies against its own present---TraCE21k's last slice (1900--1990) and EPOCH-2's 100 cal BP (about 1850)---and these anomalies were applied to the CHELSA 1981--2010 climate of each pixel.
+Before that, the bio10 anomalies were reduced by the summer warming observed at the pixel between the record's present and 1981--2010 [@rohdeBerkeleyEarthLand2020].
+Without that step, every past slice would carry the warming that occurred between the most recent slice and 1981--2010.
+No such correction was applied to precipitation.
 
-*Window and measure.* For an assumed age of the fen-to-bog transition, t0, a pixel's past is its slices younger than t0, from the pixel's deglaciation onwards.
-The bogs' past is the smallest convex region of bio10 × bio12 that encloses all pixels' pasts pooled (their convex hull), and a pixel's 2071--2100 climate is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since t0.
-t0 was swept from 0 to 10 ka, and the share of unprecedented pixels is reported as a function of it.
+For an assumed age of the fen-to-bog transition, $t_0$, a pixel's past is its slices younger than $t_0$, from the pixel's deglaciation onwards.
+The bogs' past is defined as the convex hull of bio10 × bio12 around all pixels' pooled pasts, and a pixel's 2071--2100 climate is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since $t_0$.
+$t_0$ was swept from 0 to 10 ka, and the share of unprecedented pixels is reported as a function of it.
 
-*How old are the bogs?* A bog's age is that of its fen-to-bog transition, not of its basal peat, and it varies within a bog, because domes start at a centre and spread outwards [@almquist-jacobsonIntegratedModelRaisedBog1995; @granlundRecentLateralExpansion2022].
+A bog's age is that of its fen-to-bog transition, not of its basal peat, and it varies within a bog dome [@almquist-jacobsonIntegratedModelRaisedBog1995; @granlundRecentLateralExpansion2022].
 Dated transitions in Norway and neighbouring Sweden span about 7.7 to 2 ka [@vorrenHighresolutionStratigraphyNorthernmost2007; @vorrenClimateChangesLast2012; @sorensenHolocenVegetasjonshistorieOg2015; @edvardssonHolocenePeatlandDevelopment2012; @almquist-jacobsonIntegratedModelRaisedBog1995], listed in S2 Text.
-We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and, allowing for older centres and younger margins, `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as the outer range.
+We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age of a typical raised-bog cell and `r S("ch_t0_outer_lo")`--`r S("ch_t0_outer_hi")` ka as an outer range.
 
-*Limits.* Two biases run in opposite directions (S2 Text).
+Two biases in this analysis run in opposite directions (S2 Text).
 The past is a centennial or millennial mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away, which favours "unprecedented"; we state this rather than correct for it.
-Pooling credits each bog with every other bog's past, and the hull credits every combination between them, which favours "precedented".
-And because the pixels share the anomalies of a few coarse cells in each record, the shares are descriptive, not estimates with a sampling error.
+Our pooling compares each bog's future with all the bogs' pasts, not only its own, and the hull also encloses climates lying between them; both favour "precedented".
 
 ## The model
 
@@ -946,7 +948,7 @@ Dotted lines are the bands of panels B and C.
 
 Both palaeoclimate records, the climate-model simulation (TraCE21k) and the pollen-based reconstruction (EPOCH-2), put the warmest summers the bogs have lived through in the Holocene thermal maximum (HTM), and EPOCH-2 puts them warmer (@fig-climatehistory (A)).
 Under SSP3-7.0 the future lies beyond both records.
-@fig-climatehistory (A) shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, t0).
+@fig-climatehistory (A) shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, $t_0$).
 Under SSP3-7.0, `r ch_rng("ssp370", "annot")` of bog pixels (the range spans the two records) face an unprecedented climate even if the bogs are assumed to be `r S("ch_ssp370_t0_annot")` ka old, the oldest age in the outer range (@fig-climatehistory (B)).
 
 Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
@@ -960,8 +962,8 @@ TraCE21k (green; climate-model simulation, centennial slices): one thin line per
 EPOCH-2 (blue; pollen-based, millennial slices): median over pixels, with error bars of ±1 standard error of the reconstruction.
 Bars at the right: 5--95% range (point: median) of the same pixels in 2071--2100 under SSP1-2.6 (amber) and SSP3-7.0 (red).
 Climate older than `r S("ch_t0_band_hi")` ka is faded, because few bogs are that old.
-(B) Share of bog pixels whose 2071--2100 climate lies outside the joint range (convex hull) of bio10 and annual precipitation that any of the pixels has had since t0, the assumed age of the fen-to-bog transition, for each record (shape) and scenario (colour).
-The fading shows how plausible each t0 is for a typical raised-bog cell (S2 Text): full weight at `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka, fading to `r S("ch_t0_outer_lo")` and `r S("ch_t0_outer_hi")` ka and further beyond them.](figures/fig_climatehistory.png){#fig-climatehistory}
+(B) Share of bog pixels whose 2071--2100 climate lies outside the joint range (convex hull) of bio10 and annual precipitation that any of the pixels has had since $t_0$, the assumed age of the fen-to-bog transition, for each record (shape) and scenario (colour).
+The fading shows how plausible each $t_0$ is for a typical raised-bog cell (S2 Text): full weight at `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka, fading to `r S("ch_t0_outer_lo")` and `r S("ch_t0_outer_hi")` ka and further beyond them.](figures/fig_climatehistory.png){#fig-climatehistory}
 
 ## Cross-validated skill
 
@@ -1081,7 +1083,7 @@ Points the Results are written to support: (i) three lines of evidence that fail
 Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
-Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; t0 is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; $t_0$ is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
 
 # Supporting information
 
@@ -1402,7 +1404,7 @@ bind_rows(
 ::: {.supp}
 ## S7 Table. {#s7-table}
 
-The future against the bogs' own past, by assumed age of the fen-to-bog transition (t0), with sensitivities.
+The future against the bogs' own past, by assumed age of the fen-to-bog transition ($t_0$), with sensitivities.
 Shares are percentages of the `r n0(S("ch_n_pixels"))` bog pixels whose 2071--2100 climate lies outside the stated range of their past; exceedances are the median, over pixels, of future bio10 minus the warmest slice of the pixel's own past (°C; negative: inside it).
 Main measure: the first two rows of each scenario.
 Methods and definitions in S2 Text.
