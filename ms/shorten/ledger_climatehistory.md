@@ -1,7 +1,7 @@
 # Decision table: "The climate history of today's raised bogs" (M2)
 
-Status (2026-12-14): **decided (JV: all ok), applied, outside reader twice; waiting for JV's edits.** 605 -> 449 after the cut, 492 after the reading tests. Originally 605 words, budget 300 (a guide only;
-Methods is 4,736 against 2,900, so this section should give back as much as it can).
+Status (2026-12-17): **closed.** 605 -> 449 words after the cut, 492 after the reading tests,
+448 after JV's edits (dece8c1). Budget 300 (a guide only; Methods is now 4,576 against 2,900).
 
 Placement: **B** body, **S** Supplement (S2 Text unless named), **C** code only, **X** cut
 (said elsewhere, or self-evident). Claims are those in `claims.md`. The section exists for
@@ -114,3 +114,23 @@ or reviewer-level):
   3.5 °C (TraCE21k) and 3.2 °C (EPOCH-2) at mid t0 (`ch_ssp370_exceedance_*`, S7 Table),
   far beyond decadal departures from a 30-year mean. One sentence in Results or Discussion
   could say so; under SSP1-2.6 the margin is about 1 °C, where the bias could matter.
+
+## JV's edits (dece8c1)
+
+492 -> 448. Run-in headings dropped (the section reads as plain paragraphs); the opening
+names the argument as space-for-time and says the lived-through climate is "also
+informative" rather than the reference that matters; the TraCE21k bias and EPOCH-2 are one
+sentence; the records' present periods (1900--1990, 100 cal BP) are named and the
+correction is said to be bio10 only (round 2's first two open items, now answered);
+"every share is given for each record" became "used them in parallel"; the plain-words
+gloss of *convex hull* was cut (the term now stands alone); the reason for the wider outer
+range was cut; H20 (c), "the shares are descriptive", was cut (the cell count stays in S2
+*Limits*); t0 is typeset `$t_0$` across the manuscript. The pooling sentence first read
+"the hull includes every combination of the pooled pasts", which suggests any bio10 paired
+with any bio12; the hull is built only from observed (bio10, bio12) pairs and adds the
+space between them, so it now reads "the hull also encloses climates lying between them".
+
+**Left for JV, not changed:** "the warming that occurred between the most recent slice and
+1981--2010" names the record's present differently from the sentence before it ("the
+record's present"); for EPOCH-2 the reference is 100 cal BP, so "the record's present" is
+the safer wording in both places.
