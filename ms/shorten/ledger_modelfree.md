@@ -1,7 +1,8 @@
 # Decision table: "Model-free description of the projection problem" (M3)
 
-Status (2026-12-17): **draft, for JV to decide.** 406 words, budget 200 (a guide only;
-Methods is 4,570 against 2,900).
+Status (2026-12-17): **decided (JV: all ok; title changed); rewritten, two outside-reader
+rounds.** 406 -> 257 after the cut, 278 after the reading tests. Budget 200 (a guide only;
+Methods is 4,442 against 2,900). Next: JV's cold read (optional) and edits.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C3** (and for the
@@ -114,7 +115,7 @@ what the answer feeds (Study system's three lines of evidence).
 
 **Round 2** (274 words; (a) sure, (b) and (c) fairly sure). Fixed: Q2's "already have such
 a climate" did not say when (now "today"); "counted once" read as "not double-counted" (now
-"given weight 1"); Q1 had no panel (now Fig 2A). 274 -> 279.
+"given weight 1"); Q1 had no panel (now Fig 2A). 274 -> 278.
 
 **Proposed to JV, not applied:**
 - "Temperature is the axis the projection travels" was read two ways in round 2 (climate
