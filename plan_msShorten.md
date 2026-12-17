@@ -219,7 +219,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
       section", the buffer "same as in the European block", the mask's reason twice), add
       the definition of "absence", fix *Study system*'s pointer ("this section and the next
       three").
-- [ ] 4. **Decision table** `ms/shorten/ledger_trainingblock.md` for the merged block
+- [~] 4. **Decision table** (drafted, for JV) `ms/shorten/ledger_trainingblock.md` for the merged block
       (default ok); the pilot (`ledger_labels.md`), M5 (`ledger_europe.md`) and M13 point
       to it. Carry over M5's open points (climate-data extent, 1 km^2^ threshold, plot bias,
       plot precision) and the Joosten/Atlantic-bog note.
@@ -232,6 +232,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 - [ ] 8. Update budget.csv, section order table and progress table to the new headings.
 
 **Progress notes** (newest on top):
+- 2026-12-17: step 4 drafted (`ledger_trainingblock.md`, about 1,030 expected after the cut). Checked: neither the climate-data extent nor the European Peatland Map coverage removes any area from region IV x EU-27 (495,223 km^2^ either way), so both limits can go (row E7). Waiting for JV's decisions; then step 5.
 - 2026-12-17: step 3 done: absence defined in *Three classes*, with the block structure in one sentence; grid sentence moved up; "(below)" and "same as in the European block" gone; European domain and its map joined; "Both blocks ... screened" cut; Study system pointer "next two". Words: 196 + 327 + 409 + 200 = 1,132 (+19: the structure sentence). Render clean.
 - 2026-12-17: step 2 done (verbatim; the check compared sorted non-heading lines). Block words after the move: Three classes 120, Norway 360, Europe 424, shared 209 = 1,113 (the 1,125 above predates JV's M5 edit).
 - 2026-12-17: subplan written; steps 1 done. S2 Fig legend follows JV's "northern fen"

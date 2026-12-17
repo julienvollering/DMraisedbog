@@ -1,5 +1,7 @@
 # Decision table: "Labels, land-use screen and absence draw" (pilot)
 
+> **Superseded for the text it covered (2026-12-17):** the section was dissolved into "Training data: three classes in two blocks"; see `ms/shorten/ledger_trainingblock.md` (plan 4a). Decisions here stand unless that table changes them.
+
 Status (2026-12-11): **closed.** 570 -> 355 words (budget 250). Decided, applied, both reading
 tests done, JV's edits committed (1c85b40) and two small fixes after them.
 

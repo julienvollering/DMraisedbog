@@ -1,5 +1,7 @@
 # Decision table: "Europe: raised-bog records from the typical raised bog region" (M5)
 
+> **Superseded for the text it covered (2026-12-17):** the section was dissolved into "Training data: three classes in two blocks"; see `ms/shorten/ledger_trainingblock.md` (plan 4a). Decisions here stand unless that table changes them.
+
 Status (2026-12-17): **drafted, for JV.** 357 words, budget 200 (a guide only; Methods is
 4,311 against 2,900).
 

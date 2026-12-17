@@ -1,0 +1,98 @@
+# Decision table: "Training data: three classes in two blocks" (restructure, plan 4a)
+
+Status (2026-12-17): **drafted, for JV.** Replaces, for the text they covered: the pilot
+(`ledger_labels.md`, "Labels, land-use screen and absence draw"), M5 (`ledger_europe.md`),
+M8 (Norway) and M13 (Why three classes). Their decisions stand unless a row here changes
+them. After the verbatim move (ab99c15) and the join-up pass (8137b82) the block is 1,132
+words: Three classes 196, Norway 327, Europe 409, shared 200. The old subsection budgets add
+up to 750 (guides only; Methods is 4,292 against 2,900).
+
+Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
+self-evident). Claims are those in `claims.md`. The block serves **C1** (pooled data reach
+the climates Norway is moving into), **C2** (the third class says what a lost bog becomes)
+and **C3** (the model-free reading in Europe needs the draw and its weights).
+
+What the rest of the paper already carries:
+- Study system (M14, not yet cut): design decisions 1-3 (pool, three classes, same
+  construction in both blocks).
+- Fig 1 caption: the 563 mapped polygons kept after the screen, the European presence
+  cells before and after the screen, the survey footprint, the domain's layers.
+- Results "Training data": the training-cell counts per class and block, and their bio10
+  ranges.
+- S1 Text: thresholds of the AR50 labels, the European map's categories, the mask's
+  contents, the screen's losses, the draw's shortfall rule, the discarded large sites.
+
+**JV:** every cell starts as `ok`; overwrite only the rows you disagree with.
+
+## Three classes (196)
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| T1 | A raised bog is a climatic intermediate; colder/wetter other mires, warmer/drier mineral soils; a binary model lumps the two flanks and cannot say which way a bog moves | C2 | B | The *why* of three classes | | ok |
+| T2 | Every training cell labelled on a 250 m grid (EPSG:3035) as raised bog, other peatland or non-peat | C2 | B | Moved here from the Norway block: it applies to both | | ok |
+| T3 | *New:* a cell of either other class is an *absence* of raised bog | - | B | Defines the term once, before the blocks use it (plan 4a) | absence | ok |
+| T4 | The probability of raised bog is the quantity of interest; the split of the rest says what a site becomes | C2 | B | What the third class buys | | ok |
+| T5 | Same labels on both blocks by the same logic; *new:* each block has a source of raised-bog cells, an area where absences can be trusted, and a peatland map; screen and draw shared | - | B, shortened to the three parts | Signposts the next two subsections; the headings and the parallel order say the rest | | ok |
+
+## Norway block (327)
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| N1 | Systematic inventory by stereo interpretation of aerial photographs, NTNU University Museum, 2012-2023, five reports cited | C1 | B | The source | | ok |
+| N2 | Every mire massif assessed; concentric, eccentric or plateau raised bog (type "A" in the survey database) delineated | C1 | B; X "in the survey database" | What counts as a typical raised bog in Norway; the two TODO(JV) comments stay | | ok |
+| N3 | Adjoining polygons dissolved into N contiguous polygons of N km^2^ (Fig 1) | C1, C7 | B the dissolve (Results count polygons); X the two numbers | The Fig 1 caption gives the 563 polygons the Results use; a second, larger count here invites a reader to reconcile them | | ok |
+| N4 | The survey was complete within its areas, so the absence of a mapped raised bog is informative there and nowhere else | C1 | B | The reason Norway's absences are trusted, and the contrast with Europe | | ok |
+| N5 | Footprint reconstructed from the project coverages in the reports (N projects, 2008-2015), the area given in Lyngstad 2016, and stripes present in the data but not in the reports | - | S (S1 Text, new *Survey footprint* paragraph) | *How*, for reproduction; the TODO(JV) on the project count moves with it | | ok |
+| N6 | Footprint covers N km^2^ of southern, eastern and central Norway; all Norwegian absences drawn inside it (Fig 1B) | C1 | B; X the area | Where; Fig 1B shows the extent | | ok |
+| N7 | Presence: centre inside a polygon. Absence candidate: centre in the footprint, not touching a polygon nor its neighbour cell, so a partly covered cell is never an absence | C1 | B | The cell rule | absence | ok |
+| N8 | Absence candidates labelled from AR50's peatland class: mostly peatland -> other peatland, none or almost none -> non-peat, mixed excluded (thresholds in S1 Text) | C2 | B | The peatland map of the block | | ok |
+
+## Europe block (409)
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| E1 | The block supplies all three classes and contains Norway's whole projected bio10 range | C1 | B | Purpose (M5 E11) | bio10 | ok |
+| E2 | Natura 2000, 7110 and 7120, within region IV (Fig 1A) | C1, C3 | B | Source (M5 E1) | | ok |
+| E3 | Region IV is where typical raised bogs are characteristic; the codes alone may not separate them from other ombrotrophic peatlands (S2 Fig); the price is a small area above 18 °C (Results) | C3 | B; *option:* name Atlantic raised bogs and cite @joostenMiresPeatlandsEurope2017 (p. 4) instead of "other ombrotrophic peatlands"; X the price clause | The price is stated in Results ("because we confined it to the typical raised bog region"); reasons once, in Methods, but the consequence is a finding | | ok |
+| E4 | A site delimits a protected area, not a habitat, so the bog is located by a rule by site size; small sites rasterised (some cells not bog); large sites by vegetation-plot cells | C3 | B | Unchanged from M5 | | ok |
+| E5 | Deliberately narrow: no presence where the bog cannot be located; leaves out 381 of 483 sites, costing statistical power (S1 Text) | C3 | B | Unchanged from M5 | | ok |
+| E6 | Absences from region IV within the EU-27, because Natura 2000 exists only in member states | C3 | B | The European counterpart of N4 | absence | ok |
+| E7 | Domain also limited to the climate-data extent and to the countries covered by the European Peatland Map | - | X the limits; B the map as the labeller (E8) | **Checked 2026-12-17:** neither limit removes any area (region IV x EU-27 is 495,223 km^2^ with or without them; the map covers every EU-27 state but Cyprus and Malta). Answers M5's open point. The Fig 1 caption lists both layers: drop them there too? | | ok |
+| E8 | European Peatland Map 2025 (a compilation of national maps) labels the absence candidates as AR50 does in Norway, its mixed category excluded | C2 | B | The peatland map of the block | | ok |
+| E9 | A generous mask excludes cells near any Natura bog site, bog plot or mapped bog polygon (S1 Text), so unused raised bogs do not become false absences; Norway needs none, its survey being complete | C3 | B | The European counterpart of N4; keeps the contrast | | ok |
+
+## Land-use screen and climate-stratified draw (200)
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| S1 | Cropland, built-up land and water say nothing about climate; as non-peat they could misattribute absence to climate | C1 | B | Why the screen | | ok |
+| S2 | Drop a candidate cell if > 50% cropland + built-up or > 50% water (WorldCover 2021) | C1 | B | The rule | | ok |
+| S3 | A random draw crowds absences into common climates (N% of European non-peat candidates above 18 °C) | C3 | B | Why stratify | | ok |
+| S4 | Absences of each class per block = 25 x the block's raised-bog cells, split equally over 1 °C bio10 strata; shortfall passed on (S1 Text) | C3, C5 | B | The draw | bio10 | ok |
+| S5 | Rare climates sampled at higher rates (N% above 18 °C); the share of bogs in a stratum is not their prevalence; the model-free analysis weights this back | C3 | B | Needed by the model-free section | | ok |
+
+**Terms:** *absence* is now defined (T3). No other term outside the allowed list.
+
+**Expected length:** about 1,030 after the cut (N3, N5, N6 numbers and N5 to S: about 65;
+E3 price clause and E7: about 45; T5 shortened: about 20), before the reading tests. The
+old budgets (750) are not reachable without cutting reasons the reading tests asked for;
+the Methods total is the binding number.
+
+**Supplement moves:** S1 Text gets a *Survey footprint* paragraph (N5, with its TODO).
+
+**Carried over from M5 (open, not proposed for the body):** why 1 km^2^; bias from the
+plot requirement (uneven European Vegetation Archive coverage); plot location precision;
+whether 7110 catches Atlantic raised bogs (the Joosten citation, `ledger_europe.md`, and
+the TODO(JV) in the Norway block on Atlantic raised bogs in Norway's region V).
+
+## Cold-read questions for JV (optional)
+
+1. What is an absence here, and why are Norwegian absences trusted only inside the survey
+   footprint?
+2. Why does Europe need a mask that Norway does not?
+3. Why are absences drawn equally across temperature strata, and what does that do to the
+   share of raised bogs among the training cells?
+
+## Where the text is
+
+Only in `ms/ms.qmd`; this file holds decisions, not text.
