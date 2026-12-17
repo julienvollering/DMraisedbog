@@ -212,7 +212,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 
 **Steps** (one commit each; tick when done):
 - [x] 1. JV's partial M5 edits committed on their own (a106672).
-- [ ] 2. **Verbatim move** into the new outline: text only moved, so the diff shows nothing
+- [x] 2. **Verbatim move** into the new outline: text only moved, so the diff shows nothing
       lost. Old M5 and the pilot section ("Labels, land-use screen and absence draw") and
       "Why three classes" (M13) are dissolved into the new block.
 - [ ] 3. **Join-up pass**: remove cross-references and duplicates ("(below)", "next
@@ -232,6 +232,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 - [ ] 8. Update budget.csv, section order table and progress table to the new headings.
 
 **Progress notes** (newest on top):
+- 2026-12-17: step 2 done (verbatim; the check compared sorted non-heading lines). Block words after the move: Three classes 120, Norway 360, Europe 424, shared 209 = 1,113 (the 1,125 above predates JV's M5 edit).
 - 2026-12-17: subplan written; steps 1 done. S2 Fig legend follows JV's "northern fen"
   for region III (a089378).
 

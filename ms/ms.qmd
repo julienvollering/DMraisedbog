@@ -679,9 +679,18 @@ The three share the projected future climate; they differ in what they take as p
 
 We first describe the data (this section and the next three), then the two model-free lines of evidence, one pooled model and its projection, and the cross-validation that says how the model behaves in warmer climates than its training bogs.
 
-## Raised-bog occurrence data
+## Training data: three classes in two blocks
 
-### Norway: a complete aerial-photo inventory
+### Three classes
+
+A raised bog is a climatic intermediate.
+Colder and wetter than the raised-bog band lie other mire types; warmer and drier lie forest, heath and farmland on mineral soil.
+A binary model of raised bog against everything else lumps these two opposite flanks into one negative class, and cannot say which way a bog is moving.
+We therefore labelled every training cell as one of three classes: *raised bog*, *other peatland* or *non-peat*.
+The probability of raised bog is the quantity of interest; the split of the remaining probability between the other two classes says what a site is predicted to become.
+The same three labels were built on both blocks, from different sources but by the same logic (@tbl-frame).
+
+### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
 Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (mire-massif type "A" in the survey database) were delineated as polygons.
@@ -700,7 +709,9 @@ Hedmark 2012 survey has no strip table (notebook 2025-11). -->
 Norway was modelled on a 250 m grid in the European equal-area projection (EPSG:3035).
 A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did; the one-cell buffer at the bog edge is the same as in the European block (below), so a cell partly covered by a mapped raised bog is never an absence.
 
-### Europe: raised-bog records from the typical raised bog region
+In the Norway block, absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+
+### Europe block: raised-bog records from the typical raised bog region
 
 The European block supplies all three classes and contains the whole range of warmest-quarter temperature (bio10) that Norway's raised bogs are projected to reach by 2071--2100 (Results).
 European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022, doi:10.5281/zenodo.23167201 -- check revision used], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV of @tannebergerMiresEuropeRegional2021, @fig-studyarea (A)).
@@ -714,23 +725,10 @@ This is deliberately narrow: it places no presence where the bog cannot be locat
 Absences were drawn from region IV within the EU-27: Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent.
 The absence domain was also limited to the countries covered by the European Peatland Map, which labels the absences (*Labels, land-use screen and absence draw*, below), and to the extent of our climate data.
 
-## A three-class response
-
-### Why three classes
-
-A raised bog is a climatic intermediate.
-Colder and wetter than the raised-bog band lie other mire types; warmer and drier lie forest, heath and farmland on mineral soil.
-A binary model of raised bog against everything else lumps these two opposite flanks into one negative class, and cannot say which way a bog is moving.
-We therefore labelled every training cell as one of three classes: *raised bog*, *other peatland* or *non-peat*.
-The probability of raised bog is the quantity of interest; the split of the remaining probability between the other two classes says what a site is predicted to become.
-The same three labels were built on both blocks, from different sources but by the same logic (@tbl-frame).
-
-### Labels, land-use screen and absence draw
-
-In the Norway block, absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
-
 For the Europe block, the European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
 A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
+
+### Land-use screen and climate-stratified draw (both blocks)
 
 Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
