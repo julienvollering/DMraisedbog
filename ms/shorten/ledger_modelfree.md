@@ -1,8 +1,8 @@
 # Decision table: "Model-free description of the projection problem" (M3)
 
-Status (2026-12-17): **decided (JV: all ok; title changed); rewritten, two outside-reader
-rounds.** 406 -> 257 after the cut, 278 after the reading tests. Budget 200 (a guide only;
-Methods is 4,442 against 2,900). Next: JV's cold read (optional) and edits.
+Status (2026-12-17): **closed.** 406 -> 257 after the cut, 278 after two outside-reader
+rounds, 275 after JV's edits (5756ca8). Budget 200 (a guide only; Methods is 4,439 against
+2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C3** (and for the
@@ -130,3 +130,15 @@ how Europe's trend carries over to Norway (that is the argument of C3, for the D
 how the screen affects the candidate pool; what makes a cell a raised-bog cell (Norway
 section); one climate model; whether Fig 2C uses future precipitation (its caption says
 2071--2100 climate).
+
+## JV's edits (5756ca8)
+
+278 -> 275. "reads the evidence the model learns from without a model" became "reads the
+evidence the model learns from". The two points proposed to JV after round 2 (the
+"axis the projection travels" sentence; why Europe's level is not comparable) were not
+taken up. JV's cold read not answered.
+
+**Render:** blocked earlier the same day because `pl2_exploreClimateHistory.R` had been
+rerun (09:07, RUNALL from `main` d88e8eb); `ms/make_figures.R`, rerun by JV on `main` and in
+scratch, gave byte-identical tables and figures, so no number in the manuscript moved.
+Renders cleanly after JV's edits.
