@@ -3,7 +3,7 @@
 Status (2026-12-17): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
-and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4) closed (258 -> 217; `ms/shorten/ledger_cvskill.md`). Results is now 1,634 against 2,400. "Skill against warming beyond the training bogs" (R5) closed (186 -> 282; `ms/shorten/ledger_skillwarming.md`). Results is now 1,730 against 2,400. "Projected change at the mapped raised bogs" (R6) closed (253 -> 231; `ms/shorten/ledger_projchange.md`): newly suitable area added, footprint comparison cut to a clause, closing sentence to Discussion (v), Fig 5 C-D redrawn (any-cell rule). Results is now 1,708 against 2,400. "Training data" (R7) closed (97 -> 107; `ms/shorten/ledger_training.md`; Fig 1 redrawn: 563 polygons, A cropped and larger, no points in B, 7.5 x 6 in). **All Results sections are closed: Results 1,718 against 2,400.** Section 4 decided (JV, 2026-12-14): only the schematic figure adopted. "Projection and reliability mapping" (M1) closed (610 -> 457; `ms/shorten/ledger_projmapping.md`); reference-forest details to the S8 Table note, land definition to S1 Text. Methods is now 4,736 against 2,900. "The climate history of today's raised bogs" (M2) closed (605 -> 442 after a third outside-reader round; `ms/shorten/ledger_climatehistory.md`); open for JV, not blocking: the size of the averaging bias (how far a 30-year mean can rise above a centennial or millennial slice mean; neither record resolves it). Methods is now 4,570 against 2,900. "A model-free description of climate occupancy" (M3, retitled by JV) closed (406 -> 276; `ms/shorten/ledger_modelfree.md`). Methods is now 4,440 against 2,900. "Area of applicability" (M4) closed (307 -> 178; `ms/shorten/ledger_aoa.md`); the departures from Meyer to S1 Text, one clause in the body. Methods is now 4,311 against 2,900. M5 (Europe: raised-bog records, 357 words, budget 200): rewritten and through two outside-reader rounds (357 -> 348; `ms/shorten/ledger_europe.md`); waiting for JV's edits. **For M10 also:** say the skill curves are recall, false-positive rate and AUC per bin (M1's outside reader did not know). **For M10 (Methods):** say why each offset bin is scored by only some of the five forests (a forest never scores its own partition, so the warmest-partition forest is missing from the warm bin). **For M9:** "five equal groups of 373" cannot hold for 1,864 cells (373 or 372). A new session should read
+and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4) closed (258 -> 217; `ms/shorten/ledger_cvskill.md`). Results is now 1,634 against 2,400. "Skill against warming beyond the training bogs" (R5) closed (186 -> 282; `ms/shorten/ledger_skillwarming.md`). Results is now 1,730 against 2,400. "Projected change at the mapped raised bogs" (R6) closed (253 -> 231; `ms/shorten/ledger_projchange.md`): newly suitable area added, footprint comparison cut to a clause, closing sentence to Discussion (v), Fig 5 C-D redrawn (any-cell rule). Results is now 1,708 against 2,400. "Training data" (R7) closed (97 -> 107; `ms/shorten/ledger_training.md`; Fig 1 redrawn: 563 polygons, A cropped and larger, no points in B, 7.5 x 6 in). **All Results sections are closed: Results 1,718 against 2,400.** Section 4 decided (JV, 2026-12-14): only the schematic figure adopted. "Projection and reliability mapping" (M1) closed (610 -> 457; `ms/shorten/ledger_projmapping.md`); reference-forest details to the S8 Table note, land definition to S1 Text. Methods is now 4,736 against 2,900. "The climate history of today's raised bogs" (M2) closed (605 -> 442 after a third outside-reader round; `ms/shorten/ledger_climatehistory.md`); open for JV, not blocking: the size of the averaging bias (how far a 30-year mean can rise above a centennial or millennial slice mean; neither record resolves it). Methods is now 4,570 against 2,900. "A model-free description of climate occupancy" (M3, retitled by JV) closed (406 -> 276; `ms/shorten/ledger_modelfree.md`). Methods is now 4,440 against 2,900. "Area of applicability" (M4) closed (307 -> 178; `ms/shorten/ledger_aoa.md`); the departures from Meyer to S1 Text, one clause in the body. Methods is now 4,311 against 2,900. M5 (Europe: raised-bog records, 357 words, budget 200): rewritten and through two outside-reader rounds (357 -> 348; `ms/shorten/ledger_europe.md`); S2 Fig added (7110 sites over the mire regions). **Then JV decided to restructure the whole training-data block (Norway, Europe, Why three classes, Labels): see section 4a, which tracks the steps.** **For M10 also:** say the skill curves are recall, false-positive rate and AUC per bin (M1's outside reader did not know). **For M10 (Methods):** say why each offset bin is scored by only some of the five forests (a forest never scores its own partition, so the warmest-partition forest is missing from the warm bin). **For M9:** "five equal groups of 373" cannot hold for 1,864 cells (373 or 372). A new session should read
 this plan, `ms/shorten/claims.md` and the calibration notes at the end of
 `ms/shorten/ledger_labels.md` first.**
 Branch `ms-shorten`, scratch worktree.
@@ -183,6 +183,57 @@ their own Methods subsections (M2 and M3 separately).
       the body.
 - [ ] Two model-free lines (occupancy, climate history): consider one shared Methods
       subsection.
+
+## 4a. Restructure of the training-data block (JV, 2026-12-17)
+
+**Why.** While editing M5, JV questioned the order of Methods from *Raised-bog occurrence
+data* to the end of *Labels, land-use screen and absence draw*: terms are used before they
+are defined ("all three classes", "absence candidate" before *Why three classes*); the
+occurrence sections are not about presences only (Norway's complete survey is what makes
+its absences informative); and each block's logic (where bog cells come from, where the
+other two classes may come from, what labels them) is split over three subsections held
+together by cross-references.
+
+**Decided (JV, 2026-12-17):** reorganise as three classes first, then one subsection per
+block, then what both blocks share. Headings are placeholders:
+
+```
+## Training data (or: Three classes in two blocks)
+### Three classes         - why three; defines "absence" once (below)
+### Norway block          - inventory -> bog cells; survey footprint -> where absences come from; AR50 labels them
+### Europe block          - Natura 2000 (+ plots) -> bog cells; region IV x EU-27 domain + mask -> absences; EPM labels them
+### Land-use screen and climate-stratified draw (both blocks)
+```
+
+**"Absence"** (proposed, JV to confirm in the ledger): defined once, in *Three classes*,
+as a cell of either of the other two classes (an absence of raised bog, its class read from
+a land-resource map); where only one class is meant, name it. Not "background" (means
+unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-peat").
+
+**Steps** (one commit each; tick when done):
+- [x] 1. JV's partial M5 edits committed on their own (a106672).
+- [ ] 2. **Verbatim move** into the new outline: text only moved, so the diff shows nothing
+      lost. Old M5 and the pilot section ("Labels, land-use screen and absence draw") and
+      "Why three classes" (M13) are dissolved into the new block.
+- [ ] 3. **Join-up pass**: remove cross-references and duplicates ("(below)", "next
+      section", the buffer "same as in the European block", the mask's reason twice), add
+      the definition of "absence", fix *Study system*'s pointer ("this section and the next
+      three").
+- [ ] 4. **Decision table** `ms/shorten/ledger_trainingblock.md` for the merged block
+      (default ok); the pilot (`ledger_labels.md`), M5 (`ledger_europe.md`) and M13 point
+      to it. Carry over M5's open points (climate-data extent, 1 km^2^ threshold, plot bias,
+      plot precision) and the Joosten/Atlantic-bog note.
+- [ ] 5. Rewrite per the table; **outside reader twice** on the whole block.
+- [ ] 6. **"Absence" sweep** outside the block: model-free section (design weights), Table 1
+      and Fig 1, Fig 2 captions ("European absence domain"), S1 Text, S design-weighting
+      note. Reported to JV as a list, not rewritten silently.
+- [ ] 7. JV's edits; close with words before -> after (before: Norway 303 + Europe 350 +
+      Why three classes 120 + Labels 352 = 1,125; budgets 200 + 200 + 100 + 250 = 750).
+- [ ] 8. Update budget.csv, section order table and progress table to the new headings.
+
+**Progress notes** (newest on top):
+- 2026-12-17: subplan written; steps 1 done. S2 Fig legend follows JV's "northern fen"
+  for region III (a089378).
 
 ## 5. Progress
 
