@@ -223,7 +223,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
       (default ok); the pilot (`ledger_labels.md`), M5 (`ledger_europe.md`) and M13 point
       to it. Carry over M5's open points (climate-data extent, 1 km^2^ threshold, plot bias,
       plot precision) and the Joosten/Atlantic-bog note.
-- [~] 5. Rewrite per the table (b4207ac, 1,132 -> 1,020); **outside reader twice** on the whole block: round 1 running.
+- [x] 5. Rewrite per the table (b4207ac, 1,132 -> 1,020); outside reader twice (1,020 -> 1,087 -> 1,103). **Waiting for JV's edits** (step 7), then step 6 (the "absence" sweep).
 - [ ] 6. **"Absence" sweep** outside the block: model-free section (design weights), Table 1
       and Fig 1, Fig 2 captions ("European absence domain"), S1 Text, S design-weighting
       note. Reported to JV as a list, not rewritten silently.

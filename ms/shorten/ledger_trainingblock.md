@@ -140,3 +140,32 @@ S1 Text paragraph, *Survey footprint (Norway)*.
   still enter as other peatland.
 - Direction of the draw's distortion of prevalence (left to the model-free section).
 - Presence quality (7120, small-site rule, plot precision; carried over from M5).
+
+**Round 2** (1,087 words; (a), (b) sure, (c), (d) fairly sure). Fixed: "an area in which
+absences can be trusted" and "sorts the absences" made "absence" sound like a third thing
+(now "a cell without a recorded raised bog is a true absence", and the map "decides whether
+such a cell is other peatland or non-peat"); the forward reference to the screen and draw
+("described last"); the flank sentence read as a muddled repeat (now "This matters even
+under warming, because precipitation changes too: a site's climate could come to resemble
+either flank"); type "A" is the survey's own code; the mask's "bog polygon" was a category
+the map was not said to have (now "peatland polygon that the European Peatland Map types as
+bog") and "within one cell" did not say the site itself goes too; "Norway needs no such
+mask" against Norway's own one-cell margin (now "no mask beyond the one-cell margin around
+its mapped bogs"). 1,087 -> 1,103.
+
+**Open, not taken up** (adds to round 1's list):
+- "The European block supplies all three classes" (JV's wording): Norway does too; the
+  reader asked why it is said of Europe.
+- 4 or 8 neighbours in "bordered a cell that did"; how exact the reconstructed footprint is.
+- The strata's range (each block's own or pooled) and how the shortfall is passed on (S1
+  Text has the second).
+- With flat absences, the share of bogs per stratum is the bogs' own histogram: one clause
+  would make the direction of the distortion plain.
+- Why 25 per bog, why stratify on bio10 only, and how the draw interacts with the balanced
+  forest (probabilities vs ranking).
+- The exclusions (mixed cells, cropland) may make the classes look more separable than they
+  are; spatial autocorrelation within sites; presence-cell counts per block (Results and
+  Table 1 give them).
+
+**Render:** clean apart from the PLOS template's "Only two paragraph" messages (16: one
+more than before, for the new *Survey footprint* paragraph of S1 Text).

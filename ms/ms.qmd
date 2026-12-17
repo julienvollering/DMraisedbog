@@ -689,13 +689,13 @@ A binary model of raised bog against everything else lumps these two opposite fl
 We therefore labelled every training cell, on a 250 m grid in the European equal-area projection (EPSG:3035), as one of three classes: *raised bog*, *other peatland* or *non-peat*.
 A cell of either of the other two classes is an *absence* of raised bog.
 The probability of raised bog is the quantity of interest; the split of the remaining probability between the other two classes says which of them a site's climate comes to resemble.
-The flank a bog moves towards is not set by warming alone, because precipitation changes too, so we let the data decide rather than fix it by a binary contrast.
-Both blocks were built by the same logic (@tbl-frame): a source of raised-bog cells, an area in which absences can be trusted, and a peatland map that sorts the absences into the two classes; the land-use screen and the draw of absences are shared.
+This matters even under warming, because precipitation changes too: a site's climate could come to resemble either flank.
+Both blocks were built by the same logic (@tbl-frame): a source of raised-bog cells, an area in which a cell without a recorded raised bog is a true absence, and a peatland map that decides whether such a cell is other peatland or non-peat; a land-use screen and a draw of absences, described last, are common to both.
 
 ### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
-Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (mire-massif type "A") were delineated as polygons.
+Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons.
 We dissolved adjoining polygons into contiguous raised-bog polygons (@fig-studyarea).
 
 <!-- TODO(JV): confirm that ridge raised bog (kanthøgmyr, A6) is included in type A and
@@ -720,7 +720,7 @@ This is deliberately narrow: it places no presence where the bog cannot be locat
 
 Absences were drawn from region IV within the EU-27: Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent.
 The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, sorted the absence candidates by its categories: peat-dominated cells were other peatland, cells without peat non-peat, and its mixed category (peat in a soil mosaic) was excluded.
-Before labelling, a deliberately generous mask removed every candidate within one cell of any Natura 2000 bog site, bog vegetation plot or bog polygon of the European Peatland Map (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
+Before labelling, a deliberately generous mask removed every candidate inside or within one cell of any Natura 2000 bog site, bog vegetation plot or peatland polygon that the European Peatland Map types as bog (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no mask beyond the one-cell margin around its mapped bogs, because its survey is complete.
 
 ### Land-use screen and climate-stratified draw (both blocks)
 
