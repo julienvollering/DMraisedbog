@@ -695,14 +695,13 @@ Both blocks were built by the same logic (@tbl-frame): a source of raised-bog ce
 ### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
-Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons.
-We dissolved adjoining polygons into contiguous raised-bog polygons (@fig-studyarea).
+Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons (@fig-studyarea).
 
 <!-- TODO(JV): confirm that ridge raised bog (kanthøgmyr, A6) is included in type A and
 should be, and whether atlantic raised bog is excluded by the region definition alone. -->
 
 Because the survey was designed to be complete within the areas it covered, the absence of a mapped raised bog is informative there and nowhere else.
-All Norwegian absences were drawn from inside the survey footprint, which covers southern, eastern and central Norway (@fig-studyarea (B)), reconstructed from the photo projects listed in the survey reports (S1 Text).
+All Norwegian absences were drawn from inside the survey footprint, reconstructed from the photo projects listed in the survey reports (S1 Text); it covers most of the Norwegian part of the typical raised bog region in southern, eastern and central Norway (@fig-studyarea (B)), so few Norwegian raised bogs are likely to be missing from the inventory.
 
 A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did, so that a cell partly covered by a mapped raised bog is never an absence.
 Each absence candidate was given one of the two absence classes from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
@@ -902,7 +901,7 @@ tf |>
   kable(align = "lrrr")
 ```
 
-![**Study area.** (A) The European absence domain (green: the intersection of the typical raised bog region (region IV) with the EU-27, the countries mapped by the European Peatland Map and the climate-data extent) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points; `r n0(fr("raised bog", "Europe"))` after the land-use screen), and the Norwegian survey footprint (orange) with the `r n0(S("n_polygons_scenario"))` mapped raised bogs that keep at least one cell after the land-use screen (orange points; `r n0(fr("raised bog", "Norway"))` raised-bog cells).
+![**Study area.** (A) The European absence domain (green: the typical raised bog region (region IV) within the EU-27) with the `r n0(S("n_eu_presence_cells"))` European raised-bog presence cells (green points; `r n0(fr("raised bog", "Europe"))` after the land-use screen), and the Norwegian survey footprint (orange) with the `r n0(S("n_polygons_scenario"))` mapped raised bogs that keep at least one cell after the land-use screen (orange points; `r n0(fr("raised bog", "Norway"))` raised-bog cells).
 (B) Norway with the survey footprint (black outline) over mean temperature of the warmest quarter, 1981--2010.](figures/fig_studyarea.png){#fig-studyarea}
 
 ## Where the future takes today's raised bogs, and what is observed there

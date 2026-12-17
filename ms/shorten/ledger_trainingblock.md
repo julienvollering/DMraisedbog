@@ -169,3 +169,17 @@ its mapped bogs"). 1,087 -> 1,103.
 
 **Render:** clean apart from the PLOS template's "Only two paragraph" messages (16: one
 more than before, for the new *Survey footprint* paragraph of S1 Text).
+
+## JV's salvaged marks (applied after round 2)
+
+JV's marks on N3, N6, E3 and E7 were not saved when the table was first read; salvaged and
+applied after the two outside-reader rounds. E3 was already as JV wanted. N3: the dissolve
+sentence cut (Fig 1 reference moved to the delineation sentence). Not changed, reported to
+JV: *Projection and reliability mapping* still counts "563 of the 564" polygons, and those
+are the dissolved polygons (the Results' unit: polygon means, the transitions table), so
+the dissolve is material there even though presences are rasterised. N6: the footprint
+"covers most of the Norwegian part of the typical raised bog region ..., so few Norwegian
+raised bogs are likely to be missing from the inventory" (JV's claim, not checked here).
+E7: the Fig 1 caption now reads "the typical raised bog region (region IV) within the
+EU-27". Norway block 266 -> 283; block 1,120. Render clean (16 template messages). Not run
+past the outside reader again.
