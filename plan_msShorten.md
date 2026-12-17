@@ -215,7 +215,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 - [x] 2. **Verbatim move** into the new outline: text only moved, so the diff shows nothing
       lost. Old M5 and the pilot section ("Labels, land-use screen and absence draw") and
       "Why three classes" (M13) are dissolved into the new block.
-- [ ] 3. **Join-up pass**: remove cross-references and duplicates ("(below)", "next
+- [x] 3. **Join-up pass**: remove cross-references and duplicates ("(below)", "next
       section", the buffer "same as in the European block", the mask's reason twice), add
       the definition of "absence", fix *Study system*'s pointer ("this section and the next
       three").
@@ -232,6 +232,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 - [ ] 8. Update budget.csv, section order table and progress table to the new headings.
 
 **Progress notes** (newest on top):
+- 2026-12-17: step 3 done: absence defined in *Three classes*, with the block structure in one sentence; grid sentence moved up; "(below)" and "same as in the European block" gone; European domain and its map joined; "Both blocks ... screened" cut; Study system pointer "next two". Words: 196 + 327 + 409 + 200 = 1,132 (+19: the structure sentence). Render clean.
 - 2026-12-17: step 2 done (verbatim; the check compared sorted non-heading lines). Block words after the move: Three classes 120, Norway 360, Europe 424, shared 209 = 1,113 (the 1,125 above predates JV's M5 edit).
 - 2026-12-17: subplan written; steps 1 done. S2 Fig legend follows JV's "northern fen"
   for region III (a089378).

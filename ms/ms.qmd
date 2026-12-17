@@ -677,7 +677,7 @@ Both compare places, and both learn from where raised bogs occur, which mixes th
 The third line compares times: it asks whether today's raised bogs, at their own sites, have lived through the future climate since they became raised bogs, using two independent palaeoclimate records.
 The three share the projected future climate; they differ in what they take as precedent for it.
 
-We first describe the data (this section and the next three), then the two model-free lines of evidence, one pooled model and its projection, and the cross-validation that says how the model behaves in warmer climates than its training bogs.
+We first describe the data (this section and the next two), then the two model-free lines of evidence, one pooled model and its projection, and the cross-validation that says how the model behaves in warmer climates than its training bogs.
 
 ## Training data: three classes in two blocks
 
@@ -686,9 +686,10 @@ We first describe the data (this section and the next three), then the two model
 A raised bog is a climatic intermediate.
 Colder and wetter than the raised-bog band lie other mire types; warmer and drier lie forest, heath and farmland on mineral soil.
 A binary model of raised bog against everything else lumps these two opposite flanks into one negative class, and cannot say which way a bog is moving.
-We therefore labelled every training cell as one of three classes: *raised bog*, *other peatland* or *non-peat*.
+We therefore labelled every training cell, on a 250 m grid in the European equal-area projection (EPSG:3035), as one of three classes: *raised bog*, *other peatland* or *non-peat*.
+A cell of either of the other two classes is an *absence* of raised bog.
 The probability of raised bog is the quantity of interest; the split of the remaining probability between the other two classes says what a site is predicted to become.
-The same three labels were built on both blocks, from different sources but by the same logic (@tbl-frame).
+The same three labels were built on both blocks, from different sources but by the same logic (@tbl-frame): each block has a source of raised-bog cells, an area in which a cell without a recorded raised bog can be taken as an absence, and a peatland map that labels the absences as other peatland or non-peat; the land-use screen and the draw of absences are shared (last subsection).
 
 ### Norway block: a complete aerial-photo inventory
 
@@ -706,10 +707,8 @@ The survey footprint covers `r n0(S("footprint_km2"))` km^2^ of southern, easter
 <!-- TODO(JV): check the footprint area and the project count against the reports; the
 Hedmark 2012 survey has no strip table (notebook 2025-11). -->
 
-Norway was modelled on a 250 m grid in the European equal-area projection (EPSG:3035).
-A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did; the one-cell buffer at the bog edge is the same as in the European block (below), so a cell partly covered by a mapped raised bog is never an absence.
-
-In the Norway block, absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did, so that a cell partly covered by a mapped raised bog is never an absence.
+Absence candidates were labelled from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
 
 ### Europe block: raised-bog records from the typical raised bog region
 
@@ -723,16 +722,13 @@ In larger sites, each cell holding a vegetation-plot record of raised-bog vegeta
 This is deliberately narrow: it places no presence where the bog cannot be located, but it leaves out the `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record, most of the `r n0(sum(aud$sites))` raised-bog sites of any size in the region, which costs statistical power (S1 Text).
 
 Absences were drawn from region IV within the EU-27: Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent.
-The absence domain was also limited to the countries covered by the European Peatland Map, which labels the absences (*Labels, land-use screen and absence draw*, below), and to the extent of our climate data.
-
-For the Europe block, the European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, was used in the same way, its mixed category (peat in a soil mosaic) likewise excluded.
+The absence domain was also limited to the extent of our climate data and to the countries covered by the European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, which labelled the absence candidates as AR50 did in Norway, its mixed category (peat in a soil mosaic) likewise excluded.
 A deliberately generous mask first excluded every cell near any Natura 2000 bog site, bog vegetation plot or mapped bog polygon (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no such mask, because its survey is complete.
 
 ### Land-use screen and climate-stratified draw (both blocks)
 
 Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
-Both blocks contain such land, so both were screened.
 
 A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C).
 We therefore set the number of absences of each class in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
