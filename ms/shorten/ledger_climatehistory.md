@@ -115,6 +115,8 @@ or reviewer-level):
   far beyond decadal departures from a 30-year mean. One sentence in Results or Discussion
   could say so; under SSP1-2.6 the margin is about 1 °C, where the bias could matter.
 
+> JV: Dont we rather need to know how much 30-year averages depart from millennial means?
+
 ## JV's edits (dece8c1)
 
 492 -> 448. Run-in headings dropped (the section reads as plain paragraphs); the opening
