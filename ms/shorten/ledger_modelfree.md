@@ -74,6 +74,8 @@ the future climate is observed today" would match the Results heading it serves.
 sections refer to it as "the model-free analysis below" and "the occupancy grid", not by
 title.
 
+> JV: How about "A model-free description of climate occupancy"?
+
 ## Cold-read questions for JV (optional)
 
 1. Why are the absences weighted before prevalence is read, and what does one weight stand for?
