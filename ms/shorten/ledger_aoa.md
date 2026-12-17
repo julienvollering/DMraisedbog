@@ -1,7 +1,8 @@
 # Decision table: "Area of applicability" (M4)
 
-Status (2026-12-17): **draft, for JV.** 307 words (`tools/ms_wordcount.R`), budget 120 (a
-guide only; Methods is 4,440 against 2,900).
+Status (2026-12-17): **decided (JV); rewritten; two outside-reader rounds; waiting for JV's
+edits.** 307 -> 248 after the cut, 298 after the reading tests. Budget 120 (a guide only;
+Methods is 4,431 against 2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C6** (the
@@ -78,3 +79,41 @@ verbatim first, edited later.
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+**Departures when applying it:**
+- A4 (JV: S) went to S1 Text verbatim, with A5-A7 and A9, as a new *Dissimilarity index*
+  paragraph before *Projection domain*. A9's sentence was reworded to stand alone.
+- Velazco: left unanswered (JV).
+- Length: 248 after the cut, not 150-180.
+
+## Outside reader (step 4)
+
+**Round 1** (248 words; (a) fairly sure / guessing on why no skill is read from the index,
+(b) and (c) sure). Fixed: "area of applicability" never defined; "as a mask only" did not
+say what happens to flagged cells or why skill is read on the offset; "does not distinguish
+classes" read as a confessed flaw, unlinked to anything; permutation importance unknown
+(glossed); "both scenarios" read as present/future or the two SSPs (now "under future
+climate"); "the production model's cross-validation" was an undefined name (dropped). Moved
+to S1 Text: projected cells are measured against the whole training frame. A first fix ran
+to 342 words; rewritten to 279.
+
+**Round 2** (279 words; (a) fairly sure but **misread**: it took the class-blindness as
+*the* reason no skill is read from the index; (b), (c) sure). Fixed: the index's lack of
+direction and class-blindness now lead into "therefore only a mask" and the offset "from the
+training bogs" (the intended reason: the index cannot place a cell relative to the training
+bogs, the offset can); the threshold sentence's buried subject, and "their training cells"
+(now "the training cells of their fold"); "raised-bog accuracy" (now raised-bog cells
+misclassified); what a flagged cell carries (no skill estimate). S1 Text now also says the
+mean distance between training cells is frozen (checked in `R/functions.R` and
+`pl2_mapReliability.R`): the pairwise fence and the projected distances are on one scale.
+279 -> 298.
+
+**Open, not taken up** (reviewer-level): the pairwise distances are to one partition's
+cells, the projected ones to the whole frame, so the fence may be lenient (the scale is the
+same; S1 Text says what each is measured against); cells inside the area get bio10-only
+skill even if novel on other axes (the design); leaving terrain out assumes Norway's terrain
+is covered by the training data; how many cells the mask removes (Results "Reliability"
+gives it); "palaeoclimate" as a predictor (introduced in Predictors).
+
+**Render:** clean; the static share in S1 Text renders (29% of the raised-bog-class
+importance).
