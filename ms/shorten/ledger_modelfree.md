@@ -111,3 +111,21 @@ the shortfall redistribution and the weights; one climate model (TODO in Predict
 growing-season precipitation rather than a water balance (S2 *Limits* says it for the
 climate history; not said here); "the axis the projection travels" read as a metaphor;
 what the answer feeds (Study system's three lines of evidence).
+
+**Round 2** (274 words; (a) sure, (b) and (c) fairly sure). Fixed: Q2's "already have such
+a climate" did not say when (now "today"); "counted once" read as "not double-counted" (now
+"given weight 1"); Q1 had no panel (now Fig 2A). 274 -> 279.
+
+**Proposed to JV, not applied:**
+- "Temperature is the axis the projection travels" was read two ways in round 2 (climate
+  change mainly moves bio10, or the model is projected along bio10) and as a metaphor in
+  round 1. It is JV's sentence from the old text.
+- The between-block reason clicked only once the reader worked out that Europe's absolute
+  prevalence is depressed by the selection of presences; a half-clause could say so.
+
+**Open, not taken up** (reviewer-level): band edges and sensitivity; counts and intervals
+(S4 Table has counts); whether the European presence selection varies with temperature;
+how Europe's trend carries over to Norway (that is the argument of C3, for the Discussion);
+how the screen affects the candidate pool; what makes a cell a raised-bog cell (Norway
+section); one climate model; whether Fig 2C uses future precipitation (its caption says
+2071--2100 climate).

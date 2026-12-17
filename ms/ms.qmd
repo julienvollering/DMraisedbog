@@ -759,13 +759,13 @@ the choice of GFDL-ESM4. -->
 ## A model-free description of climate occupancy
 
 Before fitting any model, we asked two questions of the training data alone, under the high-warming scenario (SSP3-7.0).
-First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the bio10 of the pooled training cells?
-Second, among the training cells that already have such a climate, how common are raised bogs?
+First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the bio10 of the pooled training cells (@fig-occupancy (A))?
+Second, among the training cells that have such a climate today, how common are raised bogs?
 The second question reads the evidence the model learns from without a model, so its answer does not depend on how a model extrapolates.
 
 For the second question we cross-tabulated the training cells of each block separately on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (< 500, 500--650 and > 650 mm).
 In each combination of bands of this occupancy grid we estimated the prevalence of raised bog (@fig-occupancy (B)), next to the share of the Norwegian raised-bog cells whose future climate falls there (@fig-occupancy (C)).
-The absence draw distorts prevalence on purpose (above), so raised-bog cells counted once and each absence was weighted by the number of candidate cells it stands for in its block, class and 1 °C stratum, which counts the absences in proportion to their frequency in the landscape (S4 Table); the share of raised bogs among the weighted cells of all three classes is the *design-weighted prevalence*.
+The absence draw distorts prevalence on purpose (above), so raised-bog cells were given weight 1 and each absence was weighted by the number of candidate cells it stands for in its block, class and 1 °C stratum, which counts the absences in proportion to their frequency in the landscape (S4 Table); the share of raised bogs among the weighted cells of all three classes is the *design-weighted prevalence*.
 Prevalence was compared across temperature bands within one block, never between the blocks, because Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records.
 Temperature is the axis the projection travels; growing-season precipitation is a separate axis because raised bogs are fed by precipitation alone, so a warm and dry analogue would say little about a warm and wet future.
 
