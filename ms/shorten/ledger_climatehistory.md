@@ -130,7 +130,6 @@ range was cut; H20 (c), "the shares are descriptive", was cut (the cell count st
 with any bio12; the hull is built only from observed (bio10, bio12) pairs and adds the
 space between them, so it now reads "the hull also encloses climates lying between them".
 
-**Left for JV, not changed:** "the warming that occurred between the most recent slice and
-1981--2010" names the record's present differently from the sentence before it ("the
-record's present"); for EPOCH-2 the reference is 100 cal BP, so "the record's present" is
-the safer wording in both places.
+**Resolved by JV after closing:** the "most recent slice" sentence was folded into the
+correction sentence ("so that that warming would not be counted twice"), so the record's
+present is named one way only (448 -> about 446).

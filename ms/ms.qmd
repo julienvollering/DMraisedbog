@@ -784,8 +784,7 @@ Climate was described by bio10 and annual precipitation (bio12), because growing
 The two records reconstruct Holocene climates by different routes, and we used them in parallel.
 CHELSA-TraCE21k [@kargerCHELSATraCE21kHighresolution1thinspkm2023] downscales a transient climate-model simulation in centennial slices; because it understates the warmth of the Holocene thermal maximum (HTM) at high northern latitudes [@kargerCHELSATraCE21kHighresolution1thinspkm2023], we added EPOCH-2 [@mauriClimateEuropeHolocene2015], which reconstructs summer temperature and annual precipitation from pollen on a 1° grid in millennial slices.
 Each record gives bio10 and bio12 as anomalies against its own present---TraCE21k's last slice (1900--1990) and EPOCH-2's 100 cal BP (about 1850)---and these anomalies were applied to the CHELSA 1981--2010 climate of each pixel.
-Before that, the bio10 anomalies were reduced by the summer warming observed at the pixel between the record's present and 1981--2010 [@rohdeBerkeleyEarthLand2020].
-Without that step, every past slice would carry the warming that occurred between the most recent slice and 1981--2010.
+Before that, the bio10 anomalies were reduced by the summer warming observed at the pixel between the record's present and 1981--2010 [@rohdeBerkeleyEarthLand2020], so that that warming would not be counted twice.
 No such correction was applied to precipitation.
 
 For an assumed age of the fen-to-bog transition, $t_0$, a pixel's past is its slices younger than $t_0$, from the pixel's deglaciation onwards.
