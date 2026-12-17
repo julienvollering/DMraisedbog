@@ -756,24 +756,18 @@ Both blocks are bilinear samples of the same native climate grids at a 250 m cel
 <!-- TODO(JV): only one general circulation model is used (two scenarios, one GCM). State
 the choice of GFDL-ESM4. -->
 
-## Model-free description of the projection problem
+## A model-free description of climate occupancy
 
-Before fitting any model we asked two questions of the data alone.
-First, where does the future climate of today's Norwegian raised bogs lie relative to the climates the training data sample?
+Before fitting any model, we asked two questions of the training data alone, under the high-warming scenario (SSP3-7.0).
+First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the climates the training cells sample?
 Second, among the training cells that already have such a climate, how common are raised bogs?
-The second question is an observational reading of the same evidence the model is asked to generalise; it does not depend on a learner, though it does depend on how the absences were drawn, which it corrects for.
-This description is exploratory and is built on the high-warming scenario alone (SSP3-7.0).
-The milder scenario (SSP1-2.6) enters only where it is named, in the comparison of projected change at the mapped raised bogs.
+The second question reads the evidence the model learns from without a model, so its answer does not depend on how a model extrapolates.
 
-For the first question we carried the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells to their 2071--2100 climate and compared their bio10 with the training data.
-For the second we cross-tabulated the training cells on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (gsp; < 500, 500--650 and > 650 mm) and, separately for each block, estimated the prevalence of raised bog in each cell of the grid, next to the share of future raised-bog cells that land there.
-The training frame does not give that prevalence directly, because the absence draw takes the same number of cells from every 1 °C stratum of bio10 and so samples the strata at rates that differ by orders of magnitude.
-Each absence was therefore weighted by the number of candidate cells of its class in its block and stratum divided by the number drawn there (raised-bog cells weight 1), and the prevalence in a grid cell is the number of raised-bog cells over the weighted number of all cells.
-The reading is model-free, but design-corrected.
-The weights correct the stratification on bio10 only, and the blocks are not compared with each other: Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records, so a contrast across temperature bands is read within one block.
-Temperature is the axis the projection travels.
-Growing-season precipitation is the moisture axis: raised bogs are ombrotrophic, so a warm-and-dry analogue would say little about a warm-and-wet future, and the grid keeps the two apart.
-Under the scenario its mean over the Norwegian training cells shifts by `r f2(shift("gsp"))` standard deviations of its spread in the pooled current training frame, so the grid reads prevalence at the moisture the future brings, not at today's.
+For the second question we cross-tabulated the training cells on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (< 500, 500--650 and > 650 mm).
+In each cell of this occupancy grid we estimated the prevalence of raised bog, next to the share of the Norwegian raised-bog cells whose future climate falls there (@fig-occupancy (B, C)).
+The absence draw distorts prevalence on purpose (above), so each absence was weighted by the number of candidate cells it stands for in its block, class and 1 °C stratum, which counts the absences in proportion to their frequency in the landscape (S4 Table); the share of raised bogs among the weighted cells is the *design-weighted prevalence*.
+Prevalence was compared across temperature bands within one block, never between the blocks, because Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records.
+Temperature is the axis the projection travels; growing-season precipitation is a separate axis because raised bogs are fed by precipitation alone, so a warm and dry analogue would say little about a warm and wet future.
 
 ## The climate history of today's raised bogs
 
