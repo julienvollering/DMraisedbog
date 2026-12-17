@@ -1,8 +1,8 @@
 # Decision table: "Area of applicability" (M4)
 
 Status (2026-12-17): **decided (JV); rewritten; two outside-reader rounds; waiting for JV's
-edits.** 307 -> 248 after the cut, 298 after the reading tests. Budget 120 (a guide only;
-Methods is 4,431 against 2,900).
+edits.** 307 -> 248 after the cut, 298 after the reading tests, 176 after JV moved
+paragraph 2 to S1 Text. Budget 120 (a guide only; Methods is 4,309 against 2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C6** (the
@@ -114,6 +114,17 @@ same; S1 Text says what each is measured against); cells inside the area get bio
 skill even if novel on other axes (the design); leaving terrain out assumes Norway's terrain
 is covered by the training data; how many cells the mask removes (Results "Reliability"
 gives it); "palaeoclimate" as a predictor (introduced in Predictors).
+
+## Paragraph 2 to S1 Text (JV, 2026-12-17)
+
+JV: the whole second paragraph (the three departures and their reasons) to the Supplement,
+since the mask removes so little that it barely features in the Results. Moved verbatim to
+the head of S1 Text's *Dissimilarity index* paragraph (its own "(S1 Text)" pointer
+dropped); the body keeps one clause naming the three departures, with a pointer, so that a
+reviewer who knows the original method sees that "hardly leaves the training data" was
+measured on the climate-only version. 298 -> 176. The S1 paragraph now repeats itself a
+little (the raised-bog weights and the static predictors each appear twice); to be edited
+in the Supplement rewrite.
 
 **Render:** clean; the static share in S1 Text renders (29% of the raised-bog-class
 importance).
