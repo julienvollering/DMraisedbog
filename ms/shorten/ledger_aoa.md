@@ -39,7 +39,7 @@ What the rest of the paper already carries, so this section need not:
 | A1 | "Warming along one axis is not the only way a projected cell can differ from the training data." | C6 | B, merged with A11 (why the index, and what it is used for, in one opening) | The *why* of the section; A11 says the same thing from the other end | | ok |
 | A2 | We computed the dissimilarity index of Meyer: Euclidean distance from a cell to its nearest training cell in standardised, importance-weighted predictor space, divided by the mean distance between training cells | C6 | B, cited; definition kept in plain words | Allowed term, after definition; the reader needs to know it is a distance to the *nearest* cell, which is what makes A3 true | dissimilarity index | ok |
 | A3 | The index does not distinguish classes: a cell is close if it is close to training cells of any class | C6 | B, as a clause of A2 | The half of C6 the index supports ("well supported by cells of the two other classes"); Results repeats it as a reminder | | ok |
-| A4 | Weights and standardisation frozen once from the pooled training frame, reused for every fold and for the projection | C6 | B, one clause | A reviewer asks whether the fold distances and the projected distances are on one scale | | ok |
+| A4 | Weights and standardisation frozen once from the pooled training frame, reused for every fold and for the projection | C6 | B, one clause | A reviewer asks whether the fold distances and the projected distances are on one scale | | S |
 | A5 | Weights: raised-bog-class permutation importance (randomForestSRC's out-of-bag "anti" importance), median over five balanced forests with different seeds | C6 | B "weighted by the permutation importance for the raised-bog class"; S the "anti" variant, the five seeds and the median (S1 Text, new *Dissimilarity index* paragraph) | Departure 2 stays; package variant and seeds are *how* | | ok |
 | A6 | Standardisation: the frame's mean and standard deviation of each predictor | C6 | S (S1 Text, same paragraph) | *How*; "standardised" in A2 is enough for the body | | ok |
 | A7 | Why the raised-bog column: the balanced sample puts raised-bog cells out of bag in few trees, so the overall importance is driven by errors between the two abundant classes and measures peatland vs non-peat more than raised bog vs the rest | C6 | B the reason in one clause (the weights should stress what separates raised bog from the rest); S the out-of-bag mechanism | The *why* of a departure stays; its mechanism is for the specialist | | ok |
@@ -56,6 +56,8 @@ What the rest of the paper already carries, so this section need not:
 importance-weighted distances as model-dependent (`claims.md`, C6 context, with JV's reply:
 an unweighted distance depends on arbitrary variable choice and scaling). A reviewer who
 knows that paper may ask; a clause here or a sentence in the Discussion could answer it.
+
+> JV: Leave it. I dont really buy the Velazco argument, and we wont waste words on it unless a reviewer asks.
 
 **Expected length:** about 150-180 words after the cut (A5-A7, A9 mostly to S1 Text; A1
 merged with A12; A10 and A11 shortened). The reading tests usually add 30-50%, so about
