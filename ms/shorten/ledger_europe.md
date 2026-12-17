@@ -1,0 +1,77 @@
+# Decision table: "Europe: raised-bog records from the typical raised bog region" (M5)
+
+Status (2026-12-17): **drafted, for JV.** 357 words, budget 200 (a guide only; Methods is
+4,311 against 2,900).
+
+Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
+self-evident). Claims are those in `claims.md`. The section serves **C1** (the pooled
+training data reach the climates Norway is moving into) and **C3** (the model-free reading
+in Europe, and its caveat that the large sites without a plot record were not used).
+
+What the rest of the paper already carries, so this section need not:
+- Study system, design decision 1 (M14, not yet cut): pool European and Norwegian data so
+  the model sees raised bogs and their warm-side neighbours in the climates Norway is
+  moving into.
+- Results "Training data" (closed): the number of European raised-bog training cells and
+  their bio10 range; Fig 1 caption: presence cells before and after the land-use screen,
+  and the four layers that make up the European domain.
+- Results "Where the future takes today's raised bogs" (closed): the discarded large sites
+  reach further into warm summers than the sites used (S1 Text); the domain is warmer than 18 °C
+  over a small area *because we confined it to the typical raised bog region*.
+- S1 Text, *European presences*: the discarded large sites (count, parts, area, bio10),
+  site size as the summed area of the parts, presence cells not clipped to the domain.
+- S1 Text, *Raised-bog mask (Europe)*, and Labels (M-pilot, closed): the mask that keeps
+  unused raised bogs from becoming false absences.
+- `claims.md`, text no claim needs: "European domain area and country count ... -> S1 Text".
+
+**JV:** every cell starts as `ok`; overwrite only the rows you disagree with.
+
+## Paragraph 1: presences
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| E1 | Presences from the Natura 2000 habitat inventory, types 7110 (active) and 7120 (degraded, still capable of regeneration), within region IV of Tanneberger (Fig 1A) | C1, C3 | B | The source; the two type codes are what a reviewer checks. Citation TODO stays for JV | region IV | ok |
+| E2 | *New:* why region IV: it keeps the European presences to the same landform as the Norwegian survey (typical raised bogs), at the cost of a small warm domain | C3 | B, one clause (new text) | Results "Where the future" names the confinement as the reason the warm domain is small, but Methods never says why we confined it. An outside reader will ask | | ok |
+| E3 | A site polygon delimits a protected area, not a habitat; a site reporting raised bog usually reports other habitats too, so it cannot be a 250 m presence without a rule for where in it the bog is | C3 | B, shortened to one sentence | The *why* of the two rules | | ok |
+| E4 | "We used two rules, applied to whole sites (the summed area of a site's polygon parts)." | - | B "two rules, by site size"; X the parenthesis | S1 Text already says site size is the summed area of the parts | | ok |
+| E5 | Sites < 1 km^2^: every cell whose centre falls inside is a presence, as for the Norwegian polygons | C3 | B | Rule 1; "as for Norway" ties it to design decision 3 (same logic in both blocks) | | ok |
+| E6 | Larger sites only where a European Vegetation Archive plot of raised-bog vegetation (EUNIS Q11) pins the bog inside the site; the plot's cell is the presence | C3 | B | Rule 2 | | ok |
+| E7 | Only records of data quality "good"; representativity "D" (non-significant presence) excluded | - | S (S1 Text, *European presences*, which already opens "Of the good-quality raised-bog sites") | *How*: record filters for reproduction | | ok |
+| E8 | "This is deliberately narrow": discards N large sites without a plot record, which costs statistical power (S1 Text) | C3 | B, one clause, with the count; say what it buys (no presence where the bog cannot be located) as well as what it costs | Results "Where the future" relies on it as C3's caveat; Methods must say these sites exist and were left out on purpose | | ok |
+| E9 | Counts by rule: small sites (sites, parts, cells); plots in large sites (plots, sites, cells; plots sharing a cell count once) | - | S (S1 Text, *European presences*) | Reproduction detail; the totals are in Results "Training data" and the Fig 1 caption | | ok |
+| E10 | After the land-use screen, X of the Y presence cells were training rows | - | X | Fig 1 caption gives both numbers; S1 Text gives the screen's loss | | ok |
+
+## Paragraph 2: the absence domain
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| E11 | The domain contains the whole bio10 range Norway is projected to reach by 2071-2100, the property the European data were recruited for | C1 | B, moved to the **opening** of the section, as its purpose | The *why* of the European block; the reader should meet it before the sources | bio10 | ok |
+| E12 | Domain: region IV intersected with the EU-27, minus Norway; reason: Natura 2000 exists only in member states, so raised bogs elsewhere are unmapped rather than absent | C3 | B | Its reason is the same as the Norwegian footprint's (absence is informative only where the record is complete); a reviewer asks why the UK, Belarus etc. are out | | ok |
+| E13 | ... intersected with the European Peatland Map's country coverage and the climate-data extent | - | B, one clause; fix the pointer "(next section)": the map is introduced in Labels, two sections on | Both are needed to label absences and give them predictors; the Fig 1 caption lists them too | | ok |
+| E14 | The domain covers N km^2^ in M countries (Fig 1A) | - | S (S1 Text, *European presences*, or a new *European domain* sentence) | `claims.md` lists it as text no claim needs | | ok |
+
+**Terms not on the allowed list:** none. *Natura 2000*, *EUNIS Q11*, *European Vegetation
+Archive* and *region IV* are data sources and named classifications, each introduced with
+its citation; "representativity" leaves the body with E7.
+
+**Order after the rewrite:** purpose (E11) -> source and region (E1, E2) -> why a rule is
+needed (E3) -> the two rules (E4-E6) -> what the narrow rule discards, and why (E8) -> the
+absence domain (E12, E13).
+
+**Expected length:** about 200-230 words after the cut (E7, E9, E10, E14 out; E3 shortened;
+E2 new). The reading tests usually add 30-50%, so about 250-300 at close.
+
+**Supplement moves:** S1 Text, *European presences*, gets the record filters (E7), the
+counts by rule (E9) and the domain's area and country count (E14). Moved verbatim first,
+edited later.
+
+## Cold-read questions for JV (optional)
+
+1. Why can a Natura 2000 site not simply be used as a presence, and what is done instead?
+2. What does leaving out the large sites without a plot record cost, and where does that
+   show in the Results?
+3. Why does the absence domain stop at the EU-27 border?
+
+## Where the text is
+
+Only in `ms/ms.qmd`; this file holds decisions, not text.
