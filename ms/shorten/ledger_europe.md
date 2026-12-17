@@ -121,3 +121,44 @@ of 483; whether the plot must lie inside the site. 335 -> 348.
 
 **Render:** clean apart from the PLOS template's 15 pre-existing "Only two paragraph"
 messages; the PDF is produced.
+
+## S2 Fig and the reason for region IV (JV, 2026-12-17)
+
+**S2 Fig added** (`ms/make_figures.R`, section *S2 Fig*): every Natura 2000 site reporting
+7110 (end-2021 release, 1,716 sites), one point per site, coloured by data quality only
+(representativity not shown); mire regions III, IV and V shaded. Cited in the body after
+"other ombrotrophic peatlands". It shows 7110 reported widely outside region IV: Ireland,
+north-west Iberia, Brittany and the Low Countries (region V), northern Finland (III),
+central Europe, the Pyrenees, central Spain and the Carpathians. The region names in the
+legend (III aapa mire, IV typical raised bog, V Atlantic bog) are from memory of
+@joostenMiresPeatlandsEurope2017: JV to check.
+
+**Key citation for E2** (JV): @joostenMiresPeatlandsEurope2017, p. 4, on Atlantic raised
+bogs: they lack a marginal forest and often a lagg, their flat domes coalesce into
+unconfined bog complexes, they are "sometimes difficult to distinguish from blanket bogs,
+with which they can co-occur", and transitions to other raised-bog types are locally
+common. Use: 7110 does not separate typical raised bogs from Atlantic raised bogs, which
+grade towards blanket bogs, so the habitat code is confined to region IV. JV's note: the
+lack of trees may indicate different hydrological mechanisms and climatic constraints.
+
+**JV's question:** might Atlantic raised bogs be argued to be intermediate between blanket
+bogs and typical raised bogs (especially considering @vanderveldeEmergingForestPeatland2021)?
+Claude's reading, for JV to judge:
+- Joosten's description supports a gradient along oceanicity: blanket bog -> Atlantic
+  raised bog (treeless, unconfined, coalescing) -> typical raised bog (confined dome,
+  marginal forest, lagg). That is a structural and hydrological intermediate; it does not
+  by itself say they are intermediate in climate.
+- The link to van der Velde et al. 2021 (as summarised in `claims.md`, C2 and C4): the
+  marginal forest of a typical raised bog is the forest-peatland boundary their model moves
+  under warming. A bog without that boundary may be held by a different constraint
+  (surplus water rather than summer warmth), which fits JV's note. Not checked against the
+  paper's text: read before citing it for this.
+- For our argument the axis matters: the Atlantic bogs are intermediate along the wet,
+  oceanic flank, not the warm flank Norway is moving into. Leaving them out should
+  therefore cost little of the warm tail (to check: their bio10 against region IV's).
+- It touches the open TODO(JV) in *Norway: a complete aerial-photo inventory*: whether
+  Atlantic raised bogs are excluded from the Norwegian presences "by the region definition
+  alone". Norway's west coast is region V in S2 Fig, so the same argument would apply to
+  any Norwegian type-A polygons there.
+- Body text unchanged so far: one clause naming Atlantic raised bogs and citing Joosten
+  could replace "other ombrotrophic peatlands" if JV wants it.

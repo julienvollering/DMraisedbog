@@ -6,7 +6,8 @@
 # Run from the repository root:
 #   Rscript --vanilla ms/make_figures.R
 #
-# Inputs: output/pl0, output/pl2 (see R/RUNALL.R) and data/DMraisedbog.gpkg.
+# Inputs: output/pl0, output/pl2 (see R/RUNALL.R) and data/DMraisedbog.gpkg; S2 Fig also
+# reads the raw Natura 2000 release and the mire-region shapefile under data/.
 # Outputs: ms/figures/*.png, ms/tables/*.csv.
 #
 # It lives under ms/ rather than R/ on purpose: it is part of the manuscript, not of the
@@ -1923,6 +1924,88 @@ tbl_pred <- w |>
   ) |>
   arrange(desc(importance_all))
 save_tbl(tbl_pred, "tblS_predictors")
+
+## S2 Fig: Natura 2000 sites reporting 7110 over the mire regions ####
+
+# Why the presences are confined to region IV (Methods, Europe; JV, 2026-12-17): habitat
+# 7110 is reported far outside the typical raised bog region, notably in the Atlantic bog
+# region (V), so the code alone does not pick out typical raised bogs. Reads the raw
+# Natura 2000 release and the mire-region shapefile directly (as Fig 1 reads the country
+# borders): no pipeline output holds the 7110 sites outside the domain. One point per site,
+# coloured by its best 7110 record (data quality "good" or not); representativity is not
+# shown. 7120 is left out.
+
+natura_gpkg <- "data/Natura2000_end2021_rev1_gpkg/Natura2000_end2021_rev1.gpkg"
+hab_7110 <- st_read(natura_gpkg, layer = "HABITATS", quiet = TRUE) |>
+  filter(HABITATCODE == "7110") |>
+  group_by(SITECODE) |>
+  summarise(good = any(DATAQUALITY %in% "G"), .groups = "drop") |>
+  mutate(quality = if_else(good, "good", "moderate, poor or not given"))
+sites_7110 <- st_read(natura_gpkg, layer = "NaturaSite_polygon", quiet = TRUE) |>
+  semi_join(hab_7110, by = "SITECODE") |>
+  st_transform(CRS) |>
+  st_make_valid() |>
+  st_point_on_surface() |>
+  left_join(hab_7110, by = "SITECODE")
+# GUARD: every site with a 7110 record has a polygon
+stopifnot(nrow(sites_7110) == nrow(hab_7110))
+
+REGION_LAB <- c(
+  III = "III aapa mire",
+  IV = "IV typical raised bog",
+  V = "V Atlantic bog"
+)
+mire_regions <- st_read(
+  "data/Tanneberger/mire_region_general/mire_region_general.shp",
+  quiet = TRUE
+) |>
+  st_transform(CRS) |>
+  st_make_valid() |>
+  group_by(region) |>
+  summarise(.groups = "drop") |>
+  mutate(
+    shown = if_else(region %in% names(REGION_LAB), REGION_LAB[region], "other regions"),
+    shown = factor(shown, levels = c(REGION_LAB, "other regions"))
+  )
+region_labs <- st_point_on_surface(mire_regions)
+
+bb_7110 <- c(xmin = 2.6e6, xmax = 6.6e6, ymin = 1.4e6, ymax = 5.4e6)
+p_7110 <- ggplot() +
+  geom_sf(data = countries, fill = "grey97", colour = "grey80", linewidth = 0.15) +
+  geom_sf(
+    data = mire_regions,
+    aes(fill = shown),
+    colour = "grey45",
+    linewidth = 0.25,
+    alpha = 0.45
+  ) +
+  geom_sf_text(data = region_labs, aes(label = region), size = 2.6, colour = "grey20") +
+  geom_sf(data = sites_7110, aes(colour = quality), size = 0.45) +
+  scale_fill_manual(
+    values = c(
+      "III aapa mire" = "#9ecae1",
+      "IV typical raised bog" = "#a1d99b",
+      "V Atlantic bog" = "#fdd0a2",
+      "other regions" = "grey88"
+    ),
+    name = "Mire region"
+  ) +
+  scale_colour_manual(
+    values = c("good" = "#1b3a1f", "moderate, poor or not given" = "#c1462c"),
+    name = "Data quality of the 7110 record"
+  ) +
+  coord_sf(
+    xlim = bb_7110[c("xmin", "xmax")],
+    ylim = bb_7110[c("ymin", "ymax")],
+    crs = CRS
+  ) +
+  guides(
+    fill = guide_legend(ncol = 1, order = 1),
+    colour = guide_legend(ncol = 1, order = 2, override.aes = list(size = 2))
+  ) +
+  theme_map +
+  theme(legend.position = "bottom", legend.box = "horizontal")
+save_fig(p_7110, "figS_natura7110", 6.5, 7)
 
 ## Study numbers ####
 

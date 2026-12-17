@@ -704,7 +704,7 @@ A cell was a raised-bog presence if its centre fell inside a raised-bog polygon,
 
 The European block supplies cells of all three classes under the summer temperatures Norway is moving into: the European domain contains the whole range of warmest-quarter temperature (bio10) that Norway's raised bogs are projected to reach by 2071--2100 (Results).
 European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022, doi:10.5281/zenodo.23167201 -- check revision used], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV of @tannebergerMiresEuropeRegional2021, @fig-studyarea (A)).
-The region is delimited by where typical raised bogs are the characteristic mire type, and we kept to it because the two habitat types alone may not separate them from other ombrotrophic peatlands; the price is that the warmest projected summers, above 18 °C, are sampled from only a small part of the domain (Results).
+The region is delimited by where typical raised bogs are the characteristic mire type, and we kept to it because the two habitat types alone may not separate them from other ombrotrophic peatlands (S2 Fig); the price is that the warmest projected summers, above 18 °C, are sampled from only a small part of the domain (Results).
 
 A Natura 2000 site delimits a protected area, not a habitat, and usually holds other habitats besides raised bog, so the bog was located within it by a rule that depended on site size.
 Sites smaller than 1 km^2^ were rasterised as the Norwegian polygons were (every 250 m cell whose centre fell inside was a presence), accepting that some of these cells are not bog.
@@ -1530,6 +1530,15 @@ Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs.
 
 ![(A) Polygon-mean raised-bog score under current against future climate (dotted line: no change).
 (B) The polygons coloured by their 2071--2100 raised-bog score.](figures/fig_lyngstad_change.png)
+:::
+
+::: {.supp}
+## S2 Fig. {#s2-fig}
+
+Natura 2000 sites reporting active raised bog (habitat 7110), over the mire regions of Europe.
+
+![One point per site in the end-2021 release, coloured by the best data quality of its 7110 record; mire regions after @tannebergerMiresEuropeRegional2021, with the aapa mire (III), typical raised bog (IV) and Atlantic bog (V) regions shaded.
+European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png)
 :::
 
 # Acknowledgments
