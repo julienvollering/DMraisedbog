@@ -96,3 +96,47 @@ the TODO(JV) in the Norway block on Atlantic raised bogs in Norway's region V).
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+## Rewrite (b4207ac)
+
+1,132 -> 1,020. Applied as decided. T1: both citations after the flank sentence. T4 (JV's
+question): one sentence added on why other peatland is a possible outcome. E3: the option
+taken (Atlantic raised bogs, Joosten p. 4), price clause cut. E7: limits cut from the body;
+the Fig 1 caption still lists them (JV's call, not asked again). N5 and its TODO to a new
+S1 Text paragraph, *Survey footprint (Norway)*.
+
+## Outside reader (step 5)
+
+**Round 1** (1,020 words; (a) sure, (b), (c), (d) fairly sure; (d) "unconvinced"). Fixed:
+- "absence" in two senses (a labelled class and an unlabelled candidate): candidates are
+  now "given one of the two absence classes"; the draw names "other-peatland cells, and
+  non-peat cells" instead of "absences of each class".
+- T4's sentence read as contradicting the flank argument (other mires are on the cold
+  side, so how can warming make a bog one?) and "become" as a succession claim: now "which
+  of them a site's climate comes to resemble", and the flank is "not set by warming alone,
+  because precipitation changes too". **Changes a sentence of the closed pilot; JV to check.**
+- "the raised-bog band" undefined; "labels them"; "them" for typical raised bogs.
+- Why the footprint is "reconstructed": now "reconstructed from the photo projects listed in
+  the survey reports".
+- 381 of 483 sites: the number that remain is now given (inline).
+- The European map's labelling now names its categories (the reader asked whether AR50's
+  thresholds applied).
+- The mask: "near" is now "within one cell"; "mapped bog polygon" now names the map; "first"
+  is now "before labelling".
+- 18 °C anchored ("a summer warmth Norway does not reach today").
+1,020 -> 1,079.
+
+**Open, not taken up** (reviewer-level, for JV):
+- Region IV truncates the cold, wet flank (blanket and aapa mires) that motivates the
+  three classes; in Europe that flank is only what region IV holds, and Norway supplies the
+  rest.
+- Label comparability between blocks (AR50 vs a compilation of national maps; a complete
+  inventory vs Natura plus plots; a mask in one block): could the model learn block
+  differences that line up with climate? (`dataset` never enters the model, but the
+  sources differ.)
+- The land-use screen removes drained, cultivated former bogs of the warm lowlands; and
+  WorldCover 2021 against 1981-2010 climate.
+- Raised bogs outside Natura 2000 that the European Peatland Map does not flag as bog can
+  still enter as other peatland.
+- Direction of the draw's distortion of prevalence (left to the model-free section).
+- Presence quality (7120, small-site rule, plot precision; carried over from M5).
