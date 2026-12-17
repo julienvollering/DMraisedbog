@@ -1,8 +1,8 @@
 # Decision table: "Area of applicability" (M4)
 
-Status (2026-12-17): **decided (JV); rewritten; two outside-reader rounds; waiting for JV's
-edits.** 307 -> 248 after the cut, 298 after the reading tests, 176 after JV moved
-paragraph 2 to S1 Text. Budget 120 (a guide only; Methods is 4,309 against 2,900).
+Status (2026-12-17): **closed.** 307 -> 248 after the cut, 298 after two outside-reader
+rounds, 176 after JV moved paragraph 2 to S1 Text, 178 after JV's edits (28502f7). Budget
+120 (a guide only; Methods is 4,311 against 2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C6** (the
@@ -128,3 +128,15 @@ in the Supplement rewrite.
 
 **Render:** clean; the static share in S1 Text renders (29% of the raised-bog-class
 importance).
+
+## JV's edits (28502f7)
+
+176 -> 178. The body clause became "We adapted the calculation of the index to our case:
+computing it on the climate predictors only, weighing these by raised-bog importance, and
+taking the threshold from the pairwise arm (S1 Text)". Dropped "therefore" from "The index
+served only as a mask". Reported to JV, not changed: "weighing" (to weigh = to measure the
+weight of) where "weighting" is probably meant. JV's cold read not answered.
+
+**Render:** clean apart from the PLOS template's "Only two paragraph are allowed in
+supplementary section div", which predates M4 (14 at 22f649e, 15 now: one per paragraph of
+S1 Text); the PDF is produced and S1 Text appears in full.
