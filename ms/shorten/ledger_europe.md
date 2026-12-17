@@ -75,3 +75,49 @@ edited later.
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+**Departures when applying it:**
+- E2 (JV's hint): the reason is given as "the two habitat types alone may not separate
+  [typical raised bogs] from other ombrotrophic peatlands", with region IV delimited by
+  where typical raised bogs are the characteristic mire type.
+- E9 (JV: X) cut, not moved. Following JV's note on E9 (no numbers in S that the body
+  already gives), S1 Text *European presences* no longer repeats the count of discarded
+  large sites; it keeps their parts and area, and now opens with the record filters (E7).
+- E13: the pointer now names *Labels, land-use screen and absence draw*.
+- Unused setup objects `dom` and `lin_col` removed (`lin` stays: its guard still runs).
+- Length: 309 after the cut, not 200-230 (about 15 of those words are the TODO citation
+  placeholder, which the counter counts).
+
+## Outside reader (step 4)
+
+**Round 1** (309 words; (a) sure, (b) fairly sure, (c) sure). Fixed: "raised bogs and
+their neighbours" (now cells of all three classes); "whole range" against "little above
+18 °C" read as a contradiction; why region IV left implicit (now: the region is where
+typical raised bogs are the characteristic mire type); small sites rasterised whole
+contradicted the paragraph's premise (now "accepting that some of these cells are not
+bog"); one presence per plot cell; "minus Norway" redundant with the EU-27 (dropped);
+dangling "It"; 381 sites without a denominator (now "most of the 483 raised-bog sites of
+any size", an inline sum over the audit table). 309 -> 335.
+
+**Round 2** (335 words; (a), (b) sure, (c) fairly sure). Fixed: "in the summers" (now
+"under the summer temperatures"); "its domain" (now "the European domain"); why the small
+warm area is a price (the warmest projected summers are sampled from it); the denominator
+of 483; whether the plot must lie inside the site. 335 -> 348.
+
+**Open, not taken up** (for JV; reviewer-level):
+- "the extent of our climate data": both readers took CHELSA to be global and asked what it
+  cuts off. In `pl0_buildEUdomain.R` it is the bounding box of the 5 km working grid; if it
+  cuts nothing off inside region IV and the EU-27, the clause can go (and from the Fig 1
+  caption).
+- Why 7110 would catch other mires when blanket bog has its own code (7130): national
+  coding practice? JV's hint, not verified here.
+- Why 1 km^2^ as the small-site threshold; how much non-bog the small sites bring in.
+- Bias from the plot requirement: uneven EVA coverage may skew the kept large sites
+  geographically and in the warm tail (S1 Text gives the bio10 of discarded and kept sites;
+  Results names the warm-tail consequence).
+- EVA plot location precision (coordinates coarser than 250 m).
+- Whether unprotected raised bogs inside the EU can become absences (Labels and S1 Text:
+  the mask includes the European Peatland Map's bog polygons; not repeated here).
+
+**Render:** clean apart from the PLOS template's 15 pre-existing "Only two paragraph"
+messages; the PDF is produced.
