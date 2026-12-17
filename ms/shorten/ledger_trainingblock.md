@@ -183,3 +183,5 @@ raised bogs are likely to be missing from the inventory" (JV's claim, not checke
 E7: the Fig 1 caption now reads "the typical raised bog region (region IV) within the
 EU-27". Norway block 266 -> 283; block 1,120. Render clean (16 template messages). Not run
 past the outside reader again.
+N3 revisited (JV, 2026-12-17): the dissolve mentioned briefly after all, as the unit in
+which change at the mapped bogs is reported.

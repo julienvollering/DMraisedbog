@@ -695,7 +695,7 @@ Both blocks were built by the same logic (@tbl-frame): a source of raised-bog ce
 ### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
-Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons (@fig-studyarea).
+Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons; we dissolved adjoining polygons into one, the unit in which change at the mapped bogs is reported (@fig-studyarea).
 
 <!-- TODO(JV): confirm that ridge raised bog (kanthøgmyr, A6) is included in type A and
 should be, and whether atlantic raised bog is excluded by the region definition alone. -->
