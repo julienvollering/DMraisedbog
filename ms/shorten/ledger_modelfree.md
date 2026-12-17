@@ -86,3 +86,28 @@ title.
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+**Departures when applying it:**
+- Title: JV's "A model-free description of climate occupancy" (also in `budget.csv`).
+- F7: the 1,116 cells stay in Q1 itself ("the 2071--2100 bio10 of the ... cells"), so Q1
+  needs no separate method sentence.
+- F10: "(S4 Table)" points to the formula; Fig 2 B and C are cited for the grid.
+- Length: 257 after the cut, not 170-200; the back-reference and the plain definition of the
+  weight are longer than the formula they replace.
+
+## Outside reader (step 4)
+
+**Round 1** (257 words; (a) sure, (b) and (c) fairly sure). Fixed: "each cell of this
+occupancy grid" read as a 250 m cell (now "each combination of bands"); one grid or one
+per block (now "of each block separately"); Q1's reference was vague (now "the bio10 of the
+pooled training cells"); which panel shows what (B prevalence, C future share); the
+denominator (now "all three classes") and the presence weight ("raised-bog cells counted
+once"). 257 -> 274.
+
+**Open, not taken up** (reviewer-level, or in Results/S4 Table): counts per band and no
+intervals (S4 Table has the counts); why these band edges; whether the European presence
+selection varies with temperature (Results states the presence-rule caveat and its size);
+the shortfall redistribution and the weights; one climate model (TODO in Predictors);
+growing-season precipitation rather than a water balance (S2 *Limits* says it for the
+climate history; not said here); "the axis the projection travels" read as a metaphor;
+what the answer feeds (Study system's three lines of evidence).
