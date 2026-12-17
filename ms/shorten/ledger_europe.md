@@ -130,8 +130,8 @@ messages; the PDF is produced.
 "other ombrotrophic peatlands". It shows 7110 reported widely outside region IV: Ireland,
 north-west Iberia, Brittany and the Low Countries (region V), northern Finland (III),
 central Europe, the Pyrenees, central Spain and the Carpathians. The region names in the
-legend (III aapa mire, IV typical raised bog, V Atlantic bog) are from memory of
-@joostenMiresPeatlandsEurope2017: JV to check.
+legend (III aapa mire, IV typical raised bog, V Atlantic bog) were from memory of
+@joostenMiresPeatlandsEurope2017; JV corrected III to "northern fen" (a106672), legend redrawn.
 
 **Key citation for E2** (JV): @joostenMiresPeatlandsEurope2017, p. 4, on Atlantic raised
 bogs: they lack a marginal forest and often a lagg, their flat domes coalesce into

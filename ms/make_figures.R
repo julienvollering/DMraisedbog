@@ -2003,7 +2003,7 @@ sites_7110 <- st_read(
 stopifnot(nrow(sites_7110) == nrow(hab_7110))
 
 REGION_LAB <- c(
-  III = "III aapa mire",
+  III = "III northern fen",
   IV = "IV typical raised bog",
   V = "V Atlantic bog"
 )
