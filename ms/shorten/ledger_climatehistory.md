@@ -158,3 +158,9 @@ the result transfer when the precipitation axis differs from the model's; why pr
 is not corrected; how 1° EPOCH-2 anomalies reach 30-arc-second pixels; why 6--7.7 ka is
 outside the plausible band; pixel or cell weighting of the shares; one t0 for all pixels;
 whether the averaging bias could be sized (the round 2 open item for JV, again).
+
+**Applied (JV, 2026-12-17): fixes 1 and 3 only.** The deglaciation clause now reads "or
+younger than its deglaciation if that came later"; the pooling sentence names one bias
+("Pooling, which compares each bog's future with all the bogs' pasts and lets the hull
+enclose the climates between them, favours 'precedented'"). Fixes 2 ("in parallel") and 4
+declined. 446 -> 442; Methods 4,570.

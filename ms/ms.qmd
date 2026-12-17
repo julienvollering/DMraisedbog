@@ -787,7 +787,7 @@ Each record gives bio10 and bio12 as anomalies against its own present---TraCE21
 Before that, the bio10 anomalies were reduced by the summer warming observed at the pixel between the record's present and 1981--2010 [@rohdeBerkeleyEarthLand2020], so that the past slices do not inherit that warming from the 1981--2010 baseline.
 No such correction was applied to precipitation.
 
-For an assumed age of the fen-to-bog transition, $t_0$, a pixel's past is its slices younger than $t_0$, from the pixel's deglaciation onwards.
+For an assumed age of the fen-to-bog transition, $t_0$, a pixel's past is its slices younger than $t_0$, or younger than its deglaciation if that came later.
 The bogs' past is defined as the convex hull of bio10 × bio12 around all pixels' pooled pasts, and a pixel's 2071--2100 climate is *unprecedented* if it lies outside that hull: no site among today's raised bogs has had that combination of summer warmth and precipitation since $t_0$.
 $t_0$ was swept from 0 to 10 ka, and the share of unprecedented pixels is reported as a function of it.
 
@@ -797,7 +797,7 @@ We take `r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka as the plausible age o
 
 Two biases in this analysis run in opposite directions (S2 Text).
 The past is a centennial or millennial mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away, which favours "unprecedented"; we state this rather than correct for it.
-Our pooling compares each bog's future with all the bogs' pasts, not only its own, and the hull also encloses climates lying between them; both favour "precedented".
+Pooling, which compares each bog's future with all the bogs' pasts and lets the hull enclose the climates between them, favours "precedented".
 
 ## The model
 
