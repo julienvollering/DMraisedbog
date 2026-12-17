@@ -124,7 +124,7 @@ S1 Text paragraph, *Survey footprint (Norway)*.
 - The mask: "near" is now "within one cell"; "mapped bog polygon" now names the map; "first"
   is now "before labelling".
 - 18 °C anchored ("a summer warmth Norway does not reach today").
-1,020 -> 1,079.
+1,020 -> 1,087.
 
 **Open, not taken up** (reviewer-level, for JV):
 - Region IV truncates the cold, wet flank (blanket and aapa mires) that motivates the
