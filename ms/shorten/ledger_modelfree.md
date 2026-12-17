@@ -1,8 +1,8 @@
 # Decision table: "Model-free description of the projection problem" (M3)
 
 Status (2026-12-17): **closed.** 406 -> 257 after the cut, 278 after two outside-reader
-rounds, 275 after JV's edits (5756ca8). Budget 200 (a guide only; Methods is 4,439 against
-2,900).
+rounds, 276 after JV's edits (5756ca8, 545a750). Budget 200 (a guide only; Methods is 4,440
+against 2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 self-evident). Claims are those in `claims.md`. The section exists for **C3** (and for the
@@ -131,10 +131,10 @@ how the screen affects the candidate pool; what makes a cell a raised-bog cell (
 section); one climate model; whether Fig 2C uses future precipitation (its caption says
 2071--2100 climate).
 
-## JV's edits (5756ca8)
+## JV's edits (5756ca8, 545a750)
 
-278 -> 275. "reads the evidence the model learns from without a model" became "reads the
-evidence the model learns from". The two points proposed to JV after round 2 (the
+278 -> 276. "reads the evidence the model learns from without a model, so its answer" became
+"reads the same evidence the model learns from, but its answer". The two points proposed to JV after round 2 (the
 "axis the projection travels" sentence; why Europe's level is not comparable) were not
 taken up. JV's cold read not answered.
 
