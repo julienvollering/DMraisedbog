@@ -219,11 +219,11 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
       section", the buffer "same as in the European block", the mask's reason twice), add
       the definition of "absence", fix *Study system*'s pointer ("this section and the next
       three").
-- [~] 4. **Decision table** (drafted, for JV) `ms/shorten/ledger_trainingblock.md` for the merged block
+- [x] 4. **Decision table** (JV decided: T1 citations, T4 question answered with one sentence) `ms/shorten/ledger_trainingblock.md` for the merged block
       (default ok); the pilot (`ledger_labels.md`), M5 (`ledger_europe.md`) and M13 point
       to it. Carry over M5's open points (climate-data extent, 1 km^2^ threshold, plot bias,
       plot precision) and the Joosten/Atlantic-bog note.
-- [ ] 5. Rewrite per the table; **outside reader twice** on the whole block.
+- [~] 5. Rewrite per the table (b4207ac, 1,132 -> 1,020); **outside reader twice** on the whole block: round 1 running.
 - [ ] 6. **"Absence" sweep** outside the block: model-free section (design weights), Table 1
       and Fig 1, Fig 2 captions ("European absence domain"), S1 Text, S design-weighting
       note. Reported to JV as a list, not rewritten silently.
