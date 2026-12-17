@@ -839,7 +839,7 @@ Cells that differ in other ways were flagged with the dissimilarity index of @me
 The index is the distance from a cell to its nearest training cell in standardised predictor space, each predictor weighted by its importance, divided by the mean distance between training cells.
 It has no direction and does not distinguish classes: only the nearest cell counts, so a cell close to non-peat or other-peatland cells is inside the area even if it is far from any training raised bog.
 The index served only as a mask: a cell beyond its threshold carries no skill estimate, and within it skill is read on the signed temperature offset from the training bogs.
-We adapted the calculation of the index to our case: computing it on the climate predictors only, weighing these by raised-bog importance, and taking the threshold from the pairwise arm (S1 Text).
+We adapted the calculation of the index to our case: computing it on the climate predictors only, weighting these by raised-bog importance, and taking the threshold from the pairwise arm (S1 Text).
 
 ## Projection and reliability mapping
 
