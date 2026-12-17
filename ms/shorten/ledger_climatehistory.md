@@ -1,7 +1,7 @@
 # Decision table: "The climate history of today's raised bogs" (M2)
 
 Status (2026-12-17): **closed.** 605 -> 449 words after the cut, 492 after the reading tests,
-448 after JV's edits (dece8c1). Budget 300 (a guide only; Methods is now 4,576 against 2,900).
+448 after JV's edits (dece8c1), 442 after the third outside reader's fixes 1 and 3 (b25fdb8). Budget 300 (a guide only; Methods is now 4,576 against 2,900).
 
 Placement: **B** body, **S** Supplement (S2 Text unless named), **C** code only, **X** cut
 (said elsewhere, or self-evident). Claims are those in `claims.md`. The section exists for
