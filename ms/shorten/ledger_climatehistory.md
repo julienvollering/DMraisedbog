@@ -132,4 +132,27 @@ space between them, so it now reads "the hull also encloses climates lying betwe
 
 **Resolved by JV after closing:** the "most recent slice" sentence was folded into the
 correction sentence ("so that that warming would not be counted twice"), so the record's
-present is named one way only (448 -> about 446).
+present is named one way only (448 -> about 446). The reason was then restated at JV's request (84e10a7): the
+past slices would *inherit* the observed warming from the 1981--2010 baseline, not count it
+twice.
+
+## Outside reader, round 3 (after JV's edits; 2026-12-17)
+
+On the closed version (84e10a7). Nothing blocked; (a) "fairly sure" (the mechanism, that a
+bog may persist where it could no longer form, was inferred, since JV's opening only says
+"informative about its ability to persist"), (b) and (c) "sure".
+
+**Slows reading** (proposed to JV, not applied):
+- "from the pixel's deglaciation onwards" read as "from deglaciation up to t0"; the clause only
+  matters when t0 is older than deglaciation.
+- "we used them in parallel": one hull per record, or combined? (Round 1 had fixed this with
+  "every share is given for each record", cut in JV's edits.)
+- "Two biases" followed by three mechanisms; the reader had to work out that pooling and the
+  hull's interior are one bias.
+- "climates lying between them": between sites, or between observed (bio10, bio12) pairs?
+
+**Reviewer questions, not taken up** (S2 or Discussion territory): the past at t0 = 0; does
+the result transfer when the precipitation axis differs from the model's; why precipitation
+is not corrected; how 1° EPOCH-2 anomalies reach 30-arc-second pixels; why 6--7.7 ka is
+outside the plausible band; pixel or cell weighting of the shares; one t0 for all pixels;
+whether the averaging bias could be sized (the round 2 open item for JV, again).
