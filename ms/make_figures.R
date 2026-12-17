@@ -270,7 +270,9 @@ COL_2A <- c(
   "other peatland" = CLASS_COL[["other peatland"]],
   "raised bog, Europe" = "#8fc29b",
   "raised bog, Norway" = "#1f4d2d",
-  "raised bog, Norway, future climate" = CLASS_COL[["raised bog, future climate"]]
+  "raised bog, Norway, future climate" = CLASS_COL[[
+    "raised bog, future climate"
+  ]]
 )
 no_bog_now <- train |>
   filter(response == "bog", dataset == "NO") |>
@@ -329,7 +331,11 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
 # keeps both.
 occ <- read_csv("output/pl2/occupancy_grid.csv", show_col_types = FALSE) |>
   mutate(
-    dataset = factor(dataset, levels = c("NO", "EU"), labels = c("Norway", "Europe")),
+    dataset = factor(
+      dataset,
+      levels = c("NO", "EU"),
+      labels = c("Norway", "Europe")
+    ),
     temp_band = factor(temp_band, levels = c("<14", "14-16", "16-18", ">18")),
     moist_band = factor(
       moist_band,
@@ -472,29 +478,32 @@ warm_sf <- train |>
   st_as_sf(coords = c("x", "y"), crs = CRS) |>
   st_transform(4326)
 warm_ll <- warm_sf |>
-  mutate(lon = st_coordinates(warm_sf)[, 1], lat = st_coordinates(warm_sf)[, 2]) |>
+  mutate(
+    lon = st_coordinates(warm_sf)[, 1],
+    lat = st_coordinates(warm_sf)[, 2]
+  ) |>
   st_drop_geometry()
 sq <- warm_ll |>
   count(sq_lon = floor(lon), sq_lat = floor(lat), sort = TRUE) |>
   mutate(rank = row_number())
 
 towns <- tribble(
-  ~name, ~lon, ~lat,
-  "Clermont-Ferrand", 3.08, 45.78,
-  "Le Puy", 3.88, 45.04,
-  "Lyon", 4.84, 45.76,
-  "Bourg-en-Bresse", 5.23, 46.21,
-  "Dijon", 5.04, 47.32,
-  "Besançon", 6.02, 47.24,
-  "Geneva", 6.14, 46.20,
-  "Grenoble", 5.72, 45.19,
-  "Munich", 11.58, 48.14,
-  "Innsbruck", 11.40, 47.27,
-  "Salzburg", 13.05, 47.80,
-  "Passau", 13.46, 48.57,
-  "Linz", 14.29, 48.31,
-  "České Budějovice", 14.47, 48.97,
-  "Vienna", 16.37, 48.21
+  ~name              , ~lon  , ~lat  ,
+  "Clermont-Ferrand" ,  3.08 , 45.78 ,
+  "Le Puy"           ,  3.88 , 45.04 ,
+  "Lyon"             ,  4.84 , 45.76 ,
+  "Bourg-en-Bresse"  ,  5.23 , 46.21 ,
+  "Dijon"            ,  5.04 , 47.32 ,
+  "Besançon"         ,  6.02 , 47.24 ,
+  "Geneva"           ,  6.14 , 46.20 ,
+  "Grenoble"         ,  5.72 , 45.19 ,
+  "Munich"           , 11.58 , 48.14 ,
+  "Innsbruck"        , 11.40 , 47.27 ,
+  "Salzburg"         , 13.05 , 47.80 ,
+  "Passau"           , 13.46 , 48.57 ,
+  "Linz"             , 14.29 , 48.31 ,
+  "České Budějovice" , 14.47 , 48.97 ,
+  "Vienna"           , 16.37 , 48.21
 )
 
 countries <- rnaturalearth::ne_countries(scale = 50, returnclass = "sf")
@@ -518,8 +527,18 @@ warm_window <- function(xlim, ylim, title) {
     as.data.frame(xy = TRUE)
   ggplot() +
     geom_raster(data = dem, aes(x, y, fill = elevation)) +
-    scale_fill_gradient(low = "grey97", high = "grey35", name = "elevation (m)") +
-    geom_sf(data = dom_poly, fill = NA, colour = "#2b6a3f", linewidth = 0.4, linetype = 2) +
+    scale_fill_gradient(
+      low = "grey97",
+      high = "grey35",
+      name = "elevation (m)"
+    ) +
+    geom_sf(
+      data = dom_poly,
+      fill = NA,
+      colour = "#2b6a3f",
+      linewidth = 0.4,
+      linetype = 2
+    ) +
     geom_sf(data = countries, fill = NA, colour = "grey20", linewidth = 0.3) +
     geom_point(
       data = warm_ll,
@@ -542,8 +561,19 @@ warm_window <- function(xlim, ylim, title) {
       alpha = 0.7,
       label.size = 0
     ) +
-    geom_point(data = towns, aes(lon, lat), shape = 21, fill = "white", size = 1.6) +
-    geom_text(data = towns, aes(lon, lat, label = name), size = 2.4, vjust = -0.8) +
+    geom_point(
+      data = towns,
+      aes(lon, lat),
+      shape = 21,
+      fill = "white",
+      size = 1.6
+    ) +
+    geom_text(
+      data = towns,
+      aes(lon, lat, label = name),
+      size = 2.4,
+      vjust = -0.8
+    ) +
     scale_colour_manual(values = CLASS_COL[1:3], name = NULL) +
     guides(colour = guide_legend(override.aes = list(size = 2, alpha = 1))) +
     scale_x_continuous(breaks = seq(floor(xlim[1]), ceiling(xlim[2]))) +
@@ -1278,12 +1308,24 @@ pred250_fig <- rast("output/pl2/rf_local_pred_brf.tif")
 pred <- aggregate(pred250_fig, fact = AGG, fun = "mean", na.rm = TRUE)
 any_bog <- c(
   aggregate(
-    app(pred250_fig[[c("current_nonpeat", "current_otherpeat", "current_bog")]], which.max) == 3,
-    fact = AGG, fun = "max", na.rm = TRUE
+    app(
+      pred250_fig[[c("current_nonpeat", "current_otherpeat", "current_bog")]],
+      which.max
+    ) ==
+      3,
+    fact = AGG,
+    fun = "max",
+    na.rm = TRUE
   ),
   aggregate(
-    app(pred250_fig[[c("future_nonpeat", "future_otherpeat", "future_bog")]], which.max) == 3,
-    fact = AGG, fun = "max", na.rm = TRUE
+    app(
+      pred250_fig[[c("future_nonpeat", "future_otherpeat", "future_bog")]],
+      which.max
+    ) ==
+      3,
+    fact = AGG,
+    fun = "max",
+    na.rm = TRUE
   )
 )
 names(any_bog) <- c("current_anybog", "future_anybog")
@@ -1364,7 +1406,10 @@ save_tbl(class_share, "tbl_domain_class_share")
 cls <- c("nonpeat", "otherpeat", "bog")
 cls_now <- app(pred250[[paste0("current_", cls)]], which.max)
 cls_fut <- app(pred250[[paste0("future_", cls)]], which.max)
-domain_transitions <- as.data.frame(crosstab(c(cls_now, cls_fut)), responseName = "n_cells") |>
+domain_transitions <- as.data.frame(
+  crosstab(c(cls_now, cls_fut)),
+  responseName = "n_cells"
+) |>
   setNames(c("class_current", "class_future", "n_cells")) |>
   mutate(
     class_current = cls[as.integer(as.character(class_current))],
@@ -1717,7 +1762,10 @@ save_tbl(frame, "tbl_frame")
 # (`axis_rule = "pinned: <axis>"`), so the table names the axis the partitions were
 # actually cut on (spec diff M4).
 axis_rule <- read_csv("output/pipeline_settings.csv", show_col_types = FALSE) |>
-  filter(script == "R/pl2_partitionDataByTopFeature.R", setting == "axis_rule") |>
+  filter(
+    script == "R/pl2_partitionDataByTopFeature.R",
+    setting == "axis_rule"
+  ) |>
   pull(value)
 stopifnot(length(axis_rule) == 1, grepl("^pinned: ", axis_rule))
 PART_AXIS <- sub("^pinned: ", "", axis_rule)
@@ -1941,7 +1989,11 @@ hab_7110 <- st_read(natura_gpkg, layer = "HABITATS", quiet = TRUE) |>
   group_by(SITECODE) |>
   summarise(good = any(DATAQUALITY %in% "G"), .groups = "drop") |>
   mutate(quality = if_else(good, "good", "moderate, poor or not given"))
-sites_7110 <- st_read(natura_gpkg, layer = "NaturaSite_polygon", quiet = TRUE) |>
+sites_7110 <- st_read(
+  natura_gpkg,
+  layer = "NaturaSite_polygon",
+  quiet = TRUE
+) |>
   semi_join(hab_7110, by = "SITECODE") |>
   st_transform(CRS) |>
   st_make_valid() |>
@@ -1964,14 +2016,23 @@ mire_regions <- st_read(
   group_by(region) |>
   summarise(.groups = "drop") |>
   mutate(
-    shown = if_else(region %in% names(REGION_LAB), REGION_LAB[region], "other regions"),
+    shown = if_else(
+      region %in% names(REGION_LAB),
+      REGION_LAB[region],
+      "other regions"
+    ),
     shown = factor(shown, levels = c(REGION_LAB, "other regions"))
   )
 region_labs <- st_point_on_surface(mire_regions)
 
 bb_7110 <- c(xmin = 2.6e6, xmax = 6.6e6, ymin = 1.4e6, ymax = 5.4e6)
 p_7110 <- ggplot() +
-  geom_sf(data = countries, fill = "grey97", colour = "grey80", linewidth = 0.15) +
+  geom_sf(
+    data = countries,
+    fill = "grey97",
+    colour = "grey80",
+    linewidth = 0.15
+  ) +
   geom_sf(
     data = mire_regions,
     aes(fill = shown),
@@ -1979,11 +2040,16 @@ p_7110 <- ggplot() +
     linewidth = 0.25,
     alpha = 0.45
   ) +
-  geom_sf_text(data = region_labs, aes(label = region), size = 2.6, colour = "grey20") +
+  geom_sf_text(
+    data = region_labs,
+    aes(label = region),
+    size = 2.6,
+    colour = "grey20"
+  ) +
   geom_sf(data = sites_7110, aes(colour = quality), size = 0.45) +
   scale_fill_manual(
     values = c(
-      "III aapa mire" = "#9ecae1",
+      "III northern fen" = "#9ecae1",
       "IV typical raised bog" = "#a1d99b",
       "V Atlantic bog" = "#fdd0a2",
       "other regions" = "grey88"
