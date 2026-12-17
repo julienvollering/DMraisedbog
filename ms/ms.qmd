@@ -761,7 +761,7 @@ the choice of GFDL-ESM4. -->
 Before fitting any model, we asked two questions of the training data alone, under the high-warming scenario (SSP3-7.0).
 First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the bio10 of the pooled training cells (@fig-occupancy (A))?
 Second, among the training cells that have such a climate today, how common are raised bogs?
-The second question reads the evidence the model learns from without a model, so its answer does not depend on how a model extrapolates.
+The second question reads the evidence the model learns from, so its answer does not depend on how a model extrapolates.
 
 For the second question we cross-tabulated the training cells of each block separately on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (< 500, 500--650 and > 650 mm).
 In each combination of bands of this occupancy grid we estimated the prevalence of raised bog (@fig-occupancy (B)), next to the share of the Norwegian raised-bog cells whose future climate falls there (@fig-occupancy (C)).
