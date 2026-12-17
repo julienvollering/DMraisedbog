@@ -28,10 +28,10 @@ What the rest of the paper already carries:
 
 | # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
 |---|---|---|---|---|---|---|
-| T1 | A raised bog is a climatic intermediate; colder/wetter other mires, warmer/drier mineral soils; a binary model lumps the two flanks and cannot say which way a bog moves | C2 | B | The *why* of three classes | | ok |
+| T1 | A raised bog is a climatic intermediate; colder/wetter other mires, warmer/drier mineral soils; a binary model lumps the two flanks and cannot say which way a bog moves | C2 | B | The *why* of three classes | | ok, add citation of @parviainenClimateEnvelopesMire2007 and @vanderveldeEmergingForestPeatland2021 |
 | T2 | Every training cell labelled on a 250 m grid (EPSG:3035) as raised bog, other peatland or non-peat | C2 | B | Moved here from the Norway block: it applies to both | | ok |
 | T3 | *New:* a cell of either other class is an *absence* of raised bog | - | B | Defines the term once, before the blocks use it (plan 4a) | absence | ok |
-| T4 | The probability of raised bog is the quantity of interest; the split of the rest says what a site becomes | C2 | B | What the third class buys | | ok |
+| T4 | The probability of raised bog is the quantity of interest; the split of the rest says what a site becomes | C2 | B | What the third class buys | | ok. Do we need to defend the decision to include other peatlands, since we are projecting into warmer, not colder? |
 | T5 | Same labels on both blocks by the same logic; *new:* each block has a source of raised-bog cells, an area where absences can be trusted, and a peatland map; screen and draw shared | - | B, shortened to the three parts | Signposts the next two subsections; the headings and the parallel order say the rest | | ok |
 
 ## Norway block (327)
