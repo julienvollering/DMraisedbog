@@ -5,6 +5,7 @@
 # - body text only: from "# Introduction" up to "# Supporting information"
 # - code chunks (``` fences) skipped, so table captions (#| tbl-cap) are not counted
 # - figure captions skipped, from the "![" line to the line that closes them
+# - markdown pipe tables (lines starting "|") and their ": caption {#tbl-...}" lines skipped
 # - an inline R value counts as one word; citations [@...] count as zero
 # - HTML comments skipped
 # Journals count slightly differently; treat this as a relative gauge, not the editor's number.
@@ -22,7 +23,7 @@ lines <- lines[start:end]
 # drop code chunks and HTML comments
 fence <- cumsum(grepl("^```", lines)) %% 2 == 1 | grepl("^```", lines)
 text <- paste(ifelse(fence, "", lines), collapse = "\n")
-text <- gsub("<!--.*?-->", "", text, perl = TRUE)
+text <- gsub("(?s)<!--.*?-->", "", text, perl = TRUE)
 lines <- strsplit(text, "\n")[[1]]
 # a figure caption runs from its "![" line to the line that closes it with "](file)",
 # over several lines when written one sentence per line
@@ -37,6 +38,9 @@ for (k in seq_along(lines)) {
     if (done) in_cap <- FALSE
   }
 }
+
+# markdown pipe tables and their captions, like chunk tables and figure captions
+lines[grepl("^\\s*\\|", lines) | grepl("^: .*\\{#tbl-[^}]*\\}\\s*$", lines)] <- ""
 
 is_head <- grepl("^#+ ", lines)
 section <- cumsum(is_head)
