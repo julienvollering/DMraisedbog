@@ -726,9 +726,9 @@ Before labelling, a deliberately generous mask removed every candidate inside or
 Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
 Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
 
-A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (`r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C, a summer warmth Norway does not reach today).
-We therefore set the number of other-peatland cells, and of non-peat cells, in each block at 25 times the block's raised-bog cells and split that total equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
-This samples the rare cold and warm climates at far higher rates than the common middle, raising the European non-peat share above 18 °C to `r pc(eu_np_warm18["drawn"])`, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to undo this deliberate distortion.
+A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (only `r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C mean summer temperature).
+For both blocks, we sampled a large pool of other-peatland cells and the non-peat cells (each 25 times the block's number of raised-bog cells) and stratified the sample equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
+This samples the rare cold and warm climates at far higher rates than the common middle, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to undo this deliberate distortion.
 
 ## Predictors
 
