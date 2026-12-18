@@ -1187,7 +1187,36 @@ The sites are fixed: bogs that existed in warmer places and have since disappear
 
 Predictors.
 
-The 43 predictors with their source, whether they change under the scenario (and so enter the dissimilarity metric), the mean projected shift in standard deviations, and permutation importance in the production forest (all classes, and for the raised-bog class).
+```{r}
+#| label: tbl-predictors
+#| echo: false
+rd("tables", "tblS_predictors.csv") |>
+  mutate(
+    dyn = changes_under_scenario == "yes",
+    Predictor = predictor,
+    Description = description,
+    Source = source,
+    `Changes in the future` = changes_under_scenario,
+    `Projected shift (SD)` = ifelse(dyn, sg(projected_shift_sd, 2), "--"),
+    `Importance, all classes` = f1(importance_all, 3),
+    `Importance, raised bog` = f1(importance_bog, 3)
+  ) |>
+  select(
+    Predictor,
+    Description,
+    Source,
+    `Changes in the future`,
+    `Projected shift (SD)`,
+    `Importance, all classes`,
+    `Importance, raised bog`
+  ) |>
+  kable(align = "lllcrrr")
+```
+
+The 43 predictors, in order of importance over all classes.
+A predictor that changes in the future (2071--2100) enters the dissimilarity index; terrain and palaeoclimate are the same in every scenario and do not.
+The projected shift is the mean change from current to 2071--2100 climate (SSP3-7.0) at the Norwegian training cells, in standard deviations of the predictor in the pooled training frame.
+Importance is the permutation importance in the production forest, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when the predictor's values are shuffled).
 Built by ms/make_figures.R as ms/tables/tblS_predictors.csv.
 :::
 
