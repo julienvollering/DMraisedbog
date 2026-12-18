@@ -736,7 +736,7 @@ This samples the rare cold and warm climates at far higher rates than the common
 Each cell carried 43 predictors (S1 Table).
 Thirty-two were climate variables from CHELSA V2.1 [@kargerClimatologiesHighResolution2017; @kargerCHELSAV21Technical2021]: the 19 standard bioclimatic variables and 13 CHELSA-BIOCLIM+ variables with future projections [@brunGlobalClimaterelatedPredictors2022; @kargerBIOCLIMNovelSet2022] (growing degree days and growing days, growing-season length, temperature and precipitation, frost frequency, snow cover and productivity).
 Current climate is the 1981--2010 climatology; future climate is the 2071--2100 climatology from the GFDL-ESM4 model under two scenarios: SSP3-7.0, a high-warming pathway that is the focus of the analysis, and SSP1-2.6, a strong-mitigation pathway that shows how sensitive the projected loss is to the degree of warming.
-Two terrain variables (elevation and slope at 250 m) came from the Norwegian 50 m terrain model [TODO cite: Kartverket DTM50] for Norway and from AWS terrain tiles via the elevatr package for Europe [@hollisterElevatrAccessElevation2025].
+Two terrain variables (elevation and slope at 250 m) came from the Norwegian 50 m terrain model [TODO cite: Kartverket DTM50] for Norway and from AWS terrain tiles via the elevatr package for Europe.
 Nine palaeo variables were the same in every scenario (S1 Table).
 Time since deglaciation was interpolated between the dated ice-margin isochrones of the Fennoscandian Ice Sheet [@stroevenDeglaciationFennoscandia2016] and, in the Alps, taken from an ice-field simulation [TODO cite: Seguinot et al. 2018, The Cryosphere 12:3265, doi:10.5194/tc-12-3265-2018]; cells outside both ice sheets were set to 22 ka, the oldest isochrone, and cells under ice today were left undefined.
 The other eight are the mean and the sum of annual temperature and of annual precipitation over the centennial slices of the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023], taken once over the slices since the cell's deglaciation and once over all slices from 16 ka to the present.
@@ -784,7 +784,7 @@ Pooling, which compares each bog's future with all the bogs' pasts and lets the 
 
 ## The model
 
-We fitted one random forest to the pooled three-class frame with the randomForestSRC package [@ishwaranFastUnifiedRandom2026], using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest]: each of 1,000 trees was grown on a class-balanced subsample drawn without replacement (three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency), so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
+We fitted one random forest to the pooled three-class frame with the randomForestSRC package, using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest]: each of 1,000 trees was grown on a class-balanced subsample drawn without replacement (three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency), so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
 The predicted class of a cell was the most probable of the three (argmax), which for a balanced forest needs no separately tuned threshold.
 Default values were used for the number of variables tried at each split and the terminal node size [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023]; the values and the package version are in S1 Text.
 The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
@@ -855,15 +855,26 @@ Neighbouring polygons mostly share their fate, so a forest can separate the grou
 
 ## Software
 
-All analyses were run in R [TODO cite: R Core Team 2026, R 4.6.2] with the packages sf and terra for spatial data [@pebesmaSimpleFeaturesStandardized2018; @hijmansTerraSpatialData2020], randomForestSRC for the forest [@ishwaranFastUnifiedRandom2026], FNN for the nearest-neighbour searches behind the dissimilarity index [TODO cite: FNN package], elevatr for European elevation [@hollisterElevatrAccessElevation2025], rnaturalearth for country boundaries [TODO cite: rnaturalearth package], foreign for reading the survey attribute tables, MASS for kernel bandwidths [TODO cite: Venables & Ripley 2002], and the tidyverse for data handling [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686].
-The packages randomForest, glmnet and MIAmaxent were used only in diagnostics: the first two to check the variable importance behind the dissimilarity weights against other learners, MIAmaxent for frequency-of-observed-presence plots [TODO cite: randomForest, glmnet, MIAmaxent packages].
-Versions: R 4.6.2; sf 1.1-2, terra 1.9-34, randomForestSRC 3.6.2, FNN 1.1.4.1, elevatr 0.99.1, rnaturalearth 1.2.0, foreign 0.8-92, MASS 7.3-66, tidyverse 2.0.0; randomForest 4.7-1.2, glmnet 5.0, MIAmaxent 1.4.1.
-<!-- Versions from the sessionInfo of the 2026-12-09 rerun (knitted HTML in the specdiff-rerun
-worktree); elevatr, rnaturalearth and foreign are the installed versions, as their scripts'
-knitted output does not list them. -->
-
+All analyses were run in R 4.6.2 [TODO cite: R Core Team 2026] with the packages in @tbl-software.
 The full pipeline is available at <https://github.com/julienvollering/DMraisedbog>.
 TODO(JV): archive a release (Zenodo) and cite it.
+
+| Package | Used for | Version | Reference |
+|:-------------|:--------------------------|:-------|:-----------------|
+| sf | Vector data | 1.1-2 | @pebesmaSimpleFeaturesStandardized2018 |
+| terra | Raster data | 1.9-34 | @hijmansTerraSpatialData2020 |
+| randomForestSRC | Random forests | 3.6.2 | @ishwaranFastUnifiedRandom2026 |
+| FNN | Nearest-neighbour searches for the dissimilarity index | 1.1.4.1 | [TODO cite: FNN package] |
+| elevatr | Elevation outside Norway | 0.99.1 | @hollisterElevatrAccessElevation2025 |
+| rnaturalearth | Country boundaries | 1.2.0 | [TODO cite: rnaturalearth package] |
+| MASS | Kernel bandwidths (climate-history sensitivity, S2 Text) | 7.3-66 | [TODO cite: Venables & Ripley 2002] |
+| tidyverse | Data handling | 2.0.0 | [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686] |
+
+: **R packages used in the analysis.** {#tbl-software}
+
+<!-- Versions from the sessionInfo of the 2026-12-09 rerun (knitted HTML in the specdiff-rerun
+worktree); elevatr and rnaturalearth are the installed versions, as their scripts'
+knitted output does not list them. -->
 
 # Results
 
@@ -1063,6 +1074,10 @@ Under the milder one, "still stand a chance" is a range: about a fifth of the po
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
 Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the forest is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the HTM, which is where "still stand a chance" belongs; HTM survival is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and HTM change was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the HTM [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; $t_0$ is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+
+# Data availability
+
+<!-- TODO(JV): data sources, their licences and where the derived data are archived. Code stays in Methods (Software). -->
 
 # Supporting information
 

@@ -1,7 +1,7 @@
 # Decision table: "Software" (M6)
 
-Status (2026-12-18): **drafted, for JV.** 190 words, budget 50 (a guide only; Methods is
-4,160 against 2,900). Section 4 decided that Software stays in the body and is cut in place.
+Status (2026-12-18): **rewritten (190 -> 33), waiting for JV's edits.** Budget 50 (a guide
+only). Methods 4,160 -> 3,986 against 2,900 (47 of that is the counter fix, below). Section 4 decided that Software stays in the body and is cut in place.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
 supports nothing in the paper). Claims are those in `claims.md`. No claim needs this section;
@@ -54,6 +54,38 @@ for a reader to lose. Cold-read questions: none.
    result)?
 2. W12: keep the repository sentence in Methods, or open a Data Availability Statement now
    (it would also hold the data sources' licences and the Zenodo DOI)?
+
+## JV's decisions (2026-12-18)
+
+- Outside reader skipped. W10: ok (cut). W12: the repository sentence stays in Methods (code
+  is not "data availability"); an empty `# Data availability` heading added after the
+  Discussion, to be filled in later.
+- **The package list leaves the body as a main-text table (@tbl-software), not as S1 Text**
+  (JV: the words would still count for the journal even if citations do not count here,
+  and the package citations must stay in the main reference list so the authors get
+  credit). Options weighed: a main-text table (chosen: outside the word count, citations
+  in the main list, versions in the table); citing each package where it is used (sf,
+  terra and the tidyverse have no such place, MASS only in S2 Text); the list in S1 Text
+  (credit depends on whether the journal lists SI references; not confirmed for GCB);
+  citations alone in one sentence (author-year citations likely count for the journal).
+- **Software citations elsewhere removed** (JV: where they do not support a claim with a
+  journal article): randomForestSRC in *The model* and elevatr in *Predictors*; both are
+  `@software` entries, now cited in the table only. The package names stay in the text.
+
+**Departures when applying it:** W11 went to the table, not to S1 Text, so S1 Text gets no
+*Software* paragraph; the versions comment sits under the table. "foreign" left the
+comment with W7. R's version moved into the body sentence ("R 4.6.2"), as R has no row.
+
+**Counter (`tools/ms_wordcount.R`), two fixes:** pipe tables and their `: caption` lines
+are now skipped like chunk tables; and the HTML-comment rule now spans lines (`(?s)`).
+Before, a comment running over several lines was counted as prose: Predictors was 17
+words too high (283 -> 266) and the old Software 30. No other section changed.
+
+**Render:** clean for this section (table, its cross-reference and the four citations in
+it resolve; four citations are still TODO: FNN, rnaturalearth, MASS, tidyverse, and R
+itself). Unrelated: `@fig-natura2000` does not resolve (from f9bef0c: the S2 Fig is in the
+Supplement, written as a Quarto cross-reference); the PLOS "Only two paragraph" errors as
+before.
 
 ## Where the text is
 
