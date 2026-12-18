@@ -855,7 +855,7 @@ Neighbouring polygons mostly share their fate, so a forest can separate the grou
 
 ## Software
 
-All analyses were run in R 4.6.2 [TODO cite: R Core Team 2026] with the packages in @tbl-software.
+All analyses were run in R 4.6.2 [@R-base] with the packages in @tbl-software.
 The full pipeline is available at <https://github.com/julienvollering/DMraisedbog>.
 TODO(JV): archive a release (Zenodo) and cite it.
 
@@ -864,11 +864,11 @@ TODO(JV): archive a release (Zenodo) and cite it.
 | sf | Vector data | 1.1-2 | @pebesmaSimpleFeaturesStandardized2018 |
 | terra | Raster data | 1.9-34 | @hijmansTerraSpatialData2020 |
 | randomForestSRC | Random forests | 3.6.2 | @ishwaranFastUnifiedRandom2026 |
-| FNN | Nearest-neighbour searches for the dissimilarity index | 1.1.4.1 | [TODO cite: FNN package] |
+| FNN | Nearest-neighbour searches for the dissimilarity index | 1.1.4.1 | @beygelzimerFNNFastNearest2024 |
 | elevatr | Elevation outside Norway | 0.99.1 | @hollisterElevatrAccessElevation2025 |
-| rnaturalearth | Country boundaries | 1.2.0 | [TODO cite: rnaturalearth package] |
-| MASS | Kernel bandwidths (climate-history sensitivity, S2 Text) | 7.3-66 | [TODO cite: Venables & Ripley 2002] |
-| tidyverse | Data handling | 2.0.0 | [TODO cite: Wickham et al. 2019, doi:10.21105/joss.01686] |
+| rnaturalearth | Country boundaries | 1.2.0 | @massicotteRnaturalearthWorldMap2026 |
+| MASS | Kernel bandwidths (climate-history sensitivity, S2 Text) | 7.3-66 | @ripleyModernAppliedStatistics2002 |
+| tidyverse | Data handling | 2.0.0 | @wickhamWelcomeTidyverse2019 |
 
 : **R packages used in the analysis.** {#tbl-software}
 
