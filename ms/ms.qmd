@@ -651,6 +651,8 @@ stopifnot(
 TODO(JV): Introduction not drafted.
 Points the Methods and Results are written to connect to: raised bogs as ombrotrophic landforms with a climatically bounded distribution [@joostenMiresPeatlandsEurope2017; @gallego-salaBioclimaticEnvelopeModel2010; @parviainenClimateEnvelopesMire2007]; the "typical raised bog" region of Europe and its Norwegian outpost [@tannebergerMiresEuropeRegional2021]; the complete Norwegian inventory from aerial-photo interpretation [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015]; the management question (restoration prioritisation, @miljodirektoratetPlanRestaureringAv2020); and the modelling problem that a Norwegian-only model cannot see the warm edge of the niche because Norway does not contain it.
 
+<!-- TODO(JV): A section introducing the three massif types in the Norway survey (not ridge raised bog A6), and their relationship to Atlantic raised bogs and blanket bogs. -->
+
 # Materials and methods
 
 ## Study system, question and design
@@ -663,7 +665,7 @@ We asked which of Norway's mapped typical raised bogs will still have a climate 
 The future climate of Norway's raised bogs lies outside the range they occupy today, so a model trained on Norwegian data alone would have to extrapolate.
 The analysis rests on five design decisions, each described in its own section below.
 
-1. **Pool European and Norwegian data**, so that the model sees raised bogs and their warm-side neighbours in the climates Norway is moving into.
+1. **Pool European and Norwegian data**, so that the model sees raised bogs and their warm-side neighbours in the climates Norway is moving into. The European block contains the whole range of warmest-quarter temperature (bio10) that Norway's raised bogs are projected to reach by 2071--2100 (Results).
 2. **Use three classes** (raised bog, other peatland, non-peat), because a bog lost to warming becomes either another kind of peatland or no peatland, and the two outcomes mean different things.
 3. **Build both data blocks the same way**: the same labelling logic, the same land-use screen and the same climate-stratified absence draw.
 4. **Test transfer along the axis the projection travels**: cross-validation partitions and skill curves are both cut on the warmest-quarter temperature (bio10), the same axis the absence draw is stratified on.
@@ -683,43 +685,41 @@ We first describe the data (this section and the next two), then the two model-f
 
 ### Three classes
 
-A raised bog is a climatic intermediate.
-Colder and wetter than the climate band of raised bogs lie other mire types; warmer and drier lie forest, heath and farmland on mineral soil [@parviainenClimateEnvelopesMire2007; @vanderveldeEmergingForestPeatland2021].
-A binary model of raised bog against everything else lumps these two opposite flanks into one negative class, and cannot say which way a bog is moving.
+A raised bog is typically climatically intermediate between the colder and wetter conditions of other peatland types and the warmer and drier conditions of forests and heathlands [@parviainenClimateEnvelopesMire2007; @vanderveldeEmergingForestPeatland2021].
+A binary model of raised bog against everything else lumps these two opposite flanks into one negative class, and cannot say which direction a bog's climate is moving.
+While we expected most raised bog climates to move towards the non-peat flank under warming, they could plausibly move towards the other-peatland flank with changes in precipitation.
 We therefore labelled every training cell, on a 250 m grid in the European equal-area projection (EPSG:3035), as one of three classes: *raised bog*, *other peatland* or *non-peat*.
 A cell of either of the other two classes is an *absence* of raised bog.
-The probability of raised bog is the quantity of interest; the split of the remaining probability between the other two classes says which of them a site's climate comes to resemble.
-This matters even under warming, because precipitation changes too: a site's climate could come to resemble either flank.
-Both blocks were built by the same logic (@tbl-frame): a source of raised-bog cells, an area in which a cell without a recorded raised bog is a true absence, and a peatland map that decides whether such a cell is other peatland or non-peat; a land-use screen and a draw of absences, described last, are common to both.
+Both training data blocks (Norway and Europe) were built by the same logic (@tbl-frame): a source of raised-bog cells, an area in which a cell without a recorded raised bog is a true absence, and a peatland map that decides whether such a cell is other peatland or non-peat.
+The same land-use screen and absence draw, described last, were applied to both blocks.
 
 ### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
-Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog (the survey's mire-massif type "A") were delineated as polygons; we dissolved adjoining polygons into one, the unit in which change at the mapped bogs is reported (@fig-studyarea).
+Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog were delineated as polygons.
+We dissolved adjoining polygons into one, and report on these contiguous units.
 
-<!-- TODO(JV): confirm that ridge raised bog (kanthøgmyr, A6) is included in type A and
-should be, and whether atlantic raised bog is excluded by the region definition alone. -->
+Because the survey was designed to be complete within the areas it covered, the absence of a mapped raised bog is informative there (and nowhere else).
+All Norwegian absences were drawn from inside the survey footprint; it covers most of the Norwegian part of the typical raised bog region in southern, eastern and central Norway (@fig-studyarea), so few Norwegian raised bogs are likely to be missing from the inventory.
 
-Because the survey was designed to be complete within the areas it covered, the absence of a mapped raised bog is informative there and nowhere else.
-All Norwegian absences were drawn from inside the survey footprint, reconstructed from the photo projects listed in the survey reports (S1 Text); it covers most of the Norwegian part of the typical raised bog region in southern, eastern and central Norway (@fig-studyarea (B)), so few Norwegian raised bogs are likely to be missing from the inventory.
-
-A cell was a raised-bog presence if its centre fell inside a raised-bog polygon, and an absence candidate if its centre fell inside the survey footprint and the cell neither touched a polygon nor bordered a cell that did, so that a cell partly covered by a mapped raised bog is never an absence.
-Each absence candidate was given one of the two absence classes from the peatland class of the AR50 land-resource map [TODO cite: NIBIO AR50, version -- no DOI found; JV to supply]: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
+A cell was a raised-bog presence if its centre fell inside a raised-bog polygon.
+Absence candidates were cells that neither touched a polygon nor bordered a cell that did, such that a cell adjacent to a mapped raised bog polygon was never an absence.
+Each absence candidate was given one of the two absence classes from the peatland class of the AR50 land-resource map: cells mostly covered by peatland were *other peatland*, cells with none or almost none were *non-peat*, and mixed cells, which fit neither class, were excluded (thresholds in S1 Text).
 
 ### Europe block: raised-bog records from the typical raised bog region
 
-The European block supplies all three classes and contains the whole range of warmest-quarter temperature (bio10) that Norway's raised bogs are projected to reach by 2071--2100 (Results).
-European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022, doi:10.5281/zenodo.23167201 -- check revision used], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV of @tannebergerMiresEuropeRegional2021, @fig-studyarea (A)).
-The region is delimited by where typical raised bogs are the characteristic mire type, and we kept to it because the two habitat types alone do not separate typical raised bogs from Atlantic raised bogs, which grade into blanket bogs [@joostenMiresPeatlandsEurope2017, p. 4] and carry the same codes outside the region (S2 Fig).
+European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV in @joostenMiresPeatlandsEurope2017 and @tannebergerMiresEuropeRegional2021).
+We limited our presences to the typical raised bog region because Natura 2000 does not separate typical raised bogs from Atlantic raised bogs, which are climatically and hydrologically distinct [@joostenMiresPeatlandsEurope2017; @s2-fig].
+The region is delimited by where typical raised bogs are the characteristic mire type, and is intended to reflect differences in mire distribution as a function of climate. 
 
 A Natura 2000 site delimits a protected area, not a habitat, and usually holds other habitats besides raised bog, so the bog was located within it by a rule that depended on site size.
 Sites smaller than 1 km^2^ were rasterised as the Norwegian polygons were (every 250 m cell whose centre fell inside was a presence), accepting that some of these cells are not bog.
 In larger sites, each cell holding a vegetation-plot record of raised-bog vegetation (EUNIS habitat Q11 in the European Vegetation Archive, @chytryEUNISHabitatClassification2020) inside the site was a presence.
-This is deliberately narrow: it places no presence where the bog cannot be located, but it leaves out the `r n0(aud_col("large sites, discarded", "sites"))` large sites without a plot record, most of the `r n0(sum(aud$sites))` raised-bog sites of any size in the region, so that the presences come from `r n0(sum(aud$sites) - aud_col("large sites, discarded", "sites"))` sites; this costs statistical power (S1 Text).
+This is deliberately narrow: it leaves out `r n0(aud_col("large sites, discarded", "sites"))` of the `r n0(sum(aud$sites))` raised-bog sites of any size in the region, but it decreases the spatial uncertainty around the presence coordinates (S1 Text).
 
-Absences were drawn from region IV within the EU-27: Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent.
-The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @Tegetmeyer2025], a compilation of national peatland maps, sorted the absence candidates by its categories: peat-dominated cells were other peatland, cells without peat non-peat, and its mixed category (peat in a soil mosaic) was excluded.
-Before labelling, a deliberately generous mask removed every candidate inside or within one cell of any Natura 2000 bog site, bog vegetation plot or peatland polygon that the European Peatland Map types as bog (S1 Text), so that raised bogs not used as presences, such as the large sites without a plot record, did not become false absences; Norway needs no mask beyond the one-cell margin around its mapped bogs, because its survey is complete.
+Absences were drawn from region IV within the EU-27; Natura 2000 exists only in member states, so raised bogs elsewhere in the region are unmapped rather than absent.
+The European Peatland Map 2025 [@tannebergerPeatlandMapEurope2017; @tegetmeyerEuropeanPeatlandMap2025], a compilation of national peatland maps, sorted the absence candidates by its categories: peat-dominated cells were other peatland, cells without peat non-peat, and its mixed category (peat in a soil mosaic) was excluded.
+Before labelling, a deliberately generous mask removed every candidate inside or within one cell of any Natura 2000 bog site, bog vegetation plot or peatland polygon that the European Peatland Map types as bog (S1 Text), so that raised bogs not used as presences---such as the large sites without a plot record---did not become false absences.
 
 ### Land-use screen and climate-stratified draw (both blocks)
 
@@ -1538,5 +1538,9 @@ European presences were taken only inside region IV (Methods).](figures/figS_nat
 :::
 
 # Acknowledgments
+
+Thank you to Franziska Tanneberger for kindly sharing the map of the European mire regions.
+
+This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map).
 
 TODO(JV).
