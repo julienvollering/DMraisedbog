@@ -806,7 +806,7 @@ The *pairwise* arm fitted one forest on each partition and tested it on each of 
 It trains on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several of the five forests, which an interval over training partitions requires.
 The pairwise arm is therefore the one the skill curves are fitted on.
 
-Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall and its false-positive rate (the share of non-bog cells predicted raised bog).
+Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall and its false-positive rate (the share of absence cells predicted raised bog).
 Per-class recall, the G-mean and the split by data block are in S3 Table.
 
 ### Skill as a function of warming beyond the training bogs
@@ -946,7 +946,7 @@ The fading shows how plausible each $t_0$ is for a typical raised-bog cell (S2 T
 
 ## Cross-validated skill
 
-Leave-one-partition-out folds, each trained on four of the five partitions and so on nearly as many cells as the production model, reached a macro AUC (the mean of the three one-vs-rest AUCs) of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of non-bog cells (other peatland and non-peat) raised bog (@tbl-cv).
+Leave-one-partition-out folds, each trained on four of the five partitions and so on nearly as many cells as the production model, reached a macro AUC (the mean of the three one-vs-rest AUCs) of `r f2(cvv("lopo", "all", "macro_auc"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
 Macro AUC and recall were lower in the pairwise arm, whose forests were each trained on one partition, `r pc(cvv("pairwise", "all", "median_n_train") / n_all)` of the production model's `r n0(n_all)` cells.
 In the leave-one-partition-out arm, the forest called raised bog more readily in Norway than in Europe: it recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe (S3 Table).
 
@@ -958,7 +958,7 @@ The projected loss reported below is therefore not an artefact of a model that d
 
 ```{r}
 #| label: tbl-cv
-#| tbl-cap: "**Cross-validated skill on partitions cut along bio10**, by arm (means over folds, all test cells). Recall is the share of raised-bog cells predicted raised bog; the false-positive rate is the share of non-bog cells predicted raised bog. Per-class recall, the G-mean and the split by data block and by position relative to the training bogs are in S3 Table."
+#| tbl-cap: "**Cross-validated skill on partitions cut along bio10**, by arm (means over folds, all test cells). Recall is the share of raised-bog cells predicted raised bog; the false-positive rate is the share of absence cells predicted raised bog. Per-class recall, the G-mean and the split by data block and by position relative to the training bogs are in S3 Table."
 cv |>
   filter(slice == "all") |>
   mutate(arm = factor(arm, c("lopo", "pairwise"))) |>
@@ -993,7 +993,7 @@ The `r n0(S("n_polygons_scenario"))` polygons of the Norwegian survey, measured 
 Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warmest bin, where the forest calls raised bog most readily, rightly and wrongly.
 
 ![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog cells; points at bin medians).
-(A) Share of true raised-bog cells called raised bog (recall) and share of non-bog cells wrongly called raised bog (false-positive rate), each cell assigned its most probable class.
+(A) Share of true raised-bog cells called raised bog (recall) and share of absence cells wrongly called raised bog (false-positive rate), each cell assigned its most probable class.
 (B) One-vs-rest AUC for raised bog and macro AUC.
 Ribbons are 95% cluster-bootstrap intervals over the five training partitions.
 Thin dashed lines: point estimates of the leave-one-partition-out arm, whose training sets are the production model's size, for reference.

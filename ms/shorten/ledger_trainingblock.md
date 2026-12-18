@@ -234,3 +234,6 @@ in `make_figures.R` l. 601 labels a check figure (`ms/checks/`), not a manuscrip
 **Suggestion:** A1-A5 share one fix: either use "absences" (the defined word) or "cells of
 the other two classes"; A6 is a different sense (a prediction) and needs its own
 word. Pending JV.
+
+**JV decided (2026-12-18):** A1-A5 "non-bog" -> "absence" (A2's parenthetical cut); Fig 4
+redrawn (`make_figures.R`, only `fig_skill_offset.png` changed). A6 and A7 stay as they are.

@@ -1180,7 +1180,7 @@ numbers$aoa_threshold <- ep$aoa_threshold
 
 metric_lab <- c(
   recall_bog = "true bog cells called bog (recall)",
-  fpr_bog = "non-bog cells called bog (false positives)",
+  fpr_bog = "absence cells called bog (false positives)",
   auc_bog = "AUC, raised bog vs rest",
   macro_auc = "macro AUC"
 )
