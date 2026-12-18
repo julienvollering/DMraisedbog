@@ -202,3 +202,35 @@ Final outside read (sure on six paragraphs, fairly sure on two, unsure on the dr
 5. The forward reference to "the model-free analysis below" (minor).
 
 JV fixed points 1 (S2 Fig link, as `@fig-natura2000`), 3 and the screen wording (point 2 of the outside read) in f9bef0c; block 967 -> 959. Not re-rendered after this commit.
+
+## Step 6: "absence" sweep outside the block (2026-12-18)
+
+The definition (in *Three classes*): an *absence* is a cell of either of the other two
+classes; where only one class is meant, name it; neither "background" nor "non-bog".
+Searched `ms/ms.qmd` (body, captions, Supplement) and the labels drawn by
+`ms/make_figures.R`. Reported to JV, **nothing changed**. Line numbers as of 3684fd6.
+
+**Out of line with the definition (for JV to decide):**
+
+| # | Where | Text | Issue |
+|---|---|---|---|
+| A1 | M10 *Partitions and cross-validation arms*, l. 809 | "false-positive rate (the share of non-bog cells predicted raised bog)" | "non-bog", which the definition rules out; the defined word is "absences" |
+| A2 | R *Cross-validated skill*, l. 949 | "calling ... of non-bog cells (other peatland and non-peat) raised bog" | same; the gloss in parentheses is the definition of absence |
+| A3 | @tbl-cv caption, l. 961 | "the share of non-bog cells predicted raised bog" | same |
+| A4 | Fig 4 caption, l. 996 | "share of non-bog cells wrongly called raised bog" | same |
+| A5 | Fig 4 image (`make_figures.R` l. 1183, `metric_lab`) | "non-bog cells called bog (false positives)" | same, in the drawn figure; changing it means redrawing Fig 4 |
+| A6 | R *Cross-validated skill*, l. 957 | "a model that defaults to absence outside its training range" | "absence" here is a *prediction* (any class but raised bog), not a training cell; the Discussion notes (l. 1061) repeat it |
+| A7 | Fig 1 caption, l. 905 | "The European absence domain" | the term "absence domain" is not defined; the block says only that absences were drawn from region IV within the EU-27 (the caption then says so, so this may be fine) |
+
+**Consistent with the definition (no action proposed):** *Study system* design decisions
+3-4 (l. 670-671, "absence draw", used before the definition but in a list the block then
+explains); model-free section (l. 757, design weights per absence); Results *Training data*
+(l. 875, "European cells of the two other classes"); Table 1 caption (l. 880); Fig 2
+caption (l. 920 "each absence class", l. 923); S1 Text (l. 1084-1103: "absence
+candidates", "absence draw", "European absence strata"); S4 Table note (l. 1254).
+Setup-chunk comments (l. 235, 272-273, 612) are code only. The "European absence domain"
+in `make_figures.R` l. 601 labels a check figure (`ms/checks/`), not a manuscript figure.
+
+**Suggestion:** A1-A5 share one fix: either use "absences" (the defined word) or "cells of
+the other two classes"; A6 is a different sense (a prediction) and needs its own
+word. Pending JV.
