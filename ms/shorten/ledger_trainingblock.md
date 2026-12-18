@@ -185,3 +185,18 @@ EU-27". Norway block 266 -> 283; block 1,120. Render clean (16 template messages
 past the outside reader again.
 N3 revisited (JV, 2026-12-17): the dissolve mentioned briefly after all, as the unit in
 which change at the mapped bogs is reported.
+
+## JV's edits and final outside read (2026-12-18)
+
+JV's edits committed (a4d623c, 161238f): 1,103 -> 967. Render: `[@joostenMiresPeatlandsEurope2017; @s2-fig]`
+gives "Citeproc: citation s2-fig not found" (a cross-reference inside citation brackets).
+Final outside read (sure on six paragraphs, fairly sure on two, unsure on the draw), reported to JV, not fixed:
+1. The draw sentence ("a large pool of other-peatland cells and the non-peat cells ... and stratified
+   the sample") reads as a pool drawn first and then stratified; the reader could not tell that 25 per
+   raised-bog cell per class is the final count (as Table 1's caption says).
+2. The screen: "Every candidate cell of both blocks was dropped" reads as absences only, but it also
+   drops raised-bog cells (S1 Text: 21 of 1,137 Norwegian; Fig 1 caption).
+3. "typical raised bog region" used in the Norway block before region IV is defined in the Europe block.
+4. The dissolve sentence ("report on these contiguous units") made the reader think the polygon, not
+   the cell, enters the model.
+5. The forward reference to "the model-free analysis below" (minor).

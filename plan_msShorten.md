@@ -232,6 +232,7 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 - [ ] 8. Update budget.csv, section order table and progress table to the new headings.
 
 **Progress notes** (newest on top):
+- 2026-12-18: step 7: JV's edits committed (a4d623c, 161238f); block 1,103 -> 967 (Three classes 188, Norway 227, Europe 354, shared 198). Render: one warning, `[@...; @s2-fig]` is read as a citation (S2 Fig not linked). Final outside read: 5 points, reported to JV (`ledger_trainingblock.md`). Not closed until JV answers them.
 - 2026-12-17: step 4 drafted (`ledger_trainingblock.md`, about 1,030 expected after the cut). Checked: neither the climate-data extent nor the European Peatland Map coverage removes any area from region IV x EU-27 (495,223 km^2^ either way), so both limits can go (row E7). Waiting for JV's decisions; then step 5.
 - 2026-12-17: step 3 done: absence defined in *Three classes*, with the block structure in one sentence; grid sentence moved up; "(below)" and "same as in the European block" gone; European domain and its map joined; "Both blocks ... screened" cut; Study system pointer "next two". Words: 196 + 327 + 409 + 200 = 1,132 (+19: the structure sentence). Render clean.
 - 2026-12-17: step 2 done (verbatim; the check compared sorted non-heading lines). Block words after the move: Three classes 120, Norway 360, Europe 424, shared 209 = 1,113 (the 1,125 above predates JV's M5 edit).
