@@ -152,7 +152,7 @@ sources (the blocks do not share a border in the training frame, so not taken up
 five in CHELSA" (five what: now climate models); the since-deglaciation window varies by
 cell (now "each cell's centuries"); "and with it the projected loss ... understated"
 dropped (the reader objected that loss need not track warming, since precipitation change
-does not scale with climate sensitivity: the claim is now about the warming only). 277 -> 278.
+does not scale with climate sensitivity: the claim is now about the warming only). 277 -> 277.
 
 **Open, not taken up** (reviewer-level): why 16 ka; the value of never-glaciated European
 cells (22 ka; S1 Text and S1 Table say so); whether slope is computed at 250 m in both
