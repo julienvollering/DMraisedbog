@@ -148,6 +148,8 @@ climate variables (the reader, as an SDM reader, would object; the forest uses a
 *The model* does not say why); a possible step at the Norway/Europe border from two terrain
 sources (the blocks do not share a border in the training frame, so not taken up).
 
+> Added a brief sentence to this section on collinearity
+
 **Round 2** (277 words; (a), (b) sure, (c) fairly sure: the intended reason). Fixed: "the
 five in CHELSA" (five what: now climate models); the since-deglaciation window varies by
 cell (now "each cell's centuries"); "and with it the projected loss ... understated"
