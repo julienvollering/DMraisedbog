@@ -1,6 +1,6 @@
 # Decision table: "Training data: three classes in two blocks" (restructure, plan 4a)
 
-Status (2026-12-18): **closed (JV), 1,125 -> 967.** The final outside read's points (end of file) were not taken up. Replaces, for the text they covered: the pilot
+Status (2026-12-18): **closed (JV), 1,125 -> 959.** The final outside read's points (end of file) were not taken up. Replaces, for the text they covered: the pilot
 (`ledger_labels.md`, "Labels, land-use screen and absence draw"), M5 (`ledger_europe.md`),
 M8 (Norway) and M13 (Why three classes). Their decisions stand unless a row here changes
 them. After the verbatim move (ab99c15) and the join-up pass (8137b82) the block is 1,132
@@ -200,3 +200,5 @@ Final outside read (sure on six paragraphs, fairly sure on two, unsure on the dr
 4. The dissolve sentence ("report on these contiguous units") made the reader think the polygon, not
    the cell, enters the model.
 5. The forward reference to "the model-free analysis below" (minor).
+
+JV fixed points 1 (S2 Fig link, as `@fig-natura2000`), 3 and the screen wording (point 2 of the outside read) in f9bef0c; block 967 -> 959. Not re-rendered after this commit.
