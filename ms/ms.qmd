@@ -733,17 +733,14 @@ This samples the rare cold and warm climates at far higher rates than the common
 
 ## Predictors
 
-Each cell carried 43 predictors (S1 Table).
-Thirty-two were climate variables from CHELSA V2.1 [@kargerClimatologiesHighResolution2017; @kargerCHELSAV21Technical2021]: the 19 standard bioclimatic variables and 13 CHELSA-BIOCLIM+ variables with future projections [@brunGlobalClimaterelatedPredictors2022; @kargerBIOCLIMNovelSet2022] (growing degree days and growing days, growing-season length, temperature and precipitation, frost frequency, snow cover and productivity).
-Current climate is the 1981--2010 climatology; future climate is the 2071--2100 climatology from the GFDL-ESM4 model under two scenarios: SSP3-7.0, a high-warming pathway that is the focus of the analysis, and SSP1-2.6, a strong-mitigation pathway that shows how sensitive the projected loss is to the degree of warming.
-Two terrain variables (elevation and slope at 250 m) came from the Norwegian 50 m terrain model [TODO cite: Kartverket DTM50] for Norway and from AWS terrain tiles via the elevatr package for Europe.
-Nine palaeo variables were the same in every scenario (S1 Table).
-Time since deglaciation was interpolated between the dated ice-margin isochrones of the Fennoscandian Ice Sheet [@stroevenDeglaciationFennoscandia2016] and, in the Alps, taken from an ice-field simulation [TODO cite: Seguinot et al. 2018, The Cryosphere 12:3265, doi:10.5194/tc-12-3265-2018]; cells outside both ice sheets were set to 22 ka, the oldest isochrone, and cells under ice today were left undefined.
-The other eight are the mean and the sum of annual temperature and of annual precipitation over the centennial slices of the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023], taken once over the slices since the cell's deglaciation and once over all slices from 16 ka to the present.
-Both blocks are bilinear samples of the same native climate grids at a 250 m cell centre, with one no-data rule applied on the native grid before interpolation (S1 Text).
-
-<!-- TODO(JV): only one general circulation model is used (two scenarios, one GCM). State
-the choice of GFDL-ESM4. -->
+Each cell carried 43 predictors (S1 Table; extraction in S1 Text): 32 climate variables, two terrain variables and nine palaeoclimate variables.
+The climate variables were the 19 standard bioclimatic variables of CHELSA V2.1 [@kargerClimatologiesHighResolution2017; @kargerCHELSAV21Technical2021] and 13 CHELSA-BIOCLIM+ variables (growing-season, frost, snow and productivity indices) [@brunGlobalClimaterelatedPredictors2022; @kargerBIOCLIMNovelSet2022].
+Current climate is the 1981--2010 mean; future climate is the 2071--2100 mean under two scenarios: SSP3-7.0, a high-warming pathway and the focus of the analysis, and SSP1-2.6, a strong-mitigation pathway that shows how much the projected loss depends on the degree of warming.
+Both come from one climate model, GFDL-ESM4, which has the lowest climate sensitivity (warming per doubling of CO~2~) of the five in CHELSA and is not one of the "hot" models that warm more than the likely range [@rahimpourasenjanUnderstandingInfluenceHot2023], so its projected warming, and with it the projected loss, is if anything understated.
+The terrain variables were elevation and slope at 250 m, from the Norwegian 50 m terrain model [TODO cite: Kartverket DTM50] in Norway and from Amazon Web Services (AWS) terrain tiles averaged to 250 m in Europe.
+The palaeoclimate variables were time since deglaciation, from the dated ice-margin isochrones of the Fennoscandian Ice Sheet [@stroevenDeglaciationFennoscandia2016] and an ice-field simulation for the Alps [TODO cite: Seguinot et al. 2018, The Cryosphere 12:3265, doi:10.5194/tc-12-3265-2018], and eight means and sums of annual temperature and precipitation over the centuries since deglaciation and since 16 ka, from the CHELSA-TraCE21k palaeoclimate series [@kargerCHELSATraCE21kHighresolution1thinspkm2023].
+Terrain and palaeoclimate were included so that the model could account for raised bogs missing from places with a suitable climate, such as steep slopes or ground deglaciated too recently.
+They are the same in every scenario, so the projection changes only through climate.
 
 ## A model-free description of climate occupancy
 
@@ -1113,7 +1110,8 @@ It removed more absence candidates, mostly water in Norway and human land cover 
 
 *Absence draw.* A stratum with fewer candidates than its share gave all it had, and the shortfall was redistributed equally over the other strata.
 
-*Predictor extraction.* Climate and palaeoclimate layers were projected from their native 30 arc-second grid to a 250 m grid for Norway, which is both the training surface for the Norwegian block and the projection domain.
+*Predictor extraction.* Time since deglaciation was interpolated between the dated isochrones; cells outside both ice sheets were set to 22 ka, the oldest isochrone, and cells under ice today were left undefined.
+Climate and palaeoclimate layers were projected from their native 30 arc-second grid to a 250 m grid for Norway, which is both the training surface for the Norwegian block and the projection domain.
 No European surface was built: predictor values for the European cells were extracted at 250 m cell centres by bilinear interpolation from the same native grids (terrain from the 250 m European terrain raster), so that both blocks are bilinear samples of the same native field.
 The European absence strata were defined on the same extracted bio10 that the European training rows carry, so a cell's stratum and its training value are one number.
 Five variables are left undefined by CHELSA where the quantity does not occur: growing degree days above 5 and 10 °C (gdd5, gdd10), growing-season temperature (gst) and snow water equivalent (swe), where the threshold is never crossed, and growing-season precipitation (gsp), where the growing season has zero length, which CHELSA stores as a no-data code without a no-data tag.

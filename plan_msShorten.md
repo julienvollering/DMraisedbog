@@ -60,6 +60,7 @@ Draft list, for JV to edit:
 | design-weighted prevalence | allowed, after definition | |
 | AUC | allowed (JV, 2026-12-11; the reader has read SDM papers) | |
 | gdd10 | allowed, written out next to it: "growing degree days above 10 °C (gdd10)" | |
+| SSP3-7.0, SSP1-2.6 | allowed (JV, 2026-12-18), defined once in Predictors | high-warming pathway (the focus); strong-mitigation pathway |
 | argmax, simplex, VIMP | not allowed without explanation, probably Supplement/code only | |
 
 **Abbreviations (JV, 2026-12-11):** keep the spelled-out name close to its abbreviation:

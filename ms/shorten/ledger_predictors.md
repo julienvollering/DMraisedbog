@@ -111,3 +111,39 @@ JV noted that the S1 Table referenced in the text did not seem to exist. Found:
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+## JV's decisions (2026-12-18)
+
+All rows ok. Q1: reason (a), cite @rahimpourasenjanUnderstandingInfluenceHot2023 for "not a
+hot model". Q2: one sentence, JV's sense (terrain and palaeoclimate let the model account
+for raised bogs missing where the climate suits them: steep slopes, recent deglaciation).
+Q3: SSP3-7.0 and SSP1-2.6 added to the allowed terms (plan, section 1). Q4: Supplement to a
+separate file; PLOS template not needed (chosen only for line numbers); JV asked for a
+suggestion for PDF rendering (GCB initial-submission notes in `notebook.md`, 2026-12-18).
+
+**Departures when applying it:** the GCM TODO comment removed (answered in the body). P10
+moved to the head of S1 Text *Predictor extraction*, reworded to stand alone ("between the
+dated isochrones"). **To check (JV):** "the lowest climate sensitivity of the five in
+CHELSA" rests on published ECS values recalled, not looked up (GFDL-ESM4 about 2.6 K;
+MPI-ESM1-2-HR 3.0, MRI-ESM2-0 3.1, IPSL-CM6A-LR 4.6, UKESM1-0-LL 5.3), and on CHELSA V2.1
+offering exactly these five; also that the cited paper's screen leaves GFDL-ESM4 out of the
+hot set.
+
+266 -> 246 after the cut.
+
+## Outside reader (step 4)
+
+**Round 1** (246 words; (a) sure, (b) sure, (c) sure for slope and deglaciation,
+**guessing** for the palaeo temperature and precipitation). Fixed: which kinds the 13
+BIOCLIM+ variables are, and "with future projections" (read as if the 19 had none; now a
+short gloss); "long-term means and sums" (over what period; the count did not add to nine:
+now "eight ... since deglaciation and since 16 ka"); "least sensitive to greenhouse gases"
+and "conservative" in which direction (now climate sensitivity, glossed, and "the projected
+loss ... understated"); "AWS" spelled out, with the 250 m averaging. 246 -> 277 (of which
+about 13 are the two TODO citation placeholders).
+
+**Open, for JV:** why the palaeo *means and sums* explain missing bogs (JV's sentence covers
+slope and recent deglaciation only); no word on collinearity or variable selection among 32
+climate variables (the reader, as an SDM reader, would object; the forest uses all 43, and
+*The model* does not say why); a possible step at the Norway/Europe border from two terrain
+sources (the blocks do not share a border in the training frame, so not taken up).
