@@ -147,3 +147,20 @@ slope and recent deglaciation only); no word on collinearity or variable selecti
 climate variables (the reader, as an SDM reader, would object; the forest uses all 43, and
 *The model* does not say why); a possible step at the Norway/Europe border from two terrain
 sources (the blocks do not share a border in the training frame, so not taken up).
+
+**Round 2** (277 words; (a), (b) sure, (c) fairly sure: the intended reason). Fixed: "the
+five in CHELSA" (five what: now climate models); the since-deglaciation window varies by
+cell (now "each cell's centuries"); "and with it the projected loss ... understated"
+dropped (the reader objected that loss need not track warming, since precipitation change
+does not scale with climate sensitivity: the claim is now about the warming only). 277 -> 278.
+
+**Open, not taken up** (reviewer-level): why 16 ka; the value of never-glaciated European
+cells (22 ka; S1 Text and S1 Table say so); whether slope is computed at 250 m in both
+blocks (it is: "elevation and slope at 250 m"; S1 Text gives the order); one GCM leaves out
+the spread between models (a Discussion limitation, if JV wants it); **collinearity among
+the 32 climate variables, raised by both rounds**: an SDM reader expects a word on it
+(random forests tolerate collinear predictors for prediction, but importance is shared
+among them, which matters for S1 Table and the DI weights). For JV: a clause in *The
+model*, or nothing.
+
+## Cold-read questions for JV (optional), as above.
