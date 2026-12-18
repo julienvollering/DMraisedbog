@@ -1,6 +1,6 @@
 # Decision table: "Predictors" (M7)
 
-Status (2026-12-18): **drafted, for JV.** 266 words (fixed count), budget 150 (a guide
+Status (2026-12-18): **closed (266 -> 268).** 266 words before (fixed count), budget 150 (a guide
 only; Methods is 3,980 against 2,900).
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
@@ -166,3 +166,19 @@ among them, which matters for S1 Table and the DI weights). For JV: a clause in 
 model*, or nothing.
 
 ## Cold-read questions for JV (optional), as above.
+
+## JV's edits and close (2026-12-18)
+
+277 -> 268. JV replaced the "hot model" clause and its citation with
+@tokarskaWarmingTrendConstrains2020 for the climate sensitivity ranking; added a sentence
+on collinearity (accuracy unharmed within a maintained correlation structure, importance
+may be affected; three citations); named EU-DEM (30--90 m, via the AWS terrain-tiles
+registry) for Europe; filled in the Seguinot citation; dropped the DTM50 citation
+placeholder, crediting the Norwegian Mapping Authority's DEM in the Acknowledgements (CC BY
+4.0). Cold read not answered.
+
+**Render:** clean for this section; all five new keys resolve. The `@fig-natura2000`
+warning and the PLOS "two paragraph" errors as before.
+
+**Reported to JV, not changed:** the new Acknowledgements sentence shares a line with the
+NLOD sentence (one sentence per line) and has no final full stop.
