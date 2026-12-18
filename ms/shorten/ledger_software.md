@@ -1,6 +1,6 @@
 # Decision table: "Software" (M6)
 
-Status (2026-12-18): **rewritten (190 -> 33), waiting for JV's edits.** Budget 50 (a guide
+Status (2026-12-18): **closed (190 -> 27).** Budget 50 (a guide
 only). Methods 4,160 -> 3,986 against 2,900 (47 of that is the counter fix, below). Section 4 decided that Software stays in the body and is cut in place.
 
 Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
@@ -90,3 +90,9 @@ before.
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+## JV's edits and close (2026-12-18)
+
+JV filled in the five TODO citations (R, FNN, rnaturalearth, MASS, tidyverse; new `.bib`
+entries): 33 -> 27, as the R placeholder had counted as words. JV closed without a cold read.
+All five keys are in the `.bib`; not re-rendered after this edit.
