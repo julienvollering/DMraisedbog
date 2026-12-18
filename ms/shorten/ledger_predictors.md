@@ -60,15 +60,26 @@ already in S1 Text in full; the body sentence is cut.
    conservative for loss; (b) say the analysis is comparative across scenarios and that the
    spread among climate models is not explored (a stated limitation, maybe Discussion); (c)
    leave the TODO for now.
+
+> Yes, its reason (a). State that. Can use @rahimpourasenjanUnderstandingInfluenceHot2023 to show it is not a "hot" model. 
+
 2. **P12, why terrain and palaeoclimate.** One sentence, or nothing? Proposed sense:
    "Terrain and time since deglaciation (with the climate since then) were included because
    peat accumulates on gentle slopes and raised bogs need millennia to form; both are fixed
    in the future, so the projection changes only through climate."
+
+> Ok, a short sentence along the lines of: "Terrain and paleoclimate were included to allow the the learner to account for missing raised bogs in places with suitable climate (e.g. steep slopes or areas that were glaciated too recently)."
+
 3. Add *SSP3-7.0* and *SSP1-2.6* to the allowed terms (defined once here)?
+
+> Yes
+
 4. **Supplement tables are not in the PDF** (see below). Decide how the Supplement is
    produced: a separate `ms/supplement.qmd` rendered to its own PDF (PLOS and most journals
    want SI files separately), or another route. This is for the Supplement rewrite stage,
    not for M7.
+
+> YEs, we should probably put the supplement in a separate file. The only counter aurgument is that I sometimes like cross-references in the same file for quick navigation. But coauthors may find separate files as or more convenient and journals like separate. Note that I am not at all attached to the PLOS template, I just chose it because it had line numbers. I've now noted initial submission guidelienes for GCB in notebook.md, and would like to hear your suggestion for a different (or plain Quarto) PDF rendering. I've been rendering to HTML for my own purposes.
 
 ## Cold-read questions for JV (optional)
 
