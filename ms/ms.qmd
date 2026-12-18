@@ -696,11 +696,12 @@ The same land-use screen and absence draw, described last, were applied to both 
 ### Norway block: a complete aerial-photo inventory
 
 Norwegian raised bogs come from a systematic inventory of typical raised bogs carried out by stereo interpretation of digital aerial photographs at the NTNU University Museum between 2012 and 2023 [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015; @lyngstadKartleggingAvTypisk2016; @lyngstadKartleggingAvTypisk2017; @lyngstadKartleggingAvTypisk2021].
+The survey covers the hotspots of typical raised bogs in Norway (@fig-studyarea), and only a small minority of Norwegian typical raised bogs might be missing from the inventory.
 Every mire massif in the surveyed areas was assessed, and massifs classified as concentric, eccentric or plateau raised bog were delineated as polygons.
 We dissolved adjoining polygons into one, and report on these contiguous units.
 
 Because the survey was designed to be complete within the areas it covered, the absence of a mapped raised bog is informative there (and nowhere else).
-All Norwegian absences were drawn from inside the survey footprint; it covers most of the Norwegian part of the typical raised bog region in southern, eastern and central Norway (@fig-studyarea), so few Norwegian raised bogs are likely to be missing from the inventory.
+All Norwegian absences were drawn from inside the survey footprint. 
 
 A cell was a raised-bog presence if its centre fell inside a raised-bog polygon.
 Absence candidates were cells that neither touched a polygon nor bordered a cell that did, such that a cell adjacent to a mapped raised bog polygon was never an absence.
@@ -709,7 +710,7 @@ Each absence candidate was given one of the two absence classes from the peatlan
 ### Europe block: raised-bog records from the typical raised bog region
 
 European raised-bog presences were taken from the Natura 2000 habitat inventory [TODO cite: Natura 2000 (vector) version 2021 rev. 1, EEA 2022], habitat types 7110 (active raised bogs) and 7120 (degraded raised bogs still capable of regeneration), within the typical raised bog region of Europe (region IV in @joostenMiresPeatlandsEurope2017 and @tannebergerMiresEuropeRegional2021).
-We limited our presences to the typical raised bog region because Natura 2000 does not separate typical raised bogs from Atlantic raised bogs, which are climatically and hydrologically distinct [@joostenMiresPeatlandsEurope2017; @s2-fig].
+We limited our presences to the typical raised bog region because Natura 2000 does not separate typical raised bogs from Atlantic raised bogs, which are climatically and hydrologically distinct (@joostenMiresPeatlandsEurope2017; @fig-natura2000)<!-- Quarto doesnt support mixing of citations and cross-refs in standard bracket syntax -->.
 The region is delimited by where typical raised bogs are the characteristic mire type, and is intended to reflect differences in mire distribution as a function of climate. 
 
 A Natura 2000 site delimits a protected area, not a habitat, and usually holds other habitats besides raised bog, so the bog was located within it by a rule that depended on site size.
@@ -724,10 +725,10 @@ Before labelling, a deliberately generous mask removed every candidate inside or
 ### Land-use screen and climate-stratified draw (both blocks)
 
 Cropland, built-up land and open water say nothing about whether the climate supports peatland there; counted as non-peat, they could misattribute absence caused by drainage, cultivation and the sea to climate.
-Every candidate cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
+Every cell of both blocks was dropped if, in the ESA WorldCover map for 2021, more than half of it was cropland plus built-up land or more than half was water [@zanagaESAWorldCover102022].
 
 A random draw would crowd absences into the commonest climates in the study area and leave the warm edge thin (only `r pc(eu_np_warm18["random"])` of European non-peat candidates sat above 18 °C mean summer temperature).
-For both blocks, we sampled a large pool of other-peatland cells and the non-peat cells (each 25 times the block's number of raised-bog cells) and stratified the sample equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
+For both blocks, we sampled a large pool of other-peatland cells and non-peat cells (each 25 times the block's number of raised-bog cells), stratified equally among the 1 °C strata of bio10 (mean temperature of the warmest quarter); a stratum short of candidates passed its shortfall to the others (S1 Text).
 This samples the rare cold and warm climates at far higher rates than the common middle, so the share of raised bogs among the training cells of a stratum is not their prevalence in the landscape; the model-free analysis below uses weights to undo this deliberate distortion.
 
 ## Predictors
@@ -1529,12 +1530,12 @@ Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs.
 :::
 
 ::: {.supp}
-## S2 Fig. {#s2-fig}
+## S2 Fig. {#sec-s2}
 
 Natura 2000 sites reporting active raised bog (habitat 7110), over the mire regions of Europe.
 
 ![One point per site in the end-2021 release, coloured by the best data quality of its 7110 record; mire regions after @tannebergerMiresEuropeRegional2021, with the northern fen (III), typical raised bog (IV) and Atlantic bog (V) regions shaded.
-European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png)
+European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png){#fig-natura2000}
 :::
 
 # Acknowledgments
