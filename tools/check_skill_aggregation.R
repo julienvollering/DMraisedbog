@@ -92,6 +92,14 @@ check_skill_aggregation <- function() {
   )
   stopifnot(agg_thin$n_models == 2, agg_thin$n_models_excluded == 1)
 
+  # 5. Per-metric eligibility: C has too few raised-bog rows for recall and AUC but enough
+  # absences for the false-positive rate, so it enters FPR only (it calls everything bog).
+  stopifnot(
+    agg_thin$n_models_pos == 2, agg_thin$n_models_neg == 3,
+    abs(agg_thin$recall_bog - agg$recall_bog) < 1e-12,
+    abs(agg_thin$fpr_bog - mean(c(per_model$fpr_bog, 1))) < 1e-12
+  )
+
   invisible(list(pooled_auc = pooled_auc, per_model = per_model, aggregate = agg))
 }
 

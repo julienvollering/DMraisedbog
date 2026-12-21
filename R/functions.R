@@ -881,11 +881,14 @@ skill_by_model <- function(pred, model, by = NULL, levels = RESPONSE_LEVELS,
 }
 
 # Aggregates skill_by_model() output across models, per `by` group. Equal weight per model
-# (a model is the unit, not a row), over the model-groups that hold at least `min_pos`
-# positive and `min_neg` other rows; the rest are counted in `n_models_excluded` rather
-# than silently dropped. Each metric gets its mean and the range over the models that
-# entered (`<metric>_min`, `<metric>_max`): with a handful of models the spread between
-# them is the honest uncertainty, not a bootstrap interval.
+# (a model is the unit, not a row). Which models enter depends on what the metric needs
+# (plan_skillRevision.md E9): recall needs rows of the positive class (>= min_pos), the
+# false-positive rate needs other rows (>= min_neg), AUC and the macro summaries need both.
+# So the FPR curve can extend where held-out positives have run out. Counts per bin:
+# `n_models` and `n_models_excluded` for the both-classes rule, `n_models_pos`,
+# `n_models_neg` for the one-class rules. Each metric gets its mean and the range over the
+# models that entered it (`<metric>_min`, `<metric>_max`): with a handful of models the
+# spread between them is the honest uncertainty, not a bootstrap interval.
 aggregate_skill <- function(per_model, by = NULL, min_pos = 30, min_neg = 30,
                             metrics = NULL) {
   if (is.null(metrics)) {
@@ -893,28 +896,38 @@ aggregate_skill <- function(per_model, by = NULL, min_pos = 30, min_neg = 30,
                     names(per_model), value = TRUE)
   }
   stopifnot(all(c("n_pos", "n_neg", metrics) %in% names(per_model)))
-  per_model |>
-    dplyr::mutate(.enter = n_pos >= min_pos & n_neg >= min_neg) |>
+  # The rule each metric enters by: "pos", "neg" or "both".
+  rule <- ifelse(grepl("^recall_", metrics), "pos",
+                 ifelse(grepl("^fpr_", metrics), "neg", "both"))
+  pm <- per_model |>
+    dplyr::mutate(
+      .pos = n_pos >= min_pos,
+      .neg = n_neg >= min_neg,
+      .both = .pos & .neg
+    )
+  for (k in seq_along(metrics)) {
+    keep <- pm[[paste0(".", rule[k])]]
+    pm[[metrics[k]]] <- ifelse(keep, pm[[metrics[k]]], NA_real_)
+  }
+  safe <- function(f) function(x) if (all(is.na(x))) NA_real_ else f(x, na.rm = TRUE)
+  pm |>
     dplyr::group_by(dplyr::across(dplyr::all_of(by))) |>
     dplyr::summarise(
-      n_models = sum(.enter),
-      n_models_excluded = sum(!.enter),
-      n_pos = sum(n_pos[.enter]),
-      n_neg = sum(n_neg[.enter]),
+      n_models = sum(.both),
+      n_models_excluded = sum(!.both),
+      n_models_pos = sum(.pos),
+      n_models_neg = sum(.neg),
+      n_pos = sum(n_pos[.pos]),
+      n_neg = sum(n_neg[.neg]),
       dplyr::across(
         dplyr::all_of(metrics),
-        list(
-          mean = ~ if (any(.enter)) mean(.x[.enter], na.rm = TRUE) else NA_real_,
-          min = ~ if (any(.enter)) suppressWarnings(min(.x[.enter], na.rm = TRUE)) else NA_real_,
-          max = ~ if (any(.enter)) suppressWarnings(max(.x[.enter], na.rm = TRUE)) else NA_real_
-        ),
+        list(mean = safe(mean), min = safe(min), max = safe(max)),
         .names = "{.col}__{.fn}"
       ),
       .groups = "drop"
     ) |>
     dplyr::rename_with(~ sub("__mean$", "", .x)) |>
-    dplyr::rename_with(~ sub("__(min|max)$", "_\\1", .x)) |>
-    dplyr::mutate(dplyr::across(where(is.double), ~ ifelse(is.infinite(.x) | is.nan(.x), NA_real_, .x)))
+    dplyr::rename_with(~ sub("__(min|max)$", "_\\1", .x))
 }
 
 # Presence-based partitioning along sorted feature values ####
