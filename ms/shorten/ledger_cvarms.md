@@ -230,3 +230,22 @@ reasons for the metrics (W9), the forest count (W8), the projected cell's offset
 interval caveat are what the readers needed.
 
 ## Cold-read questions for JV (optional), as above.
+
+## Metrics made consistent (JV, 2026-12-21)
+
+JV asked why Table 3 lacks raised-bog AUC while Fig 4 has four metrics. No reason: the fold
+metrics (`pl2_evaluate.R`) save only the macro AUC. Decided (JV): raised-bog AUC, recall and
+false-positive rate everywhere (Table 3, Fig 4, M9, M10, R4); macro AUC only in S3 and S5
+Table; metrics named once, in M9; S5's "Train-test pairs" column dropped. Done in f0d724f
+(raised-bog AUC per fold computed in `make_figures.R` from the saved CV predictions).
+R4 gains: the warmest partition's raised bogs ranked close to chance (LOPO 0.52; pairwise
+forests 0.42-0.58). JV: the slope explanation (non-peat flat in the warm European
+partition, steep in the training partitions) possibly for the Discussion, not here.
+
+**Open, blocking R5:** the bin AUC on the curves is pooled across forests and so inflated
+at the ends (warm bin 0.69 pooled, 0.52 within forests); `notebook.md` 2026-12-21. The
+explanation JV wanted next to the 0.52 ("the pairwise warm-bin AUC comes from forests
+scoring cooler partitions") was mine and is wrong: two thirds of the warm bin is
+partition 5, and the pooled value is above all of its parts. R5's AUC sentences untouched.
+
+Counts: M9 246, M10 262 (508), R4 225.
