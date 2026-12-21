@@ -703,6 +703,20 @@ for (nm in names(pred_files)) {
   )
 }
 
+# Skill is computed within one model and then aggregated, never over rows pooled from
+# several models (plan_skillRevision.md). Synthetic, so it needs no output.
+source(file.path(code_root, "tools/check_skill_aggregation.R"))
+run_check(
+  "Invariants",
+  "I24",
+  "Skill metrics refuse rows pooled from several models; two chance-level models aggregate to chance",
+  {
+    res <- check_skill_aggregation()
+    list(ok = TRUE, detail = sprintf("pooled AUC %.2f; per-model aggregate AUC %.2f",
+                                     res$pooled_auc, res$aggregate$auc_bog))
+  }
+)
+
 ## 5 Distributions ####
 
 summ <- function(v) {
