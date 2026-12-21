@@ -272,14 +272,14 @@ It is a score that ranks cells and, together with the two other scores, decides 
 
 A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves Norway's raised bogs into summers warmer than the training bogs [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
 We therefore partitioned the training frame along warmest-quarter temperature (bio10).
-The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned to partitions by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
+The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five groups with equal numbers of raised bogs, and the other cells were assigned to partitions by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
 
 Two cross-validation arms were run on these partitions with the same learner.
-The *leave-one-partition-out* arm trained on four partitions and tested on the fifth; it resembles the production model, and its skill is quoted as the estimate of production skill.
+The *leave-one-partition-out* arm trained on four partitions and tested on the fifth; trained on nearly as many cells as the production model, its skill is quoted as the estimate of production skill.
 The *pairwise* arm fitted one forest on each partition and tested it on each of the other four.
 Its forests train on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs each forest learned from; it is the arm the skill curves are built on (next subsection).
 
-The AUC measures how well the forest ranks cells, whatever the cut-off; the macro AUC averages the three one-vs-rest AUCs (each class against the other two).
+The AUC measures how well the forest ranks cells, before any class is predicted; the macro AUC averages the three one-vs-rest AUCs (each class against the other two).
 Recall and the false-positive rate for raised bog measure what the map does with its predicted class (the most probable of the three): the shares of raised-bog cells and of absence cells predicted raised bog.
 
 ### Skill as a function of warming beyond the training bogs
@@ -287,12 +287,14 @@ Recall and the false-positive rate for raised bog measure what the map does with
 A single cross-validated score describes the model on average, but the projection is read at a specific place in climate space, warmer than the bogs the model learned from.
 Following methods that give each mapped cell the skill measured at held-out cells like it [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023], we placed each held-out cell of the pairwise arm by its signed offset in bio10 from the median bio10 of the raised bogs its forest was trained on.
 A cell at +2 °C was, for the forest that scored it, 2 °C warmer than the typical raised bog it had seen.
-A signed offset was used because the model treats warm-side and cold-side novelty oppositely, and an unsigned distance pools the two.
+A projected cell is placed the same way, from the median of all the production model's training bogs (see Projection and reliability mapping).
+A signed offset was used because skill need not change in the same way on the warm and the cold side of the training bogs, and an unsigned distance pools the two.
 
-Each cell was scored by the four forests not trained on its partition, each placing it at a different offset.
-The held-out scores were divided into eight bins with equal numbers of raised-bog scores (S5 Table), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences.
+Each cell was scored by the four forests not trained on its partition, each placing it at a different offset, so a score is one cell as scored by one forest.
+The scores were divided into eight bins with equal numbers of raised-bog scores (S5 Table), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences.
 In each bin we computed the recall, false-positive rate and AUC for raised bog, and the macro AUC.
-Every bin is thus scored by four of the five forests (in the leave-one-partition-out arm, whose folds are cut on the same axis, by at most two), which the intervals need: they resample the five forests, not cells, because cells scored by one forest are not independent (500 resamples).
+Every bin is scored by four of the five forests (the forest trained on the warmest partition, for example, scores only colder cells and never reaches the warmest bin).
+Intervals resample the five forests, not cells, because cells scored by one forest are not independent (500 resamples); with five units to resample, they are coarse.
 
 ### Area of applicability
 

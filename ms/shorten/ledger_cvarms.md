@@ -177,3 +177,20 @@ importance-and-shift wording, in *Study system* if it fits better there.
 **Counts:** 558 -> 535 after the first rewrite (metric reasons and the forest count cost
 more than the cuts saved), 482 after tightening (M9 242, M10 240). *Study system* +27
 (475 -> 502) for Q4. Render (HTML, both files): clean.
+
+## Outside reader (step 4)
+
+**Round 1** (482 words; (a) sure, (b) guessing: unsure a projected cell's offset uses the
+same reference, (c) sure of the reason, guessing what "oppositely" means). Fixed: "five
+equal groups" (equal in what: now raised bogs); "resembles the production model" (now
+"trained on nearly as many cells"); how a projected cell gets its offset (one sentence,
+pointing to *Projection and reliability mapping*); "oppositely" (now "skill need not change
+in the same way on the warm and the cold side"); "raised-bog scores" defined; "thus four of
+the five forests" did not follow from the binning (now the reason, with the warmest-partition
+forest as the example) and the stray LOPO parenthesis dropped; the intervals called coarse
+(five units); "whatever the cut-off" (now "before any class is predicted"). 482 -> 542
+(M9 253, M10 289).
+
+**Open, not taken up:** whether LOPO's skill is skill under novelty or on training-like
+conditions (its folds 1 and 5 are themselves extrapolations): the Results report it as
+production skill and split it by position in S3 Table.
