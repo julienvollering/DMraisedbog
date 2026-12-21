@@ -20,6 +20,8 @@ format:
   html:
     toc: true
     embed-resources: true
+  docx: 
+    toc: false
 # The .bib is a Better BibLaTeX export; let pandoc's citeproc read it and format it with
 # APA, the parent style of Global Change Biology's CSL.
 citeproc: true
