@@ -1,0 +1,169 @@
+# Plan: revise the skill evaluation (metrics pooled across models)
+
+Status (2026-12-21): **drafted, for JV.** Not started. Work in a new worktree and branch
+`skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
+raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
+(JV's edits committed, section not closed) until this plan reaches stage 6.
+
+## 1. What is wrong, and how sure we are
+
+**The error.** `R/pl2_fitErrorProfiles.R` computes each offset bin's skill over the held-out
+predictions of all the forests that score the bin, pooled into one set of rows. A metric
+computed over pooled rows describes the *mixture* of forests, not a forest. When the forests
+differ and contribute different shares of raised-bog rows and of absence rows to a bin, the
+pooled numbers can show skill no forest has (Simpson's paradox).
+
+**Evidence** (2026-12-21, from `output/pl2/predictions_cv_topfeature.csv`; the pooled
+values reproduce `error_profiles_by_bin.csv` exactly; details in `notebook.md` and
+`ms/shorten/ledger_cvarms.md`). Warm bin (bin 8), pairwise arm:
+
+| Forest trained on | Scores partition | Raised-bog rows | Recall | FPR | AUC |
+|---|---|---|---|---|---|
+| 1 | 5 | 372 | 0.75 | 0.88 | 0.42 |
+| 1 | 4 | 305 | 0.83 | 0.82 | 0.62 |
+| 2 | 5 | 169 | 0.02 | 0.13 | 0.56 |
+| 3 | 5 | 53 | 0.00 | 0.00 | 0.45 |
+| 4 | 5 | 33 | 0.00 | 0.00 | 0.50 |
+| Pooled (Fig 4, S5 Table, the map) | | 932 | 0.57 | 0.36 | 0.69 |
+
+No forest discriminates; the coldest-trained forest calls nearly everything raised bog, the
+others nearly nothing. It supplies 73% of the bin's raised-bog rows but 37% of its absence
+rows, so pooled recall exceeds pooled FPR. All bins, pairwise, pooled vs equal-weight mean
+over forests:
+
+| Bin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Recall, pooled / per forest | 0.19 / 0.09 | 0.14 / 0.08 | 0.18 / 0.14 | 0.24 / 0.21 | 0.45 / 0.48 | 0.33 / 0.26 | **0.51 / 0.23** | **0.57 / 0.20** |
+| FPR, pooled / per forest | 0.08 / 0.07 | 0.04 / 0.05 | 0.04 / 0.04 | 0.05 / 0.06 | 0.09 / 0.18 | 0.16 / 0.16 | 0.21 / 0.18 | 0.36 / 0.26 |
+| AUC, pooled / per forest | 0.68 / 0.64 | 0.70 / 0.60 | 0.70 / 0.64 | 0.76 / 0.73 | 0.81 / 0.78 | 0.66 / 0.63 | 0.69 / 0.59 | **0.69 / 0.51** |
+
+**How sure.** Certain that the pooled warm-bin values describe no forest (the per-forest
+table is unambiguous). What survives: the false-positive rate rises with warming in every
+aggregation. What does not: the rise of recall in bins 7-8, and AUC "about as well as in
+the coldest bins" (per forest it falls to chance in the warm bin, as in the
+leave-one-partition-out fold that holds out partition 5: 0.52). The equal-weight mean is
+itself one choice and noisy where a forest has few rows (33 raised-bog rows), which is why
+stage 2 decides the aggregation, not this table.
+
+**What it touches.** Fig 4 (both panels), S5 Table, the map's expected recall and FPR layers
+(`pl2_mapReliability.R` interpolates the pooled curves), Results R1 (*Reliability*), R5
+(*Skill against warming*), Discussion (ii), claims C5 (second half) and C6, M10 Methods.
+Not touched: Table 3 and S3 Table (means over folds of per-fold metrics: one forest each),
+R4's held-out-warm-partition test (single forests), the LOPO reference lines (one or two
+forests per bin; little change).
+
+## 2. Design decisions (JV decides before any code; one table, default marked)
+
+The pairwise arm was chosen so that every bin has several forests for an interval. Stage 1
+shows those forests are so unlike each other that the interval mostly measures which forest
+was asked. So revisit the design, not only the aggregation.
+
+| # | Question | Options | Proposed |
+|---|---|---|---|
+| D1 | Unit of computation | (a) per model within bin, then aggregate; (b) pooled (current) | **(a), not negotiable**: the error itself |
+| D2 | Aggregation over models | (a) equal weight; (b) weighted by rows of the rarer class; (c) median | (a), with a minimum per model-bin (D5); report the per-model spread |
+| D3 | Calibration arm | (a) pairwise (current); (b) **cumulative**: train on partitions 1..k, test on k+1..5 (warm side), mirrored 5..k for the cold side, 4 + 4 forests; (c) leave-one-partition-out only, no intervals | **(b) as the main arm, (a) and (c) as sensitivities.** Pairwise forests train on one partition, and partitions 2-4 are 0.3-0.5 °C wide on bio10: they cannot learn the temperature response the projection extrapolates. Cumulative forests learn the gradient from the cold end and are asked to extend it, which is what the production model does under warming; their training sets grow towards the production model's |
+| D4 | Offset reference | (a) median of the model's training bogs (current); (b) beyond the model's warmest training bog (edge); (c) distance to the nearest training bog (JV, round-2 reader) | Compute (a) and (b), decide on the plots; (c) as future work (JV, 2026-12-21). Under (a), +2 °C means different things for a narrow-band and a full-range model (reader's objection) |
+| D5 | Bins | (a) 8 equal-count bins on pooled rows (current); (b) fixed edges in °C chosen before looking (e.g. < -1, -1-0, 0-1, 1-2, 2-3, > 3), aligned with where the projection sits; (c) a smooth per model (logistic GAM of called-bog on offset), averaged | (b), with a minimum of 30 raised-bog and 30 absence rows per model-bin to enter; bins that fail say so. Equal-count bins on pooled rows are part of the problem: they are equal in rows, not in models |
+| D6 | Uncertainty | (a) bootstrap over models (current; 4-5 units); (b) show each model's value (points or range), no interval; (c) both | (b): with 4-5 models a bootstrap is coarse (JV, 2026-12-21: "intervals not very convincing"); the spread between models is the honest uncertainty |
+| D7 | Absence composition along the axis | (a) one FPR (current); (b) FPR by class (non-peat, other peatland) and by block in S5 | (b) in the Supplement only: the warm partition's absences are flat European non-peat (median slope 1.4° against 9.4° in partitions 1-4), which drives its 0.33 raised-bog vs non-peat AUC (`notebook.md`; Discussion candidate, JV) |
+| D8 | Metrics | raised-bog AUC, recall, FPR (decided 2026-12-21, `ledger_cvarms.md`) | unchanged; AUC only where a model-bin has both classes |
+| D9 | AoA threshold | Tukey fence over held-out DI of the calibration arm | Recompute on the chosen arm; DI is a per-row distance to that row's own training set, so pooling rows is legitimate here, but the arm changes the distribution: report old and new threshold |
+| D10 | Map layers | interpolate the aggregated curves at each cell's offset (current method) | unchanged method; values change. End bins extend as now |
+
+Stage 2 deliverable: the table above with a JV column (default `ok`), as for the ledgers.
+
+## 3. Stages (one commit or more each; tick when done)
+
+- [ ] **0. Set up.** New worktree and branch `skill-revision` from `ms-shorten`
+      (`git worktree list; git branch -vv --no-merged main` first). Check no pipeline run
+      is in progress (`tasklist /FI "IMAGENAME eq Rscript.exe"`; the `btw` MCP server is one).
+      Record in `notebook.md` that the reliability outputs are being rebuilt.
+- [ ] **1. Future-proofing first (tests before the fix).** See section 4. Write the test
+      that fails on the current code, commit it failing (`tools/check_skill_aggregation.R`).
+- [ ] **2. Decisions.** JV fills in section 2's table. Optional, cheap, before deciding:
+      a scratch script (not in RUNALL) that draws the per-model curves for D3 (a)/(b)/(c)
+      and D4 (a)/(b) from the saved predictions; **D3 (b) needs new fits**, so for it only
+      the design is decided here and the fits run in stage 3.
+- [ ] **3. Pipeline.** In order, each through `tools/knit_one.R` (never bare `Rscript`):
+      - `R/pl2_evaluate.R`: add the cumulative arm if D3 (b); write per-model predictions as
+        now (they already carry `train_partition`). Check its run time first: it refits.
+      - `R/pl2_fitErrorProfiles.R`: per-model metrics per bin through the new function
+        (section 4), aggregation per D2, bins per D5, uncertainty per D6; keep writing the
+        per-model table (`error_profiles_by_model.csv`), not only the aggregate. Remove the
+        cluster bootstrap if D6 (b); the guard `MIN_MODELS_FOR_CI` becomes the per-model-bin
+        minimum.
+      - `R/pl2_mapReliability.R`: no method change (D10); rerun; compare old and new layers
+        at the mapped bogs (`reliability_at_lyngstad.csv`).
+      - Downstream in RUNALL order only if they read these outputs
+        (`pl2_compareScenarios.R`, `pl2_calibrationCheck.R`: check with grep first).
+      - Record every rerun in `notebook.md` (script, why, old -> new key numbers).
+- [ ] **4. Audit the rest of the pipeline for the same pattern** (section 5). Fix what
+      is found in the same branch, or list it for JV if it changes a Result.
+- [ ] **5. Figures and tables.** `ms/make_figures.R`: Fig 4 from the per-model table
+      (aggregate line plus each model's points, per D6), S5 Table per-model counts and
+      spread, by-class FPR (D7). `study_numbers.csv` keys renamed where their meaning
+      changes (do not keep a key whose definition changed under the old name).
+- [ ] **6. Manuscript.** Rewrite, in this order, against the new numbers: M9/M10 (arm,
+      offset, bins, aggregation, uncertainty; one sentence on why skill is computed per
+      model), R5, R1, Discussion (ii), the Fig 4 caption, S5 note, S1 Text *Dissimilarity
+      index* if the AoA threshold moved. Revisit claims C5 (drop or rephrase "ranks raised
+      bogs about as well") and C6 in `ms/shorten/claims.md`, for JV. Guards in `_setup.R`
+      for every new fixed word. Then the `ms-shorten` workflow resumes for M9/M10 (outside
+      reader, JV's edits, close).
+- [ ] **7. Close.** Full render (HTML, PDF, docx), `tools/audit_checks.R`, word counts;
+      `notebook.md` entry with old -> new for every changed number in the manuscript;
+      update `CLAUDE.md` (section 4, item 5) and memory `pl3-evaluation-approach`.
+
+## 4. Future-proofing: make this mistake hard to repeat
+
+1. **One function computes skill, and it refuses mixed models.** In `R/functions.R`, a
+   `skill_by_model(pred, model, by)` that groups by `model` (and `by`, e.g. bin) before any
+   metric, returns one row per model-group, and has no pooled path. The low-level
+   `calculate_metrics()` / `calculate_ovr_auc()` gain a `model` argument and
+   `stopifnot(length(unique(model)) == 1)`. Every script that scores held-out predictions
+   (`pl2_evaluate.R`, `pl2_fitErrorProfiles.R`, `pl2_persistenceSeparation.R`,
+   `ms/make_figures.R`'s Table 3 AUC) calls it; grep shows no other metric calls.
+2. **A test that would have caught it** (`tools/check_skill_aggregation.R`, run by
+   `tools/audit_checks.R`): synthetic held-out predictions from two chance-level models,
+   one calling everything positive and one nothing, with different class shares in one
+   bin. Pooled AUC is well above 0.5; the test asserts the pipeline's aggregate is within
+   0.05 of 0.5 and that recall minus FPR is about 0 per model. Also a test that the
+   function stops on rows from two models.
+3. **A run-time composition check** in `pl2_fitErrorProfiles.R`: per bin, the share of
+   raised-bog rows and of absence rows from each model, written out, and a warning in the
+   knitted log when they differ by more than 20 points (the warm bin: 73% against 37%).
+4. **An independent re-derivation** in `tools/audit_checks.R`: recompute every skill
+   number the manuscript quotes (Table 3, S3, S5, the R1/R5 inline values) from
+   `predictions_cv_topfeature.csv` with a few lines of base R, separately from
+   `functions.R`, and compare (as the VI ruler is cross-checked with a second
+   implementation).
+5. **A convention in `CLAUDE.md`** (Machine Learning Modeling Framework):
+   "Skill metrics are computed within one fitted model and then aggregated across models;
+   never over predictions pooled from several models (they can show skill no model has).
+   Figures of cross-validated skill show each model's value." And a memory note.
+6. **Figures show the models**, not only an aggregate, so heterogeneity between forests is
+   visible to us and to reviewers (D6).
+
+## 5. Audit list: the same pattern elsewhere
+
+Check each; for each say pooled or per model, and the effect if pooled:
+- `R/pl2_persistenceSeparation.R` `block_cv_auc()`: assembles out-of-fold predictions from
+  several fold forests and computes one AUC (S9 Table; Results *A milder scenario*:
+  "a forest given only gdd10 keeps a cross-validated AUC of ..."). **Same pattern.**
+  Per-fold AUC then mean; the blocks are small, so check minimum sizes.
+- `R/pl2_evaluate.R`: fold metrics are per fold (one forest): fine. Its `above`/`below`
+  slices too. Confirm.
+- `ms/make_figures.R`: Table 3 raised-bog AUC is per fold (2026-12-21): fine.
+  `band_bog_rows_*` are counts: fine.
+- `R/pl2_fitErrorProfiles.R` DI curves (`profiles_di`, `reliability_curve_di.png`) and the
+  separation layer: same pooling; rebuilt with the offset curves.
+- `R/pl2_calibrationCheck.R`, `R/pl2_predict.R` OOB metrics: one forest each; confirm.
+- `R/pl2_weightFeaturesDataPartitioning.R` / `pl2_freezeDIRuler.R`: importance is a median
+  over five seeds of one design (not held-out skill): out of scope, note only.
+
+## 6. Not in scope
+
+The pinned partition axis (bio10), the three classes, the production model and the
+projection itself; the slope explanation of the warm partition (JV: Discussion, maybe);
+JV's nearest-training-bog offset (D4 c, future work).
