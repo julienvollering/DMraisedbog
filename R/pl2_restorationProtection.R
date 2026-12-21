@@ -204,7 +204,7 @@ name_check <- actions |>
   st_drop_geometry() |>
   filter(!is.na(pid), !is.na(name)) |>
   mutate(agree = first_word(name) == first_word(projects$prosjekt[pid])) |>
-  summarise(n_named = n(), share_name_agrees = mean(agree), .by = type)
+  summarise(n_named = n(), share_name_agrees = mean(agree, na.rm = TRUE), .by = type)
 cat("\nName agreement between linked actions and their project:\n")
 print(as.data.frame(name_check), digits = 3)
 
@@ -408,9 +408,13 @@ tab2 <- table(
 ft <- fisher.test(tab2)
 
 # Within survey regions: Mantel-Haenszel over the regions where both groups and both
-# protection states occur (a region without either contributes no information).
+# protection states occur (a region without either contributes no information). On the
+# 2026-12-21 data that is two regions (Akershus-Ostfold-Vestfold and Hedmark): no bog in
+# Namdalen/Fosen, Nordland or Sorlandet is protected, and Telemark/Buskerud has no
+# persisting bog. mh_n_regions in the summary carries the count.
 by_region <- today |>
-  summarise(n = n(), n_protected = sum(protected), .by = c(region, fate_group))
+  summarise(n = n(), n_protected = sum(protected), .by = c(region, fate_group)) |>
+  arrange(region, fate_group)
 informative <- today |>
   group_by(region) |>
   filter(n_distinct(fate_group) == 2, n_distinct(protected) == 2) |>
@@ -517,7 +521,7 @@ summary_tbl <- bind_rows(
   q("logit_persist_se", "all", lr_persist[["Std. Error"]])
 )
 write_csv(summary_tbl, file.path(OUT, "restoration_protection_summary.csv"), append = FALSE)
-print(as.data.frame(summary_tbl), digits = 3, row.names = FALSE)
+print(summary_tbl, n = Inf)
 
 # sessionInfo ####
 sessionInfo()
