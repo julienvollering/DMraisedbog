@@ -1739,6 +1739,139 @@ numbers$n_bog_strict_harsh <- sum(poly_sc$pbog_harsh >= ref_cut)
 numbers$polygon_pbog_max_mild <- max(poly_sc$pbog_mild)
 numbers$polygon_pbog_max_harsh <- max(poly_sc$pbog_harsh)
 
+## Restoration and protection of the mapped raised bogs ####
+
+# From R/pl2_restorationProtection.R (plan_restorationProtection.md): one row per mapped
+# raised-bog polygon (ID = row of the Lyngstad layer) with its fate in the scenario figure,
+# its protection and the restoration projects in and beside it, and a long summary with
+# the register checks and the protection tests. Numbers for the text and S10 Table; no
+# figure.
+rp_bogs <- read_csv(
+  "output/pl2/bog_restoration_protection.csv",
+  show_col_types = FALSE
+)
+rp_sum <- read_csv(
+  "output/pl2/restoration_protection_summary.csv",
+  show_col_types = FALSE
+)
+rp <- function(quantity, group = "all") {
+  v <- rp_sum$value[rp_sum$quantity == quantity & rp_sum$group == group]
+  stopifnot(length(v) == 1)
+  v
+}
+# GUARD: the fates must be those of the scenario figure, or the two cannot be read together.
+rp_chk <- inner_join(rp_bogs, poly_sc, by = "ID", suffix = c("", "_sc"))
+stopifnot(
+  nrow(rp_bogs) == nrow(bogs),
+  nrow(rp_chk) == nrow(poly_sc),
+  identical(rp_chk$class_current, rp_chk$class_current_sc),
+  identical(rp_chk$class_mild, rp_chk$class_mild_sc),
+  identical(rp_chk$class_harsh, rp_chk$class_harsh_sc)
+)
+
+# The four fates of the scenario figure (B), plus the polygons not raised bog today. The
+# one polygon with no cell in the projection domain has no fate and is left out, as in the
+# scenario figure and its table.
+rp_fate_lab <- c(
+  "raised bog under both" = "Raised bog under both scenarios",
+  "raised bog under SSP1-2.6 only" = "Raised bog under SSP1-2.6 only",
+  "raised bog under SSP3-7.0 only" = "Raised bog under SSP3-7.0 only",
+  "lost under both" = "Raised bog under neither",
+  "not raised bog today" = "Not raised bog today"
+)
+rp_cls <- rp_bogs |>
+  filter(fate %in% names(rp_fate_lab)) |>
+  mutate(
+    restored_in = n_in_completed + n_in_planned > 0,
+    restored_near = restored_in | n_beside_completed + n_beside_planned > 0,
+    candidate_in = n_in_candidate > 0,
+    candidate_near = candidate_in | n_beside_candidate > 0
+  )
+stopifnot(nrow(rp_cls) == nrow(poly_sc))
+n_pct <- function(n, d) sprintf("%d (%.0f%%)", n, 100 * n / d)
+rp_row <- function(d, label) {
+  tibble(
+    fate = label,
+    polygons = nrow(d),
+    protected = n_pct(sum(d$protected), nrow(d)),
+    proposed = sum(d$proposed),
+    restored_in = sum(d$restored_in),
+    restored_near = sum(d$restored_near),
+    candidate_in = sum(d$candidate_in),
+    candidate_near = sum(d$candidate_near)
+  )
+}
+tbl_rp <- bind_rows(
+  lapply(names(rp_fate_lab), function(f) {
+    rp_row(filter(rp_cls, fate == f), rp_fate_lab[[f]])
+  }),
+  rp_row(rp_cls, "All")
+)
+save_tbl(tbl_rp, "tbl_restoration_protection")
+
+rp_persist <- rp_cls |> filter(fate_group == "persists under SSP1-2.6")
+rp_lost <- rp_cls |> filter(fate_group == "lost under both")
+rp_restored <- rp_cls |> filter(restored_in)
+rp_cand <- rp_cls |> filter(candidate_near)
+rp_completed <- rp_cls |> filter(n_in_completed > 0)
+
+# Restoration register
+numbers$rp_share_actions_in_bog <- rp("share_actions_in_raised_bog")
+numbers$rp_georef_median_m <- rp("median_point_to_action_m", "completed")
+numbers$rp_georef_share_250m <- rp("share_point_within_250m_of_action", "completed")
+numbers$rp_n_point_outside_actions_in <- rp("projects_point_outside_actions_in")
+numbers$rp_n_projects_completed <- rp("projects", "completed")
+numbers$rp_n_projects_planned <- rp("projects", "planned")
+numbers$rp_n_projects_candidate <- rp("projects", "candidate")
+# Raised bogs with completed or planned work in them, by fate
+numbers$rp_n_restored <- nrow(rp_restored)
+numbers$rp_n_restored_near <- sum(rp_cls$restored_near)
+numbers$rp_n_restored_kept_mild <- sum(rp_restored$fate_group == "persists under SSP1-2.6", na.rm = TRUE)
+numbers$rp_n_restored_kept_harsh <- sum(rp_restored$class_harsh == "bog")
+numbers$rp_n_restored_lost <- sum(rp_restored$fate == "lost under both")
+numbers$rp_n_restored_not_today <- sum(rp_restored$fate == "not raised bog today")
+# Candidate projects (not yet assessed) in or within 250 m of a raised bog
+numbers$rp_n_candidate_projects_in <- rp("projects_in", "candidate")
+numbers$rp_n_candidate_projects_beside <- rp("projects_beside", "candidate")
+numbers$rp_n_candidate_projects_on_lost <- rp("candidate_projects_in_or_beside", "lost under both")
+numbers$rp_n_candidate_bogs <- nrow(rp_cand)
+numbers$rp_n_candidate_bogs_unprotected <- sum(!rp_cand$protected)
+# Protection, persisting against lost
+numbers$rp_n_protected <- sum(rp_cls$protected)
+numbers$rp_n_protected_not_reserve <- sum(rp_cls$protected & rp_cls$prot_type != "nature reserve")
+numbers$rp_n_proposed <- sum(rp_cls$proposed)
+numbers$rp_n_persist <- nrow(rp_persist)
+numbers$rp_n_persist_protected <- sum(rp_persist$protected)
+numbers$rp_n_lost <- nrow(rp_lost)
+numbers$rp_n_lost_protected <- sum(rp_lost$protected)
+numbers$rp_share_any_overlap_persist <- mean(rp_persist$prot_share > 0)
+numbers$rp_share_any_overlap_lost <- mean(rp_lost$prot_share > 0)
+numbers$rp_area_share_persist <- sum(rp_persist$prot_share * rp_persist$area_ha) / sum(rp_persist$area_ha)
+numbers$rp_area_share_lost <- sum(rp_lost$prot_share * rp_lost$area_ha) / sum(rp_lost$area_ha)
+numbers$rp_fisher_or <- rp("fisher_or")
+numbers$rp_fisher_or_lo <- rp("fisher_or_lo")
+numbers$rp_fisher_or_hi <- rp("fisher_or_hi")
+numbers$rp_fisher_p <- rp("fisher_p")
+numbers$rp_mh_or <- rp("mh_or")
+numbers$rp_mh_or_lo <- rp("mh_or_lo")
+numbers$rp_mh_or_hi <- rp("mh_or_hi")
+numbers$rp_mh_p <- rp("mh_p")
+numbers$rp_mh_n_regions <- rp("mh_n_regions")
+# Where the persisting bogs are unprotected: the survey regions with no protected raised
+# bog at all (Namdalen and Fosen is the one the text names).
+rp_nf <- rp_cls |> filter(region == "Namdalen, Fosen")
+numbers$rp_n_namdalen <- nrow(rp_nf)
+numbers$rp_n_namdalen_protected <- sum(rp_nf$protected)
+numbers$rp_n_namdalen_persist <- sum(rp_nf$fate_group == "persists under SSP1-2.6", na.rm = TRUE)
+numbers$rp_namdalen_dist_km_median <- median(rp_nf$dist_protected_m) / 1000
+numbers$rp_n_persist_in_unprotected_regions <- rp_persist |>
+  group_by(region) |>
+  filter(!any(protected)) |>
+  nrow()
+# Restored bogs and protection
+numbers$rp_n_completed <- nrow(rp_completed)
+numbers$rp_n_completed_reserve <- sum(rp_completed$prot_type == "nature reserve")
+
 ## Table 1: training frame ####
 
 frame <- read_csv(

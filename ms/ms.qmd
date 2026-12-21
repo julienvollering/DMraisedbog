@@ -324,6 +324,16 @@ To ask whether the polygons still predicted raised bog under SSP1-2.6 differ sys
 Separation was measured by the AUC of each predictor alone and by the cross-validated AUC of a balanced random forest (500 trees) trained on one predictor set at a time: growing degree days above 10 °C (gdd10) alone, current climate, future climate, the change between them, and the static predictors (terrain and palaeoclimate).
 Neighbouring polygons mostly share their fate, so a forest can separate the groups by recognising places; we therefore held out spatial blocks of polygons (complete-linkage clusters of centroids cut at `r paste(PS_KM, collapse = ", ")` km) and read the separation from the largest blocks.
 
+## Restoration and protection of the mapped raised bogs
+
+We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (@fig-scenarios), in snapshots taken on 21 December 2026.
+The County Governors' (Statsforvalteren) register of mire restoration holds restoration projects, each placed as a single point, and the restoration actions mapped under them (dams, blocked ditches, breach dams, restored peat cuttings and reprofiled ground).
+Project names are not unique, so each action was linked to its nearest project point within 3 km.
+A project counted as in a raised bog if its point or any of its actions lay inside a mapped raised-bog polygon, and as beside one if it was not in one but within 250 m.
+Projects were grouped by status as completed, planned or under way, candidates not yet assessed, and rejected after assessment.
+A polygon counted as protected if at least half of its area lay inside an area in the Norwegian Environment Agency's register of protected areas (any form of protection); areas proposed for protection were counted separately.
+We compared protection between the polygons still predicted raised bog under SSP1-2.6 and those predicted raised bog under neither scenario with Fisher's exact test, and within Lyngstad survey regions with an exact Mantel-Haenszel test.
+
 ## Software
 
 All analyses were run in R 4.6.2 [@R-base] with the packages in @tbl-software.
@@ -520,6 +530,17 @@ Although SSP1-2.6 lowers the raised-bog scores less than SSP3-7.0, scores still 
 The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but on the map they are interleaved with those lost (@fig-scenarios B).
 Their climate, not their location, sets them apart: present-day growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out (S9 Table).
 
+Few of the mapped raised bogs are being restored, and most of those that are lose the class under both scenarios.
+Completed or planned restoration work lies inside `r n0(S("rp_n_restored"))` of the polygons: `r n0(S("rp_n_restored_kept_mild"))` stay raised bog under SSP1-2.6 and `r n0(S("rp_n_restored_lost"))` under neither scenario, and none stays raised bog under SSP3-7.0 (S10 Table).
+Raised bogs are a small part of the national restoration programme: `r pc(S("rp_share_actions_in_bog"), 1)` of its mapped restoration actions lie inside a mapped raised bog.
+This is not an artefact of where the projects are placed, since a completed project's point lies a median of `r n0(S("rp_georef_median_m"))` m from its own nearest mapped action.
+All `r n0(S("rp_n_candidate_projects_in") + S("rp_n_candidate_projects_beside"))` candidate projects (not yet assessed) in or within 250 m of a mapped raised bog are on bogs predicted raised bog under neither scenario.
+
+The raised bogs still predicted raised bog under SSP1-2.6 are, if anything, more often protected than those lost under both scenarios: `r n0(S("rp_n_persist_protected"))` of `r n0(S("rp_n_persist"))` (`r pc(S("rp_n_persist_protected") / S("rp_n_persist"))`) against `r n0(S("rp_n_lost_protected"))` of `r n0(S("rp_n_lost"))` (`r pc(S("rp_n_lost_protected") / S("rp_n_lost"))`; odds ratio `r f1(S("rp_fisher_or"))`, 95% CI `r f1(S("rp_fisher_or_lo"))`--`r f1(S("rp_fisher_or_hi"))`, p = `r f2(S("rp_fisher_p"))`; within the `r n0(S("rp_mh_n_regions"))` survey regions where both groups include protected and unprotected bogs, `r f1(S("rp_mh_or"))`, `r f1(S("rp_mh_or_lo"))`--`r f1(S("rp_mh_or_hi"))`, p = `r f2(S("rp_mh_p"))`).
+The comparison is descriptive: persistence follows summer warmth, and both summer warmth and the history of protection differ between regions.
+Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the persisting bogs are unprotected, among them all `r n0(S("rp_n_namdalen_persist"))` in Namdalen and Fosen, where none of the `r n0(S("rp_n_namdalen"))` mapped raised bogs lies in a protected area (median distance to the nearest `r f1(S("rp_namdalen_dist_km_median"))` km).
+Every protected raised bog is in a nature reserve, and so are `r n0(S("rp_n_completed_reserve"))` of the `r n0(S("rp_n_completed"))` bogs with completed restoration work inside them.
+
 ![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
 (B) The same polygons (centroids) in the survey area: those still predicted raised bog under SSP1-2.6 (amber) and those predicted raised bog under neither scenario (red).
 The `r n0(S("n_bog_kept_harsh"))` polygons still predicted raised bog under SSP3-7.0 are shown in green (under both scenarios) and purple (under SSP3-7.0 only).](figures/fig_scenarios.png){#fig-scenarios}
@@ -576,6 +597,8 @@ Supporting information is in a separate file (supplement.qmd).
 
 **S9 Table.** How well each predictor set separates the polygons still predicted raised bog under SSP1-2.6 from those that become non-peat.
 
+**S10 Table.** Protection and restoration of the mapped raised bogs, by their fate under the two scenarios.
+
 **S1 Fig.** Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs.
 
 **S2 Fig.** Natura 2000 sites reporting active raised bog (habitat 7110), over the mire regions of Europe.
@@ -583,8 +606,9 @@ Supporting information is in a separate file (supplement.qmd).
 # Acknowledgments
 
 Thank you to Franziska Tanneberger for kindly sharing the map of the European mire regions.
+We thank the County Governors (Statsforvalteren) for permission to use their register of mire restoration.
 
-This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map). It also contains data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0) distributed by: the Norwegian Mapping Authority (DEM)
+This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map) and the Norwegian Environment Agency (protected areas, Naturbase). It also contains data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0) distributed by: the Norwegian Mapping Authority (DEM)
 
 TODO(JV).
 

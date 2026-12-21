@@ -291,6 +291,46 @@ stopifnot(
   ) <=
     rl("future", "pct_outside_aoa")
 )
+## Restoration and protection of the mapped raised bogs (R/pl2_restorationProtection.R)
+rp_tbl <- rd("tables", "tbl_restoration_protection.csv")
+rp_set <- function(k) {
+  settings$value[settings$script == "R/pl2_restorationProtection.R" & settings$setting == k]
+}
+stopifnot(
+  # GUARDS: the Methods give these settings in words
+  "the restoration/protection settings differ from the Methods (3 km link, 250 m beside, half the area, 21 December 2026)" = identical(
+    as.numeric(c(rp_set("LINK_M"), rp_set("NEAR_M"), rp_set("PROT_SHARE"))),
+    c(3000, 250, 0.5)
+  ) &&
+    rp_set("RESTORATION_SNAPSHOT") == "20261221",
+  # GUARDS: claims the restoration and protection prose relies on
+  "a raised bog with restoration work stays raised bog under SSP3-7.0 (the prose says none)" = S(
+    "rp_n_restored_kept_harsh"
+  ) ==
+    0,
+  "a raised bog with restoration work is not raised bog today (the prose splits them into kept and lost only)" = S(
+    "rp_n_restored_not_today"
+  ) ==
+    0 &&
+    S("rp_n_restored_kept_mild") + S("rp_n_restored_lost") == S("rp_n_restored"),
+  "a candidate project in or beside a raised bog is on a bog that is not lost under both scenarios (the prose says all are)" = S(
+    "rp_n_candidate_projects_on_lost"
+  ) ==
+    S("rp_n_candidate_projects_in") + S("rp_n_candidate_projects_beside"),
+  "the persisting raised bogs are less often protected than the lost ones (the prose says if anything more)" = S(
+    "rp_n_persist_protected"
+  ) /
+    S("rp_n_persist") >
+    S("rp_n_lost_protected") / S("rp_n_lost"),
+  "a raised bog in Namdalen and Fosen is protected (the prose says none)" = S(
+    "rp_n_namdalen_protected"
+  ) ==
+    0,
+  "a protected raised bog is not in a nature reserve (the prose says every one is)" = S(
+    "rp_n_protected_not_reserve"
+  ) ==
+    0
+)
 ## Climate history of today's raised bogs (the third line of evidence)
 # Shares are of bog pixels whose 2071-2100 climate lies outside the bio10 x bio12 range that
 # any bog lived through since the assumed transition age t0 ("unprecedented"), per record.
