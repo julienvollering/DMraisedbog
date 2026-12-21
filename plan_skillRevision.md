@@ -1,7 +1,9 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-21): **drafted, for JV.** Not started. Work in a new worktree and branch
-`skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
+Status (2026-12-21): **stages 0-1 done, stage 3 half done; waiting for JV on D4** (median
+or edge offset for the map; figure `output/pl2/reliability_curves_by_ref.png`, numbers in
+`notebook.md` 2026-12-21 (c)). Rows of section 2 without a JV note are taken as `ok`.
+Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
 (JV's edits committed, section not closed) until this plan reaches stage 6.
 
@@ -75,17 +77,20 @@ Stage 2 deliverable: the table above with a JV column (default `ok`), as for the
 
 ## 3. Stages (one commit or more each; tick when done)
 
-- [ ] **0. Set up.** New worktree and branch `skill-revision` from `ms-shorten`
+- [x] **0. Set up.** New worktree and branch `skill-revision` from `ms-shorten`
       (`git worktree list; git branch -vv --no-merged main` first). Check no pipeline run
       is in progress (`tasklist /FI "IMAGENAME eq Rscript.exe"`; the `btw` MCP server is one).
       Record in `notebook.md` that the reliability outputs are being rebuilt.
-- [ ] **1. Future-proofing first (tests before the fix).** See section 4. Write the test
+- [x] **1. Future-proofing first (tests before the fix).** See section 4. Write the test
       that fails on the current code, commit it failing (`tools/check_skill_aggregation.R`).
-- [ ] **2. Decisions.** JV fills in section 2's table. Optional, cheap, before deciding:
+- [x] **2. Decisions.** (D4 still open: decided on the stage-3 plots.) JV fills in section 2's table. Optional, cheap, before deciding:
       a scratch script (not in RUNALL) that draws the per-model curves for D3 (a)/(b)/(c)
       and D4 (a)/(b) from the saved predictions; **D3 (b) needs new fits**, so for it only
       the design is decided here and the fits run in stage 3.
-- [ ] **3. Pipeline.** In order, each through `tools/knit_one.R` (never bare `Rscript`):
+- [ ] **3. Pipeline.** Done: `pl2_evaluate.R` (cumulative arm), `pl2_fitErrorProfiles.R`,
+      `pl2_persistenceSeparation.R` (within-block diagnostic). Open: set `OFFSET_REF` per
+      D4, rerun `pl2_fitErrorProfiles.R` if it changes, then `pl2_mapReliability.R` and
+      `pl2_compareScenarios.R` (reads the AOA layer). In order, each through `tools/knit_one.R` (never bare `Rscript`):
       - `R/pl2_evaluate.R`: add the cumulative arm if D3 (b); write per-model predictions as
         now (they already carry `train_partition`). Check its run time first: it refits.
       - `R/pl2_fitErrorProfiles.R`: per-model metrics per bin through the new function
