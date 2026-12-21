@@ -1,9 +1,12 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-21): **stages 0-3 done; stage 4 done but for 4.4 (independent re-derivation
-in `tools/audit_checks.R`); next: stage 5 (figures).** D4: edge offset, read only beyond the
-warmest training bog (JV). Persistence block-CV pooling checked and kept (JV). Numbers in
-`notebook.md` 2026-12-21 (c). Rows of section 2 without a JV note are taken as `ok`.
+Status (2026-12-21): **stages 0-5 done; next: stage 6 (manuscript).** D4: edge offset, read
+only beyond the warmest training bog (JV). No skill value for the SSP1-2.6 bogs, which stay
+inside the training range (JV, may revisit on the figures); "Skill against warming" to be
+refocused on SSP3-7.0, with the SSP1-2.6 band kept in Fig 4 so a reader sees why it gets no
+value. Persistence block-CV pooling checked and kept (JV). `ms/_setup.R` and `ms.qmd` do
+not render until stage 6 (old study-number keys and `error_profiles_ci.csv` are gone).
+Numbers in `notebook.md` 2026-12-21 (c). Rows of section 2 without a JV note are `ok`.
 Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
 (JV's edits committed, section not closed) until this plan reaches stage 6.
@@ -103,9 +106,9 @@ Stage 2 deliverable: the table above with a JV column (default `ok`), as for the
       - Downstream in RUNALL order only if they read these outputs
         (`pl2_compareScenarios.R`, `pl2_calibrationCheck.R`: check with grep first).
       - Record every rerun in `notebook.md` (script, why, old -> new key numbers).
-- [ ] **4. Audit the rest (done but 4.4) of the pipeline for the same pattern** (section 5). Fix what
+- [x] **4. Audit the rest of the pipeline for the same pattern** (section 5). Fix what
       is found in the same branch, or list it for JV if it changes a Result.
-- [ ] **5. Figures and tables.** `ms/make_figures.R`: Fig 4 from the per-model table
+- [x] **5. Figures and tables.** `ms/make_figures.R`: Fig 4 from the per-model table
       (aggregate line plus each model's points, per D6), S5 Table per-model counts and
       spread, by-class FPR (D7). `study_numbers.csv` keys renamed where their meaning
       changes (do not keep a key whose definition changed under the old name).
