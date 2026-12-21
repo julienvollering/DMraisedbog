@@ -587,3 +587,9 @@ Thank you to Franziska Tanneberger for kindly sharing the map of the European mi
 This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map). It also contains data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0) distributed by: the Norwegian Mapping Authority (DEM)
 
 TODO(JV).
+
+
+# References
+
+::: {#refs}
+:::

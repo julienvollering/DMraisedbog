@@ -507,3 +507,8 @@ pers_sep |>
 
 ![One point per site in the end-2021 release, coloured by the best data quality of its 7110 record; mire regions after @tannebergerMiresEuropeRegional2021, with the northern fen (III), typical raised bog (IV) and Atlantic bog (V) regions shaded.
 European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png)
+
+# References
+
+::: {#refs}
+:::
