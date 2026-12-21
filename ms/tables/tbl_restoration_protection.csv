@@ -1,7 +1,7 @@
-fate,polygons,protected,proposed,restored_in,restored_near,candidate_in,candidate_near
-Raised bog under both scenarios,1,0 (0%),0,0,0,0,0
-Raised bog under SSP1-2.6 only,107,16 (15%),1,7,7,0,0
-Raised bog under SSP3-7.0 only,2,1 (50%),0,0,0,0,0
-Raised bog under neither,433,43 (10%),1,17,21,12,16
-Not raised bog today,20,2 (10%),0,0,0,0,0
-All,563,62 (11%),2,24,28,12,16
+fate,polygons,protected,proposed,value,restored_in,restored_near,candidate_in,candidate_near
+Raised bog under both scenarios,1,0 (0%),0,3.0,0,0,0,0
+Raised bog under SSP1-2.6 only,107,16 (15%),1,2.4,7,7,0,0
+Raised bog under SSP3-7.0 only,2,1 (50%),0,2.0,0,0,0,0
+Raised bog under neither,433,43 (10%),1,2.9,17,21,12,16
+Not raised bog today,20,2 (10%),0,2.7,0,0,0,0
+All,563,62 (11%),2,2.8,24,28,12,16

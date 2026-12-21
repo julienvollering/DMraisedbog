@@ -158,5 +158,10 @@ rp_n_namdalen_protected,0
 rp_n_namdalen_persist,21
 rp_namdalen_dist_km_median,2.9416531104607375
 rp_n_persist_in_unprotected_regions,23
+rp_value_mean_persist,2.416102058922781
+rp_value_mean_lost,2.895484671744023
+rp_value_wilcox_p,2.2532259208229988e-5
+rp_value_region_coef,-0.5113553310166751
+rp_value_region_se,0.12072930983367336
 rp_n_completed,23
 rp_n_completed_reserve,16

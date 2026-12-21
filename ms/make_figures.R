@@ -1795,6 +1795,7 @@ rp_row <- function(d, label) {
     polygons = nrow(d),
     protected = n_pct(sum(d$protected), nrow(d)),
     proposed = sum(d$proposed),
+    value = sprintf("%.1f", mean(d$value_score)),
     restored_in = sum(d$restored_in),
     restored_near = sum(d$restored_near),
     candidate_in = sum(d$candidate_in),
@@ -1868,6 +1869,13 @@ numbers$rp_n_persist_in_unprotected_regions <- rp_persist |>
   group_by(region) |>
   filter(!any(protected)) |>
   nrow()
+# The survey's conservation value of the raised-bog parts (1 = highest), persisting
+# against lost
+numbers$rp_value_mean_persist <- rp("value_mean", "persists under SSP1-2.6")
+numbers$rp_value_mean_lost <- rp("value_mean", "lost under both")
+numbers$rp_value_wilcox_p <- rp("value_wilcox_p")
+numbers$rp_value_region_coef <- rp("value_region_coef")
+numbers$rp_value_region_se <- rp("value_region_se")
 # Restored bogs and protection
 numbers$rp_n_completed <- nrow(rp_completed)
 numbers$rp_n_completed_reserve <- sum(rp_completed$prot_type == "nature reserve")

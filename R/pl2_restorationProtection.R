@@ -36,6 +36,13 @@
 # county, so the comparison is also made within Lyngstad survey regions; it remains
 # descriptive.
 #
+# Conservation value. The Lyngstad survey rated each mire part (myrmassiv) on a five-point
+# scale, 1 = highest value (TOT_VURD, "Verdivurdering" in the appendix tables of
+# @lyngstadKartleggingAvTypisk2015). It is the only assessment in the geodata: the
+# survey's påvirkning/tilstand (P/T) is given per locality in the reports only (notebook
+# 2026-12-21 (f)). A raised-bog polygon of lyngstad-MTYPE_A is the union of the A parts it
+# holds, so its value is the area-weighted mean over those parts.
+#
 # Reads the two register GeoPackages (pl0_collateRestorationProtection.R), the
 # lyngstad-MTYPE_A and lyngstad-polygons layers, and scenario_comparison_polygons.csv.
 # No rasters.
@@ -319,6 +326,21 @@ prot_grp <- ha_inside(vern, "vgroup") |>
   )
 prop_any <- ha_inside(proposed) |> select(ID, proposed_ha = ha)
 
+## 3b. Per bog: the survey's conservation value ####
+
+value <- st_read(GPKG, "lyngstad-polygons", quiet = TRUE) |>
+  st_transform(25833) |>
+  st_make_valid() |>
+  filter(FTEMA == "9917", grepl("A", M_TYPE)) |>
+  transmute(TOT_VURD = as.integer(TOT_VURD))
+stopifnot(all(value$TOT_VURD %in% 1:5))
+value_bog <- st_intersection(select(bogs, ID), value) |>
+  mutate(ha = as.numeric(st_area(geom)) / 1e4) |>
+  st_drop_geometry() |>
+  summarise(value_score = weighted.mean(TOT_VURD, ha), .by = ID)
+stopifnot(nrow(value_bog) == nrow(bogs))
+bogs <- left_join(bogs, value_bog, by = "ID")
+
 bogs$dist_protected_m <- as.numeric(
   st_distance(bogs, vern[st_nearest_feature(bogs, vern), ], by_element = TRUE)
 )
@@ -326,7 +348,8 @@ bogs$dist_protected_m <- as.numeric(
 bog_tbl <- bogs |>
   st_drop_geometry() |>
   select(ID, region, area_ha, class_current, class_mild, class_harsh,
-         pbog_current, pbog_mild, pbog_harsh, fate, fate_group, dist_protected_m) |>
+         pbog_current, pbog_mild, pbog_harsh, fate, fate_group, value_score,
+         dist_protected_m) |>
   left_join(prot_any, by = "ID") |>
   left_join(prot_grp, by = "ID") |>
   left_join(prop_any, by = "ID") |>
@@ -443,6 +466,21 @@ cat(
   "SE", round(lr_persist[["Std. Error"]], 2), "\n"
 )
 
+### Conservation value: persisting against lost ####
+
+value_by_group <- today |>
+  summarise(n = n(), mean = mean(value_score), median = median(value_score), .by = fate_group)
+wt <- wilcox.test(value_score ~ fate_group, data = today, exact = FALSE)
+# Within survey regions (persistence and survey practice both differ by region).
+value_lm <- summary(lm(
+  value_score ~ I(fate_group == "persists under SSP1-2.6") + region,
+  data = today
+))$coefficients[2, ]
+cat("\nConservation value (1 = highest), by fate group:\n")
+print(as.data.frame(value_by_group), digits = 3)
+cat("Wilcoxon p", signif(wt$p.value, 2), "| within region, persists:",
+    round(value_lm[["Estimate"]], 2), "SE", round(value_lm[["Std. Error"]], 2), "\n")
+
 ### Summary ####
 
 # One long table: quantity, group, value. Stable in shape from run to run, so RUNALL can
@@ -518,7 +556,12 @@ summary_tbl <- bind_rows(
   q("mh_p", "all", mh$p.value),
   q("mh_n_regions", "all", n_distinct(informative$region)),
   q("logit_persist_coef", "all", lr_persist[["Estimate"]]),
-  q("logit_persist_se", "all", lr_persist[["Std. Error"]])
+  q("logit_persist_se", "all", lr_persist[["Std. Error"]]),
+  q("value_mean", value_by_group$fate_group, value_by_group$mean),
+  q("value_median", value_by_group$fate_group, value_by_group$median),
+  q("value_wilcox_p", "all", wt$p.value),
+  q("value_region_coef", "all", value_lm[["Estimate"]]),
+  q("value_region_se", "all", value_lm[["Std. Error"]])
 )
 write_csv(summary_tbl, file.path(OUT, "restoration_protection_summary.csv"), append = FALSE)
 print(summary_tbl, n = Inf)

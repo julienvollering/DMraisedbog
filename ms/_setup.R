@@ -329,7 +329,13 @@ stopifnot(
   "a protected raised bog is not in a nature reserve (the prose says every one is)" = S(
     "rp_n_protected_not_reserve"
   ) ==
-    0
+    0,
+  "the persisting raised bogs are not rated of higher conservation value (the prose says they are; 1 = highest)" = S(
+    "rp_value_mean_persist"
+  ) <
+    S("rp_value_mean_lost") &&
+    S("rp_value_wilcox_p") < 0.001 &&
+    S("rp_value_region_coef") + 2 * S("rp_value_region_se") < 0
 )
 ## Climate history of today's raised bogs (the third line of evidence)
 # Shares are of bog pixels whose 2071-2100 climate lies outside the bio10 x bio12 range that
