@@ -124,5 +124,63 @@ print(table(d$region, d$tot_vurd_mode))
 
 write_csv(d, "output/explore_restoration/bog_lyngstad_condition.csv", append = FALSE)
 
+## Check list for JV: is TOT_VURD condition (P/T) or conservation value? ####
+
+# Both are 5-point scales with 1 = best (JV, 2026-12-21). Locality names are on the complex
+# outlines (FTEMA 9916, LOK). For complexes whose raised-bog parts all carry one TOT_VURD,
+# list name, region and score, so the value can be compared with the published locality
+# tables of the Lyngstad reports, which give both assessments. Scores 1 and 5 discriminate
+# best; a few per region and score.
+# M_TYPE digit for raised bogs (JV): A1 concentric, A3 eccentric, A4/A5 plateau.
+MORPH <- c("1" = "concentric", "3" = "eccentric", "4" = "plateau", "5" = "plateau")
+REGION <- c(
+  "1" = "Hedmark 2012", "2" = "Hedmark 2012", "3" = "Akershus, Østfold, Vestfold",
+  "4" = "Hedmark 2015", "5" = "Hedmark 2015", "6" = "Sørlandet",
+  "7" = "Telemark, Buskerud", "8" = "Nordland", "9" = "Namdalen, Fosen"
+)
+names_myr <- st_read(GPKG, "lyngstad-polygons", quiet = TRUE) |>
+  st_drop_geometry() |>
+  filter(FTEMA == "9916") |>
+  # Some source files are Latin-1, the others UTF-8; the names arrive mixed.
+  transmute(
+    myr = paste(fileindex, MYRID, sep = "_"),
+    LOK = if_else(validUTF8(LOK), LOK, iconv(LOK, "latin1", "UTF-8"))
+  )
+check <- parts |>
+  st_drop_geometry() |>
+  summarise(
+    region = REGION[[fileindex[1]]],
+    MYRID = MYRID[1],
+    n_parts = n(),
+    n_A_parts = sum(is_A),
+    A_tot_vurd = paste(sort(unique(TOT_VURD[is_A])), collapse = "/"),
+    all_tot_vurd = paste(sort(unique(TOT_VURD)), collapse = "/"),
+    morphology = paste(sort(unique(MORPH[substr(M_TYPE[is_A], 2, 2)])), collapse = "/"),
+    complex_ha = round(sum(part_ha), 1),
+    .by = myr
+  ) |>
+  filter(n_A_parts > 0, !grepl("/", A_tot_vurd)) |>
+  left_join(names_myr, by = "myr") |>
+  filter(!is.na(LOK))
+set.seed(1)
+check_list <- check |>
+  filter(A_tot_vurd %in% c("1", "5")) |>
+  group_by(region, A_tot_vurd) |>
+  slice_sample(n = 3) |>
+  ungroup() |>
+  arrange(region, A_tot_vurd, LOK) |>
+  select(region, LOK, MYRID, A_tot_vurd, all_tot_vurd, morphology, complex_ha, n_parts)
+cat("\nCheck list (raised-bog parts uniform in TOT_VURD, scores 1 and 5):\n")
+print(as.data.frame(check_list), row.names = FALSE)
+write_csv(check_list, "output/explore_restoration/lyngstad_totvurd_check.csv", append = FALSE)
+
+# Morphology against fate (largest A part's M_TYPE digit).
+morph <- ov |>
+  slice_max(ha, n = 1, by = ID, with_ties = FALSE) |>
+  transmute(ID, morphology = MORPH[substr(M_TYPE, 2, 2)]) |>
+  right_join(today, by = "ID")
+cat("\nMorphology by fate group:\n")
+print(table(morph$morphology, morph$fate_group, useNA = "ifany"))
+
 # sessionInfo ####
 sessionInfo()
