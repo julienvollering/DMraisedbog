@@ -148,3 +148,32 @@ about 10): **about 375-410** against 400, before the reading tests (expect +10-3
 ## Where the text is
 
 Only in `ms/ms.qmd`; this file holds decisions, not text.
+
+## JV's decisions (2026-12-21)
+
+All rows ok, except: P4 the short version ("five equal groups", counts in S2 Table); W8 ok,
+but keep the intervals' description short (they may be dropped); W9 ok, and asked whether
+each metric needs a reason (answered in M9: the AUC measures ranking whatever the cut-off,
+recall and false-positive rate what the map does with its predicted class); W12 X
+(pre-empts the Results). Q1: drop both numbers. Q2: fix the caption and S5 Table now. Q3:
+no new term; explain "cluster bootstrap" in plain words each time. Q4: add the
+importance-and-shift wording, in *Study system* if it fits better there.
+
+**Departures when applying it:**
+- **Q4: bio10 was not chosen by the importance x shift rule.** It is pinned in
+  `R/config.R` (`PARTITION_AXIS`): the earlier data-driven rule (top-importance predictor
+  among those shifting >= 0.5 SD) picked a collinear temperature predictor after the gsp
+  rerun. Among the climate predictors, growing-season temperature (gst) ranks marginally
+  above bio10 in importance (0.0121 against 0.0120 over all classes; 0.0341 against 0.0315
+  for raised bog), and bio10 shifts 0.87 SD (gsp 1.03 is the largest). So *Study system*
+  decision 4 now says "one of the two most important to the model, and it shifts by almost
+  one standard deviation under SSP3-7.0 (S1 Table)", guarded in `_setup.R`. `CLAUDE.md`
+  ("cut along the top materially shifting predictor") is out of date on this; not changed.
+- W8: the LOPO comparison kept as a parenthesis ("by at most two"; guarded: LOPO bins have
+  1-2 forests, pairwise bins exactly 4).
+- "Cluster bootstrap" replaced in the @fig-skill caption and the S5 Table note too.
+- S2 Table: chunk added; P5's midway rule moved verbatim to its note.
+
+**Counts:** 558 -> 535 after the first rewrite (metric reasons and the forest count cost
+more than the cuts saved), 482 after tightening (M9 242, M10 240). *Study system* +27
+(475 -> 502) for Q4. Render (HTML, both files): clean.
