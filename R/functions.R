@@ -723,12 +723,35 @@ calculate_weighted_di <- function(
 #
 # Levels are passed explicitly so a test fold that happens to contain no bog cells still
 # produces a full-size matrix rather than a silently smaller one.
+#
+# ONE MODEL AT A TIME. Every metric here describes the rows it is given as if one model
+# had scored them. Rows pooled from several models describe their mixture, which can show
+# skill no model has: when models differ and contribute different shares of each class,
+# pooled recall can exceed pooled FPR and pooled AUC can be well above 0.5 while every
+# model is at chance (plan_skillRevision.md; the warm offset bin, 2026-12-21). Pass the
+# rows' model identifiers as `model` and the functions stop on more than one. To score
+# held-out predictions from several models, use skill_by_model() and aggregate_skill()
+# below, which group by model first and have no pooled path.
+assert_one_model <- function(model) {
+  if (!is.null(model) && length(unique(model)) > 1) {
+    stop(
+      "Skill metric given rows from ", length(unique(model)), " models (",
+      paste(utils::head(unique(model), 5), collapse = ", "),
+      "). Compute it per model with skill_by_model(), then aggregate_skill().",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
 calculate_multiclass_metrics <- function(
   predicted_class,
   true_class,
   predicted_prob = NULL,
-  levels = c("nonpeat", "otherpeat", "bog")
+  levels = c("nonpeat", "otherpeat", "bog"),
+  model = NULL
 ) {
+  assert_one_model(model)
   predicted_class <- factor(as.character(predicted_class), levels = levels)
   true_class <- factor(as.character(true_class), levels = levels)
 
@@ -784,7 +807,8 @@ calculate_multiclass_metrics <- function(
 
 # One-vs-rest AUC via the Mann-Whitney rank identity. Ties get average ranks, which is
 # the standard trapezoidal treatment; no extra package needed.
-calculate_ovr_auc <- function(prob, is_positive) {
+calculate_ovr_auc <- function(prob, is_positive, model = NULL) {
+  assert_one_model(model)
   is_positive <- as.logical(is_positive)
   keep <- !is.na(prob) & !is.na(is_positive)
   prob <- prob[keep]
@@ -802,6 +826,95 @@ calculate_ovr_auc <- function(prob, is_positive) {
 
   r <- rank(prob)
   (sum(r[is_positive]) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
+}
+
+# Held-out skill per model, then across models ####
+
+# The only path from held-out predictions of several models to a skill number. Groups by
+# the model column (and any `by` columns, e.g. an offset bin) BEFORE any metric is computed
+# and returns one row per model-group; there is deliberately no pooled option. Metrics per
+# class (recall, fpr, auc) plus the macro summaries, and the counts that decide whether a
+# model-group may enter an aggregate: `n_pos` rows of the `positive` class, `n_neg` rows of
+# every other class.
+#
+# `pred` needs `response`, `pred_class` and one `prob_<level>` column per level.
+skill_by_model <- function(pred, model, by = NULL, levels = RESPONSE_LEVELS,
+                           positive = "bog") {
+  prob_cols <- paste0("prob_", levels)
+  stopifnot(
+    model %in% names(pred), all(by %in% names(pred)),
+    all(c("response", "pred_class", prob_cols) %in% names(pred)),
+    !anyNA(pred[[model]])
+  )
+  pred |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(c(model, by)))) |>
+    dplyr::group_modify(function(d, key) {
+      prob <- as.matrix(d[, prob_cols])
+      colnames(prob) <- levels
+      m <- calculate_multiclass_metrics(
+        predicted_class = d$pred_class,
+        true_class = d$response,
+        predicted_prob = prob,
+        levels = levels,
+        model = key[[model]]
+      )
+      by_class <- m$by_class |>
+        dplyr::mutate(fpr = 1 - specificity) |>
+        dplyr::select(class, recall, fpr, auc) |>
+        tidyr::pivot_wider(
+          names_from = class, values_from = c(recall, fpr, auc),
+          names_glue = "{.value}_{class}"
+        )
+      dplyr::bind_cols(
+        tibble::tibble(
+          n = nrow(d),
+          n_pos = sum(as.character(d$response) == positive),
+          n_neg = sum(as.character(d$response) != positive),
+          accuracy = m$summary$accuracy,
+          Gmean_macro = m$summary$Gmean_macro,
+          macro_auc = m$summary$macro_auc
+        ),
+        by_class
+      )
+    }) |>
+    dplyr::ungroup()
+}
+
+# Aggregates skill_by_model() output across models, per `by` group. Equal weight per model
+# (a model is the unit, not a row), over the model-groups that hold at least `min_pos`
+# positive and `min_neg` other rows; the rest are counted in `n_models_excluded` rather
+# than silently dropped. Each metric gets its mean and the range over the models that
+# entered (`<metric>_min`, `<metric>_max`): with a handful of models the spread between
+# them is the honest uncertainty, not a bootstrap interval.
+aggregate_skill <- function(per_model, by = NULL, min_pos = 30, min_neg = 30,
+                            metrics = NULL) {
+  if (is.null(metrics)) {
+    metrics <- grep("^(recall|fpr|auc)_|^(macro_auc|Gmean_macro|accuracy)$",
+                    names(per_model), value = TRUE)
+  }
+  stopifnot(all(c("n_pos", "n_neg", metrics) %in% names(per_model)))
+  per_model |>
+    dplyr::mutate(.enter = n_pos >= min_pos & n_neg >= min_neg) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(by))) |>
+    dplyr::summarise(
+      n_models = sum(.enter),
+      n_models_excluded = sum(!.enter),
+      n_pos = sum(n_pos[.enter]),
+      n_neg = sum(n_neg[.enter]),
+      dplyr::across(
+        dplyr::all_of(metrics),
+        list(
+          mean = ~ if (any(.enter)) mean(.x[.enter], na.rm = TRUE) else NA_real_,
+          min = ~ if (any(.enter)) suppressWarnings(min(.x[.enter], na.rm = TRUE)) else NA_real_,
+          max = ~ if (any(.enter)) suppressWarnings(max(.x[.enter], na.rm = TRUE)) else NA_real_
+        ),
+        .names = "{.col}__{.fn}"
+      ),
+      .groups = "drop"
+    ) |>
+    dplyr::rename_with(~ sub("__mean$", "", .x)) |>
+    dplyr::rename_with(~ sub("__(min|max)$", "_\\1", .x)) |>
+    dplyr::mutate(dplyr::across(where(is.double), ~ ifelse(is.infinite(.x) | is.nan(.x), NA_real_, .x)))
 }
 
 # Presence-based partitioning along sorted feature values ####
