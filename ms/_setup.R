@@ -108,7 +108,7 @@ fpr_by_bin <- ci$estimate[ci$metric == "fpr_bog"][order(ci$bin[
 ])]
 stopifnot(
   nrow(bins) == 8, # "eight bins"
-  all(bins$n_models <= 4),
+  all(bins$n_models == 4), # Methods: "every bin is scored by four of the five forests"
   all(diff(fpr_by_bin[5:WARM]) > 0),
   # "below that of bins 4--5"
   ci$estimate[ci$metric == "auc_bog" & ci$bin == WARM] <
@@ -117,6 +117,8 @@ stopifnot(
   which.max(fpr_by_bin) == WARM
 )
 cmp <- rd(OUT, "pl2", "error_profiles_by_bin_compare.csv")
+# Methods: in the leave-one-partition-out arm "no bin is scored by more than two" forests
+stopifnot(max(cmp$n_models) <= 2)
 bin_of <- function(x) bins$bin[bins$axis_lo <= x & x <= bins$axis_hi][1]
 stopifnot(bin_of(S("lyngstad_offset_future_median")) == WARM)
 rng <- function(x) {
@@ -213,6 +215,19 @@ tr_n <- function(cur = NULL, fut = NULL) {
 }
 pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
+# Study system, decision 4: among the climate predictors bio10 is "one of the two most
+# important to the model" (over all classes and for raised bog) and "shifts by almost one
+# standard deviation under SSP3-7.0"
+dyn_rank <- function(col) {
+  d <- pr[pr$changes_under_scenario == "yes", ]
+  rank(-d[[col]])[d$predictor == "bio10"]
+}
+stopifnot(
+  dyn_rank("importance_all") <= 2,
+  dyn_rank("importance_bog") <= 2,
+  shift("bio10") >= 0.8,
+  shift("bio10") < 1
+)
 stopifnot(
   # GUARD: the prose says growing-season precipitation "rises"
   "gsp no longer rises under SSP3-7.0 (the prose says it rises)" = shift(

@@ -142,6 +142,7 @@ The analysis rests on five design decisions, each described in its own section b
 2. **Use three classes** (raised bog, other peatland, non-peat), because a bog lost to warming becomes either another kind of peatland or no peatland, and the two outcomes mean different things.
 3. **Build both data blocks the same way**: the same labelling logic, the same land-use screen and the same climate-stratified absence draw.
 4. **Test transfer along the axis the projection travels**: cross-validation partitions and skill curves are both cut on the warmest-quarter temperature (bio10), the same axis the absence draw is stratified on.
+   Among the climate predictors, bio10 is one of the two most important to the model, and it shifts by almost one standard deviation under SSP3-7.0 (S1 Table).
 5. **Read reliability on the signed temperature offset** from the training bogs.
    A multivariate dissimilarity index is used only as an applicability mask.
 
@@ -269,30 +270,29 @@ It is a score that ranks cells and, together with the two other scores, decides 
 
 ### Partitions and cross-validation arms
 
-A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves `r pc(S("future_bog_share_above_no_bog_max"))` of the Norwegian raised-bog cells into a climate warmer than any Norwegian training bog [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
-We therefore partitioned the training frame along bio10.
-The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups of `r n0(part$n_bog[1])`; the other cells were assigned to the partition whose bog range they fell in, with the cuts midway between adjacent bog groups and the two end partitions open-ended, so that every cell belongs to exactly one partition and cells warmer than the warmest training bog are kept, in partition 5 (S2 Table).
+A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves Norway's raised bogs into summers warmer than the training bogs [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
+We therefore partitioned the training frame along warmest-quarter temperature (bio10).
+The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned to partitions by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
 
 Two cross-validation arms were run on these partitions with the same learner.
-The *leave-one-partition-out* arm trained on four partitions and tested on the fifth (5 folds); it resembles the production model and its skill is quoted as the estimate of production skill.
-The *pairwise* arm fitted one forest on each partition and tested it on each of the other four (5 training partitions × 4 test partitions, 20 train--test pairs from 5 fits).
-It trains on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several of the five forests, which an interval over training partitions requires.
-The pairwise arm is therefore the one the skill curves are fitted on.
+The *leave-one-partition-out* arm trained on four partitions and tested on the fifth; it resembles the production model, and its skill is quoted as the estimate of production skill.
+The *pairwise* arm fitted one forest on each partition and tested it on each of the other four.
+Its forests train on far fewer cells, so its skill is not the production model's, but it scores raised bogs far from the bogs each forest learned from; it is the arm the skill curves are built on (next subsection).
 
-Skill was summarised per fold by the macro AUC (mean over the three one-vs-rest AUCs), and for raised bog by its recall and its false-positive rate (the share of absence cells predicted raised bog).
-Per-class recall, the G-mean and the split by data block are in S3 Table.
+The AUC measures how well the forest ranks cells, whatever the cut-off; the macro AUC averages the three one-vs-rest AUCs (each class against the other two).
+Recall and the false-positive rate for raised bog measure what the map does with its predicted class (the most probable of the three): the shares of raised-bog cells and of absence cells predicted raised bog.
 
 ### Skill as a function of warming beyond the training bogs
 
-A single cross-validated score describes the model on average, but the projection is read at a specific place in climate space: about `r f1(S("lyngstad_offset_future_median"), 0)` °C warmer than the bogs the model learned from.
-Following the logic of pixel-wise accuracy estimation [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023], we used the held-out predictions of the pairwise arm as a calibration dataset and expressed each held-out cell's position as its signed offset in bio10 from the median bio10 of the raised bogs in that fold's training set.
-A cell at +2 °C was, for the model that scored it, 2 °C warmer than the typical raised bog it had seen.
+A single cross-validated score describes the model on average, but the projection is read at a specific place in climate space, warmer than the bogs the model learned from.
+Following methods that give each mapped cell the skill measured at held-out cells like it [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023], we placed each held-out cell of the pairwise arm by its signed offset in bio10 from the median bio10 of the raised bogs its forest was trained on.
+A cell at +2 °C was, for the forest that scored it, 2 °C warmer than the typical raised bog it had seen.
 A signed offset was used because the model treats warm-side and cold-side novelty oppositely, and an unsigned distance pools the two.
 
-Held-out cells were binned into eight bins with equal numbers of raised-bog cells (`r n0(bins$n_bog[1])` each), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences, and skill was computed per bin, with the raised-bog one-vs-rest AUC added to the fold metrics.
-Because the cells a forest scores share that forest, and the four test partitions of one training partition share its forest, uncertainty was estimated by resampling the five training partitions, not cells or train--test pairs (cluster bootstrap, 500 resamples).
-The curves describe models trained on a fraction of the production model's data, so they are not an estimate of the production model's skill.
-Nor are they a uniform lower bound on it: binned the same way, the leave-one-partition-out arm gives a curve of a different shape, not one shifted upwards.
+Each cell was scored by the four forests not trained on its partition, each placing it at a different offset.
+The held-out scores were divided into eight bins with equal numbers of raised-bog scores (S5 Table), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences.
+In each bin we computed the recall, false-positive rate and AUC for raised bog, and the macro AUC.
+Every bin is thus scored by four of the five forests (in the leave-one-partition-out arm, whose folds are cut on the same axis, by at most two), which the intervals need: they resample the five forests, not cells, because cells scored by one forest are not independent (500 resamples).
 
 ### Area of applicability
 
@@ -476,10 +476,10 @@ As in the held-out warmest partition, the forest calls raised bog more readily i
 The `r n0(S("n_polygons_scenario"))` polygons of the Norwegian survey, measured against the production model's training bogs (Norwegian and European), sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
 Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warmest bin, where the forest calls raised bog most readily, rightly and wrongly.
 
-![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog cells; points at bin medians).
+![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog scores, each raised-bog cell being scored by four forests; points at bin medians).
 (A) Share of true raised-bog cells called raised bog (recall) and share of absence cells wrongly called raised bog (false-positive rate), each cell assigned its most probable class.
 (B) One-vs-rest AUC for raised bog and macro AUC.
-Ribbons are 95% cluster-bootstrap intervals over the five training partitions.
+Ribbons are 95% intervals from resampling the five forests (one per training partition).
 Thin dashed lines: point estimates of the leave-one-partition-out arm, whose training sets are the production model's size, for reference.
 Dashed vertical line: the warmest training bog.
 Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_polygons_scenario"))` mapped raised bogs under SSP1-2.6 (amber) and SSP3-7.0 (red); their current offsets lie near zero.](figures/fig_skill_offset.png){#fig-skill}

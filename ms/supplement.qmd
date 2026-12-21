@@ -188,7 +188,26 @@ Built by ms/make_figures.R as ms/tables/tblS_predictors.csv.
 
 # S2 Table. Partitions {#s2-table}
 
+```{r}
+#| label: supp-partitions
+#| echo: false
+part |>
+  transmute(
+    Partition = partition,
+    `bio10, all cells (°C)` = sprintf("%.2f--%.2f", bio10_min, bio10_max),
+    `bio10, raised bogs (°C)` = sprintf("%.2f--%.2f", bog_bio10_min, bog_bio10_max),
+    `Raised bog` = n0(n_bog),
+    `Other peatland` = n0(n_otherpeat),
+    `Non-peat` = n0(n_nonpeat),
+    Norway = n0(n_norway),
+    Europe = n0(n_europe)
+  ) |>
+  kable(align = "rllrrrrr")
+```
+
 Range on bio10 and class composition of the five cross-validation partitions (ms/tables/tbl_partitions.csv).
+The raised-bog cells were sorted on bio10 and cut into five groups of equal size; the other cells were assigned to the partition whose bog range they fell in, with the cuts midway between adjacent bog groups and the two end partitions open-ended.
+Partition 5 therefore also holds every cell warmer than the warmest training raised bog.
 
 # S3 Table. Cross-validated skill in full {#s3-table}
 
@@ -271,7 +290,8 @@ occ |>
 ```
 
 # S5 Table. Held-out skill by bin of warmest-quarter temperature offset from the training raised bogs (pairwise arm) {#s5-table}
-Intervals are 95% cluster-bootstrap intervals over the five training partitions; Forests is the number of the five pairwise forests that scored cells in the bin.
+Each training cell is scored by the four pairwise forests not trained on its partition, so the counts are of held-out scores, about four per cell; the bins hold equal numbers of raised-bog scores.
+Intervals are 95% intervals from resampling the five forests (one per training partition), not cells, because cells scored by one forest are not independent (500 resamples); Forests is the number of the five pairwise forests that scored cells in the bin.
 
 ```{r}
 #| label: supp-bins
@@ -290,8 +310,8 @@ ci |>
   transmute(
     Bin = bin,
     `Offset range (°C)` = sprintf("%+.1f to %+.1f", axis_lo, axis_hi),
-    Cells = n0(n),
-    `Raised bogs` = n0(n_bog),
+    `Held-out scores` = n0(n),
+    `Raised-bog scores` = n0(n_bog),
     `Train-test pairs` = n_folds,
     Forests = n_models,
     `Recall raised bog` = recall_bog,
