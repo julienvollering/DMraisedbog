@@ -1,12 +1,11 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-21): **stages 0-5 done; next: stage 6 (manuscript).** D4: edge offset, read
-only beyond the warmest training bog (JV). No skill value for the SSP1-2.6 bogs, which stay
-inside the training range (JV, may revisit on the figures); "Skill against warming" to be
-refocused on SSP3-7.0, with the SSP1-2.6 band kept in Fig 4 so a reader sees why it gets no
-value. Persistence block-CV pooling checked and kept (JV). `ms/_setup.R` and `ms.qmd` do
-not render until stage 6 (old study-number keys and `error_profiles_ci.csv` are gone).
-Numbers in `notebook.md` 2026-12-21 (c). Rows of section 2 without a JV note are `ok`.
+Status (2026-12-21, evening): **stages 0-5 done for the first design; now redoing stages
+3 and 5 for the two-regime design of section 7** (warm truncation beyond the warmest
+training bog, interior LOPO folds inside the range). Read section 7 first: it records every
+decision taken after section 2 and supersedes D3, D5, D9 and D10 where they differ.
+`ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in `notebook.md`
+2026-12-21 (c).
 Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
 (JV's edits committed, section not closed) until this plan reaches stage 6.
@@ -169,6 +168,28 @@ Check each; for each say pooled or per model, and the effect if pooled:
 - `R/pl2_calibrationCheck.R`, `R/pl2_predict.R` OOB metrics: one forest each; confirm.
 - `R/pl2_weightFeaturesDataPartitioning.R` / `pl2_freezeDIRuler.R`: importance is a median
   over five seeds of one design (not held-out skill): out of scope, note only.
+
+## 7. Decisions after the first rerun (2026-12-21; supersedes section 2 where they differ)
+
+Recorded so a new session can resume from here. JV = decided by JV; proposed = Claude's
+design choice, made before seeing the results it governs, open to JV.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| E1 | Rows of section 2 without a JV note are `ok`: per-model skill (D1), equal-weight mean (D2), range over models instead of a bootstrap (D6), raised-bog AUC / recall / FPR (D8) | JV (default) | |
+| E2 | D4: offset from the **warmest** training raised bog (edge), production reference 18.05 °C. The median reference is still profiled for comparison | JV | Under the median reference +2 °C means different things for narrow and full-range models; under it the SSP3-7.0 bogs fell beyond every estimated bin |
+| E3 | D7: one FPR in the text. By-class and by-block FPR are written by the pipeline (`error_profiles_by_model.csv`) but not reported until found necessary | JV | |
+| E4 | Persistence block CV (`pl2_persistenceSeparation.R`): the pooled `block_cv_auc` stands and stays quoted. Checked: the block forests share a scale (cross-forest SD of a polygon's OOB score 0.000-0.016; mixing forests block by block changes AUC by -0.011 to +0.025). Within-block AUC kept as a diagnostic only | JV asked for the check; result settles it | Pooling is wrong only when the models score on different scales |
+| E5 | **No skill value for cells inside the production model's range** under the first design; superseded by E6 for inside-range cells. SSP1-2.6 bogs (edge offset -1.68) stay inside the range | JV | |
+| E6 | **Inside the range (edge offset <= 0): skill from the LOPO forests that hold out an interior partition** (all-but-2, -3, -4). Their held-out rows lie inside their training range (edge offsets -3.05 to -2.1). One value for the whole inside regime: per model over all its held-out rows, mean over the 3 models, range between them. No new CV design | JV ("I don't want yet another CV design to explain") | Pairwise and cumulative never hold out a row inside its own model's range; these LOPO folds do |
+| E7 | **Beyond the range (edge offset > 0): warm-truncation arm**, the calibrating arm. Forests trained on every row with bio10 < t, scored on every row with bio10 >= t, warm side only, t = 15.95, 16.25, 16.5, 16.75, 17.0 °C (5 forests; training raised bogs 1,494-1,831 of 1,864; held-out raised bogs 370-33). Same family as the cumulative arm, with the thresholds moved into the warm partition | JV (after Claude's recommendation) | The cumulative arm's low thresholds (14.95-15.65 °C) give long reach but forests that saw only the coldest bogs; they over-call raised bog and drive the spread ("overtorqued"). Held-out bogs at t <= 17 still cover the SSP3-7.0 mapped bogs (q10-q90 edge offset -0.84 to +1.25); FPR needs only absences, which reach +3 °C at every t |
+| E8 | Cumulative and pairwise arms kept as **sensitivities** (Supplement), not drawn in Fig 4. Dropping them is tempting and may follow | JV | |
+| E9 | **Per-metric eligibility** in `aggregate_skill()`: a model-bin enters recall with >= 30 raised-bog rows, FPR with >= 30 absence rows, AUC and the macro summaries with both | proposed | Otherwise the FPR curve stops where held-out bogs run out, not where the map needs it (+3 °C) |
+| E10 | Bins beyond the edge: 0.5 °C from 0 to 2, then 2-3 and > 3; below 0 (sensitivity arms only) -3, -2, -1, 0 and an open end | proposed | Held-out bogs reach only +1.07 to +2.1 under truncation; 1 °C bins would leave a two-point curve |
+| E11 | AOA threshold: Tukey fence over the held-out DI of the rows the map is calibrated on (truncation arm plus the interior LOPO folds); the other arms' fences reported alongside (2.16 before) | proposed | D9 said "the calibrating arm"; the map now reads two |
+| E12 | Map (D10 revised): offset > 0 interpolates the truncation curve per metric over the bins with an estimate (clamped at the ends); offset <= 0 takes the inside-range value (constant). `inside_range` layer kept. The recall band is the range over models where >= 2 entered | proposed, follows E6/E7 | |
+| E13 | Fig 4: inside-range value left of 0 (per-model points and mean), truncation curve right of 0, both scenario bands of the mapped bogs; Table 4 per arm | proposed | |
+| E14 | "Skill against warming" (Results) to be refocused on SSP3-7.0; keep the SSP1-2.6 band in Fig 4 so a reader sees where those bogs sit | JV | A reviewer would ask for it |
 
 ## 6. Not in scope
 
