@@ -102,6 +102,14 @@ axis_feature <- profiles_obj$axis_feature
 axis_ref <- profiles_obj$axis_ref_production
 stopifnot(profiles_obj$axis == "offset", axis_feature %in% mn)
 
+# The curves are read only beyond the warmest training bog: a CV row is never inside its
+# model's bio10 range, so the curve describes extrapolation only, and a map cell inside the
+# production model's range (offset <= map_offset_min) gets no curve value. It is flagged in
+# the `inside_range` layer instead (pl2_fitErrorProfiles.R, MAP_OFFSET_MIN).
+map_offset_min <- profiles_obj$map_offset_min
+stopifnot(is.numeric(map_offset_min), profiles_obj$offset_ref == "edge")
+profiles <- profiles |> filter(bin_lo >= map_offset_min)
+
 mf <- read_csv("output/pl2/modeling_frame_regional.csv", show_col_types = FALSE)
 train <- mf |> filter(scenario == "current")
 
@@ -178,7 +186,7 @@ map_scenario <- function(name, path) {
   stopifnot(all(mn %in% names(r)))
   rsub <- r[[mn]]
 
-  out_names <- c("DI", "offset", "aoa", names(PROFILE_LAYERS),
+  out_names <- c("DI", "offset", "aoa", "inside_range", names(PROFILE_LAYERS),
                  "exp_recall_bog_min", "exp_recall_bog_max")
   out <- rast(r[[1]], nlyrs = length(out_names))
   names(out) <- out_names
@@ -207,14 +215,17 @@ map_scenario <- function(name, path) {
     # cells outside the land mask stay NA on both.
     off <- v[, axis_feature] - axis_ref
     off[!ok] <- NA_real_
+    # Skill is read only beyond the warmest training bog; inside the range, NA.
+    off_read <- ifelse(off > map_offset_min, off, NA_real_)
 
     block_out <- cbind(
       DI = di,
       offset = off,
       aoa = as.numeric(di <= aoa_threshold),
-      vapply(interp, function(f) f(off), numeric(length(off))),
-      exp_recall_bog_min = interp_min(off),
-      exp_recall_bog_max = interp_max(off)
+      inside_range = as.numeric(off <= map_offset_min),
+      vapply(interp, function(f) f(off_read), numeric(length(off))),
+      exp_recall_bog_min = interp_min(off_read),
+      exp_recall_bog_max = interp_max(off_read)
     )
     writeValues(out, block_out, b$row[i], b$nrows[i])
     cat("  block", i, "of", b$n, "\n")
@@ -249,6 +260,7 @@ summarise_scenario <- function(r, name) {
     offset_median = median(off),
     offset_q90 = quantile(off, 0.90),
     offset_max = max(off),
+    pct_beyond_edge = 100 * mean(off > map_offset_min),
     exp_recall_bog_median = median(rec),
     exp_recall_bog_q10 = quantile(rec, 0.10)
   )
@@ -288,6 +300,7 @@ record_settings(
   min_band_coverage = MIN_BAND_COVERAGE,
   beyond_last_bin = "clamped to the terminal bin (rule = 2)",
   recall_band = "range over models, bins with >= 2 models",
+  skill_read = "beyond the warmest training bog only (offset > map_offset_min); NA inside the range",
   profile_layers = names(PROFILE_LAYERS)
 )
 
@@ -308,6 +321,7 @@ lyng_tbl <- imap_dfr(maps, function(r, name) {
     pct_outside_aoa = 100 * mean(z$DI > aoa_threshold, na.rm = TRUE),
     offset_median = median(z$offset, na.rm = TRUE),
     offset_q90 = quantile(z$offset, 0.90, na.rm = TRUE),
+    pct_beyond_edge = 100 * mean(z$offset > map_offset_min, na.rm = TRUE),
     exp_recall_bog = median(z$exp_recall_bog, na.rm = TRUE),
     band_coverage = cover,
     exp_recall_bog_min = blank(median(z$exp_recall_bog_min, na.rm = TRUE)),

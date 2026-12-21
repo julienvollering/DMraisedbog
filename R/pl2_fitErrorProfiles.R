@@ -45,7 +45,7 @@
 #   edge:   the warmest training bog ("+2 C beyond anything it learned a bog at"). Under the
 #           median reference +2 C means different things for a narrow-band and a full-range
 #           model; under the edge reference it does not.
-# OFFSET_REF is the one the map reads. Each model is measured against what it saw, and the
+# OFFSET_REF is the one the map reads: EDGE (JV, 2026-12-21). Each model is measured against what it saw, and the
 # production reference (the same statistic over all training bogs) is saved here and reused
 # by pl2_mapReliability.R, so CV and map offsets share an origin.
 #
@@ -87,9 +87,20 @@ PROFILE_AXIS <- "offset"
 AXIS_FEATURE <- PARTITION_AXIS
 
 # Both references are profiled; OFFSET_REF is the one written as `profiles` and read by the
-# map. D4 is decided on the plots this script draws (reliability_curves_by_ref.png).
+# map. D4, decided by JV 2026-12-21 on reliability_curves_by_ref.png: the warmest training
+# bog (edge).
 OFFSET_REFS <- c("median", "edge")
-OFFSET_REF <- "median"
+OFFSET_REF <- "edge"
+
+# The map reads the curve only BEYOND the warmest training bog (offset > MAP_OFFSET_MIN).
+# No held-out row is ever inside its model's bio10 range, because the partitions do not
+# overlap on bio10: warm-side models are scored only on rows warmer than their warmest bog
+# (edge offset >= 0), cold-side models only on rows colder than partition 4's warmest bog
+# while their own warmest bog is partition 5's 18.05 C (edge offset <= -2.1). So negative
+# edge offsets in the CV are COLD extrapolation, while on the map they mean inside the
+# production model's range. The two are not the same situation, and cells inside the range
+# get no curve value rather than one borrowed from cold extrapolation (notebook 2026-12-21).
+MAP_OFFSET_MIN <- 0
 
 # 1 C bins, open at both ends. Chosen before the per-model curves were seen (plan D5).
 BIN_EDGES <- c(-Inf, seq(-5, 3, by = 1), Inf)
@@ -115,6 +126,7 @@ record_settings(
   profile_axis = PROFILE_AXIS,
   axis_feature = AXIS_FEATURE,
   offset_ref = OFFSET_REF,
+  map_offset_min = MAP_OFFSET_MIN,
   bin_edges = BIN_EDGES,
   min_pos = MIN_POS,
   min_neg = MIN_NEG,
@@ -457,6 +469,7 @@ error_profiles <- list(
   axis = PROFILE_AXIS,
   axis_feature = AXIS_FEATURE,
   offset_ref = OFFSET_REF,
+  map_offset_min = MAP_OFFSET_MIN,
   axis_ref_production = axis_ref_production,
   axis_ref_production_all = axis_ref_production_all,
   model_ref = model_ref,
@@ -515,9 +528,13 @@ p_ref <- ggplot() +
     data = points_long(filter(by_model_all, arm == CV_ARM)),
     aes(axis_median, value), colour = arm_col[[CV_ARM]], alpha = 0.45, size = 1.2
   ) +
+  # Lines broken at 0: on the edge axis no row falls between -2.1 and 0 (see MAP_OFFSET_MIN),
+  # and a line across that gap would invent values.
   geom_line(
-    data = curve_long(filter(profiles_all, n_models > 0)),
-    aes(axis_median, value, colour = arm, linetype = arm), linewidth = 0.7
+    data = curve_long(filter(profiles_all, n_models > 0)) |>
+      mutate(side = axis_median >= 0),
+    aes(axis_median, value, colour = arm, linetype = arm, group = interaction(arm, side)),
+    linewidth = 0.7
   ) +
   scale_colour_manual(values = arm_col) +
   scale_linetype_manual(values = c(cumulative = 1, pairwise = 2, lopo = 4)) +
@@ -542,7 +559,7 @@ p_models <- by_model_all |>
   select(arm, model, axis_median, all_of(names(metric_lab))) |>
   pivot_longer(all_of(names(metric_lab)), names_to = "metric", values_to = "value") |>
   mutate(metric = factor(metric_lab[metric], levels = metric_lab)) |>
-  ggplot(aes(axis_median, value, group = model, colour = model)) +
+  ggplot(aes(axis_median, value, group = interaction(model, axis_median >= 0), colour = model)) +
   geom_hline(yintercept = 0.5, linetype = 3, colour = "grey60") +
   geom_vline(xintercept = 0, colour = "grey60") +
   geom_line(alpha = 0.8) +
