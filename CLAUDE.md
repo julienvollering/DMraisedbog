@@ -96,6 +96,11 @@ predictor. The hierarchical `rf_global` covariate was retired — see
    scenario
 4. **Reliability / extrapolation analysis**: DI-based, against a ruler frozen once from
    the production fit
+5. **Skill is computed within one fitted model, then aggregated across models**; never over
+   held-out predictions pooled from several models, which can show skill no model has
+   (`plan_skillRevision.md`). Use `skill_by_model()` / `aggregate_skill()` in
+   `R/functions.R`; the low-level metric functions refuse rows from more than one model when
+   given `model`. Figures of cross-validated skill show each model's value.
 
 ### Key Algorithms and Parameters
 - **Learner**: `randomForestSRC::rfsrc()`, balanced 3-class via `make.wt` / `make.size`

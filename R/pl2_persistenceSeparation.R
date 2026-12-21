@@ -185,27 +185,49 @@ sets <- list(
   static_plus_future = pfut[PRED],
   static_plus_current = pnow[PRED]
 )
+#
+# POOLED OVER BLOCK FORESTS (plan_skillRevision.md, section 5). `block_cv_auc` ranks the
+# out-of-block scores of all the block forests together, so it compares one forest's score
+# against another's. Each forest trains on all but one block, so the forests are close to
+# one another and the pooled value is the usual spatial-CV statistic; but most blocks hold
+# one group only (persistence is spatially clustered), so much of the ranking is BETWEEN
+# blocks. The within-block AUC, one forest per block and averaged over the blocks holding at
+# least MIN_PER_GROUP polygons of each group, is written alongside as a diagnostic
+# (`auc_within_blocks`, `n_blocks_within`), for JV to decide which the text quotes.
+MIN_PER_GROUP <- 5
 block_cv_auc <- function(d, block) {
   p <- numeric(nrow(d))
+  within <- c()
   for (b in unique(block)) {
     tr <- block != b
     f <- rfsrc(y ~ ., d[tr, , drop = FALSE], ntree = SEP_NTREE,
       case.wt = randomForestSRC:::make.wt(d$y[tr]), seed = -1)
     p[!tr] <- predict(f, d[!tr, , drop = FALSE])$predicted[, "TRUE"]
+    if (sum(y[!tr]) >= MIN_PER_GROUP && sum(!y[!tr]) >= MIN_PER_GROUP) {
+      within <- c(within, calculate_ovr_auc(p[!tr], y[!tr], model = b))
+    }
   }
-  auc1(p, y)
+  tibble(
+    block_cv_auc = auc1(p, y),
+    auc_within_blocks = if (length(within)) mean(within) else NA_real_,
+    auc_within_blocks_min = if (length(within)) min(within) else NA_real_,
+    auc_within_blocks_max = if (length(within)) max(within) else NA_real_,
+    n_blocks_within = length(within)
+  )
 }
 sep <- imap_dfr(sets, function(s, nm) {
   d <- as.data.frame(s)[two, , drop = FALSE]
   d$y <- factor(y)
-  imap_dfr(blocks, \(block, km) tibble(
-    set = nm, n_var = ncol(d) - 1, block_km = as.numeric(km),
-    n_blocks = n_distinct(block), block_cv_auc = block_cv_auc(d, block)
+  imap_dfr(blocks, \(block, km) bind_cols(
+    tibble(set = nm, n_var = ncol(d) - 1, block_km = as.numeric(km),
+           n_blocks = n_distinct(block)),
+    block_cv_auc(d, block)
   ))
 })
 write_csv(sep, "output/pl2/persistence_separability.csv", append = FALSE)
 
 sep |> select(set, block_km, block_cv_auc) |> pivot_wider(names_from = block_km, values_from = block_cv_auc)
+sep |> select(set, block_km, auc_within_blocks) |> pivot_wider(names_from = block_km, values_from = auc_within_blocks)
 
 ggplot(sep, aes(block_km, block_cv_auc, colour = set)) +
   geom_line() +
