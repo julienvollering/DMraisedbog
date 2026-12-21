@@ -213,8 +213,14 @@ corrected. 542 -> 545 (M9 253, M10 292).
    pooled median?** A pairwise forest at +2 °C is beyond a narrow band it learned; the
    production model at +2 °C may still be inside its range. Reviewer-level, and the core
    assumption of the curve; the Discussion (ii) may be the place.
+
+> JV: good question. I suppose this is something we ccould quantify, e.g. by measuring not only ofset from median, but also the distance from the nearest bog in the training partition. But I dont think I want to make this pipeline change now. Lets note it for future work and for the Discussion.
+
 3. Whether LOPO's skill is pessimistic (its folds extrapolate to the held-out partition);
    R4 reports it as production skill.
+
+> Maybe one could argue slightly pessimistic, but I probably wouldn't.
+
 4. Cells colder than the coldest bog fall in partition 1 (S2 Table note says the end
    partitions are open-ended); a projected cell beyond the end bins takes the end bin's
    values (said in *Projection and reliability mapping*).
