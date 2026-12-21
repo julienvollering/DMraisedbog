@@ -102,12 +102,17 @@ axis_feature <- profiles_obj$axis_feature
 axis_ref <- profiles_obj$axis_ref_production
 stopifnot(profiles_obj$axis == "offset", axis_feature %in% mn)
 
-# The curves are read only beyond the warmest training bog: a CV row is never inside its
-# model's bio10 range, so the curve describes extrapolation only, and a map cell inside the
-# production model's range (offset <= map_offset_min) gets no curve value. It is flagged in
-# the `inside_range` layer instead (pl2_fitErrorProfiles.R, MAP_OFFSET_MIN).
+# Two regimes (plan_skillRevision.md E6, E7, E12). Beyond the warmest training bog (offset >
+# map_offset_min) skill is interpolated on the warm-truncation curve. Inside the production
+# model's range it is the one value of the LOPO forests that hold out an interior partition,
+# the only CV forests whose held-out rows lie inside their own range; the curve's own bins
+# below 0 are cold extrapolation and are never read. `inside_range` flags the regime.
 map_offset_min <- profiles_obj$map_offset_min
-stopifnot(is.numeric(map_offset_min), profiles_obj$offset_ref == "edge")
+inside <- profiles_obj$inside
+stopifnot(
+  is.numeric(map_offset_min), profiles_obj$offset_ref == "edge",
+  nrow(inside) == 1, inside$n_models >= 2
+)
 profiles <- profiles |> filter(bin_lo >= map_offset_min)
 
 mf <- read_csv("output/pl2/modeling_frame_regional.csv", show_col_types = FALSE)
@@ -141,7 +146,8 @@ train_ruled <- apply_ruler(as.matrix(train[, mn]))
 # had enough rows in carries no estimate and is skipped, not read as zero). Clamped at both
 # ends (see header).
 make_interp <- function(col) {
-  ok <- profiles$n_models > 0 & !is.na(profiles[[col]])
+  # Per metric: recall, FPR and AUC each enter by their own rule (E9).
+  ok <- !is.na(profiles[[col]])
   stopifnot(sum(ok) >= 2)
   approxfun(profiles$axis_median[ok], profiles[[col]][ok], rule = 2)
 }
@@ -152,8 +158,8 @@ interp <- lapply(PROFILE_LAYERS, make_interp)
 # uncertainty. It exists only where two or more models entered the bin; one model's range
 # is zero width, which would read as certainty. Interpolated from the bins that carry it.
 band <- profiles |>
-  filter(n_models >= 2, !is.na(recall_bog_min), !is.na(recall_bog_max))
-n_est <- sum(profiles$n_models > 0)
+  filter(n_models_pos >= 2, !is.na(recall_bog_min), !is.na(recall_bog_max))
+n_est <- sum(!is.na(profiles$recall_bog))
 
 cat("Bins carrying a recall range over models:", nrow(band), "of", n_est, "with an estimate\n")
 
@@ -215,17 +221,20 @@ map_scenario <- function(name, path) {
     # cells outside the land mask stay NA on both.
     off <- v[, axis_feature] - axis_ref
     off[!ok] <- NA_real_
-    # Skill is read only beyond the warmest training bog; inside the range, NA.
-    off_read <- ifelse(off > map_offset_min, off, NA_real_)
+    # Beyond the warmest training bog: the truncation curve. Inside: the interior value.
+    beyond <- off > map_offset_min
+    two_regimes <- function(curve, inside_value) ifelse(beyond, curve(off), inside_value)
 
     block_out <- cbind(
       DI = di,
       offset = off,
       aoa = as.numeric(di <= aoa_threshold),
-      inside_range = as.numeric(off <= map_offset_min),
-      vapply(interp, function(f) f(off_read), numeric(length(off))),
-      exp_recall_bog_min = interp_min(off_read),
-      exp_recall_bog_max = interp_max(off_read)
+      inside_range = as.numeric(!beyond),
+      vapply(names(PROFILE_LAYERS), function(nm) {
+        two_regimes(interp[[nm]], inside[[PROFILE_LAYERS[[nm]]]])
+      }, numeric(length(off))),
+      exp_recall_bog_min = two_regimes(interp_min, inside$recall_bog_min),
+      exp_recall_bog_max = two_regimes(interp_max, inside$recall_bog_max)
     )
     writeValues(out, block_out, b$row[i], b$nrows[i])
     cat("  block", i, "of", b$n, "\n")
@@ -300,7 +309,7 @@ record_settings(
   min_band_coverage = MIN_BAND_COVERAGE,
   beyond_last_bin = "clamped to the terminal bin (rule = 2)",
   recall_band = "range over models, bins with >= 2 models",
-  skill_read = "beyond the warmest training bog only (offset > map_offset_min); NA inside the range",
+  skill_read = "beyond the warmest training bog: truncation curve; inside the range: interior LOPO folds (one value)",
   profile_layers = names(PROFILE_LAYERS)
 )
 

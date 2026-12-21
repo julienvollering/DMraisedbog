@@ -19,12 +19,18 @@
 # hold enough rows of both classes in the bin. tools/check_skill_aggregation.R (audit check
 # I24) is the regression test.
 #
-# WHICH ARM CALIBRATES (CV_ARM; plan_skillRevision.md D3). The predictions file holds three
-# arms (pl2_evaluate.R), each profiled separately, never pooled:
-#  - cumulative (calibrates): forests trained on partitions 1..k and scored on k+1..5, and
-#    the mirror on the cold side. They learn the temperature gradient from one end and are
-#    asked to extend it, which is what the production model does under warming; their
-#    training sets grow towards the production model's.
+# WHICH ARMS CALIBRATE (plan_skillRevision.md section 7). The predictions file holds four
+# arms (pl2_evaluate.R), each profiled separately, never pooled. The map reads two regimes:
+#  - beyond the warmest training bog, truncation (CV_ARM): forests trained on every row
+#    below a bio10 threshold inside the warm partition (15.95-17.0 C) and scored above it.
+#    They have seen most of the gradient, as the production model has, and are asked to
+#    extend about as far as the projection does (E7).
+#  - inside the range, the LOPO folds holding out an interior partition (INSIDE_ARM): the
+#    only forests whose held-out rows lie inside their own training range (E6). One value.
+#  - cumulative (sensitivity): forests trained on partitions 1..k and scored on k+1..5, and
+#    the mirror on the cold side. Same family as truncation with the thresholds at the
+#    partition boundaries; its low thresholds give forests that saw only the coldest bogs
+#    and over-call raised bog when asked to extend 2-3 C (the first design, superseded).
 #  - pairwise (sensitivity): one forest per partition. Partitions 2-4 are only 0.3-0.5 C
 #    wide on bio10, so these forests cannot learn the response the projection extrapolates
 #    along, and the stage-1 table of the plan showed them so unlike each other that an
@@ -78,8 +84,11 @@ source("R/config.R")
 
 ## Configuration ####
 
-CV_ARM <- "cumulative"
-SENSITIVITY_ARMS <- c("pairwise", "lopo")
+# Beyond the warmest training bog the map reads the warm-truncation arm; inside the range it
+# reads the LOPO folds that hold out an interior partition (plan_skillRevision.md E6, E7).
+CV_ARM <- "truncation"
+INSIDE_ARM <- "lopo"
+SENSITIVITY_ARMS <- c("cumulative", "pairwise", "lopo")
 COMPARE_ARM <- "lopo"
 ARMS <- c(CV_ARM, SENSITIVITY_ARMS)
 
@@ -92,18 +101,22 @@ AXIS_FEATURE <- PARTITION_AXIS
 OFFSET_REFS <- c("median", "edge")
 OFFSET_REF <- "edge"
 
-# The map reads the curve only BEYOND the warmest training bog (offset > MAP_OFFSET_MIN).
-# No held-out row is ever inside its model's bio10 range, because the partitions do not
-# overlap on bio10: warm-side models are scored only on rows warmer than their warmest bog
-# (edge offset >= 0), cold-side models only on rows colder than partition 4's warmest bog
-# while their own warmest bog is partition 5's 18.05 C (edge offset <= -2.1). So negative
-# edge offsets in the CV are COLD extrapolation, while on the map they mean inside the
-# production model's range. The two are not the same situation, and cells inside the range
-# get no curve value rather than one borrowed from cold extrapolation (notebook 2026-12-21).
+# The map reads the curve only BEYOND the warmest training bog (offset > MAP_OFFSET_MIN);
+# inside the range it reads the interior LOPO value (below). In the pairwise, cumulative and
+# truncation arms no held-out row is inside its model's bio10 range, because the training and
+# held-out sets do not overlap on bio10: warm-side models are scored only on rows warmer than
+# their warmest bog (edge offset >= 0), cold-side cumulative models only on rows colder than
+# partition 4's warmest bog while their own warmest bog is partition 5's 18.05 C (edge offset
+# <= -2.1). Their negative edge offsets are COLD extrapolation, while on the map a negative
+# offset means inside the production model's range: not the same situation, so those bins
+# are never read by the map. The LOPO forests holding out an interior partition are the
+# exception: their held-out rows lie inside their range (notebook 2026-12-21).
 MAP_OFFSET_MIN <- 0
 
-# 1 C bins, open at both ends. Chosen before the per-model curves were seen (plan D5).
-BIN_EDGES <- c(-Inf, seq(-5, 3, by = 1), Inf)
+# Fixed bins, open at both ends (plan D5, E10): 0.5 C from the warmest training bog to +2,
+# where the truncation arm's held-out raised bogs end, then 2-3 and beyond; coarser below 0,
+# where only the sensitivity arms have rows.
+BIN_EDGES <- c(-Inf, -3, -2, -1, 0, 0.5, 1, 1.5, 2, 3, Inf)
 
 # A model enters a bin's aggregate only with this many raised-bog and other rows in it.
 MIN_POS <- 30
@@ -189,10 +202,14 @@ bog_axis <- frame |>
   select(partition, value = all_of(AXIS_FEATURE))
 all_partitions <- sort(unique(bog_axis$partition))
 
-# Training partitions from the model label: "3" (pairwise), "all-but-3" (lopo), "1..3"
-# (cumulative).
-train_partitions <- function(label) {
-  if (grepl("^all-but-", label)) {
+# The bio10 of the raised bogs a model trained on, from its label: "3" (pairwise),
+# "all-but-3" (lopo), "1..3" (cumulative), "below-16.25" (truncation: every row with bio10
+# below the threshold).
+train_bog_values <- function(label) {
+  if (grepl("^below-", label)) {
+    return(bog_axis$value[bog_axis$value < as.numeric(sub("^below-", "", label))])
+  }
+  parts <- if (grepl("^all-but-", label)) {
     setdiff(all_partitions, as.integer(sub("^all-but-", "", label)))
   } else if (grepl("\\.\\.", label)) {
     ends <- as.integer(strsplit(label, "..", fixed = TRUE)[[1]])
@@ -200,6 +217,7 @@ train_partitions <- function(label) {
   } else {
     as.integer(label)
   }
+  bog_axis$value[bog_axis$partition %in% parts]
 }
 
 ref_stat <- list(median = median, edge = max)
@@ -207,12 +225,12 @@ ref_stat <- list(median = median, edge = max)
 model_ref <- preds |>
   distinct(arm, model, train_partition) |>
   mutate(
-    train_set = map(train_partition, train_partitions),
-    ref_median = map_dbl(train_set, ~ median(bog_axis$value[bog_axis$partition %in% .x])),
-    ref_edge = map_dbl(train_set, ~ max(bog_axis$value[bog_axis$partition %in% .x])),
-    n_train_bog = map_int(train_set, ~ sum(bog_axis$partition %in% .x))
+    train_bogs = map(train_partition, train_bog_values),
+    ref_median = map_dbl(train_bogs, median),
+    ref_edge = map_dbl(train_bogs, max),
+    n_train_bog = map_int(train_bogs, length)
   ) |>
-  select(-train_set)
+  select(-train_bogs)
 stopifnot(all(is.finite(model_ref$ref_median)), all(model_ref$n_train_bog > 0))
 
 # The production references: the same statistics over ALL training bogs.
@@ -247,14 +265,26 @@ tukey_fence <- function(x) {
   q <- quantile(x, c(0.25, 0.75))
   unname(q[2] + 1.5 * (q[2] - q[1]))
 }
-aoa_by_arm <- preds |>
-  group_by(arm) |>
-  summarise(aoa_threshold = tukey_fence(DI), .groups = "drop")
-aoa_threshold <- aoa_by_arm$aoa_threshold[aoa_by_arm$arm == CV_ARM]
+# The LOPO models whose held-out partition is interior: their held-out rows lie inside their
+# training range (E6). Needed here for the AOA fence and below for the inside regime.
+interior <- setdiff(all_partitions, range(all_partitions))
+inside_models <- paste0(INSIDE_ARM, ":all-but-", interior)
+stopifnot(all(inside_models %in% preds$model))
+
+# The fence the map uses is over the rows the map is calibrated on: the calibrating arm and
+# the interior LOPO folds (E11). Every arm's own fence is reported alongside.
+aoa_by_arm <- bind_rows(
+  preds |> group_by(arm) |> summarise(aoa_threshold = tukey_fence(DI), .groups = "drop"),
+  tibble(
+    arm = "map (calibrating arm + interior LOPO folds)",
+    aoa_threshold = tukey_fence(preds$DI[preds$arm == CV_ARM | preds$model %in% inside_models])
+  )
+)
+aoa_threshold <- aoa_by_arm$aoa_threshold[nrow(aoa_by_arm)]
 
 cat("\nAOA threshold (Tukey fence of held-out DI) by arm:\n")
 print(as.data.frame(aoa_by_arm), row.names = FALSE, digits = 4)
-cat("  read by the map:", round(aoa_threshold, 4), "(", CV_ARM, ")\n\n")
+cat("  read by the map:", round(aoa_threshold, 4), "\n\n")
 
 ## Per-model skill along an axis ####
 
@@ -291,7 +321,11 @@ profile_axis <- function(d, axis_col, edges) {
   by_model <- skill_by_model(d, model = "model", by = "bin") |>
     left_join(model_bin_extras(d, axis_col), by = c("model", "bin")) |>
     mutate(
+      # Entry per metric (E9): recall needs MIN_POS raised-bog rows, FPR MIN_NEG others,
+      # AUC both. `enters` is the both-classes rule.
       enters = n_pos >= MIN_POS & n_neg >= MIN_NEG,
+      enters_pos = n_pos >= MIN_POS,
+      enters_neg = n_neg >= MIN_NEG,
       bin_lo = edges[bin],
       bin_hi = edges[bin + 1]
     )
@@ -302,7 +336,7 @@ profile_axis <- function(d, axis_col, edges) {
   # The bin's location: the median axis value over the rows of the models that entered it
   # (a location, not a metric, so rows may pool). Bins no model entered keep the median
   # over all their rows, for labelling.
-  entered <- by_model |> filter(enters) |> select(model, bin)
+  entered <- by_model |> filter(enters_pos | enters_neg) |> select(model, bin)
   loc <- bind_rows(
     d |> semi_join(entered, by = c("model", "bin")) |> mutate(set = "entered"),
     d |> mutate(set = "all")
@@ -318,7 +352,7 @@ profile_axis <- function(d, axis_col, edges) {
     mutate(axis_median = coalesce(axis_median_entered, axis_median_all)) |>
     select(bin, bin_lo, bin_hi, axis_median, n_rows = n_rows_all) |>
     left_join(agg, by = "bin") |>
-    mutate(n_models = coalesce(n_models, 0L)) |>
+    mutate(across(c(n_models, n_models_pos, n_models_neg), ~ coalesce(.x, 0L))) |>
     filter(!is.na(n_rows))
 
   list(by_model = by_model, profiles = profiles, edges = edges)
@@ -379,6 +413,46 @@ cat("\n== Per model, calibrating arm (", CV_ARM, "),", OFFSET_REF, "offset ==\n"
 by_model |>
   select(model, bin, bin_lo, n_pos, n_neg, enters, axis_median, auc_bog, recall_bog, fpr_bog) |>
   arrange(bin, model) |>
+  as.data.frame() |>
+  print(row.names = FALSE, digits = 3)
+
+## Inside the training range: the interior LOPO folds ####
+
+# A cell inside the production model's range (edge offset <= MAP_OFFSET_MIN) is read off
+# the LOPO forests that hold out an interior partition (E6): the only CV forests whose
+# held-out rows lie inside their own training range. One value for the regime, not a curve:
+# the held-out rows span only edge offsets of about -3 to -2. Per model over all its
+# held-out rows, then the mean over the models, with the range between them.
+d_inside <- preds |> filter(model %in% inside_models)
+inside_by_model <- skill_by_model(d_inside, model = "model") |>
+  left_join(
+    d_inside |>
+      group_by(model) |>
+      summarise(
+        offset_edge_lo = min(offset_edge),
+        offset_edge_median = median(offset_edge),
+        offset_edge_hi = max(offset_edge),
+        .groups = "drop"
+      ),
+    by = "model"
+  )
+inside <- aggregate_skill(inside_by_model, min_pos = MIN_POS, min_neg = MIN_NEG,
+                          metrics = intersect(AGG_METRICS, names(inside_by_model))) |>
+  mutate(
+    offset_edge_lo = min(inside_by_model$offset_edge_lo),
+    offset_edge_hi = max(inside_by_model$offset_edge_hi)
+  )
+# Every interior row must sit inside the range, or the regime is mislabelled.
+stopifnot(all(d_inside$offset_edge <= MAP_OFFSET_MIN))
+
+cat("\n== Inside the range (", paste(inside_models, collapse = ", "), ") ==\n")
+inside_by_model |>
+  select(model, n_pos, n_neg, offset_edge_median, auc_bog, recall_bog, fpr_bog) |>
+  as.data.frame() |>
+  print(row.names = FALSE, digits = 3)
+inside |>
+  select(n_models, auc_bog, auc_bog_min, auc_bog_max, recall_bog, recall_bog_min,
+         recall_bog_max, fpr_bog, fpr_bog_min, fpr_bog_max) |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 
@@ -458,6 +532,9 @@ error_profiles <- list(
   profiles = profiles,
   by_model = by_model,
   profiles_compare = profiles_compare,
+  inside = inside,
+  inside_by_model = inside_by_model,
+  inside_models = inside_models,
   profiles_all = profiles_all,
   by_model_all = by_model_all,
   composition = composition_all,
@@ -490,6 +567,11 @@ write_csv(profiles_all, "output/pl2/error_profiles_by_bin_all.csv", append = FAL
 write_csv(by_model_all, "output/pl2/error_profiles_by_model.csv", append = FALSE)
 write_csv(composition_all, "output/pl2/error_profiles_composition.csv", append = FALSE)
 write_csv(fit_di$profiles, "output/pl2/error_profiles_by_bin_di.csv", append = FALSE)
+write_csv(
+  bind_rows(inside_by_model, inside |> mutate(model = "mean over models")),
+  "output/pl2/error_profiles_inside.csv",
+  append = FALSE
+)
 
 # The bootstrap-interval file of the pooled method is gone (plan D6). Removed rather than
 # left behind, so nothing downstream reads a stale interval.
@@ -497,13 +579,13 @@ if (file.exists("output/pl2/error_profiles_ci.csv")) {
   file.remove("output/pl2/error_profiles_ci.csv")
 }
 
-cat("\nWrote output/pl2/error_profiles.rds (+ six CSVs)\n")
+cat("\nWrote output/pl2/error_profiles.rds (+ seven CSVs)\n")
 
 ## Figures ####
 
 metric_lab <- c(auc_bog = "AUC, raised bog vs rest", recall_bog = "recall (raised bog)",
                 fpr_bog = "false-positive rate (raised bog)")
-arm_col <- c(cumulative = "#1b4f9c", pairwise = "#d95f02", lopo = "grey35")
+arm_col <- c(truncation = "#8c2d04", cumulative = "#1b4f9c", pairwise = "#d95f02", lopo = "grey35")
 
 curve_long <- function(p) {
   p |>
@@ -537,7 +619,7 @@ p_ref <- ggplot() +
     linewidth = 0.7
   ) +
   scale_colour_manual(values = arm_col) +
-  scale_linetype_manual(values = c(cumulative = 1, pairwise = 2, lopo = 4)) +
+  scale_linetype_manual(values = c(truncation = 1, cumulative = 5, pairwise = 2, lopo = 4)) +
   facet_grid(metric ~ offset_ref, labeller = labeller(
     offset_ref = c(median = "offset from the median training bog",
                    edge = "offset from the warmest training bog")
