@@ -1123,139 +1123,151 @@ for (ssp in names(SCEN_LAB)) {
 
 ## Fig 3 and Table 4: skill against warming beyond the training bogs ####
 
+# Skill is computed within each cross-validation model and then averaged
+# (plan_skillRevision.md): the calibrating (cumulative) arm's models are drawn as points,
+# their equal-weight mean as the line, and the leave-one-partition-out arm as the dashed
+# reference. The axis is the bio10 offset beyond the warmest training raised bog (D4). Left
+# of 0 a cell is inside the production model's range; no held-out row is ever inside its
+# own model's range (the partitions do not overlap on bio10), so the cross-validation says
+# nothing there, no skill is read, and the region is shaded rather than drawn.
 ep <- readRDS("output/pl2/error_profiles.rds")
-ci <- ep$profiles_ci
-axis_ref <- ep$axis_ref_production
-bog_edge <- max(train$bio10[train$response == "bog"]) - axis_ref
+stopifnot(
+  ep$cv_arm == "cumulative",
+  ep$compare_arm == "lopo",
+  ep$offset_ref == "edge"
+)
+axis_ref <- ep$axis_ref_production # bio10 of the warmest training raised bog
+map_min <- ep$map_offset_min
 
 rel_fut <- rast("output/pl2/reliability_future.tif")
 rel_cur <- rast("output/pl2/reliability_current.tif")
+rel_mild <- rast("output/pl2/reliability_future_ssp126.tif")
 # Guard against reading a raster that pl2_mapReliability.R is still writing.
 stopifnot(
   as.numeric(global(rel_fut[["offset"]], "notNA")) > 0,
-  as.numeric(global(rel_cur[["offset"]], "notNA")) > 0
+  as.numeric(global(rel_cur[["offset"]], "notNA")) > 0,
+  as.numeric(global(rel_mild[["offset"]], "notNA")) > 0,
+  "inside_range" %in% names(rel_fut)
 )
-lyng_off_fut <- terra::extract(
-  rel_fut[["offset"]],
-  vect(bogs),
-  fun = mean,
-  na.rm = TRUE
-)$offset
-lyng_off_cur <- terra::extract(
-  rel_cur[["offset"]],
-  vect(bogs),
-  fun = mean,
-  na.rm = TRUE
-)$offset
-rel_mild <- rast("output/pl2/reliability_future_ssp126.tif")
-stopifnot(as.numeric(global(rel_mild[["offset"]], "notNA")) > 0)
-lyng_off_mild <- terra::extract(
-  rel_mild[["offset"]],
-  vect(bogs),
-  fun = mean,
-  na.rm = TRUE
-)$offset
+poly_offset <- function(r) {
+  terra::extract(r[["offset"]], vect(bogs), fun = mean, na.rm = TRUE)$offset
+}
+lyng_off_fut <- poly_offset(rel_fut)
+lyng_off_cur <- poly_offset(rel_cur)
+lyng_off_mild <- poly_offset(rel_mild)
 
-numbers$axis_ref_bio10 <- axis_ref
-numbers$bog_edge_offset <- bog_edge
-numbers$lyngstad_offset_future_q10 <- quantile(lyng_off_fut, 0.10, na.rm = TRUE)
-numbers$lyngstad_offset_future_median <- median(lyng_off_fut, na.rm = TRUE)
-numbers$lyngstad_offset_future_q90 <- quantile(lyng_off_fut, 0.90, na.rm = TRUE)
-numbers$lyngstad_offset_current_median <- median(lyng_off_cur, na.rm = TRUE)
-numbers$lyngstad_share_beyond_bog_edge <- mean(
-  lyng_off_fut > bog_edge,
-  na.rm = TRUE
-)
-numbers$lyngstad_offset_mild_q10 <- quantile(lyng_off_mild, 0.10, na.rm = TRUE)
-numbers$lyngstad_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
-numbers$lyngstad_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
+numbers$axis_ref_edge_bio10 <- axis_ref
+numbers$axis_ref_median_bio10 <- ep$axis_ref_production_all[["median"]]
+numbers$lyngstad_edge_offset_future_q10 <- quantile(lyng_off_fut, 0.10, na.rm = TRUE)
+numbers$lyngstad_edge_offset_future_median <- median(lyng_off_fut, na.rm = TRUE)
+numbers$lyngstad_edge_offset_future_q90 <- quantile(lyng_off_fut, 0.90, na.rm = TRUE)
+numbers$lyngstad_edge_offset_current_median <- median(lyng_off_cur, na.rm = TRUE)
+numbers$lyngstad_edge_offset_mild_q10 <- quantile(lyng_off_mild, 0.10, na.rm = TRUE)
+numbers$lyngstad_edge_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
+numbers$lyngstad_edge_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
+numbers$lyngstad_share_beyond_edge <- mean(lyng_off_fut > map_min, na.rm = TRUE)
+numbers$lyngstad_share_beyond_edge_mild <- mean(lyng_off_mild > map_min, na.rm = TRUE)
 # Polygons with no cell in the projection domain have no offset (one, with no cell that
 # passes the land-use screen); the offsets cover the same polygons as the scenario table.
 numbers$n_polygons_offset <- sum(!is.na(lyng_off_cur))
-numbers$lyngstad_share_beyond_bog_edge_mild <- mean(
-  lyng_off_mild > bog_edge,
-  na.rm = TRUE
-)
 numbers$aoa_threshold <- ep$aoa_threshold
+numbers$aoa_threshold_pairwise <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == "pairwise"]
+numbers$skill_min_pos <- ep$min_pos
+numbers$skill_min_neg <- ep$min_neg
 
 metric_lab <- c(
-  recall_bog = "true bog cells called bog (recall)",
-  fpr_bog = "absence cells called bog (false positives)",
-  auc_bog = "AUC, raised bog vs rest",
-  macro_auc = "macro AUC"
+  recall_bog = "true raised-bog cells called raised bog (recall)",
+  fpr_bog = "absence cells called raised bog (false positives)",
+  auc_bog = "AUC, raised bog vs rest"
 )
 
-# The reference arm (leave-one-partition-out, production-sized training sets), point
-# estimates only: drawn as thin dashed lines so the gap between the small-model curve the
-# map reads and a production-sized model stays visible.
-stopifnot(ep$cv_arm == "pairwise", ep$compare_arm == "lopo")
-compare_long <- ep$profiles_compare |>
-  select(axis_median, all_of(names(metric_lab))) |>
-  pivot_longer(-axis_median, names_to = "metric", values_to = "estimate")
+# The bins the map reads: beyond the warmest training bog, with at least one model.
+read_bins <- ep$profiles_all |>
+  filter(offset_ref == "edge", bin_lo >= map_min, n_models > 0)
+long_of <- function(d, metrics, keep) {
+  d |>
+    select(all_of(keep), axis_median, all_of(metrics)) |>
+    pivot_longer(all_of(metrics), names_to = "metric", values_to = "estimate") |>
+    mutate(metric = factor(metric_lab[metric], levels = metric_lab[metrics]))
+}
+x_lo <- min(-3, quantile(lyng_off_mild, 0.1, na.rm = TRUE) - 0.4)
+x_hi <- max(3, ceiling(max(read_bins$axis_median)) + 0.5)
 
 offset_panel <- function(metrics, title, ylab, ylim = c(0, 1)) {
-  d <- ci |>
-    filter(metric %in% metrics) |>
-    mutate(metric = factor(metric_lab[metric], levels = metric_lab[metrics]))
-  d_cmp <- compare_long |>
-    filter(metric %in% metrics) |>
-    mutate(metric = factor(metric_lab[metric], levels = metric_lab[metrics]))
-  ggplot(d, aes(axis_median, estimate, colour = metric, fill = metric)) +
+  d_line <- long_of(filter(read_bins, arm == ep$cv_arm), metrics, c("arm", "n_models")) |>
+    mutate(several = n_models >= 2)
+  d_cmp <- long_of(filter(read_bins, arm == ep$compare_arm), metrics, "arm")
+  d_pts <- ep$by_model_all |>
+    filter(arm == ep$cv_arm, offset_ref == "edge", enters, bin_lo >= map_min) |>
+    long_of(metrics, "model")
+  band_rect <- function(off, scen, alpha) {
     annotate(
       "rect",
-      xmin = quantile(lyng_off_fut, 0.1, na.rm = TRUE),
-      xmax = quantile(lyng_off_fut, 0.9, na.rm = TRUE),
+      xmin = quantile(off, 0.1, na.rm = TRUE),
+      xmax = quantile(off, 0.9, na.rm = TRUE),
       ymin = -Inf,
       ymax = Inf,
-      fill = SCEN_COL[["SSP3-7.0"]],
-      alpha = 0.18
-    ) +
+      fill = SCEN_COL[[scen]],
+      alpha = alpha
+    )
+  }
+  band_text <- function(off, label) {
     annotate(
-      "rect",
-      xmin = quantile(lyng_off_mild, 0.1, na.rm = TRUE),
-      xmax = quantile(lyng_off_mild, 0.9, na.rm = TRUE),
-      ymin = -Inf,
-      ymax = Inf,
-      fill = SCEN_COL[["SSP1-2.6"]],
-      alpha = 0.25
-    ) +
-    annotate(
-      "text",
-      x = mean(quantile(lyng_off_fut, c(0.1, 0.9), na.rm = TRUE)),
+      "label",
+      x = mean(quantile(off, c(0.1, 0.9), na.rm = TRUE)),
+      fill = "white",
+      linewidth = 0,
+      label.padding = unit(0.1, "lines"),
       y = ylim[1] + 0.01 * diff(ylim),
-      label = "mapped bogs\nSSP3-7.0",
+      label = label,
       hjust = 0.5,
       vjust = 0,
       size = 2.1,
       lineheight = 0.9,
       colour = "grey25"
+    )
+  }
+  ggplot(d_line, aes(axis_median, estimate, colour = metric)) +
+    # Inside the production model's range: no cross-validated estimate.
+    annotate(
+      "rect",
+      xmin = -Inf,
+      xmax = map_min,
+      ymin = -Inf,
+      ymax = Inf,
+      fill = "grey88"
     ) +
     annotate(
       "text",
-      x = mean(quantile(lyng_off_mild, c(0.1, 0.9), na.rm = TRUE)),
-      y = ylim[1] + 0.01 * diff(ylim),
-      label = "mapped bogs\nSSP1-2.6",
+      x = (x_lo + map_min) / 2,
+      y = ylim[2] - 0.02 * diff(ylim),
+      label = "inside the training range:\nno cross-validated estimate",
       hjust = 0.5,
-      vjust = 0,
+      vjust = 1,
       size = 2.1,
       lineheight = 0.9,
-      colour = "grey25"
+      colour = "grey35"
     ) +
-    geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.15, colour = NA) +
+    band_rect(lyng_off_fut, "SSP3-7.0", 0.18) +
+    band_rect(lyng_off_mild, "SSP1-2.6", 0.25) +
+    band_text(lyng_off_fut, "mapped bogs\nSSP3-7.0") +
+    band_text(lyng_off_mild, "mapped bogs\nSSP1-2.6") +
+    geom_point(data = d_pts, alpha = 0.45, size = 1.1) +
     geom_line(linewidth = 0.7) +
-    geom_point(size = 1.6) +
+    # Filled: mean over two or more models; open: one model only.
+    geom_point(aes(shape = several), size = 1.8, fill = "white", stroke = 0.8) +
+    scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
     geom_line(data = d_cmp, linetype = 2, linewidth = 0.4) +
-    geom_vline(xintercept = bog_edge, linetype = 2, colour = "grey30") +
+    geom_vline(xintercept = map_min, colour = "grey30") +
     scale_colour_brewer(palette = "Dark2", name = NULL) +
-    scale_fill_brewer(palette = "Dark2", name = NULL) +
-    coord_cartesian(ylim = ylim, xlim = c(-6, 6)) +
+    coord_cartesian(ylim = ylim, xlim = c(x_lo, x_hi)) +
     labs(
       title = title,
-      x = "bio10 offset from the typical training raised bog (°C)",
+      x = "bio10 offset beyond the warmest training raised bog (°C)",
       y = ylab
     ) +
     theme_ms +
-    guides(colour = guide_legend(nrow = 2), fill = guide_legend(nrow = 2)) +
+    guides(colour = guide_legend(nrow = 2)) +
     theme(legend.position = "bottom")
 }
 
@@ -1264,37 +1276,49 @@ p3a <- offset_panel(
   "A",
   "proportion of held-out cells called raised bog"
 )
-p3b <- offset_panel("auc_bog", "B", "AUC, raised bog", ylim = c(0.4, 1)) +
+p3b <- offset_panel("auc_bog", "B", "AUC, raised bog", ylim = c(0.3, 1)) +
   geom_hline(yintercept = 0.5, linetype = 3, colour = "grey50")
 save_fig(p3a + p3b, "fig_skill_offset", 7.5, 3.8)
 
-fmt_ci <- function(est, lo, hi) {
-  ifelse(
-    is.na(lo),
-    sprintf("%.2f", est),
-    sprintf("%.2f (%.2f-%.2f)", est, lo, hi)
+# Table 4 (S5): per bin beyond the warmest training bog and per arm, the models that
+# entered (>= min_pos raised-bog and min_neg other rows), the rows behind them, and each
+# metric as the mean over models with the range between them.
+fmt_range <- function(est, lo, hi, n) {
+  case_when(
+    n == 0 ~ "-",
+    n == 1 ~ sprintf("%.2f", est),
+    TRUE ~ sprintf("%.2f (%.2f-%.2f)", est, lo, hi)
   )
 }
-tbl_bins <- ci |>
-  filter(metric %in% c("recall_bog", "fpr_bog", "auc_bog", "macro_auc")) |>
-  mutate(cell = fmt_ci(estimate, lower, upper)) |>
-  select(bin, n, n_bog, n_folds, axis_lo, axis_hi, axis_median, metric, cell) |>
-  pivot_wider(names_from = metric, values_from = cell) |>
+tbl_bins <- ep$profiles_all |>
+  filter(offset_ref == "edge", bin_lo >= map_min) |>
   mutate(
-    offset_range = sprintf("%+.1f to %+.1f", axis_lo, axis_hi),
-    offset_median = sprintf("%+.2f", axis_median)
+    arm = factor(arm, levels = c("cumulative", "pairwise", "lopo")),
+    offset_range = ifelse(
+      is.finite(bin_hi),
+      sprintf("%g to %g", bin_lo, bin_hi),
+      sprintf("> %g", bin_lo)
+    ),
+    offset_median = sprintf("%+.2f", axis_median),
+    recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models),
+    fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models),
+    auc_bog = fmt_range(auc_bog, auc_bog_min, auc_bog_max, n_models),
+    n_pos = ifelse(n_models > 0, n_pos, NA),
+    n_neg = ifelse(n_models > 0, n_neg, NA)
   ) |>
+  arrange(arm, bin) |>
   select(
+    arm,
     bin,
     offset_range,
     offset_median,
-    n,
-    n_bog,
-    n_folds,
+    n_models,
+    n_models_excluded,
+    n_pos,
+    n_neg,
     recall_bog,
     fpr_bog,
-    auc_bog,
-    macro_auc
+    auc_bog
   )
 save_tbl(tbl_bins, "tbl_offset_bins")
 
@@ -1507,7 +1531,9 @@ rel_agg <- aggregate(
 rel_df <- as.data.frame(rel_agg, xy = TRUE)
 
 # The dissimilarity index is an applicability mask, not a panel: cells beyond the AOA
-# threshold are blanked in the expected-recall panel, so no skill is read there.
+# threshold are blanked in the expected-recall panel, so no skill is read there. Cells
+# inside the production model's range (offset <= 0 beyond the warmest training bog) carry
+# no expected recall either (pl2_mapReliability.R): grey in panel B.
 rel_df$exp_recall_bog[rel_df$DI > ep$aoa_threshold] <- NA
 
 p6a <- ggplot() +
@@ -1517,7 +1543,7 @@ p6a <- ggplot() +
     mid = "grey95",
     high = "#b2182b",
     midpoint = 0,
-    name = "bio10 offset (°C)"
+    name = "bio10 offset beyond\nthe warmest training\nraised bog (°C)"
   ) +
   geom_sf(data = footprint, fill = NA, colour = "black", linewidth = 0.2) +
   coord_sf(expand = FALSE) +
@@ -1810,9 +1836,9 @@ tbl_part <- part |>
 save_tbl(tbl_part, "tbl_partitions")
 
 # Held-out raised-bog cells that fall inside the 10th-90th percentile band of the mapped
-# bogs' 2071-2100 offset, by CV arm: how much calibration data each arm has where the
-# projection is read. Offsets follow pl2_fitErrorProfiles.R (row bio10 minus the median bio10
-# of the bogs in the fold's training set; reference per fold from error_profiles.rds).
+# bogs' 2071-2100 offset (SSP3-7.0), by CV arm: how much calibration data each arm has where
+# the projection is read. Offsets follow pl2_fitErrorProfiles.R: row bio10 minus the bio10
+# of the warmest raised bog in that model's training set (ep$model_ref).
 stopifnot(!anyDuplicated(part[c("x", "y", "dataset")]))
 cvp <- read_csv(
   "output/pl2/predictions_cv_topfeature.csv",
@@ -1826,18 +1852,18 @@ cvp <- read_csv(
     by = c("x", "y", "dataset")
   ) |>
   left_join(
-    ep$fold_ref |>
+    ep$model_ref |>
       mutate(train_partition = as.character(train_partition)) |>
-      distinct(arm, train_partition, ref),
+      distinct(arm, train_partition, ref_edge),
     by = c("arm", "train_partition")
   ) |>
-  mutate(offset = bio10 - ref)
+  mutate(offset = bio10 - ref_edge)
 stopifnot(!anyNA(cvp$offset))
 band <- quantile(lyng_off_fut, c(0.10, 0.90), na.rm = TRUE)
-numbers$band_bog_rows_pairwise <-
-  sum(cvp$arm == "pairwise" & cvp$offset >= band[[1]] & cvp$offset <= band[[2]])
-numbers$band_bog_rows_lopo <-
-  sum(cvp$arm == "lopo" & cvp$offset >= band[[1]] & cvp$offset <= band[[2]])
+for (a in unique(cvp$arm)) {
+  numbers[[paste0("band_edge_bog_rows_", a)]] <-
+    sum(cvp$arm == a & cvp$offset >= band[[1]] & cvp$offset <= band[[2]])
+}
 
 numbers$rows_above_envelope <- sum(part$envelope_side == "above")
 numbers$rows_below_envelope <- sum(part$envelope_side == "below")
@@ -1890,6 +1916,13 @@ pw5 <- auc_bog_fold$auc_bog[
 ]
 numbers$pairwise_auc_bog_warmest_min <- min(pw5)
 numbers$pairwise_auc_bog_warmest_max <- max(pw5)
+cu5 <- auc_bog_fold$auc_bog[
+  auc_bog_fold$arm == "cumulative" &
+    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$slice == "all"
+]
+numbers$cumulative_auc_bog_warmest_min <- min(cu5)
+numbers$cumulative_auc_bog_warmest_max <- max(cu5)
 auc_bog_cv <- auc_bog_fold |>
   group_by(arm, slice) |>
   summarise(auc_bog = mean(auc_bog, na.rm = TRUE), .groups = "drop") |>
@@ -1916,7 +1949,7 @@ tbl_cv <- met |>
       slice,
       levels = c("all", "NO", "EU", "inside", "below", "above")
     ),
-    arm = factor(arm, levels = c("lopo", "pairwise"))
+    arm = factor(arm, levels = c("lopo", "cumulative", "pairwise"))
   ) |>
   arrange(arm, slice) |>
   mutate(across(c(macro_auc:auc_bog), ~ round(.x, 3)))
