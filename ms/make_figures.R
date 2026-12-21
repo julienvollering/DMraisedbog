@@ -1124,17 +1124,17 @@ for (ssp in names(SCEN_LAB)) {
 ## Fig 3 and Table 4: skill against warming beyond the training bogs ####
 
 # Skill is computed within each cross-validation model and then averaged
-# (plan_skillRevision.md): the calibrating (cumulative) arm's models are drawn as points,
-# their equal-weight mean as the line, and the leave-one-partition-out arm as the dashed
-# reference. The axis is the bio10 offset beyond the warmest training raised bog (D4). Left
-# of 0 a cell is inside the production model's range; no held-out row is ever inside its
-# own model's range (the partitions do not overlap on bio10), so the cross-validation says
-# nothing there, no skill is read, and the region is shaded rather than drawn.
+# (plan_skillRevision.md): each model is drawn as a point, the equal-weight mean as the line.
+# The axis is the bio10 offset beyond the warmest training raised bog (D4). Two regimes, as
+# the map reads them (section 7, E6/E7/E12): beyond 0, the warm-truncation curve; at or
+# below 0 (inside the production model's range), one value from the leave-one-partition-out
+# forests that hold out an interior partition, drawn flat across the shaded region because
+# the map applies it to every cell there.
 ep <- readRDS("output/pl2/error_profiles.rds")
 stopifnot(
-  ep$cv_arm == "cumulative",
-  ep$compare_arm == "lopo",
-  ep$offset_ref == "edge"
+  ep$cv_arm == "truncation",
+  ep$offset_ref == "edge",
+  nrow(ep$inside) == 1
 )
 axis_ref <- ep$axis_ref_production # bio10 of the warmest training raised bog
 map_min <- ep$map_offset_min
@@ -1174,6 +1174,17 @@ numbers$aoa_threshold <- ep$aoa_threshold
 numbers$aoa_threshold_pairwise <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == "pairwise"]
 numbers$skill_min_pos <- ep$min_pos
 numbers$skill_min_neg <- ep$min_neg
+for (a in ep$aoa_by_arm$arm[ep$aoa_by_arm$arm %in% c("truncation", "cumulative", "pairwise", "lopo")]) {
+  numbers[[paste0("aoa_threshold_", a)]] <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == a]
+}
+for (m in c("recall_bog", "fpr_bog", "auc_bog")) {
+  numbers[[paste0("inside_", m)]] <- ep$inside[[m]]
+  numbers[[paste0("inside_", m, "_min")]] <- ep$inside[[paste0(m, "_min")]]
+  numbers[[paste0("inside_", m, "_max")]] <- ep$inside[[paste0(m, "_max")]]
+}
+numbers$inside_n_models <- ep$inside$n_models
+numbers$inside_offset_lo <- ep$inside$offset_edge_lo
+numbers$inside_offset_hi <- ep$inside$offset_edge_hi
 
 metric_lab <- c(
   recall_bog = "true raised-bog cells called raised bog (recall)",
@@ -1181,25 +1192,35 @@ metric_lab <- c(
   auc_bog = "AUC, raised bog vs rest"
 )
 
-# The bins the map reads: beyond the warmest training bog, with at least one model.
+# The bins the map reads: beyond the warmest training bog. Each metric enters by its own
+# rule (recall needs held-out raised bogs, FPR absences, AUC both), so each has its own
+# count of models per bin.
+n_col <- c(recall_bog = "n_models_pos", fpr_bog = "n_models_neg", auc_bog = "n_models")
+enter_col <- c(recall_bog = "enters_pos", fpr_bog = "enters_neg", auc_bog = "enters")
 read_bins <- ep$profiles_all |>
-  filter(offset_ref == "edge", bin_lo >= map_min, n_models > 0)
-long_of <- function(d, metrics, keep) {
-  d |>
-    select(all_of(keep), axis_median, all_of(metrics)) |>
-    pivot_longer(all_of(metrics), names_to = "metric", values_to = "estimate") |>
-    mutate(metric = factor(metric_lab[metric], levels = metric_lab[metrics]))
-}
-x_lo <- min(-3, quantile(lyng_off_mild, 0.1, na.rm = TRUE) - 0.4)
-x_hi <- max(3, ceiling(max(read_bins$axis_median)) + 0.5)
+  filter(arm == ep$cv_arm, offset_ref == "edge", bin_lo >= map_min)
+x_lo <- min(-3.3, quantile(lyng_off_mild, 0.1, na.rm = TRUE) - 0.4)
+x_hi <- max(3, max(read_bins$axis_median[!is.na(read_bins$fpr_bog)]) + 0.4)
 
 offset_panel <- function(metrics, title, ylab, ylim = c(0, 1)) {
-  d_line <- long_of(filter(read_bins, arm == ep$cv_arm), metrics, c("arm", "n_models")) |>
-    mutate(several = n_models >= 2)
-  d_cmp <- long_of(filter(read_bins, arm == ep$compare_arm), metrics, "arm")
-  d_pts <- ep$by_model_all |>
-    filter(arm == ep$cv_arm, offset_ref == "edge", enters, bin_lo >= map_min) |>
-    long_of(metrics, "model")
+  lab <- function(m) factor(metric_lab[m], levels = metric_lab[metrics])
+  d_line <- bind_rows(lapply(metrics, function(m) {
+    read_bins |>
+      transmute(axis_median, estimate = .data[[m]], n = .data[[n_col[[m]]]], metric = lab(m))
+  })) |>
+    filter(!is.na(estimate)) |>
+    mutate(several = n >= 2)
+  d_pts <- bind_rows(lapply(metrics, function(m) {
+    ep$by_model_all |>
+      filter(arm == ep$cv_arm, offset_ref == "edge", bin_lo >= map_min, .data[[enter_col[[m]]]]) |>
+      transmute(axis_median, estimate = .data[[m]], metric = lab(m))
+  }))
+  d_in_pts <- bind_rows(lapply(metrics, function(m) {
+    ep$inside_by_model |> transmute(axis_median = offset_edge_median, estimate = .data[[m]], metric = lab(m))
+  }))
+  d_in <- bind_rows(lapply(metrics, function(m) {
+    tibble(x = x_lo, xend = map_min, estimate = ep$inside[[m]], metric = lab(m))
+  }))
   band_rect <- function(off, scen, alpha) {
     annotate(
       "rect",
@@ -1228,20 +1249,12 @@ offset_panel <- function(metrics, title, ylab, ylim = c(0, 1)) {
     )
   }
   ggplot(d_line, aes(axis_median, estimate, colour = metric)) +
-    # Inside the production model's range: no cross-validated estimate.
-    annotate(
-      "rect",
-      xmin = -Inf,
-      xmax = map_min,
-      ymin = -Inf,
-      ymax = Inf,
-      fill = "grey88"
-    ) +
+    annotate("rect", xmin = -Inf, xmax = map_min, ymin = -Inf, ymax = Inf, fill = "grey92") +
     annotate(
       "text",
       x = (x_lo + map_min) / 2,
       y = ylim[2] - 0.02 * diff(ylim),
-      label = "inside the training range:\nno cross-validated estimate",
+      label = "inside the training range:\none value, from forests that\nhold out an interior partition",
       hjust = 0.5,
       vjust = 1,
       size = 2.1,
@@ -1252,12 +1265,14 @@ offset_panel <- function(metrics, title, ylab, ylim = c(0, 1)) {
     band_rect(lyng_off_mild, "SSP1-2.6", 0.25) +
     band_text(lyng_off_fut, "mapped bogs\nSSP3-7.0") +
     band_text(lyng_off_mild, "mapped bogs\nSSP1-2.6") +
+    geom_segment(data = d_in, aes(x = x, xend = xend, y = estimate, yend = estimate),
+                 linewidth = 0.7) +
+    geom_point(data = d_in_pts, alpha = 0.45, size = 1.1) +
     geom_point(data = d_pts, alpha = 0.45, size = 1.1) +
     geom_line(linewidth = 0.7) +
     # Filled: mean over two or more models; open: one model only.
     geom_point(aes(shape = several), size = 1.8, fill = "white", stroke = 0.8) +
     scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-    geom_line(data = d_cmp, linetype = 2, linewidth = 0.4) +
     geom_vline(xintercept = map_min, colour = "grey30") +
     scale_colour_brewer(palette = "Dark2", name = NULL) +
     coord_cartesian(ylim = ylim, xlim = c(x_lo, x_hi)) +
@@ -1280,40 +1295,54 @@ p3b <- offset_panel("auc_bog", "B", "AUC, raised bog", ylim = c(0.3, 1)) +
   geom_hline(yintercept = 0.5, linetype = 3, colour = "grey50")
 save_fig(p3a + p3b, "fig_skill_offset", 7.5, 3.8)
 
-# Table 4 (S5): per bin beyond the warmest training bog and per arm, the models that
-# entered (>= min_pos raised-bog and min_neg other rows), the rows behind them, and each
-# metric as the mean over models with the range between them.
+# Table 4 (S5): the inside-range value, then per bin beyond the warmest training bog and
+# per arm, the models that entered (recall: >= min_pos raised-bog rows; FPR: >= min_neg
+# others; AUC: both), the rows behind them, and each metric as the mean over models with
+# the range between them.
 fmt_range <- function(est, lo, hi, n) {
   case_when(
-    n == 0 ~ "-",
+    is.na(est) | n == 0 ~ "-",
     n == 1 ~ sprintf("%.2f", est),
     TRUE ~ sprintf("%.2f (%.2f-%.2f)", est, lo, hi)
   )
 }
+tbl_row <- function(d) {
+  d |>
+    mutate(
+      recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models_pos),
+      fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models_neg),
+      auc_bog = fmt_range(auc_bog, auc_bog_min, auc_bog_max, n_models)
+    )
+}
+tbl_inside <- ep$inside |>
+  tbl_row() |>
+  mutate(
+    arm = "lopo, interior folds",
+    bin = 0L,
+    offset_range = sprintf("inside (%.2f to %.2f)", offset_edge_lo, offset_edge_hi),
+    offset_median = sprintf("%+.2f", median(ep$inside_by_model$offset_edge_median))
+  )
 tbl_bins <- ep$profiles_all |>
   filter(offset_ref == "edge", bin_lo >= map_min) |>
+  tbl_row() |>
   mutate(
-    arm = factor(arm, levels = c("cumulative", "pairwise", "lopo")),
+    arm = as.character(factor(arm, levels = c("truncation", "cumulative", "pairwise", "lopo"))),
     offset_range = ifelse(
       is.finite(bin_hi),
       sprintf("%g to %g", bin_lo, bin_hi),
       sprintf("> %g", bin_lo)
     ),
-    offset_median = sprintf("%+.2f", axis_median),
-    recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models),
-    fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models),
-    auc_bog = fmt_range(auc_bog, auc_bog_min, auc_bog_max, n_models),
-    n_pos = ifelse(n_models > 0, n_pos, NA),
-    n_neg = ifelse(n_models > 0, n_neg, NA)
+    offset_median = sprintf("%+.2f", axis_median)
   ) |>
-  arrange(arm, bin) |>
+  arrange(factor(arm, levels = c("truncation", "cumulative", "pairwise", "lopo")), bin)
+tbl_bins <- bind_rows(tbl_inside, tbl_bins) |>
   select(
     arm,
     bin,
     offset_range,
     offset_median,
-    n_models,
-    n_models_excluded,
+    n_models_pos,
+    n_models_neg,
     n_pos,
     n_neg,
     recall_bog,
@@ -1949,7 +1978,7 @@ tbl_cv <- met |>
       slice,
       levels = c("all", "NO", "EU", "inside", "below", "above")
     ),
-    arm = factor(arm, levels = c("lopo", "cumulative", "pairwise"))
+    arm = factor(arm, levels = c("lopo", "truncation", "cumulative", "pairwise"))
   ) |>
   arrange(arm, slice) |>
   mutate(across(c(macro_auc:auc_bog), ~ round(.x, 3)))
