@@ -52,6 +52,13 @@ PARTITION_AXIS <- "bio10"
 # pl0_labelNorwayBlock.R, is what keeps the two rules the same. 0 means no dilation.
 BOG_EDGE_BUFFER_CELLS <- 1L
 
+# Snapshot date (YYYYMMDD) of the two live registers read against the raised-bog fates:
+# Statsforvalteren's mire-restoration register and Miljødirektoratet's protected areas.
+# Both change from week to week. pl0_collateRestorationProtection.R downloads a snapshot
+# only if its folder under data/ does not exist yet, so a rerun reproduces the same data
+# and a new date fetches a new one; pl2_restorationProtection.R reads the snapshot named here.
+RESTORATION_SNAPSHOT <- "20261221"
+
 ## CHELSA no-data conventions ####
 
 # These three constants describe how CHELSA encodes "the quantity does not occur here",
@@ -134,7 +141,8 @@ SUMMARY_FILES <- c(
   "output/pl2/reliability_at_lyngstad.csv",
   "output/pl2/scenario_comparison_area.csv",
   "output/pl2/scenario_comparison_persistence_cells.csv",
-  "output/pl2/persistence_separability.csv"
+  "output/pl2/persistence_separability.csv",
+  "output/pl2/restoration_protection_summary.csv"
 )
 
 # One line per summary file: how many cells changed, the largest absolute numeric change,
