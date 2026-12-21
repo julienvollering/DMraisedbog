@@ -59,7 +59,10 @@ STATUS_LEV <- c("completed", "planned or under way", "candidate", "rejected")
 
 ## Load ####
 
+# Features with empty geometry (1 project, ~145 actions in the 2026-12-21 snapshot) cannot
+# be placed and are dropped.
 projects <- st_read(REG, "prosjekt", quiet = TRUE) |>
+  filter(!st_is_empty(geom)) |>
   mutate(
     status_group = factor(status_group(status), levels = STATUS_LEV),
     restaurertareal = as.numeric(restaurertareal)
@@ -83,6 +86,7 @@ actions <- bind_rows(
     transmute(type = "reprofiling", status = status, name = prosjekt)
 ) |>
   st_zm() |>
+  filter(!st_is_empty(geom)) |>
   mutate(aid = row_number())
 
 footprint <- st_read(GPKG, "nib-lyngstad-footprint", quiet = TRUE) |> st_transform(25833)
@@ -185,8 +189,13 @@ pred <- c(
 SC <- c(current = "current_", ssp126 = "future_ssp126_", ssp370 = "future_")
 prob_at <- function(x) {
   # Lines and polygons are read at a point on them (st_point_on_surface).
-  p <- suppressWarnings(st_point_on_surface(x))
-  terra::extract(pred, vect(st_transform(p, 3035)), ID = FALSE)
+  # A few register features have empty geometry; they get NA.
+  g <- st_geometry(x)
+  ok <- !st_is_empty(g)
+  out <- as.data.frame(matrix(NA_real_, length(g), nlyr(pred), dimnames = list(NULL, names(pred))))
+  p <- st_point_on_surface(g[ok]) |> st_transform(3035)
+  out[ok, ] <- terra::extract(pred, vect(p), ID = FALSE)
+  out
 }
 argmax_cols <- function(df) {
   map_dfc(names(SC), function(s) {
@@ -217,6 +226,9 @@ proj_act <- bind_cols(st_drop_geometry(actions), act_prob) |>
       as.integer(names(which.max(table(near_bog_ID))))
     },
     act_min_dist_bog_m = min(dist_bog_m),
+    # How far the project point is from its own nearest mapped action: the size of the
+    # georeferencing offset, where the actions show where the work is.
+    pt_to_actions_m = min(link_m),
     act_any_lyng_other = any(in_lyng_other),
     act_any_bog_complex = any(in_bog_complex),
     act_share_in_mire = mean(in_mire),
@@ -237,6 +249,9 @@ proj <- projects |>
   mutate(
     n_actions = replace_na(n_actions, 0L),
     has_actions = n_actions > 0,
+    # Distance from the work to the nearest raised bog: from the actions if mapped, else
+    # from the point.
+    work_dist_bog_m = coalesce(act_min_dist_bog_m, pt_dist_bog_m),
     in_footprint = pt_in_footprint | coalesce(act_any_footprint, FALSE),
     relation = case_when(
       !is.na(pt_bog_ID) ~ "point in raised bog",
@@ -246,8 +261,8 @@ proj <- projects |>
       pt_in_bog_complex | coalesce(act_any_bog_complex, FALSE) ~
         "same AR50 mire complex as a raised bog",
       in_footprint & (pt_in_lyng_other | coalesce(act_any_lyng_other, FALSE)) ~
-        "surveyed, other mire type",
-      in_footprint ~ "surveyed, not in a mapped mire",
+        "surveyed, in another Lyngstad mire type",
+      in_footprint ~ "surveyed, no raised bog within 250 m",
       TRUE ~ "outside survey footprint"
     ),
     # The raised-bog polygon the project is read against.
@@ -279,7 +294,7 @@ proj <- projects |>
 REL_LEV <- c(
   "point in raised bog", "actions in raised bog, point outside",
   "within 250 m of raised bog", "same AR50 mire complex as a raised bog",
-  "surveyed, other mire type", "surveyed, not in a mapped mire",
+  "surveyed, in another Lyngstad mire type", "surveyed, no raised bog within 250 m",
   "outside survey footprint"
 )
 proj$relation <- factor(proj$relation, levels = REL_LEV)
@@ -299,6 +314,31 @@ tab_relation <- pd |>
 cat("\nProjects by relation to the mapped raised bogs and status:\n")
 print(as.data.frame(tab_relation))
 write_csv(tab_relation, file.path(OUT, "projects_by_relation.csv"), append = FALSE)
+
+# Georeferencing: distance from each project point to its own nearest mapped action.
+georef <- pd |>
+  filter(has_actions) |>
+  summarise(
+    n = n(),
+    share_within_50m = mean(pt_to_actions_m <= 50),
+    share_within_250m = mean(pt_to_actions_m <= 250),
+    q50 = median(pt_to_actions_m), q90 = quantile(pt_to_actions_m, 0.9),
+    .by = status_group
+  )
+cat("\nDistance from project point to its nearest own action (m):\n")
+print(as.data.frame(georef), digits = 3)
+write_csv(georef, file.path(OUT, "georeferencing_offsets.csv"), append = FALSE)
+
+# Inside the survey footprint: how far is the work from the nearest raised bog?
+dist_bands <- pd |>
+  filter(in_footprint) |>
+  mutate(band = cut(work_dist_bog_m, c(-Inf, 0, 250, 1000, 5000, Inf),
+                    labels = c("inside", "0-250 m", "250 m-1 km", "1-5 km", "> 5 km"))) |>
+  count(status_group, band) |>
+  pivot_wider(names_from = band, values_from = n, values_fill = 0)
+cat("\nProjects inside the survey footprint, by distance from the work to a raised bog:\n")
+print(as.data.frame(dist_bands))
+write_csv(dist_bands, file.path(OUT, "projects_distance_bands.csv"), append = FALSE)
 
 # Distance from project point to raised bog, for points outside but with actions inside:
 # how far off the georeferencing is.
@@ -360,6 +400,7 @@ write_csv(
   pd |> select(
     pid, prosjekt, status, status_group, fylke, komm, oppstartår, ferdigår, restaurertareal,
     n_actions, n_dams, relation, bog_ID, pt_dist_bog_m, act_min_dist_bog_m,
+    work_dist_bog_m, pt_to_actions_m,
     act_share_in_bog, fate, class_current, class_mild, class_harsh,
     cls_current, cls_ssp126, cls_ssp370, pbog_current, pbog_ssp126, pbog_ssp370
   ),
@@ -408,6 +449,7 @@ pA <- ggplot() +
   coord_sf(xlim = bb[c(1, 3)], ylim = bb[c(2, 4)], expand = FALSE) +
   labs(title = "A") +
   theme_map +
+  theme(legend.position = "right", legend.box = "vertical") +
   guides(colour = guide_legend(ncol = 1, override.aes = list(size = 2)),
          shape = guide_legend(ncol = 1))
 
@@ -421,8 +463,22 @@ pB <- ggplot(pd, aes(y = forcats::fct_rev(status_group), fill = relation)) +
   theme_minimal(base_size = 9) +
   theme(legend.position = "bottom", plot.title = element_text(face = "bold")) +
   guides(fill = guide_legend(ncol = 1))
-ggsave(file.path(OUT, "restoration_overlay_map.png"), pA + pB + plot_layout(widths = c(1.2, 1)),
-       width = 10, height = 7, dpi = 200, bg = "white")
+# C: distance from the work to the nearest raised bog, inside the survey footprint.
+pC <- pd |>
+  filter(in_footprint, status_group %in% STATUS_LEV[1:2]) |>
+  ggplot(aes(pmax(work_dist_bog_m, 10))) +
+  stat_ecdf(aes(colour = status_group), geom = "step") +
+  geom_vline(xintercept = NEAR_M, linetype = 2, colour = "grey50") +
+  scale_x_log10(labels = scales::label_number(big.mark = ","),
+                breaks = c(10, 100, 250, 1000, 10000)) +
+  scale_colour_manual(values = c("black", "grey55"), name = NULL) +
+  labs(title = "C", x = "distance from the work to the nearest raised bog (m; 10 = inside)",
+       y = "share of projects in the survey footprint") +
+  theme_minimal(base_size = 9) +
+  theme(legend.position = "bottom", plot.title = element_text(face = "bold"))
+ggsave(file.path(OUT, "restoration_overlay_map.png"),
+       pA + (pB / pC) + plot_layout(widths = c(1.4, 1)),
+       width = 12, height = 8, dpi = 200, bg = "white")
 
 # Zooms: the completed / planned projects whose point is outside a raised bog but which are
 # tied to one, largest first, to check the georeferencing by eye.
@@ -431,10 +487,23 @@ zoom_ids <- pd |>
   arrange(desc(n_actions)) |>
   slice_head(n = 12) |>
   pull(pid)
+# And the nearest of those judged off raised bog (work 250 m-2 km from one).
+zoom_ids_off <- pd |>
+  filter(status_group %in% STATUS_LEV[1:2], in_footprint, !relation %in% on_bog,
+         work_dist_bog_m <= 2000) |>
+  arrange(work_dist_bog_m) |>
+  slice_head(n = 12) |>
+  pull(pid)
 zoom_panel <- function(i) {
   p <- proj[proj$pid == i, ]
   a <- actions |> filter(pid == i)
-  box <- st_bbox(st_buffer(st_union(st_geometry(p), st_union(st_geometry(a))), 300))
+  # Square window around the point, its actions and the nearest raised bog.
+  nb <- bogs[p$pt_near_bog_ID, ]
+  bb0 <- st_bbox(st_union(c(st_geometry(p), st_geometry(a), st_geometry(nb))))
+  half <- max(bb0["xmax"] - bb0["xmin"], bb0["ymax"] - bb0["ymin"]) / 2 + 200
+  cx <- mean(bb0[c("xmin", "xmax")]); cy <- mean(bb0[c("ymin", "ymax")])
+  box <- st_bbox(c(xmin = cx - half, ymin = cy - half, xmax = cx + half, ymax = cy + half),
+                 crs = st_crs(25833))
   clip <- function(x) {
     x <- x[lengths(st_intersects(x, st_as_sfc(box))) > 0, ]
     suppressWarnings(st_crop(x, box))
@@ -449,22 +518,29 @@ zoom_panel <- function(i) {
     coord_sf(xlim = box[c(1, 3)], ylim = box[c(2, 4)], expand = FALSE, datum = NA) +
     labs(
       title = paste0(p$prosjekt, " (", p$status, ")"),
-      subtitle = paste0(p$relation, "; ", p$n_actions, " actions; ",
-                        round(p$pt_dist_bog_m), " m from bog; fate: ", p$fate)
+      subtitle = paste0(p$relation, "\n", p$n_actions, " actions; point ",
+                        round(p$pt_dist_bog_m), " m, work ", round(p$work_dist_bog_m),
+                        " m from raised bog\nbog fate: ", coalesce(p$fate, "-"),
+                        "; 250 m class now/126/370: ",
+                        p$cls_current, "/", p$cls_ssp126, "/", p$cls_ssp370)
     ) +
     theme_void(base_size = 7) +
     theme(plot.title = element_text(face = "bold", size = 7), plot.subtitle = element_text(size = 6),
           panel.border = element_rect(fill = NA, colour = "grey70"))
 }
-ggsave(
-  file.path(OUT, "restoration_overlay_zooms.png"),
-  wrap_plots(map(zoom_ids, zoom_panel), ncol = 4) +
-    plot_annotation(caption = paste(
-      "Green fill: Lyngstad raised bog (M_TYPE A); grey outline: other Lyngstad mire polygons;",
-      "beige: AR50 mire complexes; blue: dams and ditches linked to the project; red: project point."
-    )),
-  width = 12, height = 10, dpi = 200, bg = "white"
+zoom_caption <- paste(
+  "Green fill: Lyngstad raised bog (M_TYPE A); grey outline: other Lyngstad mire polygons;",
+  "beige: AR50 mire; blue: dams and ditches linked to the project; red: project point."
 )
+for (z in list(list(zoom_ids, "restoration_overlay_zooms.png"),
+               list(zoom_ids_off, "restoration_overlay_zooms_offbog.png"))) {
+  ggsave(
+    file.path(OUT, z[[2]]),
+    wrap_plots(map(z[[1]], zoom_panel), ncol = 4) +
+      plot_annotation(caption = zoom_caption),
+    width = 13, height = 11.5, dpi = 200, bg = "white"
+  )
+}
 
 # sessionInfo ####
 sessionInfo()
