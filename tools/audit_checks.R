@@ -370,15 +370,20 @@ run_check(
 run_check(
   "Lineage",
   "L6",
-  "CV predictions: each row once under LOPO, (k-1) times under pairwise and under cumulative",
+  "CV predictions: each row once under LOPO, (k-1) times under pairwise and cumulative, once per threshold below it under truncation",
   {
     lo <- sum(cvp$arm == "lopo")
     pw <- sum(cvp$arm == "pairwise")
     cu <- sum(cvp$arm == "cumulative")
+    # Truncation: each row once per threshold at or below its bio10.
+    thr <- as.numeric(sub("^below-", "", unique(cvp$train_partition[cvp$arm == "truncation"])))
+    tr_expected <- sum(vapply(thr, function(t) sum(part$bio10 >= t), numeric(1)))
+    tr <- sum(cvp$arm == "truncation")
     list(
-      ok = lo == nrow(part) && pw == (k_part - 1) * nrow(part) && cu == (k_part - 1) * nrow(part),
-      detail = sprintf("k = %d; LOPO %s, pairwise %s, cumulative %s, frame %s", k_part,
-                       fmt(lo), fmt(pw), fmt(cu), fmt(nrow(part)))
+      ok = lo == nrow(part) && pw == (k_part - 1) * nrow(part) && cu == (k_part - 1) * nrow(part) &&
+        length(thr) > 0 && tr == tr_expected,
+      detail = sprintf("k = %d; LOPO %s, pairwise %s, cumulative %s, truncation %s (expected %s), frame %s",
+                       k_part, fmt(lo), fmt(pw), fmt(cu), fmt(tr), fmt(tr_expected), fmt(nrow(part)))
     )
   }
 )
@@ -657,6 +662,20 @@ run_check(
   }
 )
 
+run_check(
+  "Invariants",
+  "I20b",
+  "Truncation CV test rows lie at or above the threshold their forest was trained below",
+  {
+    j <- cvp |>
+      filter(arm == "truncation") |>
+      left_join(distinct(part, dataset, x, y, bio10), by = c("dataset", "x", "y"))
+    t <- as.numeric(sub("^below-", "", j$train_partition))
+    list(ok = nrow(j) > 0 && all(j$bio10 >= t),
+         detail = sprintf("%s truncation rows checked", fmt(nrow(j))))
+  }
+)
+
 # Projection rasters: probability layers, checked on a regular sample of cells.
 pred_files <- c(
   current_and_primary = "pl2/rf_local_pred_brf.tif",
@@ -752,10 +771,15 @@ run_check(
     bog_b <- part$bio10[part$response == "bog"]
     bog_p <- part$partition[part$response == "bog"]
     ref_of <- function(lbl) {
-      tr <- if (grepl("^all-but-", lbl)) setdiff(unique(bog_p), as.integer(sub("all-but-", "", lbl)))
-            else if (grepl("..", lbl, fixed = TRUE)) do.call(seq, as.list(as.integer(strsplit(lbl, "..", fixed = TRUE)[[1]])))
-            else as.integer(lbl)
-      if (profiles$offset_ref == "edge") max(bog_b[bog_p %in% tr]) else median(bog_b[bog_p %in% tr])
+      b <- if (grepl("^below-", lbl)) {
+        bog_b[bog_b < as.numeric(sub("^below-", "", lbl))]
+      } else {
+        tr <- if (grepl("^all-but-", lbl)) setdiff(unique(bog_p), as.integer(sub("all-but-", "", lbl)))
+              else if (grepl("..", lbl, fixed = TRUE)) do.call(seq, as.list(as.integer(strsplit(lbl, "..", fixed = TRUE)[[1]])))
+              else as.integer(lbl)
+        bog_b[bog_p %in% tr]
+      }
+      if (profiles$offset_ref == "edge") max(b) else median(b)
     }
     refs <- vapply(unique(cv$train_partition), ref_of, numeric(1))
     cv$bin <- cut(cv$bio10 - refs[cv$train_partition], profiles$breaks,
@@ -765,16 +789,40 @@ run_check(
                  n_pos = sum(d$response == "bog"), n_neg = sum(d$response != "bog"),
                  t(skill_rows(d)))
     }))
-    per <- per[per$n_pos >= profiles$min_pos & per$n_neg >= profiles$min_neg, ]
-    agg <- aggregate(cbind(recall_bog, fpr_bog, auc_bog) ~ bin, data = per, FUN = mean, na.action = na.pass)
+    # Entry per metric: recall needs min_pos raised-bog rows, FPR min_neg others, AUC both.
+    pos <- per$n_pos >= profiles$min_pos
+    neg <- per$n_neg >= profiles$min_neg
+    one <- function(v, keep) {
+      a <- tapply(ifelse(keep, v, NA), per$bin, function(z) if (all(is.na(z))) NA else mean(z, na.rm = TRUE))
+      a[as.character(sort(unique(per$bin)))]
+    }
+    agg <- data.frame(bin = sort(unique(per$bin)), recall_bog = one(per$recall_bog, pos),
+                      fpr_bog = one(per$fpr_bog, neg), auc_bog = one(per$auc_bog, pos & neg))
     ref <- read_csv(out("pl2/error_profiles_by_bin.csv"), show_col_types = FALSE)
-    ref <- ref[ref$n_models > 0, ]
     m <- merge(agg, ref, by = "bin", suffixes = c("", ".pipe"))
-    dev <- max(abs(c(m$recall_bog - m$recall_bog.pipe, m$fpr_bog - m$fpr_bog.pipe,
-                     m$auc_bog - m$auc_bog.pipe)), na.rm = TRUE)
-    list(ok = nrow(m) == nrow(ref) && nrow(agg) == nrow(ref) && dev < 1e-9,
-         detail = sprintf("%d bins with an estimate (%s arm, %s offset); max |difference| %.1e",
-                          nrow(ref), profiles$cv_arm, profiles$offset_ref, dev))
+    d <- c(m$recall_bog - m$recall_bog.pipe, m$fpr_bog - m$fpr_bog.pipe, m$auc_bog - m$auc_bog.pipe)
+    na_match <- identical(is.na(m$recall_bog), is.na(m$recall_bog.pipe)) &&
+      identical(is.na(m$fpr_bog), is.na(m$fpr_bog.pipe)) && identical(is.na(m$auc_bog), is.na(m$auc_bog.pipe))
+    dev <- max(abs(d), na.rm = TRUE)
+    list(ok = nrow(m) == nrow(ref) && na_match && dev < 1e-9,
+         detail = sprintf("%d bins (%s arm, %s offset); estimates in the same bins: %s; max |difference| %.1e",
+                          nrow(ref), profiles$cv_arm, profiles$offset_ref, na_match, dev))
+  }
+)
+
+run_check(
+  "Invariants",
+  "I27",
+  "The inside-range value (interior LOPO folds), re-derived per model in base R, equals error_profiles.rds",
+  {
+    ins <- cvp[paste(cvp$arm, cvp$train_partition, sep = ":") %in% profiles$inside_models, ]
+    per <- do.call(rbind, lapply(split(ins, ins$train_partition), function(d) data.frame(t(skill_rows(d)))))
+    got <- colMeans(per)
+    want <- unlist(profiles$inside[c("recall_bog", "fpr_bog", "auc_bog")])
+    dev <- max(abs(got - want))
+    list(ok = length(profiles$inside_models) >= 2 && nrow(per) == length(profiles$inside_models) && dev < 1e-9,
+         detail = sprintf("%s; recall %.3f, FPR %.3f, AUC %.3f; max |difference| %.1e",
+                          paste(profiles$inside_models, collapse = ", "), got[1], got[2], got[3], dev))
   }
 )
 
