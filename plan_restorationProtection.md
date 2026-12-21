@@ -1,6 +1,11 @@
 # Plan: restoration and protection of the raised bogs, against their projected fate
 
-Status 2026-12-21: exploration done, pipeline port not started. Exploratory scripts:
+Status 2026-12-21 (later): **ported.** `R/pl0_collateRestorationProtection.R` and
+`R/pl2_restorationProtection.R` are in `R/RUNALL.R`; `ms/make_figures.R` writes the `rp_*`
+study numbers and `tbl_restoration_protection` (S10 Table); Results paragraph, Methods
+subsection and acknowledgement in `ms/ms.qmd`. Every number in section 2 reproduces, except
+candidate bogs unprotected: 12 of 16, not 11 (the exploration's "beside" included the
+dropped AR50 complex rule). Earlier status: exploration done. Exploratory scripts:
 `R/archive/explore_restoration_collate.R`, `R/archive/explore_restorationOverlay.R`,
 `R/archive/explore_bogProtection.R`; outputs in `output/explore_restoration/`; findings in
 `notebook.md` (2026-12-21 (b) and (d)).
