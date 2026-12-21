@@ -290,11 +290,11 @@ A cell at +2 °C was, for the forest that scored it, 2 °C warmer than the typic
 A projected cell is placed the same way, from the median of all the production model's training bogs (see Projection and reliability mapping).
 A signed offset was used because skill need not change in the same way on the warm and the cold side of the training bogs, and an unsigned distance pools the two.
 
-Each cell was scored by the four forests not trained on its partition, each placing it at a different offset, so a score is one cell as scored by one forest.
-The scores were divided into eight bins with equal numbers of raised-bog scores (S5 Table), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences.
+Each cell was scored by the four forests not trained on its partition, each placing it at a different offset, so each cell has four held-out predictions.
+The predictions were divided into eight bins with equal numbers of raised-bog predictions (S5 Table), so that the warm end of the axis, where the projection sits, does not rest on a handful of presences.
 In each bin we computed the recall, false-positive rate and AUC for raised bog, and the macro AUC.
-Every bin is scored by four of the five forests (the forest trained on the warmest partition, for example, scores only colder cells and never reaches the warmest bin).
-Intervals resample the five forests, not cells, because cells scored by one forest are not independent (500 resamples); with five units to resample, they are coarse.
+In practice every bin holds predictions from four of the five forests (the forest trained on the warmest partition, for example, scores only colder cells and never reaches the warmest bin).
+Intervals resample, within each bin, the forests that scored it, not cells, because cells scored by one forest are not independent (500 resamples); with four units to resample, they are coarse.
 
 ### Area of applicability
 
@@ -478,10 +478,10 @@ As in the held-out warmest partition, the forest calls raised bog more readily i
 The `r n0(S("n_polygons_scenario"))` polygons of the Norwegian survey, measured against the production model's training bogs (Norwegian and European), sit today at a median offset of `r sg(S("lyngstad_offset_current_median"))` °C, inside bin `r bin_of(S("lyngstad_offset_current_median"))`.
 Under the SSP3-7.0 climate of 2071--2100 they sit at a median offset of `r sg(S("lyngstad_offset_future_median"))` °C, inside the warmest bin, where the forest calls raised bog most readily, rightly and wrongly.
 
-![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of raised-bog scores, each raised-bog cell being scored by four forests; points at bin medians).
+![**Cross-validated skill as a function of warming beyond the training raised bogs.** Held-out cells of the pairwise arm, binned on their warmest-quarter temperature offset from the median of the raised bogs in that fold's training set (eight bins with equal numbers of held-out raised-bog predictions, each cell being scored by four forests; points at bin medians).
 (A) Share of true raised-bog cells called raised bog (recall) and share of absence cells wrongly called raised bog (false-positive rate), each cell assigned its most probable class.
 (B) One-vs-rest AUC for raised bog and macro AUC.
-Ribbons are 95% intervals from resampling the five forests (one per training partition).
+Ribbons are 95% intervals from resampling the forests that scored each bin.
 Thin dashed lines: point estimates of the leave-one-partition-out arm, whose training sets are the production model's size, for reference.
 Dashed vertical line: the warmest training bog.
 Shaded bands: 10th--90th percentile of the 2071--2100 offset of the `r n0(S("n_polygons_scenario"))` mapped raised bogs under SSP1-2.6 (amber) and SSP3-7.0 (red); their current offsets lie near zero.](figures/fig_skill_offset.png){#fig-skill}

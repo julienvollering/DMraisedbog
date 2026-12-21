@@ -194,3 +194,33 @@ forest as the example) and the stray LOPO parenthesis dropped; the intervals cal
 **Open, not taken up:** whether LOPO's skill is skill under novelty or on training-like
 conditions (its folds 1 and 5 are themselves extrapolations): the Results report it as
 production skill and split it by position in S3 Table.
+
+**Round 2** (542 words; (a) sure, (b) guessing: how a projected cell maps to a bin is only
+pointed to, (c) sure). Fixed: "score" for one forest's prediction clashed with "skill score"
+(and with the class *scores* of *Projection and reliability mapping*): now "held-out
+predictions" in the body, the @fig-skill caption and the S5 Table note and columns (this
+supersedes "scores" in Q2's fix); "every bin is scored by four" read as a design guarantee
+(now "in practice"); **the intervals resample, within each bin, the forests that scored it
+(four), not all five** (`pl2_fitErrorProfiles.R`, l. 363: clusters = the bin's training
+partitions); round 1's text, the caption and the S5 note said "the five forests", now
+corrected. 542 -> 545 (M9 253, M10 292).
+
+**Open, for JV (not taken up):**
+1. Why the curves are not built from LOPO (the reader guessed right: LOPO's held-out cells
+   lie close to their training bogs, and its bins hold one or two forests). The parenthesis
+   that said so was dropped after round 1 as a stray; one clause could return.
+2. **Is an offset from one partition's bog median comparable with an offset from the
+   pooled median?** A pairwise forest at +2 °C is beyond a narrow band it learned; the
+   production model at +2 °C may still be inside its range. Reviewer-level, and the core
+   assumption of the curve; the Discussion (ii) may be the place.
+3. Whether LOPO's skill is pessimistic (its folds extrapolate to the held-out partition);
+   R4 reports it as production skill.
+4. Cells colder than the coldest bog fall in partition 1 (S2 Table note says the end
+   partitions are open-ended); a projected cell beyond the end bins takes the end bin's
+   values (said in *Projection and reliability mapping*).
+
+**Expected vs actual:** 375-410 expected; 545 after two reader rounds (guide 400). The
+reasons for the metrics (W9), the forest count (W8), the projected cell's offset and the
+interval caveat are what the readers needed.
+
+## Cold-read questions for JV (optional), as above.
