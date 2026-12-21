@@ -3,7 +3,7 @@
 Status 2026-12-21: exploration done, pipeline port not started. Exploratory scripts:
 `R/archive/explore_restoration_collate.R`, `R/archive/explore_restorationOverlay.R`,
 `R/archive/explore_bogProtection.R`; outputs in `output/explore_restoration/`; findings in
-`notebook.md` (2026-12-21 (b) and (c)).
+`notebook.md` (2026-12-21 (b) and (d)).
 
 ## 1. Question and scope
 
@@ -98,12 +98,23 @@ mark protected bogs in Fig 6B (filled vs open symbols), if JV wants it in a figu
    reports proposed areas separately. On current data this equals "nature reserves",
    because no other form covers a raised bog. Include anything outside the vern register
    (e.g. Natura-type registrations, kommune plan zones)? The exploration did not.
+
+> JV: No, only the register, as is.
+
 2. **Protected threshold.** >= 50% of the bog's area. The result is insensitive to it
    (protection is nearly all or nothing: 49 of the 70 overlapping bogs are > 90% inside).
+
+> JV: 50% is fine.
+
 3. **Headline count for restoration.** "In" (24 bogs) or "in or within 250 m" (28 bogs)?
    The plan reports "in" as the headline and gives the 250 m count in the S-table.
+
+> JV: Strictly "in" since the Lyngstad polygons are quite accurate.
+
 4. **Data citation.** Statsforvalteren (permission obtained; the licence wording is still
    to be supplied by JV). Miljødirektoratet, Naturbase, NLOD 2.0.
+
+> JV: No specified license for the Statsforvalteren data, but the permission is sufficient and should be acknowledged in the manuscript.
 
 ## 5. Caveats to carry into the text
 
