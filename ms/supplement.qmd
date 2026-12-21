@@ -241,6 +241,7 @@ cv |>
     `Test cells` = unname(lab_slice[as.character(slice)]),
     Folds = n_folds,
     `Median training cells` = n0(median_n_train),
+    `AUC raised bog` = ifelse(env, "--", f2na(auc_bog)),
     `Macro AUC` = f2na(macro_auc),
     `Macro G-mean` = ifelse(env, "--", f2na(macro_gmean)),
     `Recall raised bog` = ifelse(env, "--", f2na(recall_bog)),
@@ -253,6 +254,7 @@ cv |>
     `Test cells`,
     Folds,
     `Median training cells`,
+    `AUC raised bog`,
     `Macro AUC`,
     `Macro G-mean`,
     `Recall raised bog`,
@@ -260,11 +262,11 @@ cv |>
     `Recall non-peat`,
     `FPR raised bog`
   ) |>
-  kable(align = "llrrrrrrrr")
+  kable(align = "llrrrrrrrrr")
 ```
 
 Means over folds.
-The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and the G-mean are undefined there and the false-positive rate is the informative column.
+The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean are undefined there and the false-positive rate is the informative column.
 Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
 
@@ -312,7 +314,6 @@ ci |>
     `Offset range (°C)` = sprintf("%+.1f to %+.1f", axis_lo, axis_hi),
     `Held-out predictions` = n0(n),
     `Raised-bog predictions` = n0(n_bog),
-    `Train-test pairs` = n_folds,
     Forests = n_models,
     `Recall raised bog` = recall_bog,
     `FPR raised bog` = fpr_bog,

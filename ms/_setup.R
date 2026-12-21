@@ -213,6 +213,13 @@ tr_n <- function(cur = NULL, fut = NULL) {
   }
   sum(trans$n_polygons[ok])
 }
+# Results, Cross-validated skill: the warmest partition's raised bogs ranked "close to
+# chance" by the leave-one-partition-out forest and by every pairwise forest
+stopifnot(
+  abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1,
+  S("pairwise_auc_bog_warmest_min") > 0.4,
+  S("pairwise_auc_bog_warmest_max") < 0.6
+)
 pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
 # Study system, decision 4: among the climate predictors bio10 is "one of the two most

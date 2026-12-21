@@ -115,3 +115,6 @@ band_bog_rows_pairwise,317
 band_bog_rows_lopo,22
 rows_above_envelope,4589
 rows_below_envelope,37348
+lopo_auc_bog_warmest,0.5190892974367586
+pairwise_auc_bog_warmest_min,0.4192475758107771
+pairwise_auc_bog_warmest_max,0.5754309440025648

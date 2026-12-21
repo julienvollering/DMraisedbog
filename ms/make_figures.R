@@ -1264,7 +1264,8 @@ p3a <- offset_panel(
   "A",
   "proportion of held-out cells called raised bog"
 )
-p3b <- offset_panel(c("auc_bog", "macro_auc"), "B", "AUC", ylim = c(0.5, 1))
+p3b <- offset_panel("auc_bog", "B", "AUC, raised bog", ylim = c(0.4, 1)) +
+  geom_hline(yintercept = 0.5, linetype = 3, colour = "grey50")
 save_fig(p3a + p3b, "fig_skill_offset", 7.5, 3.8)
 
 fmt_ci <- function(est, lo, hi) {
@@ -1845,6 +1846,55 @@ numbers$rows_below_envelope <- sum(part$envelope_side == "below")
 
 met <- read_csv("output/pl2/metrics_cv_topfeature.csv", show_col_types = FALSE)
 
+# Raised-bog AUC (raised bog against the other two classes) per fold and slice. The fold
+# metrics from pl2_evaluate.R keep only the macro AUC, so it is computed here from the
+# saved held-out predictions, within each fold (one forest), as the bin curves should be.
+calculate_ovr_auc <- local({
+  e <- new.env()
+  sys.source("R/functions.R", envir = e)
+  e$calculate_ovr_auc
+})
+cv_pred <- read_csv(
+  "output/pl2/predictions_cv_topfeature.csv",
+  col_select = c(
+    "arm",
+    "train_partition",
+    "test_partition",
+    "dataset",
+    "envelope_side",
+    "response",
+    "prob_bog"
+  ),
+  col_types = cols(.default = col_guess(), train_partition = col_character()),
+  show_col_types = FALSE
+)
+auc_bog_fold <- bind_rows(
+  cv_pred |> mutate(slice = "all"),
+  cv_pred |> mutate(slice = dataset),
+  cv_pred |> mutate(slice = envelope_side)
+) |>
+  group_by(arm, train_partition, test_partition, slice) |>
+  summarise(
+    auc_bog = calculate_ovr_auc(prob_bog, response == "bog"),
+    .groups = "drop"
+  )
+numbers$lopo_auc_bog_warmest <- auc_bog_fold$auc_bog[
+  auc_bog_fold$arm == "lopo" &
+    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$slice == "all"
+]
+pw5 <- auc_bog_fold$auc_bog[
+  auc_bog_fold$arm == "pairwise" &
+    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$slice == "all"
+]
+numbers$pairwise_auc_bog_warmest_min <- min(pw5)
+numbers$pairwise_auc_bog_warmest_max <- max(pw5)
+auc_bog_cv <- auc_bog_fold |>
+  group_by(arm, slice) |>
+  summarise(auc_bog = mean(auc_bog, na.rm = TRUE), .groups = "drop") |>
+  mutate(auc_bog = ifelse(is.nan(auc_bog), NA_real_, auc_bog))
+
 tbl_cv <- met |>
   filter(slice %in% c("all", "NO", "EU", "inside", "below", "above")) |>
   group_by(arm, slice) |>
@@ -1860,6 +1910,7 @@ tbl_cv <- met |>
     fpr_bog = mean(fpr_bog, na.rm = TRUE),
     .groups = "drop"
   ) |>
+  left_join(auc_bog_cv, by = c("arm", "slice")) |>
   mutate(
     slice = factor(
       slice,
@@ -1868,7 +1919,7 @@ tbl_cv <- met |>
     arm = factor(arm, levels = c("lopo", "pairwise"))
   ) |>
   arrange(arm, slice) |>
-  mutate(across(c(macro_auc:fpr_bog), ~ round(.x, 3)))
+  mutate(across(c(macro_auc:auc_bog), ~ round(.x, 3)))
 save_tbl(tbl_cv, "tbl_cv")
 
 conf <- read_csv(
