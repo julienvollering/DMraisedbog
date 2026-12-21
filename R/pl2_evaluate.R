@@ -1,12 +1,14 @@
 # Model Evaluation on Test Partition ####
 
-# PURPOSE: Two-arm cross-validation over the partitions -- pairwise (calibrates the reliability curves) and leave-one-partition-out (production-skill reference): per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
+# PURPOSE: Three-arm cross-validation over the partitions -- cumulative (calibrates the reliability curves), pairwise (sensitivity) and leave-one-partition-out (production-skill reference): per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
 
-# Evaluates model prediction through pairwise CV of partitions, using default
-# hyperparameters. All pairwise combinations (20 train-test pairs for 5 partitions), from
-# 5 models: one forest per training partition, scored on each of the other 4. The pairs
-# are therefore not 20 independent fits, and downstream resampling treats the training
-# partition as the unit (spec diff M1).
+# Evaluates model prediction through three cross-validation arms over the partitions,
+# using default hyperparameters. Pairwise: all 20 train-test pairs for 5 partitions, from
+# 5 models (one forest per training partition, scored on each of the other 4). LOPO: 5
+# models, each trained on 4 partitions. Cumulative: 8 models, trained on partitions 1..k
+# (or k..5) and scored on the rest; it calibrates the reliability curves
+# (plan_skillRevision.md, D3). In every arm the MODEL, not the train-test pair and not the
+# row, is the unit that skill is computed in (skill_by_model() in R/functions.R).
 #
 # Two things changed with the EU integration (plan_EUintegration.md):
 #
@@ -46,9 +48,10 @@ NTREE <- 1000
 record_settings(
     "R/pl2_evaluate.R",
     ntree = NTREE,
-    arms = c("pairwise", "lopo"),
-    seed_rule = "pairwise -(1000 + train partition); lopo -(2000 + p)",
-    pairwise_models = "one per training partition"
+    arms = c("pairwise", "lopo", "cumulative"),
+    seed_rule = "pairwise -(1000 + train partition); lopo -(2000 + p); cumulative -(3000 + 10 * first + last)",
+    pairwise_models = "one per training partition",
+    cumulative_models = "warm side 1..k, k = 1..4; cold side k..5, k = 5..2"
 )
 
 ## Load data ####
@@ -132,8 +135,9 @@ cat("\n")
 # LOPO DI is also systematically LOWER, because a test row has k-1 partitions of training
 # rows to be near rather than one. That is not a defect, and it is why pooling the two
 # arms' rows into a single reliability curve is not safe. The curves are calibrated on the
-# pairwise arm alone, on the signed bio10 offset rather than on DI; LOPO is the reference
-# for production skill (pl2_fitErrorProfiles.R, WHICH ARM CALIBRATES).
+# cumulative arm (Arm 3 below), on the signed bio10 offset rather than on DI, with pairwise
+# as a sensitivity; LOPO is the reference for production skill (pl2_fitErrorProfiles.R,
+# WHICH ARM CALIBRATES).
 
 unique_partitions <- sort(unique(train_data$partition[
     !is.na(train_data$partition)
@@ -418,6 +422,54 @@ for (p in unique_partitions) {
     ))
 }
 
+## Arm 3: cumulative ####
+
+# The arm the reliability curves are calibrated on (plan_skillRevision.md, D3). A pairwise
+# forest trains on ONE partition, and partitions 2-4 are only 0.3-0.5 C wide on bio10, so
+# it cannot learn the temperature response the projection extrapolates along. A cumulative
+# forest trains on every partition from one end of the axis up to k and is scored on the
+# rest: it learns the gradient from the cold end and is asked to extend it, which is what
+# the production model does under warming, and its training set grows towards the
+# production model's.
+#
+#   warm side: train on partitions 1..k, score k+1..5   (k = 1..4)
+#   cold side: train on partitions k..5, score 1..k-1   (k = 5..2), the mirror
+#
+# 8 models. Each row of partition p is scored by the p - 1 warm-side models below it and
+# the 5 - p cold-side models above it: k - 1 = 4 times, as under pairwise. The model label
+# is the range of training partitions ("1..3", "3..5"); the two one-partition models
+# repeat the pairwise fits on partitions 1 and 5 (different seeds), and the two
+# k-1-partition models are the LOPO fits holding out 5 and 1.
+cat("\nArm 3 -- cumulative\n")
+cumulative_designs <- c(
+    map(unique_partitions[-n_partitions], ~ unique_partitions[unique_partitions <= .x]),
+    map(rev(unique_partitions[-1]), ~ unique_partitions[unique_partitions >= .x])
+)
+cat("  Models:", length(cumulative_designs), "\n\n")
+
+for (train_set in cumulative_designs) {
+    train_label <- paste0(min(train_set), "..", max(train_set))
+    train_fold <- train_data |> filter(partition %in% train_set)
+    model_cumulative <- fit_fold_model(
+        train_fold,
+        seed = -(3000L + 10L * as.integer(min(train_set)) + as.integer(max(train_set)))
+    )
+
+    for (test_partition in setdiff(unique_partitions, train_set)) {
+        collect(run_fold(
+            train_fold = train_fold,
+            test_fold = train_data |> filter(partition == test_partition),
+            model_brf = model_cumulative,
+            arm = "cumulative",
+            train_label = train_label,
+            test_label = as.character(test_partition)
+        ))
+    }
+
+    rm(model_cumulative)
+    gc()
+}
+
 ## Combine and save results ####
 
 cat("\n", paste(rep("=", 80), collapse = ""), "\n")
@@ -437,10 +489,12 @@ stopifnot(
     sum(scored$arm == "lopo") == nrow(train_data),
     all(scored$times[scored$arm == "lopo"] == 1L),
     sum(scored$arm == "pairwise") == nrow(train_data),
-    all(scored$times[scored$arm == "pairwise"] == n_partitions - 1L)
+    all(scored$times[scored$arm == "pairwise"] == n_partitions - 1L),
+    sum(scored$arm == "cumulative") == nrow(train_data),
+    all(scored$times[scored$arm == "cumulative"] == n_partitions - 1L)
 )
 cat("Row accounting: every training row scored once under LOPO and",
-    n_partitions - 1L, "times under pairwise\n\n")
+    n_partitions - 1L, "times under pairwise and under cumulative\n\n")
 
 # Save predictions
 predictions_file <- "output/pl2/predictions_cv_topfeature.csv"
@@ -546,12 +600,14 @@ p_cov <- di_long |>
     geom_density(alpha = 0.28, linewidth = 0.7) +
     coord_cartesian(xlim = c(0, quantile(di_long$DI, 0.999))) +
     scale_fill_manual(values = c(
+        "CV held-out rows (cumulative)" = "#2c3e7a",
         "CV held-out rows (pairwise)" = "#4c72b0",
         "CV held-out rows (lopo)" = "#7fa8d6",
         "future projection domain" = "#c1462c",
         "future, at current bog cells" = "#2b6a3f"
     )) +
     scale_colour_manual(values = c(
+        "CV held-out rows (cumulative)" = "#2c3e7a",
         "CV held-out rows (pairwise)" = "#4c72b0",
         "CV held-out rows (lopo)" = "#7fa8d6",
         "future projection domain" = "#c1462c",
