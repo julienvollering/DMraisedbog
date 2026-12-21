@@ -370,13 +370,15 @@ run_check(
 run_check(
   "Lineage",
   "L6",
-  "CV predictions: each row once under LOPO, (k-1) times under pairwise",
+  "CV predictions: each row once under LOPO, (k-1) times under pairwise and under cumulative",
   {
     lo <- sum(cvp$arm == "lopo")
     pw <- sum(cvp$arm == "pairwise")
+    cu <- sum(cvp$arm == "cumulative")
     list(
-      ok = lo == nrow(part) && pw == (k_part - 1) * nrow(part),
-      detail = sprintf("k = %d; LOPO %s, pairwise %s, frame %s", k_part, fmt(lo), fmt(pw), fmt(nrow(part)))
+      ok = lo == nrow(part) && pw == (k_part - 1) * nrow(part) && cu == (k_part - 1) * nrow(part),
+      detail = sprintf("k = %d; LOPO %s, pairwise %s, cumulative %s, frame %s", k_part,
+                       fmt(lo), fmt(pw), fmt(cu), fmt(nrow(part)))
     )
   }
 )
@@ -642,13 +644,16 @@ run_check(
 run_check(
   "Invariants",
   "I20",
-  "CV test rows sit in the test partition, never in the training partition",
+  "CV test rows sit in the test partition, never in the training partition(s)",
   {
     j <- cvp |>
-      filter(arm == "pairwise") |>
+      filter(arm %in% c("pairwise", "cumulative")) |>
       left_join(distinct(part, dataset, x, y, partition), by = c("dataset", "x", "y"))
-    list(ok = all(j$partition == j$test_partition) && all(j$partition != j$train_partition),
-         detail = sprintf("%s pairwise rows checked", fmt(nrow(j))))
+    # "3" (pairwise) or "1..3" (cumulative): first and last training partition.
+    lo <- as.integer(sub("\\.\\..*$", "", j$train_partition))
+    hi <- as.integer(sub("^.*\\.\\.", "", j$train_partition))
+    list(ok = all(j$partition == j$test_partition) && !any(j$partition >= lo & j$partition <= hi),
+         detail = sprintf("%s pairwise and cumulative rows checked", fmt(nrow(j))))
   }
 )
 
@@ -714,6 +719,83 @@ run_check(
     res <- check_skill_aggregation()
     list(ok = TRUE, detail = sprintf("pooled AUC %.2f; per-model aggregate AUC %.2f",
                                      res$pooled_auc, res$aggregate$auc_bog))
+  }
+)
+
+## 4b Skill, re-derived independently ####
+
+# plan_skillRevision.md section 4.4. The skill numbers the map and the manuscript read are
+# recomputed here from predictions_cv_topfeature.csv in a few lines of base R, without
+# R/functions.R (AUC through wilcox.test, a different code path from calculate_ovr_auc()),
+# as the VI ruler is cross-checked with a second implementation. Each model's skill is
+# computed within the model and then averaged; nothing is pooled across models.
+auc_w <- function(score, pos) {
+  if (sum(pos) == 0 || sum(!pos) == 0) return(NA_real_)
+  unname(suppressWarnings(wilcox.test(score[pos], score[!pos], exact = FALSE)$statistic)) /
+    (as.numeric(sum(pos)) * sum(!pos))
+}
+skill_rows <- function(d) c(
+  recall_bog = mean(d$pred_class[d$response == "bog"] == "bog"),
+  fpr_bog = mean(d$pred_class[d$response != "bog"] == "bog"),
+  auc_bog = auc_w(d$prob_bog, d$response == "bog")
+)
+
+run_check(
+  "Invariants",
+  "I25",
+  "The map's skill curve, re-derived per model in base R, equals error_profiles_by_bin.csv",
+  {
+    stopifnot(profiles$offset_ref %in% c("median", "edge"))
+    cv <- cvp[cvp$arm == profiles$cv_arm, ]
+    cv <- merge(cv, distinct(part, dataset, x, y, bio10), by = c("dataset", "x", "y"))
+    stopifnot(nrow(cv) == sum(cvp$arm == profiles$cv_arm))
+    bog_b <- part$bio10[part$response == "bog"]
+    bog_p <- part$partition[part$response == "bog"]
+    ref_of <- function(lbl) {
+      tr <- if (grepl("^all-but-", lbl)) setdiff(unique(bog_p), as.integer(sub("all-but-", "", lbl)))
+            else if (grepl("..", lbl, fixed = TRUE)) do.call(seq, as.list(as.integer(strsplit(lbl, "..", fixed = TRUE)[[1]])))
+            else as.integer(lbl)
+      if (profiles$offset_ref == "edge") max(bog_b[bog_p %in% tr]) else median(bog_b[bog_p %in% tr])
+    }
+    refs <- vapply(unique(cv$train_partition), ref_of, numeric(1))
+    cv$bin <- cut(cv$bio10 - refs[cv$train_partition], profiles$breaks,
+                  labels = FALSE, include.lowest = TRUE, right = FALSE)
+    per <- do.call(rbind, lapply(split(cv, list(cv$train_partition, cv$bin), drop = TRUE), function(d) {
+      data.frame(model = d$train_partition[1], bin = d$bin[1],
+                 n_pos = sum(d$response == "bog"), n_neg = sum(d$response != "bog"),
+                 t(skill_rows(d)))
+    }))
+    per <- per[per$n_pos >= profiles$min_pos & per$n_neg >= profiles$min_neg, ]
+    agg <- aggregate(cbind(recall_bog, fpr_bog, auc_bog) ~ bin, data = per, FUN = mean, na.action = na.pass)
+    ref <- read_csv(out("pl2/error_profiles_by_bin.csv"), show_col_types = FALSE)
+    ref <- ref[ref$n_models > 0, ]
+    m <- merge(agg, ref, by = "bin", suffixes = c("", ".pipe"))
+    dev <- max(abs(c(m$recall_bog - m$recall_bog.pipe, m$fpr_bog - m$fpr_bog.pipe,
+                     m$auc_bog - m$auc_bog.pipe)), na.rm = TRUE)
+    list(ok = nrow(m) == nrow(ref) && nrow(agg) == nrow(ref) && dev < 1e-9,
+         detail = sprintf("%d bins with an estimate (%s arm, %s offset); max |difference| %.1e",
+                          nrow(ref), profiles$cv_arm, profiles$offset_ref, dev))
+  }
+)
+
+run_check(
+  "Invariants",
+  "I26",
+  "Table 3 raised-bog recall, FPR and AUC (all rows), re-derived per fold in base R, equal ms/tables/tbl_cv.csv",
+  {
+    tbl <- read_csv(file.path(code_root, "ms/tables/tbl_cv.csv"), show_col_types = FALSE)
+    tbl <- tbl[tbl$slice == "all", ]
+    folds <- split(cvp, list(cvp$arm, cvp$train_partition, cvp$test_partition), drop = TRUE)
+    per <- do.call(rbind, lapply(folds, function(d) data.frame(arm = d$arm[1], t(skill_rows(d)))))
+    agg <- aggregate(cbind(recall_bog, fpr_bog, auc_bog) ~ arm, data = per,
+                     FUN = function(v) mean(v, na.rm = TRUE), na.action = na.pass)
+    m <- merge(agg, tbl, by = "arm", suffixes = c("", ".tbl"))
+    # tbl_cv is rounded to 3 decimals.
+    dev <- max(abs(c(m$recall_bog - m$recall_bog.tbl, m$fpr_bog - m$fpr_bog.tbl,
+                     m$auc_bog - m$auc_bog.tbl)), na.rm = TRUE)
+    list(ok = setequal(m$arm, unique(cvp$arm)) && dev <= 0.0005 + 1e-9,
+         detail = sprintf("arms %s; max |difference| %.4f (table rounded to 3 dp)",
+                          paste(sort(m$arm), collapse = ", "), dev))
   }
 )
 
