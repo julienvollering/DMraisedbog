@@ -49,7 +49,8 @@ record_settings(
   block_km = BLOCK_KM,
   block_method = "complete-linkage clusters of polygon centroids (EPSG:3035)",
   separability_ntree = SEP_NTREE,
-  nn_permutations = NN_PERMUTATIONS
+  nn_permutations = NN_PERMUTATIONS,
+  scale_check = "OOB mixing test (block-structured forest assignment vs mean OOB score)"
 )
 
 ## Polygon-mean predictors of the polygons predicted bog today ####
@@ -188,42 +189,104 @@ sets <- list(
 #
 # POOLED OVER BLOCK FORESTS (plan_skillRevision.md, section 5). `block_cv_auc` ranks the
 # out-of-block scores of all the block forests together, so it compares one forest's score
-# against another's. Each forest trains on all but one block, so the forests are close to
-# one another and the pooled value is the usual spatial-CV statistic; but most blocks hold
-# one group only (persistence is spatially clustered), so much of the ranking is BETWEEN
-# blocks. The within-block AUC, one forest per block and averaged over the blocks holding at
-# least MIN_PER_GROUP polygons of each group, is written alongside as a diagnostic
-# (`auc_within_blocks`, `n_blocks_within`), for JV to decide which the text quotes.
+# against another's. That is the usual spatial-CV statistic, and the question the block
+# design asks (does the relationship transfer between regions?), PROVIDED the forests score
+# on a common scale. If they do not, pooled rows can show separation no forest has (the
+# error found in the skill curves, 2026-12-21), and here the risk is real because most
+# blocks hold one group only. Two checks, written out with each AUC:
+#
+#  - MIXING TEST (all sets). A polygon is out-of-bag for some trees of every forest that
+#    trained on it, so it has comparable OOB scores from several forests. `auc_oob_common`
+#    scores each polygon by its mean OOB score over those forests (one common scale);
+#    `auc_oob_mixed` scores all polygons of a block by ONE forest, drawn at random per block
+#    from those that trained on it, as the real design does (mean over MIX_REPS draws).
+#    `mixing_effect` = mixed - common is what mixing forests block by block does to the
+#    AUC; near zero means the forests share a scale and the pooled AUC stands. The levels
+#    of these OOB AUCs are not blocked (neighbours are in training) and are not reported.
+#  - CURVES (single-predictor sets). Each block forest's P(persist) along the predictor on a
+#    common grid (`persistence_block_curves.csv`): the same question, drawn.
+#
+# The within-block AUC (one forest per block, blocks with >= MIN_PER_GROUP polygons of each
+# group) answers a different question, separation within a region, and is kept as a
+# diagnostic only.
 MIN_PER_GROUP <- 5
-block_cv_auc <- function(d, block) {
+MIX_REPS <- 200
+N_GRID <- 100
+block_cv_auc <- function(d, block, set_name, km) {
   p <- numeric(nrow(d))
   within <- c()
-  for (b in unique(block)) {
+  ids <- sort(unique(block))
+  oob <- matrix(NA_real_, nrow(d), length(ids))
+  one_pred <- ncol(d) == 2
+  if (one_pred) grid <- data.frame(seq(min(d[[1]]), max(d[[1]]), length.out = N_GRID)) |>
+    setNames(names(d)[1])
+  curves <- list()
+  for (j in seq_along(ids)) {
+    b <- ids[j]
     tr <- block != b
     f <- rfsrc(y ~ ., d[tr, , drop = FALSE], ntree = SEP_NTREE,
       case.wt = randomForestSRC:::make.wt(d$y[tr]), seed = -1)
     p[!tr] <- predict(f, d[!tr, , drop = FALSE])$predicted[, "TRUE"]
+    oob[tr, j] <- f$predicted.oob[, "TRUE"]
     if (sum(y[!tr]) >= MIN_PER_GROUP && sum(!y[!tr]) >= MIN_PER_GROUP) {
       within <- c(within, calculate_ovr_auc(p[!tr], y[!tr], model = b))
     }
+    if (one_pred) {
+      curves[[j]] <- tibble(set = set_name, block_km = km, block = b,
+                            x = grid[[1]], p_persist = predict(f, grid)$predicted[, "TRUE"])
+    }
   }
-  tibble(
-    block_cv_auc = auc1(p, y),
-    auc_within_blocks = if (length(within)) mean(within) else NA_real_,
-    auc_within_blocks_min = if (length(within)) min(within) else NA_real_,
-    auc_within_blocks_max = if (length(within)) max(within) else NA_real_,
-    n_blocks_within = length(within)
+  # Mixing test: block c's polygons scored by one forest j != c, drawn per block.
+  common <- rowMeans(oob, na.rm = TRUE)
+  set.seed(7)
+  mixed <- replicate(MIX_REPS, {
+    pick <- vapply(seq_along(ids), function(c) sample(setdiff(seq_along(ids), c), 1), integer(1))
+    score <- oob[cbind(seq_len(nrow(d)), pick[match(block, ids)])]
+    ok <- !is.na(score)
+    auc1(score[ok], y[ok])
+  })
+  list(
+    summary = tibble(
+      block_cv_auc = auc1(p, y),
+      auc_oob_common = auc1(common, y),
+      auc_oob_mixed = mean(mixed),
+      mixing_effect = mean(mixed) - auc1(common, y),
+      scale_sd_median = median(apply(oob, 1, sd, na.rm = TRUE)),
+      auc_within_blocks = if (length(within)) mean(within) else NA_real_,
+      auc_within_blocks_min = if (length(within)) min(within) else NA_real_,
+      auc_within_blocks_max = if (length(within)) max(within) else NA_real_,
+      n_blocks_within = length(within)
+    ),
+    curves = bind_rows(curves)
   )
 }
-sep <- imap_dfr(sets, function(s, nm) {
+sep_runs <- imap(sets, function(s, nm) {
   d <- as.data.frame(s)[two, , drop = FALSE]
   d$y <- factor(y)
-  imap_dfr(blocks, \(block, km) bind_cols(
-    tibble(set = nm, n_var = ncol(d) - 1, block_km = as.numeric(km),
-           n_blocks = n_distinct(block)),
-    block_cv_auc(d, block)
-  ))
-})
+  imap(blocks, \(block, km) {
+    r <- block_cv_auc(d, block, nm, as.numeric(km))
+    r$summary <- bind_cols(
+      tibble(set = nm, n_var = ncol(d) - 1, block_km = as.numeric(km),
+             n_blocks = n_distinct(block)),
+      r$summary
+    )
+    r
+  })
+}) |> list_flatten()
+sep <- map_dfr(sep_runs, "summary")
+block_curves <- map_dfr(sep_runs, "curves")
+write_csv(block_curves, "output/pl2/persistence_block_curves.csv", append = FALSE)
+
+sep |> select(set, block_km, block_cv_auc, auc_oob_common, auc_oob_mixed, mixing_effect, scale_sd_median) |>
+  mutate(across(where(is.double), ~ round(.x, 3))) |> as.data.frame() |> print(row.names = FALSE)
+
+ggplot(block_curves, aes(x, p_persist, group = block)) +
+  geom_line(alpha = 0.5) +
+  facet_grid(set ~ block_km, labeller = label_both) +
+  labs(x = "predictor (current, polygon mean)", y = "P(persist), one line per block forest",
+       title = "Do the block forests score on a common scale?") +
+  theme_bw(9)
+ggsave("output/pl2/persistence_block_curves.png", width = 9, height = 3, dpi = 150)
 write_csv(sep, "output/pl2/persistence_separability.csv", append = FALSE)
 
 sep |> select(set, block_km, block_cv_auc) |> pivot_wider(names_from = block_km, values_from = block_cv_auc)
