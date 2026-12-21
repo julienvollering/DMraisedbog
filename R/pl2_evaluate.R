@@ -1,13 +1,15 @@
 # Model Evaluation on Test Partition ####
 
-# PURPOSE: Three-arm cross-validation over the partitions -- cumulative (calibrates the reliability curves), pairwise (sensitivity) and leave-one-partition-out (production-skill reference): per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
+# PURPOSE: Four-arm cross-validation -- warm truncation (calibrates the reliability curve beyond the warmest training bog), leave-one-partition-out (production-skill reference; its interior folds calibrate skill inside the range), cumulative and pairwise (sensitivities): per-class skill, macro G-mean, 3x3 confusion, and per-row DI, reported overall and per dataset block.
 
 # Evaluates model prediction through three cross-validation arms over the partitions,
 # using default hyperparameters. Pairwise: all 20 train-test pairs for 5 partitions, from
 # 5 models (one forest per training partition, scored on each of the other 4). LOPO: 5
 # models, each trained on 4 partitions. Cumulative: 8 models, trained on partitions 1..k
-# (or k..5) and scored on the rest; it calibrates the reliability curves
-# (plan_skillRevision.md, D3). In every arm the MODEL, not the train-test pair and not the
+# (or k..5) and scored on the rest. Warm truncation: 5 models, trained on every row below a
+# bio10 threshold inside the warm partition and scored above it; it calibrates the
+# reliability curve beyond the warmest training bog, and the LOPO folds holding out an
+# interior partition calibrate it inside the range (plan_skillRevision.md section 7). In every arm the MODEL, not the train-test pair and not the
 # row, is the unit that skill is computed in (skill_by_model() in R/functions.R).
 #
 # Two things changed with the EU integration (plan_EUintegration.md):
@@ -45,11 +47,19 @@ source("R/config.R")
 
 NTREE <- 1000
 
+# Warm-truncation arm (plan_skillRevision.md E7): bio10 thresholds. Each forest trains on
+# every row below t and is scored on every row at or above it. Chosen inside the warm
+# partition so the forests have seen most of the bogs (1,494-1,831 of 1,864), like the
+# production model, while their held-out raised bogs (370-33) still reach the offsets the
+# SSP3-7.0 mapped bogs sit at.
+TRUNCATION_THRESHOLDS <- c(15.95, 16.25, 16.5, 16.75, 17.0)
+
 record_settings(
     "R/pl2_evaluate.R",
     ntree = NTREE,
-    arms = c("pairwise", "lopo", "cumulative"),
-    seed_rule = "pairwise -(1000 + train partition); lopo -(2000 + p); cumulative -(3000 + 10 * first + last)",
+    arms = c("pairwise", "lopo", "cumulative", "truncation"),
+    seed_rule = "pairwise -(1000 + train partition); lopo -(2000 + p); cumulative -(3000 + 10 * first + last); truncation -(4000 + 100 * t)",
+    truncation_thresholds = TRUNCATION_THRESHOLDS,
     pairwise_models = "one per training partition",
     cumulative_models = "warm side 1..k, k = 1..4; cold side k..5, k = 5..2"
 )
@@ -134,10 +144,11 @@ cat("\n")
 #
 # LOPO DI is also systematically LOWER, because a test row has k-1 partitions of training
 # rows to be near rather than one. That is not a defect, and it is why pooling the two
-# arms' rows into a single reliability curve is not safe. The curves are calibrated on the
-# cumulative arm (Arm 3 below), on the signed bio10 offset rather than on DI, with pairwise
-# as a sensitivity; LOPO is the reference for production skill (pl2_fitErrorProfiles.R,
-# WHICH ARM CALIBRATES).
+# arms' rows into a single reliability curve is not safe. The curve beyond the warmest
+# training bog is calibrated on the warm-truncation arm (Arm 4 below), inside the range on
+# the LOPO folds holding out an interior partition, on the signed bio10 offset rather than
+# on DI; cumulative and pairwise are sensitivities; LOPO is also the reference for
+# production skill (pl2_fitErrorProfiles.R, WHICH ARM CALIBRATES).
 
 unique_partitions <- sort(unique(train_data$partition[
     !is.na(train_data$partition)
@@ -470,6 +481,32 @@ for (train_set in cumulative_designs) {
     gc()
 }
 
+## Arm 4: warm truncation ####
+
+# The arm the reliability curve beyond the warmest training bog is calibrated on
+# (plan_skillRevision.md E7). The same family as the cumulative arm -- train below a bio10
+# threshold, score above it -- but the thresholds sit inside the warm partition, not at the
+# partition boundaries. The cumulative arm's low thresholds give long reach but forests that
+# saw only the coldest bogs, which over-call raised bog when asked to extend 2-3 C; these
+# forests have seen most of the gradient, as the production model has, and are asked to
+# extend about as far as the projection does. Warm side only: inside the range the map reads
+# the interior LOPO folds (E6). Rows are split on bio10 itself, not on partitions.
+cat("\nArm 4 -- warm truncation\n")
+cat("  Thresholds (bio10):", paste(TRUNCATION_THRESHOLDS, collapse = ", "), "\n\n")
+
+for (t in TRUNCATION_THRESHOLDS) {
+    below <- train_data[[PARTITION_AXIS]] < t
+    train_fold <- train_data[below, ]
+    collect(run_fold(
+        train_fold = train_fold,
+        test_fold = train_data[!below, ],
+        model_brf = fit_fold_model(train_fold, seed = -(4000L + as.integer(round(100 * t)))),
+        arm = "truncation",
+        train_label = sprintf("below-%.2f", t),
+        test_label = sprintf("above-%.2f", t)
+    ))
+}
+
 ## Combine and save results ####
 
 cat("\n", paste(rep("=", 80), collapse = ""), "\n")
@@ -491,7 +528,10 @@ stopifnot(
     sum(scored$arm == "pairwise") == nrow(train_data),
     all(scored$times[scored$arm == "pairwise"] == n_partitions - 1L),
     sum(scored$arm == "cumulative") == nrow(train_data),
-    all(scored$times[scored$arm == "cumulative"] == n_partitions - 1L)
+    all(scored$times[scored$arm == "cumulative"] == n_partitions - 1L),
+    # Truncation: a row is scored once per threshold at or below its bio10.
+    sum(predictions_combined$arm == "truncation") ==
+        sum(vapply(TRUNCATION_THRESHOLDS, function(t) sum(train_data[[PARTITION_AXIS]] >= t), numeric(1)))
 )
 cat("Row accounting: every training row scored once under LOPO and",
     n_partitions - 1L, "times under pairwise and under cumulative\n\n")
@@ -600,6 +640,7 @@ p_cov <- di_long |>
     geom_density(alpha = 0.28, linewidth = 0.7) +
     coord_cartesian(xlim = c(0, quantile(di_long$DI, 0.999))) +
     scale_fill_manual(values = c(
+        "CV held-out rows (truncation)" = "#8c2d04",
         "CV held-out rows (cumulative)" = "#2c3e7a",
         "CV held-out rows (pairwise)" = "#4c72b0",
         "CV held-out rows (lopo)" = "#7fa8d6",
@@ -607,6 +648,7 @@ p_cov <- di_long |>
         "future, at current bog cells" = "#2b6a3f"
     )) +
     scale_colour_manual(values = c(
+        "CV held-out rows (truncation)" = "#8c2d04",
         "CV held-out rows (cumulative)" = "#2c3e7a",
         "CV held-out rows (pairwise)" = "#4c72b0",
         "CV held-out rows (lopo)" = "#7fa8d6",
