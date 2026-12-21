@@ -129,7 +129,7 @@ SUMMARY_FILES <- c(
   "output/pl2/oob_metrics_production.csv",
   "output/pl2/lyngstad_transitions.csv",
   "output/pl2/error_profiles_by_bin.csv",
-  "output/pl2/error_profiles_ci.csv",
+  "output/pl2/error_profiles_by_model.csv",
   "output/pl2/reliability_summary.csv",
   "output/pl2/reliability_at_lyngstad.csv",
   "output/pl2/scenario_comparison_area.csv",

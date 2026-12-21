@@ -35,7 +35,8 @@
 # one-dimensional, signed and bog-referenced, so a pixel position on it means "this much
 # warmer than the typical bog the model learned from", and the projection spreads across the
 # curve instead of collapsing into its end. The origin is `axis_ref_production` from
-# error_profiles.rds, so map offsets and CV offsets share it.
+# error_profiles.rds (the median or the warmest of all training bogs, whichever reference
+# the curves were profiled on: `offset_ref`), so map offsets and CV offsets share it.
 #
 # BEYOND THE LAST BIN. Interpolation is clamped (`rule = 2`), so cells more novel than the
 # most novel CV bin inherit that bin's skill rather than an extrapolated trend. That is
@@ -92,7 +93,6 @@ ruler <- readRDS("output/pl2/di_ruler_production.rds")
 profiles_obj <- readRDS("output/pl2/error_profiles.rds")
 
 profiles <- profiles_obj$profiles
-profiles_ci <- profiles_obj$profiles_ci
 aoa_threshold <- profiles_obj$aoa_threshold
 mn <- ruler$metric_names
 
@@ -108,7 +108,8 @@ train <- mf |> filter(scenario == "current")
 cat("Metric variables:", length(mn), "\n")
 cat("Training rows:", nrow(train), "\n")
 cat("AOA threshold (DI):", round(aoa_threshold, 4), "\n")
-cat("Skill axis:", axis_feature, "offset, reference", round(axis_ref, 3), "\n")
+cat("Skill axis:", axis_feature, "offset from the", profiles_obj$offset_ref,
+    "training bog, reference", round(axis_ref, 3), "\n")
 cat("Profile bins:", nrow(profiles), "spanning offset",
     paste(round(range(profiles$axis_median), 2), collapse = " to "), "\n\n")
 
@@ -127,42 +128,43 @@ train_ruled <- apply_ruler(as.matrix(train[, mn]))
 
 ## Interpolators ####
 
-# One linear interpolator per reported quantity, over the bins' median offset. Clamped at
-# both ends (see header).
+# One linear interpolator per reported quantity, over the bins' median offset, from the
+# bins at least one model entered (the curves are per model, then averaged; a bin no model
+# had enough rows in carries no estimate and is skipped, not read as zero). Clamped at both
+# ends (see header).
 make_interp <- function(col) {
-  approxfun(profiles$axis_median, profiles[[col]], rule = 2)
+  ok <- profiles$n_models > 0 & !is.na(profiles[[col]])
+  stopifnot(sum(ok) >= 2)
+  approxfun(profiles$axis_median[ok], profiles[[col]][ok], rule = 2)
 }
 interp <- lapply(PROFILE_LAYERS, make_interp)
 
-# The band exists only where the bin had two or more independently fitted models behind it
-# (pl2_fitErrorProfiles.R suppresses the rest rather than reporting zero width). With the
-# partitions cut on this very axis that is a minority of bins, so the interpolator is built
-# from what survives and returns NA outright when there is not enough to interpolate between.
-# An NA band on the map is the correct statement here; a fabricated one is not.
-ci_band <- profiles_ci |>
-  filter(metric == "recall_bog", !is.na(lower), !is.na(upper))
+# The band is the RANGE OVER MODELS of recall in the bin (plan_skillRevision.md D6), not a
+# bootstrap interval: with a handful of models the spread between them is the honest
+# uncertainty. It exists only where two or more models entered the bin; one model's range
+# is zero width, which would read as certainty. Interpolated from the bins that carry it.
+band <- profiles |>
+  filter(n_models >= 2, !is.na(recall_bog_min), !is.na(recall_bog_max))
+n_est <- sum(profiles$n_models > 0)
 
-cat("Bins carrying an estimable recall band:", nrow(ci_band), "of",
-    nrow(filter(profiles_ci, metric == "recall_bog")), "\n\n")
+cat("Bins carrying a recall range over models:", nrow(band), "of", n_est, "with an estimate\n")
 
-# Clamped like the point estimates ONLY when every bin carries an interval. If the CI-bearing
-# bins are a subset, clamping would pin the band to a different terminal bin than the estimate
-# and produce a band entirely above or below its own point estimate -- under the LOPO arm, at
-# the Lyngstad bogs' future offset of +3.15, that gave lower = 0.946 against an estimate of
-# 0.793. So a partial band is not clamped (`rule = 1`): past its last bin, NA. Under the
-# pairwise arm every bin is replicated and the two share one bin set, so both clamp together.
+# Clamped like the point estimates ONLY when every bin with an estimate carries a band. If
+# the band bins are a subset, clamping would pin the band to a different terminal bin than
+# the estimate and produce a band entirely above or below its own point estimate. So a
+# partial band is not clamped (`rule = 1`): past its last bin, NA.
 na_fun <- function(x) rep(NA_real_, length(x))
-band_rule <- if (nrow(ci_band) == nrow(profiles)) 2 else 1
-if (nrow(ci_band) >= 2) {
-  interp_lo <- approxfun(ci_band$axis_median, ci_band$lower, rule = band_rule)
-  interp_hi <- approxfun(ci_band$axis_median, ci_band$upper, rule = band_rule)
+band_rule <- if (nrow(band) == n_est) 2 else 1
+if (nrow(band) >= 2) {
+  interp_min <- approxfun(band$axis_median, band$recall_bog_min, rule = band_rule)
+  interp_max <- approxfun(band$axis_median, band$recall_bog_max, rule = band_rule)
 } else {
-  interp_lo <- na_fun
-  interp_hi <- na_fun
+  interp_min <- na_fun
+  interp_max <- na_fun
 }
 
 cat("Calibrating arm:", profiles_obj$cv_arm, "| band defined over offset",
-    paste(round(range(ci_band$axis_median), 2), collapse = " to "),
+    paste(round(range(band$axis_median), 2), collapse = " to "),
     if (band_rule == 2) "(clamped with the estimates)\n\n" else "(NA outside)\n\n")
 
 ## Per-scenario reliability ####
@@ -177,7 +179,7 @@ map_scenario <- function(name, path) {
   rsub <- r[[mn]]
 
   out_names <- c("DI", "offset", "aoa", names(PROFILE_LAYERS),
-                 "exp_recall_bog_lo", "exp_recall_bog_hi")
+                 "exp_recall_bog_min", "exp_recall_bog_max")
   out <- rast(r[[1]], nlyrs = length(out_names))
   names(out) <- out_names
 
@@ -211,8 +213,8 @@ map_scenario <- function(name, path) {
       offset = off,
       aoa = as.numeric(di <= aoa_threshold),
       vapply(interp, function(f) f(off), numeric(length(off))),
-      exp_recall_bog_lo = interp_lo(off),
-      exp_recall_bog_hi = interp_hi(off)
+      exp_recall_bog_min = interp_min(off),
+      exp_recall_bog_max = interp_max(off)
     )
     writeValues(out, block_out, b$row[i], b$nrows[i])
     cat("  block", i, "of", b$n, "\n")
@@ -274,7 +276,7 @@ lyngstad <- st_read("data/DMraisedbog.gpkg", layer = "lyngstad-MTYPE_A", quiet =
   st_transform(3035) |>
   vect()
 
-# The band layers are NA wherever the offset falls outside the bins that carry an interval,
+# The band layers are NA wherever the offset falls outside the bins that carry a range,
 # and `fun = mean, na.rm = TRUE` would average whatever few cells remain and present it as if
 # it described the bogs -- at the future scenario that was 7 cells of 1,689 reporting
 # lower = 0.92 against a point estimate of 0.79. So coverage is measured cell-by-cell first,
@@ -285,13 +287,14 @@ record_settings(
   "R/pl2_mapReliability.R",
   min_band_coverage = MIN_BAND_COVERAGE,
   beyond_last_bin = "clamped to the terminal bin (rule = 2)",
+  recall_band = "range over models, bins with >= 2 models",
   profile_layers = names(PROFILE_LAYERS)
 )
 
 band_coverage <- function(r) {
-  z <- terra::extract(r[[c("offset", "exp_recall_bog_lo")]], lyngstad)
+  z <- terra::extract(r[[c("offset", "exp_recall_bog_min")]], lyngstad)
   ok <- !is.na(z$offset)
-  mean(!is.na(z$exp_recall_bog_lo[ok]))
+  mean(!is.na(z$exp_recall_bog_min[ok]))
 }
 
 lyng_tbl <- imap_dfr(maps, function(r, name) {
@@ -307,8 +310,8 @@ lyng_tbl <- imap_dfr(maps, function(r, name) {
     offset_q90 = quantile(z$offset, 0.90, na.rm = TRUE),
     exp_recall_bog = median(z$exp_recall_bog, na.rm = TRUE),
     band_coverage = cover,
-    exp_recall_bog_lo = blank(median(z$exp_recall_bog_lo, na.rm = TRUE)),
-    exp_recall_bog_hi = blank(median(z$exp_recall_bog_hi, na.rm = TRUE)),
+    exp_recall_bog_min = blank(median(z$exp_recall_bog_min, na.rm = TRUE)),
+    exp_recall_bog_max = blank(median(z$exp_recall_bog_max, na.rm = TRUE)),
     exp_fpr_bog = median(z$exp_fpr_bog, na.rm = TRUE)
   )
 })
