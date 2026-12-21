@@ -1933,21 +1933,24 @@ auc_bog_fold <- bind_rows(
     auc_bog = calculate_ovr_auc(prob_bog, response == "bog"),
     .groups = "drop"
   )
+# The warmest partition, as a label: test_partition is text since the truncation arm
+# labels its held-out sets "above-<t>", so max() on it would sort those last.
+warmest_partition <- as.character(max(part$partition))
 numbers$lopo_auc_bog_warmest <- auc_bog_fold$auc_bog[
   auc_bog_fold$arm == "lopo" &
-    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$test_partition == warmest_partition &
     auc_bog_fold$slice == "all"
 ]
 pw5 <- auc_bog_fold$auc_bog[
   auc_bog_fold$arm == "pairwise" &
-    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$test_partition == warmest_partition &
     auc_bog_fold$slice == "all"
 ]
 numbers$pairwise_auc_bog_warmest_min <- min(pw5)
 numbers$pairwise_auc_bog_warmest_max <- max(pw5)
 cu5 <- auc_bog_fold$auc_bog[
   auc_bog_fold$arm == "cumulative" &
-    auc_bog_fold$test_partition == max(auc_bog_fold$test_partition) &
+    auc_bog_fold$test_partition == warmest_partition &
     auc_bog_fold$slice == "all"
 ]
 numbers$cumulative_auc_bog_warmest_min <- min(cu5)
