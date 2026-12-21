@@ -25,5 +25,14 @@ Rplots.pdf
 # manuscript build by-products
 ms/*.log
 ms/ms.pdf
+ms/ms.docx
 ms/ms.tex
 ms/ms_files/
+# Typst render outputs (ms.qmd, supplement.qmd)
+ms/supplement.pdf
+ms/supplement.docx
+ms/supplement_files/
+ms/ms.typ
+ms/supplement.typ
+ms/.quarto/
+ms/plos2015.bst
