@@ -5,7 +5,14 @@
 # the Lyngstad attributes and cross-tabulates it against the polygon fates of the scenario
 # figure (output/pl2/bog_restoration_protection.csv, pl2_restorationProtection.R).
 #
-# What the attributes are (from the data alone; the codebook is in the Lyngstad reports):
+# RESOLVED 2026-12-21: TOT_VURD is NOT påvirkning/tilstand. In @lyngstadKartleggingAvTypisk2015
+# (appendix tables of myrmassiv) the per-part columns are "Verdivurdering [B]" (= TOT_VURD)
+# and "Tolkingssikkerhet [B]" (= TOLK_SIK), both on kodetype B (1 = very good/high, 5 = very
+# poor/low). P/T is assessed per locality (myrkompleks) only, in the report's Table 4, with
+# Nb (natural-habitat value A/B/C); neither is in the geodata. So below, TOT_VURD reads as
+# the conservation value of each mire part.
+#
+# What the attributes are (from the data alone):
 #  - FTEMA 9916 = mire-complex outline (one per MYRID), with no assessment; FTEMA 9917 =
 #    mire part (myrdel), with M_TYPE, TOT_VURD (1-5), VURD (0-9), TOLK_SIK (1-5; probably
 #    tolkningssikkerhet, interpretation certainty) and structure codes (H_STRUKT,
