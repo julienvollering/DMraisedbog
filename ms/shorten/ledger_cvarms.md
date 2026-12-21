@@ -1,0 +1,142 @@
+# Decision table: "Partitions and cross-validation arms" (M9) and "Skill as a function of warming beyond the training bogs" (M10), together
+
+Status (2026-12-21): **draft, for JV.** Considered together at JV's request (one ledger).
+Before: M9 296 + M10 262 = **558** words; guide budgets 200 + 200 = 400 (guides only;
+Methods is 3,983 against 2,900).
+
+Placement: **B** body, **S** Supplement, **C** code only, **X** cut (said elsewhere, or
+self-evident), **M** moved between M9 and M10. Claims are those in `claims.md`. Both
+subsections serve **C5** (the forest extends the raised-bog label into warmer climates; it
+does not default to absence) and **C6** (the skill that can be attached to the mapped bogs
+is the warm bin's, with a wide interval).
+
+**Why together.** The two subsections split one argument across a heading: M9 says *why*
+the pairwise arm calibrates the skill curves ("every bin of the offset axis below is scored
+by several of the five forests") before the bins exist, and M9 and M10 each say that the
+pairwise skill is not the production model's (M9: "its skill is not the production
+model's"; M10: "not an estimate of the production model's skill"). Proposed: M9 says
+*what* the partitions and the two arms are and what each arm is used for, in one sentence
+each; M10 says everything about the curve (axis, bins, metrics, intervals, why pairwise,
+how to read it). Two subsections are kept (heading level unchanged), so the cross-references
+from Results and S1 Text still point to the right place.
+
+What the rest of the paper already carries, so these subsections need not:
+- *Study system*, design decision 4: partitions and skill curves are both cut on bio10, the
+  axis the projection travels, the same axis the absence draw is stratified on.
+- Results, *Cross-validated skill* (R4): the warmest partition's size and the cells beyond
+  the warmest bog; LOPO quoted as production skill (its reason is here, not there:
+  `ledger_cvskill.md` K4); macro AUC defined again in passing.
+- Results, *Skill against warming* (R5): opens with what it does differently (whole
+  partitions there, each held-out cell by its offset here); "each bin is scored by only a
+  few of the five forests, and the intervals resample forests" (JV's wording, 2026-12-14);
+  the mapped bogs' current and future median offsets (+3.1 °C under SSP3-7.0).
+- @fig-skill caption: ribbons are cluster-bootstrap intervals over the five training
+  partitions; LOPO drawn as thin dashed lines for reference.
+- @tbl-cv caption: per-class recall, the G-mean and the block split are in S3 Table.
+- S5 Table: per-bin offset range, counts, train-test pairs, forests, intervals.
+- S1 Text *Dissimilarity index*: the applicability threshold taken from the pairwise arm.
+- **Not carried anywhere: S2 Table has no chunk** (only its title line; found in M7,
+  `ledger_predictors.md`, "left for M9"). `ms/tables/tbl_partitions.csv` exists.
+
+Carried notes: from M1 (`ledger_projmapping.md`), say the curves are recall, false-positive
+rate and AUC per bin; from R5 (`ledger_skillwarming.md`, point 5), say why each bin is
+scored by only some of the five forests; from R4/R7, "five equal groups of 373" cannot
+hold for 1,864 cells.
+
+**Checked against the outputs (2026-12-21):**
+- `tbl_partitions.csv`: partitions 1-4 hold 373 raised-bog cells, partition 5 holds 372.
+- `error_profiles_ci.csv`: **every** bin is scored by exactly four of the five forests
+  (`n_models` = 4 in bins 1-8). The reason: a raised-bog cell is scored by the four forests
+  not trained on its own partition, each placing it at a different offset; the
+  warmest-partition forest scores only colder cells, so it never reaches the warm bin, and
+  the coldest-partition forest never reaches bin 1.
+- **The bins hold equal numbers of raised-bog *scores*, not cells:** 932 per bin = 1,864
+  raised-bog cells x 4 forests / 8 bins. M10 says "equal numbers of raised-bog cells
+  (932 each)"; the same wording is in the @fig-skill caption (R5, closed), and S5 Table's
+  "Cells" and "Raised bogs" columns count scores too (S5's "Cells" sums to 380,256, about
+  four times the frame).
+- M9's opening number, "98% ... warmer than any **Norwegian** training bog"
+  (`future_bog_share_above_no_bog_max`), uses a different reference from Results R2, which
+  gives 90% beyond the warmest bog of the **pooled** training data
+  (`future_bog_share_above_pooled_bog_max`). The cross-validation is on the pooled frame.
+
+**JV:** every cell starts as `ok`; overwrite only the rows you disagree with.
+
+## M9 Partitions and cross-validation arms
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| P1 | A random cross-validation would test on cells with near-identical neighbours in training and say nothing about the projection (cited) | C5 | B | The *why* of the whole design; a reviewer asks it first | cross-validation | ok |
+| P2 | "... which moves 98% of the Norwegian raised-bog cells into a climate warmer than any Norwegian training bog" | C5 | X the number; keep "which moves Norway's raised bogs into summers warmer than the training bogs" (Results R2 gives the number) | A Result stated in Methods, and against a different reference (Norwegian bogs only) from R2's (pooled, 90%) | | ok |
+| P3 | "We therefore partitioned the training frame along bio10." | C5 | B, with bio10 written out ("warmest-quarter temperature (bio10)") | Abbreviation rule: spelled out where used in a section; *why* bio10 is in *Study system* (decision 4) | bio10 | ok |
+| P4 | Raised-bog cells sorted on bio10, cut into "five equal groups of 373" | C5 | B, corrected: "five groups of equal size (372-373 cells)", or "five equal groups" with the counts in S2 Table | 1,864 / 5 is not whole (four of 373, one of 372) | | ok |
+| P5 | Other cells assigned to the partition whose bog range they fall in; cuts midway between adjacent bog groups; end partitions open-ended | C5 | B shortened ("the other cells by the same cuts"); the midway rule to the S2 Table note | *How*; the reader needs only that every cell falls in one partition | | ok |
+| P6 | "... so that cells warmer than the warmest training bog are kept, in partition 5 (S2 Table)" | C5 | B | R4's decisive test (what the forest calls the cells beyond the warmest bog) depends on it | | ok |
+| P7 | Two arms run on these partitions with the same learner | C5, C6 | B | | pairwise / leave-one-partition-out arms | ok |
+| P8 | LOPO: trained on four, tested on the fifth (5 folds); resembles the production model; quoted as production skill | C5 | B | The reason R4 quotes it is given once, here | | ok |
+| P9 | Pairwise: one forest per partition, tested on each of the other four (5 x 4 = 20 train-test pairs from 5 fits) | C6 | B shortened: "one forest per partition, each tested on the other four"; "20 train-test pairs from 5 fits" X (S5 Table's columns carry both) | The reader needs "five forests", which R5 and the figure use; the arithmetic is self-evident | | ok |
+| P10 | "It trains on far fewer cells, so its skill is not the production model's" | C6 | B, here only; M10's repeat (W9) X | Said twice now | | ok |
+| P11 | "... but it scores raised bogs far from the bogs the model learned from, and every bin of the offset axis below is scored by several of the five forests, which an interval over training partitions requires" | C6 | M to M10 (W8), where bins and intervals are defined; M9 keeps "it is used for the skill curves (next subsection)" | Forward reference to undefined bins and intervals (the 4a problem: terms before definitions) | | ok |
+| P12 | "The pairwise arm is therefore the one the skill curves are fitted on." | C6 | Merged into P11's remaining clause | | | ok |
+| P13 | Skill per fold: macro AUC (mean of the three one-vs-rest AUCs), and for raised bog its recall and false-positive rate (share of absence cells predicted raised bog) | C5 | B, with recall defined too ("share of raised-bog cells predicted raised bog"), and "predicted" = the most probable class | Recall is on the allowed list but defined nowhere in Methods; the @tbl-cv caption defines both | recall, AUC | ok |
+| P14 | "Per-class recall, the G-mean and the split by data block are in S3 Table." | - | X (the @tbl-cv caption says the same) | Duplicate pointer; "G-mean" is not an allowed term | | ok |
+| P15 | (missing) **S2 Table has no table** | C5 | S: add a chunk rendering `tbl_partitions.csv` (bio10 range, bog bio10 range, cells per class, Norway/Europe), with the midway-cut rule (P5) as its note | The body points to it twice (here and R4) | | ok |
+
+## M10 Skill as a function of warming beyond the training bogs
+
+| # | Unit of text (current) | Claim | Proposed | Reason | Terms used | JV |
+|---|---|---|---|---|---|---|
+| W1 | "A single cross-validated score describes the model on average, but the projection is read at a specific place in climate space" | C6 | B | The *why* of the curves | | ok |
+| W2 | "... about 3 °C warmer than the bogs the model learned from" | C6 | X (R5 reports +3.1 °C; the *why* stands without it) | A Result stated in Methods | | ok |
+| W3 | Following pixel-wise accuracy estimation (Meyer; Ludwig), the pairwise held-out predictions used "as a calibration dataset" | C6 | B, citations kept, in plain words: the held-out predictions are the reference from which a projected cell's skill is looked up by its offset; "pixel-wise" and "calibration dataset" X | Not allowed terms; JV's own gloss for R5 was "a pixel-wise version of the cross-validation", which the plain wording keeps | | ok |
+| W4 | Each held-out cell's signed bio10 offset from the median bio10 of the raised bogs in its forest's training partition | C6 | B | Defines the axis every Results section reads | offset from the training bogs | ok |
+| W5 | Example: a cell at +2 °C was 2 °C warmer than the typical raised bog its model had seen | C6 | B | Earlier readers needed it | | ok |
+| W6 | Signed, because warm-side and cold-side novelty are treated oppositely; an unsigned distance pools them | C6 | B | Departure from Meyer (`ledger_aoa.md` points here) | | ok |
+| W7 | Eight bins with equal numbers of "raised-bog cells (932 each)", so the warm end does not rest on a handful of presences | C6 | B, corrected: equal numbers of raised-bog *scores*; each raised-bog cell is scored once by each of the four forests not trained on its partition; 932 to S5 Table | Wrong as written (see "Checked"); the correction also gives W8's reason for free | | ok |
+| W8 | (missing, carried from R5) **why each bin is scored by four of the five forests** and why the pairwise arm, not LOPO, calibrates the curves (M9 P11, moved) | C6 | B, one or two sentences: each pairwise forest places the cells of four partitions at different offsets, so every bin is scored by four forests; under LOPO the bins and the folds are nearly the same cells, so most bins would be scored by one forest and carry no interval | The reason is in the code (`pl2_fitErrorProfiles.R`, "WHY LOPO CANNOT CARRY INTERVALS") and nowhere in the paper; R5's "only a few of the five forests" relies on it | | ok |
+| W9 | Skill per bin: "with the raised-bog one-vs-rest AUC added to the fold metrics" | C6 | B, rewritten to name the four per-bin metrics: raised-bog recall and false-positive rate, raised-bog AUC, macro AUC (carried from M1) | M1's reader did not know what "skill" on the curve was | recall, AUC | ok |
+| W10 | Intervals: resample the five training partitions, not cells or train-test pairs, because cells scored by one forest share it (cluster bootstrap, 500 resamples) | C6 | B shortened: "intervals resample the five forests, not cells, because cells scored by one forest are not independent"; "cluster bootstrap, 500 resamples" kept as a parenthesis; "or train-test pairs" X | R5 and the caption use "resample forests"; the pair detail is for the specialist and is in the code | | ok |
+| W11 | "The curves describe models trained on a fraction of the production model's data, so they are not an estimate of the production model's skill." | C6 | X (said in M9, P10) | Said twice | | ok |
+| W12 | "Nor are they a uniform lower bound on it: binned the same way, the leave-one-partition-out arm gives a curve of a different shape, not one shifted upwards." | C6 | B, joined to a pointer that the LOPO curve is drawn in @fig-skill for reference | A reviewer's first idea is to read the pairwise curve as a conservative bound; the figure shows the answer | leave-one-partition-out | ok |
+
+**Terms not on the allowed list:** *calibration dataset*, *pixel-wise* (W3: plain words),
+*G-mean* (P14: cut), *cluster bootstrap* (W10: kept in parentheses after the plain-words
+reason, as R5's caption uses it; propose to allow it, question 3). *argmax* is not used.
+
+**Expected length:** M9 about 175-190 (P2, P9's arithmetic, P11, P14 out; P5 shortened;
+P13 adds about 8), M10 about 200-220 (W2, W3's jargon, W11 out; W7/W8 add about 35, W9
+about 10): **about 375-410** against 400, before the reading tests (expect +10-30%).
+
+**Supplement moves:** P5's midway rule to the new S2 Table note (verbatim first). W7's
+932 is already in S5 Table. Nothing else moves.
+
+## Questions for JV
+
+1. **P2 / W2, numbers in Methods.** Both openings cite a Result to motivate the method
+   (98% beyond the Norwegian bogs; +3 °C). Proposed: drop both numbers and keep the
+   motivation in words. Alternative: keep P2 but on the pooled reference (90%, as R2).
+
+2. **W7, scores not cells.** The same slip is in the @fig-skill caption ("eight bins with
+   equal numbers of raised-bog cells") and in S5 Table's "Cells" and "Raised bogs" columns
+   (counts of held-out scores, about four per cell). Fix those too while here (the caption
+   is in closed R5: one word, "cells" -> "scores"), or leave them for the Supplement pass?
+
+3. **W10.** Add *cluster bootstrap* to the allowed terms (defined in place as "resampling
+   the five forests, not cells")? It is already in the @fig-skill caption and S5 Table.
+
+4. **Why bio10 for the partitions.** *Study system* says it is "the axis the projection
+   travels"; the pipeline's rule is the top *materially shifting* predictor (importance x
+   projected shift, `CLAUDE.md`). Is decision 4's wording enough, or should M9 add one
+   clause (e.g. "the predictor that combines high importance with the largest projected
+   shift, S1 Table")? Proposed: leave it to *Study system* (M14, not yet done).
+
+## Cold-read questions for JV (optional)
+
+1. Why are there two cross-validation arms, and which one's numbers describe the
+   production model?
+2. A projected cell sits at +2.5 °C. Which bin's numbers does it take, and why is the
+   interval on them wide?
+
+## Where the text is
+
+Only in `ms/ms.qmd`; this file holds decisions, not text.
