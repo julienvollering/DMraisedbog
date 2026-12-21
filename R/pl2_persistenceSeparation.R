@@ -200,8 +200,11 @@ sets <- list(
 #    scores each polygon by its mean OOB score over those forests (one common scale);
 #    `auc_oob_mixed` scores all polygons of a block by ONE forest, drawn at random per block
 #    from those that trained on it, as the real design does (mean over MIX_REPS draws).
-#    `mixing_effect` = mixed - common is what mixing forests block by block does to the
-#    AUC; near zero means the forests share a scale and the pooled AUC stands. The levels
+#    `auc_oob_single` is the reference without mixing at the same noise level: one forest
+#    scores every polygon it has an OOB score for (mean over forests). `mixing_effect` =
+#    mixed - single is what mixing forests block by block does to the AUC; near zero or
+#    negative means mixing does not inflate it and the pooled AUC stands. (Common - single
+#    is only the gain from averaging scores over forests.) The levels
 #    of these OOB AUCs are not blocked (neighbours are in training) and are not reported.
 #  - CURVES (single-predictor sets). Each block forest's P(persist) along the predictor on a
 #    common grid (`persistence_block_curves.csv`): the same question, drawn.
@@ -238,6 +241,12 @@ block_cv_auc <- function(d, block, set_name, km) {
   }
   # Mixing test: block c's polygons scored by one forest j != c, drawn per block.
   common <- rowMeans(oob, na.rm = TRUE)
+  # The no-mixing reference at the same noise level: one forest scores all the polygons it
+  # has an OOB score for; averaged over forests.
+  single <- vapply(seq_along(ids), function(j) {
+    ok <- !is.na(oob[, j])
+    auc1(oob[ok, j], y[ok])
+  }, numeric(1))
   set.seed(7)
   mixed <- replicate(MIX_REPS, {
     pick <- vapply(seq_along(ids), function(c) sample(setdiff(seq_along(ids), c), 1), integer(1))
@@ -249,9 +258,10 @@ block_cv_auc <- function(d, block, set_name, km) {
     summary = tibble(
       block_cv_auc = auc1(p, y),
       auc_oob_common = auc1(common, y),
+      auc_oob_single = mean(single),
       auc_oob_mixed = mean(mixed),
-      mixing_effect = mean(mixed) - auc1(common, y),
-      scale_sd_median = median(apply(oob, 1, sd, na.rm = TRUE)),
+      mixing_effect = mean(mixed) - mean(single),
+      scale_sd_median = median(apply(oob, 1, sd, na.rm = TRUE), na.rm = TRUE),
       auc_within_blocks = if (length(within)) mean(within) else NA_real_,
       auc_within_blocks_min = if (length(within)) min(within) else NA_real_,
       auc_within_blocks_max = if (length(within)) max(within) else NA_real_,
