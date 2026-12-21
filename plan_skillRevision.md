@@ -1,11 +1,9 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-21, evening): **stages 0-5 done for the first design; now redoing stages
-3 and 5 for the two-regime design of section 7** (warm truncation beyond the warmest
-training bog, interior LOPO folds inside the range). Read section 7 first: it records every
-decision taken after section 2 and supersedes D3, D5, D9 and D10 where they differ.
-`ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in `notebook.md`
-2026-12-21 (c).
+Status (2026-12-21, late): **two-regime design (section 7) implemented and run; stages
+0-5 done for it. Next: JV looks at Fig 4 and the open points E15-E16, then stage 6
+(manuscript).** `ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in
+`notebook.md` 2026-12-21 (c).
 Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
 (JV's edits committed, section not closed) until this plan reaches stage 6.
@@ -190,6 +188,13 @@ design choice, made before seeing the results it governs, open to JV.
 | E12 | Map (D10 revised): offset > 0 interpolates the truncation curve per metric over the bins with an estimate (clamped at the ends); offset <= 0 takes the inside-range value (constant). `inside_range` layer kept. The recall band is the range over models where >= 2 entered | proposed, follows E6/E7 | |
 | E13 | Fig 4: inside-range value left of 0 (per-model points and mean), truncation curve right of 0, both scenario bands of the mapped bogs; Table 4 per arm | proposed | |
 | E14 | "Skill against warming" (Results) to be refocused on SSP3-7.0; keep the SSP1-2.6 band in Fig 4 so a reader sees where those bogs sit | JV | A reviewer would ask for it |
+
+Open after the two-regime run (for JV):
+
+| # | Question | Note |
+|---|---|---|
+| E15 | Keep E11 (AOA fence over the rows the map reads, 1.14) or the old fence (2.16)? | With 1.14, 1.5% of the domain under SSP3-7.0 is outside the AOA (was 0.001%); mapped bogs and persistence cells unaffected. Production-like truncation forests sit closer to their held-out rows, which is the situation of the production model, so the lower fence is arguably the more faithful one |
+| E16 | The warm-bin reading reverses: production-like forests withhold raised bog beyond the edge (recall 0.23-0.26, FPR 0.10-0.19 at 0-1 °C), where the cold-trained cumulative forests over-called it (recall 0.69, FPR 0.49 on the same rows). Discussion (ii), claim C5 (second half) and C6 change: under SSP3-7.0 the non-peat verdict is weaker evidence, not stronger | For stage 6 |
 
 ## 6. Not in scope
 
