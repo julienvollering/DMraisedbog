@@ -19,7 +19,7 @@ mapped raised bogs" on; S6, S8, S9 and S10 Table; S1 Fig. Code checked: `R/pl2_p
 | P4 | compareScenarios | Cell transition table, polygon persistence and change tables, diagnostic map | deleted | nothing read them; `make_figures.R` counts the polygons |
 | P5 | mapReliability | Two in-script maps | deleted | `fig-reliability` replaces them |
 | P6 | predict, interpret, persistenceSeparation, restorationProtection | Headers and stale comments | rewritten; parsed code unchanged | rule 2 |
-| P7 | make_figures | 26 numbers the text never uses (scores, latitude, restoration counts) | deleted | not reported |
+| P7 | make_figures | 22 numbers the text never uses (scores, latitude, restoration counts) | deleted | not reported |
 
 The text matches the code on: the forest's settings, the projection domain, the polygon means
 and their predicted class, both loss criteria and the reference forest, the block

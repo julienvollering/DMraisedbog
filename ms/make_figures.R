@@ -1131,9 +1131,13 @@ for (sc in c("cur", "mild", "fut")) {
   )
 }
 ac <- ep$axis_comparison
-# The deviance explained by each axis, false positives only (S3 Fig).
+# The deviance explained by each axis, false positives only (S3 Fig), and whether bio10 has the
+# lowest AIC (0 if so) for the two forest sets where _setup.R guards that it does.
 for (r in which(ac$metric == "fpr")) {
   numbers[[sprintf("axis_%s_fpr_%s_dev", ac$forests[r], ac$axis[r])]] <- ac$dev_expl[r]
+}
+for (r in which(ac$metric == "fpr" & ac$axis == "bio10" & ac$forests != "all")) {
+  numbers[[sprintf("axis_%s_fpr_bio10_daic", ac$forests[r])]] <- ac$delta_aic[r]
 }
 bins_main <- ep$bio10_bins |> filter(forests == "main") |> arrange(abin)
 pts_main <- ep$bio10_by_forest |> filter(forests == "main")

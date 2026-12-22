@@ -23,7 +23,7 @@ Table; S3 Fig. Code checked: `R/pl2_weightFeaturesDataPartitioning.R`,
 | C8 | freezeDIRuler | Two diagnostic figures | deleted | not reported; the weight table stays (audit digest) |
 | C9 | weightFeatures | Cross-checks with randomForest and glmnet, per-class importances, stability figure | kept, tagged | evidence that the weights are stable; the script takes 66 min to rerun |
 | C10 | supplement, S1 Text and S1 Table note | "Permutation importance ... values are shuffled" | text corrected to "anti" importance | `importance = TRUE` in randomForestSRC 3.x; see open point 1 |
-| C11 | make_figures | About 70 numbers the text never uses | deleted | not reported |
+| C11 | make_figures | 65 numbers the text never uses | deleted | not reported |
 | C12 | all five scripts | Headers | rewritten | rule 2 |
 
 The text matches the code on: the partitions, the arms and their forests, the cutoffs, the
