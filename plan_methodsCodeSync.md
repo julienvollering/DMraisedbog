@@ -1,8 +1,13 @@
 # Plan: bring the code back in line with the Methods
 
-Status (2026-12-17): **planned, not started. Start only after the shortening pass is closed**
-(every `ms/shorten/ledger_*.md` applied and JV's edits in), because each ledger moves text
-between the body, S-Texts and S-Tables, and that is what the code is checked against.
+Status (2026-12-22): **done for every section, on branch `codesync-audit`, for JV to review.**
+The three rules below stay as the convention. What was decided is in
+`ms/shorten/codecheck_{climatehistory,trainingdata,projection,crossvalidation}.md`, each ending
+with open points for JV; `ms/CORRESPONDENCE.md` maps every manuscript item to its files and
+scripts; stale outputs were moved with `tools/archive_outputs.R`. On JV's instruction
+(2026-12-22) decisions were applied and documented rather than approved one by one, and one
+branch covers all sections. The restoration scripts (`pl0_collateRestorationProtection`,
+`pl2_restorationProtection`), missing from the table below, were included.
 
 ## Why
 
