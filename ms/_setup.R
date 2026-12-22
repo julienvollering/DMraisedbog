@@ -128,8 +128,8 @@ stopifnot(
     abs(S("axis_all_fpr_offset_dev") - S("axis_all_fpr_bio10_dev")) < 0.01,
   "half of the mapped bogs are not beyond the peak bin under SSP3-7.0" =
     S("lyngstad_bio10_fut_median") > 18.25,
-  "the SSP3-7.0 band does not straddle 18 degC" =
-    S("lyngstad_bio10_fut_q10") < 18 && S("lyngstad_bio10_fut_q90") > 18.25,
+  "the forests do not call raised bog most liberally at 17.50-18.25 (the prose names the range)" =
+    min(bb$fpr_bog[bb$lo >= 17.5 & bb$lo < 18.25]) > max(bb$fpr_bog[bb$lo >= 16.5 & (bb$lo < 17.5 | bb$lo >= 18.25)]),
   "the SSP1-2.6 median is not above 16 degC" = S("lyngstad_bio10_mild_median") > 16
 )
 rng <- function(x) {

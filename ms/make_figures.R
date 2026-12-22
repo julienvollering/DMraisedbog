@@ -1204,6 +1204,10 @@ for (sc in c("cur", "mild", "fut")) {
   numbers[[paste0("fpr_bin_lyngstad_", sc, "_median")]] <- median(fpr_at(v), na.rm = TRUE)
   numbers[[paste0("fpr_bin_lyngstad_", sc, "_covered")]] <- mean(!is.na(fpr_at(v)))
 }
+# Where the mapped bogs sit relative to the false-positive peak (17.50-18.25 C) under SSP3-7.0.
+v <- lyng_bio_fut[!is.na(lyng_bio_fut)]
+numbers$lyngstad_share_in_fpr_peak_fut <- mean(v >= 17.5 & v < 18.25)
+numbers$lyngstad_share_beyond_fpr_peak_fut <- mean(v >= 18.25)
 # Beyond 20 C the forests disagree: the one trained below 15.95 C still calls most absences
 # raised bog, so the mean there is one forest's.
 warm_fpr <- pts_main |>
