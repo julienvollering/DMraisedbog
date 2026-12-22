@@ -214,16 +214,16 @@ Decisions (JV, 2026-12-22), superseding earlier rows where they conflict:
 |---|---|
 | F1 | Recall-first operating points dropped as a method. Kept only as a robustness check, merged into `pl2_calibrationCheck.R` (cuts down to 0.01, a population using the same cut today and in the future, lost-to class); `pl2_thresholdSensitivity.R` deleted |
 | F2 | Fig 4: points plus plain bin means. Per-forest 0.25 C bio10 bin values in one symbol, thin bins (5-29 test bogs) lighter, a line joining the mean over forests per bin; no GAM curve, no band. Keep the scenario bands and the "recall untestable" region above 18.05 C. Main text, limited weight |
-| F3 | Map skill layers: binned per-forest means by absolute bio10 (FPR everywhere, recall to its last bin); cells colder than the map forests' rows (14.95 C) read the leave-one-out forest holding out partition 1. The GAM stays only for the axis comparison |
+| F3 | No skill maps (JV, 2026-12-22, revised): the patterns in Fig 4 are not strong enough to present geographically. A reader looks up a bog's bio10 and reads its likely skill off Fig 4. The reliability rasters keep offset, DI and the area of applicability only. No cold-cell forest is needed. The GAM stays only for the axis comparison |
 | F4 | Area of applicability: Tukey fence over all five leave-one-out folds (2.06; resolves E15) |
 | F5 | `fig_skill_axes` (supplement): FPR row only |
 | F6 | Cumulative arm: supplement only; truncation for beyond the edge (E18) |
 | F7 | Manuscript framings and caveats are recorded as a comment block in `ms/ms.qmd` under "Skill against warming beyond the training bogs", plus a note on Discussion (ii) |
 
 TODO, in order:
-1. `pl2_fitErrorProfiles.R`: per-forest bin means along bio10 (F2/F3), the partition-1 forest for cold cells, AOA fence = LOPO (F4); drop `skill_curves` and the GAM curves (keep the axis-comparison GAMs).
+1. `pl2_fitErrorProfiles.R`: per-forest bin means along bio10 for Fig 4 (F2), AOA fence = LOPO (F4); drop `skill_curves`, the GAM curves and the inside-range value (keep the axis-comparison GAMs).
 2. `ms/make_figures.R`: Fig 4 (F2), `fig_skill_axes` FPR only (F5), Table 4 by bio10 bin.
-3. `pl2_mapReliability.R`: read the bin means by absolute bio10 (F3); retire the offset/inside-value regime and its band.
+3. `pl2_mapReliability.R`: remove the skill layers, the recall band and `inside_range` (F3); keep DI, offset and AOA; drop the skill columns from `reliability_summary.csv` and `reliability_at_lyngstad.csv` and fix their readers (`ms/make_figures.R`, `ms/_setup.R`, `tools/audit_checks.R`).
 4. `tools/audit_checks.R`: rewrite I25/I27 for the bin means; L6/I20/I20b unchanged.
 5. Rerun `pl2_fitErrorProfiles.R` -> `pl2_mapReliability.R` -> `pl2_compareScenarios.R` -> `ms/make_figures.R` -> audit; record in `notebook.md`.
 6. Stage 6 (manuscript): Methods and Results for the new design, Discussion (ii), Fig 4 and S-figure captions, S8 note on the lenient cuts, `_setup.R` keys; claims C5/C6 for JV. Uses the ms.qmd notes (F7).

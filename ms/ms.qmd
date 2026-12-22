@@ -509,6 +509,9 @@ and arguments agreed with JV for the rewrite:
 10. Arms: warm truncation for beyond the edge, interior leave-one-out inside; cumulative in the
    supplement only; pairwise retired from the main text. Jumps between interior leave-one-out
    forests (up to ~0.3 in FPR) are forest-to-forest (operating point) differences, not position.
+11. No skill maps: the patterns in Fig 4 are not strong enough to present geographically. A
+   reader reads a given bog's likely skill off Fig 4 from its bio10 under each scenario. The
+   reliability layer maps only the dissimilarity index and the area of applicability.
 -->
 
 The previous section scored whole held-out partitions.
