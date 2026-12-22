@@ -103,8 +103,8 @@ These defaults depend on the package version.
 *Dissimilarity index.* We departed from the original method in three ways.
 Only the 32 climate predictors entered the distance: terrain and palaeoclimate do not change under future climate, so they cannot register projected change and would only dilute the distance.
 The weights were the permutation importance for the raised-bog class (how many more raised-bog cells are misclassified when a predictor's values are shuffled), so that the distance stresses what separates raised bog from the rest rather than peatland from non-peat.
-For the threshold we kept the original method's outlier fence (the upper quartile plus 1.5 times the interquartile range of the held-out cells' distances to the training cells of their fold), but computed it on the pairwise arm, whose held-out cells are the data the skill curves were measured on.
-A cell inside it is therefore no more dissimilar from its training data than the cells whose skill it is assigned.
+For the threshold we kept the original method's outlier fence (the upper quartile plus 1.5 times the interquartile range of the held-out cells' distances to the training cells of their fold), and computed it over all five leave-one-partition-out folds, in which every training cell is held out once.
+A cell inside it is therefore no more dissimilar from its training data than nearly all held-out cells were from theirs.
 Weights, standardisation and the mean distance between training cells were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are the raised-bog-class permutation importance (randomForestSRC's out-of-bag "anti" importance for the raised-bog class), as the median over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
 The raised-bog column was used rather than the overall one because the balanced sample puts raised-bog cells out of bag in few trees, so the overall importance is driven by errors between the two abundant classes and measures what separates peatland from non-peat more than what separates raised bog from the rest.
 Projected cells were measured against the whole training frame.
@@ -225,7 +225,7 @@ f2na <- function(x) ifelse(is.na(x), "--", f2(x))
 cv |>
   filter(slice != "inside") |>
   mutate(
-    arm = factor(arm, c("lopo", "pairwise")),
+    arm = factor(arm, c("lopo", "truncation", "cumulative", "pairwise")),
     slice = factor(slice, names(lab_slice))
   ) |>
   arrange(arm, slice) |>
@@ -234,9 +234,12 @@ cv |>
     Arm = ifelse(
       duplicated(arm),
       "",
-      c(lopo = "Leave-one-partition-out", pairwise = "Pairwise")[as.character(
-        arm
-      )]
+      c(
+        lopo = "Leave-one-partition-out",
+        truncation = "Warm truncation",
+        cumulative = "Cumulative",
+        pairwise = "Pairwise"
+      )[as.character(arm)]
     ),
     `Test cells` = unname(lab_slice[as.character(slice)]),
     Folds = n_folds,
@@ -266,6 +269,8 @@ cv |>
 ```
 
 Means over folds.
+The leave-one-partition-out and warm-truncation arms are described in Methods.
+The two others are sensitivities whose forests saw narrower parts of the gradient: the cumulative arm trained on the coldest one to four partitions and tested on the warmer ones (and the mirror image from the warm end), and the pairwise arm trained on one partition and tested on each of the other four.
 The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean are undefined there and the false-positive rate is the informative column.
 Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
@@ -291,36 +296,37 @@ occ |>
   kable(align = "lllrrrrr")
 ```
 
-# S5 Table. Held-out skill by bin of warmest-quarter temperature offset from the training raised bogs (pairwise arm) {#s5-table}
-Each training cell is scored by the four pairwise forests not trained on its partition, so the counts are of held-out predictions, four per cell; the bins hold equal numbers of raised-bog predictions.
-Intervals are 95% intervals from resampling, within each bin, the forests that scored it, not cells, because cells scored by one forest are not independent (500 resamples); Forests is the number of the five pairwise forests that scored cells in the bin.
+# S5 Table. Held-out skill along the temperature gradient, by bin of bio10 {#s5-table}
+The bins of Figure 4.
+Each metric is the mean over the forests in the bin, with the range between them in brackets.
+Raised bogs and absences are the most held-out cells any one forest scored in the bin, not a sum over forests, because the forests score largely the same cells.
+A forest enters recall with at least `r S("skill_thin_min")` raised-bog cells, the false-positive rate (FPR) with at least `r S("skill_min_neg")` absence cells, and the AUC with both; an asterisk marks thin bins, where no forest holds `r S("skill_min_pos")` raised-bog cells.
+The last two columns give the cumulative arm (S3 Table) in the same bins: its forests include some trained only on the coldest partitions, which call most warm cells raised bog, so both of its rates are higher in the warm bins.
 
 ```{r}
 #| label: supp-bins
 #| echo: false
-ci |>
-  filter(metric %in% c("recall_bog", "fpr_bog", "auc_bog", "macro_auc")) |>
-  mutate(
-    cell = ifelse(
-      is.na(lower),
-      f2(estimate),
-      sprintf("%s (%s–%s)", f2(estimate), f2(lower), f2(upper))
-    )
+sb <- rd("tables", "tbl_bio10_bins.csv")
+sb |>
+  filter(forests == "main") |>
+  left_join(
+    sb |>
+      filter(forests == "cumulative") |>
+      select(bio10_range, cum_recall = recall_bog, cum_fpr = fpr_bog),
+    by = "bio10_range"
   ) |>
-  select(bin, n, n_bog, n_folds, n_models, axis_lo, axis_hi, metric, cell) |>
-  pivot_wider(names_from = metric, values_from = cell) |>
   transmute(
-    Bin = bin,
-    `Offset range (°C)` = sprintf("%+.1f to %+.1f", axis_lo, axis_hi),
-    `Held-out predictions` = n0(n),
-    `Raised-bog predictions` = n0(n_bog),
-    Forests = n_models,
-    `Recall raised bog` = recall_bog,
-    `FPR raised bog` = fpr_bog,
-    `AUC raised bog` = auc_bog,
-    `Macro AUC` = macro_auc
+    `bio10 (°C)` = sub(" to ", "–", bio10_range),
+    Forests = pmax(n_forests_recall, n_forests_fpr),
+    `Raised bogs` = format(n_bog, big.mark = ",", trim = TRUE),
+    Absences = format(n_absence, big.mark = ",", trim = TRUE),
+    `Recall` = paste0(recall_bog, ifelse(thin & recall_bog != "-", "*", "")),
+    `FPR` = fpr_bog,
+    `AUC` = auc_bog,
+    `Cumulative: recall` = cum_recall,
+    `Cumulative: FPR` = cum_fpr
   ) |>
-  kable(align = "rlrrrrllll")
+  kable(align = "lrrrlllll")
 ```
 
 # S6 Table. The two scenarios over mainland Norway (250 m cells, argmax class) {#s6-table}
@@ -445,6 +451,8 @@ The out-of-bag scores were therefore taken from a second forest with the same da
 It supplied these scores alone: the projections average all trees of the production forest at every cell, so they do not have this shortage, and a forest of that size would be far costlier to apply across Norway.
 Cells are of the screened projection domain (as in S6 Table).
 The other cuts show how the result depends on where the cut is put.
+Lowering the cut for the future alone would favour persistence, so we also applied each cut to today's map as well: of the cells that reach the cut today, `r pc(swp(POP_SAME, HARSH, 0.3) / 100)` still reach it under SSP3-7.0 at a cut of 0.3, `r pc(swp(POP_SAME, HARSH, 0.2) / 100)` at 0.2 and `r pc(swp(POP_SAME, HARSH, 0.1) / 100)` at 0.1.
+The loss under SSP3-7.0 therefore holds except at very lenient cuts, far below the scores of most mapped raised bogs today.
 The highest raised-bog score at any cell predicted raised bog today is `r f2(max_pbog(POP_ARG, MILD))` under SSP1-2.6 and `r f2(max_pbog(POP_ARG, HARSH))` under SSP3-7.0; per polygon (mean over its cells), no mapped polygon reaches the reference cut under either scenario, and the highest polygon mean is `r f2(S("polygon_pbog_max_mild"))` and `r f2(S("polygon_pbog_max_harsh"))`.
 
 ```{r}
@@ -528,6 +536,13 @@ pers_sep |>
 
 ![One point per site in the end-2021 release, coloured by the best data quality of its 7110 record; mire regions after @tannebergerMiresEuropeRegional2021, with the northern fen (III), typical raised bog (IV) and Atlantic bog (V) regions shaded.
 European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png)
+
+# S3 Fig. The forests' false-positive rates along three axes {#s3-fig}
+
+![Each line is one of the eight forests of Figure 4, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the forest was trained on.
+Lines that coincide on an axis show that the error follows it.
+Deviance explained is that of a binomial additive model of the held-out absence cells with a smooth of the axis and a random effect of forest.
+Over the forests of all four arms, the same models explained `r pc(S("axis_all_fpr_bio10_dev"))` (bio10), `r pc(S("axis_all_fpr_offset_dev"))` (offset) and `r pc(S("axis_all_fpr_DI_dev"))` (DI); over their cells warmer than the forest's warmest training raised bog only, `r pc(S("axis_warm_side_fpr_bio10_dev"))`, `r pc(S("axis_warm_side_fpr_offset_dev"))` and `r pc(S("axis_warm_side_fpr_DI_dev"))`.](figures/fig_skill_axes.png)
 
 # References
 

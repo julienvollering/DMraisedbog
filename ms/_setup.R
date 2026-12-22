@@ -84,43 +84,54 @@ n_all <- sum(frame$total)
 cv <- rd("tables", "tbl_cv.csv")
 cvv <- function(arm, slice, col) cv[[col]][cv$arm == arm & cv$slice == slice]
 
-ci <- rd(OUT, "pl2", "error_profiles_ci.csv")
-bn <- function(b, metric, what = "estimate") {
-  ci[[what]][ci$bin == b & ci$metric == metric]
-}
-bci <- function(b, metric) {
-  sprintf(
-    "%s (%s--%s)",
-    f2(bn(b, metric)),
-    f2(bn(b, metric, "lower")),
-    f2(bn(b, metric, "upper"))
-  )
-}
-bins <- ci |>
-  distinct(bin, n, n_bog, n_folds, n_models, axis_median, axis_lo, axis_hi)
-WARM <- max(bins$bin)
-# The prose of "Skill against warming": "only a few of the five forests" score each bin,
-# the false-positive rate "rose in every bin" beyond bin 5 and is highest in the warm bin
-# ("calls raised bog most readily"), the warm-bin AUC is below bins 4--5, and the mapped
-# bogs' future median offset lies "inside the warm bin".
-fpr_by_bin <- ci$estimate[ci$metric == "fpr_bog"][order(ci$bin[
-  ci$metric == "fpr_bog"
-])]
+# Fig 4's bins: the mean over forests per 0.25 degC bin of bio10. fb(18, "fpr_bog") is the
+# bin starting at 18 degC.
+bb <- rd(OUT, "pl2", "error_profiles_bio10_bins.csv") |>
+  filter(forests == "main") |>
+  mutate(lo = bin_lo, n_bog = n_pos_max)
+fb <- function(lo, col) bb[[col]][abs(bb$lo - lo) < 1e-9]
+bf <- rd(OUT, "pl2", "error_profiles_bio10_by_forest.csv") |>
+  filter(forests == "main")
+TRUNC_CUTS <- sort(unique(as.numeric(sub(
+  "^truncation:below-", "", grep("^truncation:below-", bf$model, value = TRUE)
+))))
+warm_recall <- bb$recall_bog[bb$lo >= 17 & bb$lo < 17.75 & !is.na(bb$recall_bog)]
 stopifnot(
-  nrow(bins) == 8, # "eight bins"
-  all(bins$n_models == 4), # Methods: "every bin is scored by four of the five forests"
-  all(diff(fpr_by_bin[5:WARM]) > 0),
-  # "below that of bins 4--5"
-  ci$estimate[ci$metric == "auc_bog" & ci$bin == WARM] <
-    min(ci$estimate[ci$metric == "auc_bog" & ci$bin %in% 4:5]),
-  # "the false-positive rate is highest" in the warm bin
-  which.max(fpr_by_bin) == WARM
+  # GUARDS: the prose of "Skill along the temperature gradient" and its Methods
+  "not five truncation forests or three interior folds" = length(TRUNC_CUTS) == 5 &&
+    length(unique(grep("^lopo:", bf$model, value = TRUE))) == 3,
+  "the bin width is not 0.25 (the bins are named in the text)" = S("skill_bio10_bin") == 0.25,
+  "the false-positive rate no longer peaks at 18.00-18.25 (the prose says so)" =
+    bb$lo[which.max(bb$fpr_bog)] == 18,
+  "fewer than five forests in the peak bin" = fb(18, "n_models_neg") == 5,
+  "forests extended beyond their warmest bog call over 10% of absences at 16.75 (prose: rarely)" =
+    fb(16.75, "fpr_bog_max") < 0.1,
+  "the forests no longer part above 20 degC" = S("fpr_above20_highest_forest") > 0.5 &&
+    S("fpr_above20_second_forest") < 0.1,
+  "the forest calling most above 20 degC is not the one trained on the coldest range" =
+    bf |> filter(bin_lo >= 20, !is.na(fpr_bog)) |> group_by(model) |>
+      summarise(f = mean(fpr_bog)) |> slice_max(f) |> pull(model) ==
+      sprintf("truncation:below-%.2f", min(TRUNC_CUTS)),
+  "recall is not lowest at 16.50-16.75" = bb$lo[which.min(bb$recall_bog)] == 16.5,
+  "recall at 17.00-17.75 is not higher again" = min(warm_recall) > 2 * fb(16.5, "recall_bog"),
+  "the bins at 17.00-17.75 are no longer thin" = all(bb$bin_thin[bb$lo >= 17 & bb$lo < 17.75]) &&
+    max(bb$n_bog[bb$lo >= 17 & bb$lo < 17.75]) == bb$n_bog[bb$lo == 17],
+  "the interior folds are not better than all folds" =
+    S("lopo_interior_auc_bog") > cvv("lopo", "all", "auc_bog") &&
+      S("lopo_interior_recall_bog") > cvv("lopo", "all", "recall_bog"),
+  "interior forests score cells above 16 degC, or truncation forests below 15.75" =
+    max(bf$bio10_median[grepl("^lopo", bf$model)]) < 16 &&
+      min(bf$bio10_median[grepl("^trunc", bf$model)]) > 15.9,
+  "bio10 is not the best axis for the forests of Fig 4" =
+    S("axis_main_fpr_bio10_daic") == 0 && S("axis_warm_side_fpr_bio10_daic") == 0,
+  "over all arms the offset no longer does as well as bio10" =
+    abs(S("axis_all_fpr_offset_dev") - S("axis_all_fpr_bio10_dev")) < 0.01,
+  "half of the mapped bogs are not beyond the peak bin under SSP3-7.0" =
+    S("lyngstad_bio10_fut_median") > 18.25,
+  "the SSP3-7.0 band does not straddle 18 degC" =
+    S("lyngstad_bio10_fut_q10") < 18 && S("lyngstad_bio10_fut_q90") > 18.25,
+  "the SSP1-2.6 median is not above 16 degC" = S("lyngstad_bio10_mild_median") > 16
 )
-cmp <- rd(OUT, "pl2", "error_profiles_by_bin_compare.csv")
-# Methods: in the leave-one-partition-out arm "no bin is scored by more than two" forests
-stopifnot(max(cmp$n_models) <= 2)
-bin_of <- function(x) bins$bin[bins$axis_lo <= x & x <= bins$axis_hi][1]
-stopifnot(bin_of(S("lyngstad_offset_future_median")) == WARM)
 rng <- function(x) {
   if (min(x) == max(x)) as.character(min(x)) else paste(min(x), "to", max(x))
 }
@@ -214,11 +225,11 @@ tr_n <- function(cur = NULL, fut = NULL) {
   sum(trans$n_polygons[ok])
 }
 # Results, Cross-validated skill: the warmest partition's raised bogs ranked "close to
-# chance" by the leave-one-partition-out forest and by every pairwise forest
+# chance" by the leave-one-partition-out forest, which still calls raised bog beyond them
 stopifnot(
   abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1,
-  S("pairwise_auc_bog_warmest_min") > 0.4,
-  S("pairwise_auc_bog_warmest_max") < 0.6
+  cvv("lopo", "above", "fpr_bog") > 0.1,
+  cvv("truncation", "above", "fpr_bog") > 0.1
 )
 pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
@@ -280,7 +291,7 @@ stopifnot(
   ) <
     S("n_bog_kept_mild"),
   "some of the mapped bogs lie beyond the warmest training bog under SSP1-2.6 (the prose says none do)" = S(
-    "lyngstad_share_beyond_bog_edge_mild"
+    "lyngstad_share_beyond_edge_mild"
   ) ==
     0,
   "a mapped raised bog exceeds the applicability threshold under SSP3-7.0 (the prose says none)" = rL(
@@ -288,25 +299,11 @@ stopifnot(
     "pct_outside_aoa"
   ) ==
     0,
-  "expected recall at the mapped raised bogs is not higher in the future than today (the prose says it is)" = rL(
-    "future",
-    "exp_recall_bog"
-  ) >
-    rL("current", "exp_recall_bog"),
-  "expected false-positive rate at the mapped raised bogs does not rise (the prose says it does)" = rL(
-    "future",
-    "exp_fpr_bog"
-  ) >
-    rL("current", "exp_fpr_bog"),
   "the reliability summary covers a different set of mapped raised bogs from the rest of Results" = rL(
     "future",
     "n_polygons"
   ) ==
     S("n_polygons_scenario"),
-  "a cell exceeds the applicability threshold under SSP1-2.6 (the prose says none)" = n_out(
-    "future_ssp126"
-  ) ==
-    0,
   "SSP1-2.6 has more cells outside the applicability threshold than SSP3-7.0" = rl(
     "future_ssp126",
     "pct_outside_aoa"
@@ -358,6 +355,7 @@ stopifnot(
 crit <- rd(OUT, "pl2", "scenario_comparison_criteria.csv")
 POP_ARG <- "argmax bog today (Norway)"
 POP_MAP <- "mapped bog (footprint)"
+POP_SAME <- "P(bog) >= cut today (Norway)" # the same cut applied today and in the future
 FLIP <- "class flip (argmax bog)"
 P10 <- "balanced P(bog) >= reference P10"
 cr <- function(pop, s, crit_name, col = "pct_suitable") {
