@@ -105,7 +105,7 @@ The analysis rests on five design decisions, each described in its own section b
 3. **Build both data blocks the same way**: the same labelling logic, the same land-use screen and the same climate-stratified absence draw.
 4. **Test transfer along the axis the projection travels**: cross-validation partitions and skill curves are both cut on the warmest-quarter temperature (bio10), the same axis the absence draw is stratified on.
    Among the climate predictors, bio10 is one of the two most important to the model, and it shifts by almost one standard deviation under SSP3-7.0 (S1 Table).
-5. **Read reliability on the signed temperature offset** from the training bogs.
+5. **Read reliability on the temperature gradient itself** (bio10), the axis the projection travels.
    A multivariate dissimilarity index is used only as an applicability mask.
 
 These decisions concern the model, but the conclusion rests on three lines of evidence that fail in different ways.
