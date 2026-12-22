@@ -95,8 +95,8 @@ scripts_pl2 <- c(
   "R/pl2_interpret.R", # Lyngstad class transitions and change in P(bog)
   # Reliability mapping. Both read the CV output above rather than generating their own,
   # which is the whole reason pl3 collapsed into this stage.
-  "R/pl2_fitErrorProfiles.R", # skill vs DI, cluster-bootstrap CIs, AOA cut
-  "R/pl2_mapReliability.R", # apply those curves to the projection domain
+  "R/pl2_fitErrorProfiles.R", # skill per forest along bio10, axis comparison, AOA cut
+  "R/pl2_mapReliability.R", # offset, DI and area of applicability over the projection domain
   # Parallel interpretation leg: the production model under the milder scenario (SSP1-2.6)
   # against the primary one. Needs the reliability rasters of both, hence last.
   "R/pl2_compareScenarios.R", # bog area, transitions and persistence, SSP1-2.6 vs SSP3-7.0

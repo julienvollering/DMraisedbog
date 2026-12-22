@@ -1,11 +1,12 @@
 # Fit skill-versus-novelty error profiles ####
 
-# PURPOSE: Turns the cross-validation into reliability curves -- skill per model as a function of signed bio10 offset from that model's training bogs, averaged over models with each model's value kept -- plus the area-of-applicability threshold the map is masked with.
+# PURPOSE: Turns the cross-validation into skill per model along the bio10 gradient (Fig 4), compares the axes skill could follow (bio10, offset, DI), and sets the area-of-applicability threshold the map is masked with.
 
-# The step that converts a verdict into a calibration. pl2_evaluate.R reports how well the
-# model does on average; this asks how that skill DECAYS as a prediction moves away from the
-# climate the training bogs occupy, so a number can be attached to each future pixel rather
-# than one accuracy quoted for the whole map.
+# pl2_evaluate.R reports how well the model does on average; this asks how that skill changes
+# along the climate gradient the projection moves the bogs up, so a reader can look up a
+# bog's bio10 under a scenario and see how forests like the production one did there. The
+# patterns are not strong enough to present geographically: no skill value is written to the
+# map (plan_skillRevision.md F3), which carries offset, DI and the area of applicability.
 #
 # SKILL IS COMPUTED WITHIN ONE MODEL, THEN AVERAGED (plan_skillRevision.md; notebook
 # 2026-12-21). Until 2026-12-21 each offset bin's skill was computed over the held-out rows
@@ -19,14 +20,14 @@
 # hold enough rows of both classes in the bin. tools/check_skill_aggregation.R (audit check
 # I24) is the regression test.
 #
-# WHICH ARMS CALIBRATE (plan_skillRevision.md section 7). The predictions file holds four
-# arms (pl2_evaluate.R), each profiled separately, never pooled. The map reads two regimes:
-#  - beyond the warmest training bog, truncation (CV_ARM): forests trained on every row
-#    below a bio10 threshold inside the warm partition (15.95-17.0 C) and scored above it.
-#    They have seen most of the gradient, as the production model has, and are asked to
+# WHICH FORESTS FIG 4 SHOWS (plan_skillRevision.md sections 7-8). The predictions file holds
+# four arms (pl2_evaluate.R), each profiled separately, never pooled. Fig 4 draws two sets:
+#  - beyond the forest's warmest training bog, truncation (CV_ARM): forests trained on every
+#    row below a bio10 threshold inside the warm partition (15.95-17.0 C) and scored above
+#    it. They have seen most of the gradient, as the production model has, and are asked to
 #    extend about as far as the projection does (E7).
 #  - inside the range, the LOPO folds holding out an interior partition (INSIDE_ARM): the
-#    only forests whose held-out rows lie inside their own training range (E6). One value.
+#    only forests whose held-out rows lie inside their own training range (E6).
 #  - cumulative (sensitivity): forests trained on partitions 1..k and scored on k+1..5, and
 #    the mirror on the cold side. Same family as truncation with the thresholds at the
 #    partition boundaries; its low thresholds give forests that saw only the coldest bogs
@@ -46,14 +47,18 @@
 #
 #   offset = row bio10 - reference bio10 of the BOG rows in that model's TRAINING set
 #
-# with two references computed (plan D4; JV decides on the plots):
+# with two references computed (plan D4):
 #   median: the median training bog ("+2 C warmer than the typical bog it learned from");
 #   edge:   the warmest training bog ("+2 C beyond anything it learned a bog at"). Under the
 #           median reference +2 C means different things for a narrow-band and a full-range
 #           model; under the edge reference it does not.
-# OFFSET_REF is the one the map reads: EDGE (JV, 2026-12-21). Each model is measured against what it saw, and the
-# production reference (the same statistic over all training bogs) is saved here and reused
-# by pl2_mapReliability.R, so CV and map offsets share an origin.
+# OFFSET_REF is the one the map's offset layer uses: EDGE (JV, 2026-12-21). The production
+# reference (the same statistic over all training bogs) is saved here and reused by
+# pl2_mapReliability.R, so CV and map offsets share an origin.
+#
+# FIG 4 IS NOT ON THE OFFSET BUT ON ABSOLUTE bio10 (plan E21, F2): the forests' error rates
+# line up better on where a row sits on the gradient than on how far it is from the training
+# data (the axis comparison below). The offset profiles are kept for the sensitivity arms.
 #
 # DI IS STILL COMPUTED AND STILL PROFILED (`profiles_di`): the area-of-applicability
 # threshold is a multivariate question and stays on DI.
@@ -85,34 +90,33 @@ source("R/config.R")
 
 ## Configuration ####
 
-# Beyond the warmest training bog the map reads the warm-truncation arm; inside the range it
-# reads the LOPO folds that hold out an interior partition (plan_skillRevision.md E6, E7).
+# Fig 4: the warm-truncation arm beyond the forest's warmest training bog, the LOPO folds
+# that hold out an interior partition inside the range (plan_skillRevision.md E6, E7).
 CV_ARM <- "truncation"
 INSIDE_ARM <- "lopo"
 SENSITIVITY_ARMS <- c("cumulative", "pairwise", "lopo")
 COMPARE_ARM <- "lopo"
+# The area-of-applicability fence is over all five leave-one-out folds (F4).
+AOA_ARM <- "lopo"
 ARMS <- c(CV_ARM, SENSITIVITY_ARMS)
 
 PROFILE_AXIS <- "offset"
 AXIS_FEATURE <- PARTITION_AXIS
 
-# Both references are profiled; OFFSET_REF is the one written as `profiles` and read by the
-# map. D4, decided by JV 2026-12-21 on reliability_curves_by_ref.png: the warmest training
-# bog (edge).
+# Both references are profiled; OFFSET_REF is the one written as `profiles` and used for the
+# map's offset layer. D4, decided by JV 2026-12-21 on reliability_curves_by_ref.png: the
+# warmest training bog (edge).
 OFFSET_REFS <- c("median", "edge")
 OFFSET_REF <- "edge"
 
-# The map reads the curve only BEYOND the warmest training bog (offset > MAP_OFFSET_MIN);
-# inside the range it reads the interior LOPO value (below). In the pairwise, cumulative and
-# truncation arms no held-out row is inside its model's bio10 range, because the training and
-# held-out sets do not overlap on bio10: warm-side models are scored only on rows warmer than
-# their warmest bog (edge offset >= 0), cold-side cumulative models only on rows colder than
-# partition 4's warmest bog while their own warmest bog is partition 5's 18.05 C (edge offset
-# <= -2.1). Their negative edge offsets are COLD extrapolation, while on the map a negative
-# offset means inside the production model's range: not the same situation, so those bins
-# are never read by the map. The LOPO forests holding out an interior partition are the
-# exception: their held-out rows lie inside their range (notebook 2026-12-21).
-MAP_OFFSET_MIN <- 0
+# Reading the offset profiles: in the pairwise, cumulative and truncation arms no held-out
+# row is inside its model's bio10 range, because the training and held-out sets do not
+# overlap on bio10. Warm-side models are scored only on rows warmer than their warmest bog
+# (edge offset >= 0), cold-side cumulative models only on rows colder than partition 4's
+# warmest bog while their own warmest bog is partition 5's 18.05 C (edge offset <= -2.1).
+# Their negative edge offsets are COLD extrapolation, while on the map a negative offset
+# means inside the production model's range: not the same situation. The LOPO forests
+# holding out an interior partition are the exception (notebook 2026-12-21).
 
 # Fixed bins, open at both ends (plan D5, E10): 0.5 C from the warmest training bog to +2,
 # where the truncation arm's held-out raised bogs end, then 2-3 and beyond; coarser below 0,
@@ -122,6 +126,13 @@ BIN_EDGES <- c(-Inf, -3, -2, -1, 0, 0.5, 1, 1.5, 2, 3, Inf)
 # A model enters a bin's aggregate only with this many raised-bog and other rows in it.
 MIN_POS <- 30
 MIN_NEG <- 30
+
+# Fig 4's bins along absolute bio10 (F2): 0.25 C, per forest, then the plain mean over the
+# forests in the bin. A forest-bin's recall is kept from THIN_MIN held-out raised bogs up,
+# below MIN_POS flagged thin: above ~16.75 C no forest-bin reaches MIN_POS, and the figure
+# shows these values as thin rather than hiding that recall recovers there.
+BIO10_BIN <- 0.25
+THIN_MIN <- 5
 
 # The DI curve keeps bog-count quantile edges (on the calibrating arm), as a location
 # choice only: its metrics are per model like everything else.
@@ -140,15 +151,16 @@ record_settings(
   profile_axis = PROFILE_AXIS,
   axis_feature = AXIS_FEATURE,
   offset_ref = OFFSET_REF,
-  map_offset_min = MAP_OFFSET_MIN,
   bin_edges = BIN_EDGES,
   min_pos = MIN_POS,
   min_neg = MIN_NEG,
+  bio10_bin = BIO10_BIN,
+  thin_min = THIN_MIN,
   n_di_bins = N_DI_BINS,
   composition_warn = COMPOSITION_WARN,
   skill_unit = "model (training set); equal-weight mean over models",
   uncertainty = "range over models",
-  aoa_rule = "Tukey upper fence of held-out DI (calibrating arm)"
+  aoa_rule = "Tukey upper fence of held-out DI (all leave-one-partition-out folds)"
 )
 
 ## Inputs ####
@@ -246,7 +258,7 @@ preds <- preds |>
   )
 
 cat("Arms:", paste(ARMS, collapse = ", "), "| calibrating:", CV_ARM,
-    "| offset reference read by the map:", OFFSET_REF, "\n")
+    "| offset reference:", OFFSET_REF, "\n")
 cat("Production references (", AXIS_FEATURE, "): median", round(axis_ref_production_all[["median"]], 3),
     "| edge", round(axis_ref_production_all[["edge"]], 3), "\n\n")
 cat("Per-model references:\n")
@@ -257,31 +269,21 @@ model_ref |>
 
 ## Area-of-applicability threshold ####
 
-# Stays on DI (a multivariate question), from HELD-OUT rows of the calibrating arm: each
-# row's DI is its distance to the training set of the model that scored it, the quantity a
-# prediction cell has. Pooling rows is legitimate here because DI is per row, not a skill
-# metric; but the arm changes the distribution, so the pairwise fence (the threshold before
-# 2026-12-21) is reported alongside (plan D9).
+# Stays on DI (a multivariate question), from HELD-OUT rows: each row's DI is its distance
+# to the training set of the model that scored it, the quantity a prediction cell has.
+# Pooling rows is legitimate here because DI is per row, not a skill metric; but the arm
+# changes the distribution. The fence is over all five leave-one-partition-out folds (F4):
+# the standard design for this threshold, and every training row is held out exactly once.
+# Every arm's own fence is reported alongside.
 tukey_fence <- function(x) {
   q <- quantile(x, c(0.25, 0.75))
   unname(q[2] + 1.5 * (q[2] - q[1]))
 }
-# The LOPO models whose held-out partition is interior: their held-out rows lie inside their
-# training range (E6). Needed here for the AOA fence and below for the inside regime.
-interior <- setdiff(all_partitions, range(all_partitions))
-inside_models <- paste0(INSIDE_ARM, ":all-but-", interior)
-stopifnot(all(inside_models %in% preds$model))
-
-# The fence the map uses is over the rows the map is calibrated on: the calibrating arm and
-# the interior LOPO folds (E11). Every arm's own fence is reported alongside.
-aoa_by_arm <- bind_rows(
-  preds |> group_by(arm) |> summarise(aoa_threshold = tukey_fence(DI), .groups = "drop"),
-  tibble(
-    arm = "map (calibrating arm + interior LOPO folds)",
-    aoa_threshold = tukey_fence(preds$DI[preds$arm == CV_ARM | preds$model %in% inside_models])
-  )
-)
-aoa_threshold <- aoa_by_arm$aoa_threshold[nrow(aoa_by_arm)]
+aoa_by_arm <- preds |>
+  group_by(arm) |>
+  summarise(aoa_threshold = tukey_fence(DI), .groups = "drop")
+aoa_threshold <- aoa_by_arm$aoa_threshold[aoa_by_arm$arm == AOA_ARM]
+stopifnot(length(aoa_threshold) == 1)
 
 cat("\nAOA threshold (Tukey fence of held-out DI) by arm:\n")
 print(as.data.frame(aoa_by_arm), row.names = FALSE, digits = 4)
@@ -417,45 +419,81 @@ by_model |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 
-## Inside the training range: the interior LOPO folds ####
+## Skill along absolute bio10: per-forest bin means (Fig 4) ####
 
-# A cell inside the production model's range (edge offset <= MAP_OFFSET_MIN) is read off
-# the LOPO forests that hold out an interior partition (E6): the only CV forests whose
-# held-out rows lie inside their own training range. One value for the regime, not a curve:
-# the held-out rows span only edge offsets of about -3 to -2. Per model over all its
-# held-out rows, then the mean over the models, with the range between them.
-d_inside <- preds |> filter(model %in% inside_models)
-inside_by_model <- skill_by_model(d_inside, model = "model") |>
+# The LOPO models whose held-out partition is interior: their held-out rows lie inside their
+# training range (E6). Every one of their rows must, or the set is mislabelled.
+interior <- setdiff(all_partitions, range(all_partitions))
+inside_models <- paste0(INSIDE_ARM, ":all-but-", interior)
+stopifnot(
+  all(inside_models %in% preds$model),
+  all(preds$offset_edge[preds$model %in% inside_models] <= 0)
+)
+
+# One set per row of the output: the forests Fig 4 draws, and the two sensitivity arms for
+# the supplement. Skill per forest within the bin, then the plain mean over the forests that
+# hold enough rows there (THIN_MIN raised bogs for recall, MIN_NEG others for FPR, both for
+# AUC), with their range. `bin_thin` marks bins where no forest reaches MIN_POS.
+bio10_sets <- list(
+  main = c(unique(preds$model[preds$arm == CV_ARM]), inside_models),
+  cumulative = unique(preds$model[preds$arm == "cumulative"]),
+  pairwise = unique(preds$model[preds$arm == "pairwise"])
+)
+BIO10_METRICS <- c("recall_bog", "fpr_bog", "auc_bog")
+
+bio10_by_forest <- imap_dfr(bio10_sets, function(models, set) {
+  d <- preds |>
+    filter(model %in% models) |>
+    mutate(abin = floor(.data[[AXIS_FEATURE]] / BIO10_BIN))
+  skill_by_model(d, model = "model", by = "abin") |>
+    left_join(
+      d |>
+        group_by(model, abin) |>
+        summarise(bio10_median = median(.data[[AXIS_FEATURE]]), .groups = "drop"),
+      by = c("model", "abin")
+    ) |>
+    transmute(
+      forests = set, model, abin,
+      bin_lo = abin * BIO10_BIN, bin_hi = bin_lo + BIO10_BIN, bio10_median,
+      n_pos, n_neg, recall_bog, fpr_bog, auc_bog,
+      recall_thin = n_pos < MIN_POS
+    )
+})
+bio10_bins <- bio10_by_forest |>
+  group_by(forests) |>
+  group_modify(~ aggregate_skill(.x, by = c("abin", "bin_lo", "bin_hi"), min_pos = THIN_MIN,
+                                 min_neg = MIN_NEG, metrics = BIO10_METRICS)) |>
+  ungroup() |>
+  # n_pos and n_neg of aggregate_skill() sum over forests, which here score the same rows
+  # repeatedly; the bogs behind a bin are the largest count any one forest holds.
+  select(-n_pos, -n_neg, -n_models_excluded) |>
   left_join(
-    d_inside |>
-      group_by(model) |>
+    bio10_by_forest |>
+      group_by(forests, abin) |>
       summarise(
-        offset_edge_lo = min(offset_edge),
-        offset_edge_median = median(offset_edge),
-        offset_edge_hi = max(offset_edge),
+        bio10 = mean(bio10_median),
+        n_pos_max = max(n_pos),
+        n_neg_max = max(n_neg),
+        bin_thin = max(n_pos) < MIN_POS,
         .groups = "drop"
       ),
-    by = "model"
+    by = c("forests", "abin")
   )
-inside <- aggregate_skill(inside_by_model, min_pos = MIN_POS, min_neg = MIN_NEG,
-                          metrics = intersect(AGG_METRICS, names(inside_by_model))) |>
+# Forest-bins too small for a metric carry no value for it (as in the aggregate).
+bio10_by_forest <- bio10_by_forest |>
   mutate(
-    offset_edge_lo = min(inside_by_model$offset_edge_lo),
-    offset_edge_hi = max(inside_by_model$offset_edge_hi)
+    recall_bog = ifelse(n_pos >= THIN_MIN, recall_bog, NA_real_),
+    fpr_bog = ifelse(n_neg >= MIN_NEG, fpr_bog, NA_real_),
+    auc_bog = ifelse(n_pos >= THIN_MIN & n_neg >= MIN_NEG, auc_bog, NA_real_)
   )
-# Every interior row must sit inside the range, or the regime is mislabelled.
-stopifnot(all(d_inside$offset_edge <= MAP_OFFSET_MIN))
 
-cat("\n== Inside the range (", paste(inside_models, collapse = ", "), ") ==\n")
-inside_by_model |>
-  select(model, n_pos, n_neg, offset_edge_median, auc_bog, recall_bog, fpr_bog) |>
+cat("\n== Fig 4: mean over forests per", BIO10_BIN, "C bin of bio10 ==\n")
+bio10_bins |>
+  filter(forests == "main") |>
+  select(bin_lo, n_models_pos, n_models_neg, n_pos_max, n_neg_max, bin_thin, recall_bog,
+         recall_bog_min, recall_bog_max, fpr_bog, fpr_bog_min, fpr_bog_max, auc_bog) |>
   as.data.frame() |>
-  print(row.names = FALSE, digits = 3)
-inside |>
-  select(n_models, auc_bog, auc_bog_min, auc_bog_max, recall_bog, recall_bog_min,
-         recall_bog_max, fpr_bog, fpr_bog_min, fpr_bog_max) |>
-  as.data.frame() |>
-  print(row.names = FALSE, digits = 3)
+  print(row.names = FALSE, digits = 2)
 
 ## Which axis does skill follow? Absolute bio10, offset, DI (plan E21) ####
 
@@ -466,7 +504,7 @@ inside |>
 # aggregate), and the fits differ only in which axis the forests' curves are aligned on. If
 # skill followed similarity to the training data, offset or DI would fit best.
 # Per row, binomial: recall over held-out raised bogs (called raised bog or not), FPR over
-# the other rows. Three row sets: the forests the map reads (truncation + interior LOPO);
+# the other rows. Three row sets: the forests of Fig 4 (truncation + interior LOPO);
 # every forest, rows warmer than the forest's warmest training bog only (the side the
 # projection extrapolates to); every forest, every row. On 2026-12-22 bio10 won the first
 # two clearly; on all rows, narrow forests scored on both sides favoured DI for recall and
@@ -481,11 +519,11 @@ gam_rows <- preds |>
     bio10 = .data[[AXIS_FEATURE]]
   )
 forest_sets <- list(
-  map = c(unique(preds$model[preds$arm == CV_ARM]), inside_models),
+  main = bio10_sets$main,
   warm_side = unique(preds$model),
   all = unique(preds$model)
 )
-row_filter <- list(map = quote(TRUE), warm_side = quote(offset_edge > 0), all = quote(TRUE))
+row_filter <- list(main = quote(TRUE), warm_side = quote(offset_edge > 0), all = quote(TRUE))
 metric_rows <- list(recall = quote(response == "bog"), fpr = quote(response != "bog"))
 
 fit_axis <- function(d, axis) {
@@ -493,7 +531,6 @@ fit_axis <- function(d, axis) {
   bam(f, family = binomial, data = d, method = "fREML", discrete = TRUE)
 }
 axis_comparison <- list()
-axis_fits <- list()
 for (set in names(forest_sets)) {
   for (m in names(metric_rows)) {
     d <- gam_rows |>
@@ -501,7 +538,6 @@ for (set in names(forest_sets)) {
       droplevels()
     for (a in names(AXIS_CANDIDATES)) {
       fit <- fit_axis(d, unname(AXIS_CANDIDATES[a]))
-      if (set == "map") axis_fits[[m]][[a]] <- fit
       axis_comparison[[length(axis_comparison) + 1]] <- tibble(
         forests = set, metric = m, axis = a, n_rows = nrow(d), n_forests = nlevels(d$model),
         aic = AIC(fit), dev_expl = summary(fit)$dev.expl
@@ -516,64 +552,22 @@ axis_comparison <- bind_rows(axis_comparison) |>
 cat("\n== Axis comparison (lower AIC = the axis the forests' curves align on) ==\n")
 print(as.data.frame(axis_comparison), row.names = FALSE, digits = 4)
 
-# The curves the map reads, along absolute bio10. Skill per model, then aggregated: each
-# forest's own fitted curve (its random effect included) over the bio10 span it was scored
-# on, then at each bio10 the mean over the forests scored there, with their range. The
-# population curve (random effect excluded) is not used: where only one group of forests
-# has rows, their random effect absorbs the level and the curve falls outside every forest.
-# Recall is drawn only as far as some forest has MIN_POS held-out raised bogs in a 0.25 C
-# bin: beyond that the smooth bridges a span with no estimate (16.6-18.05 C on 2026-12-22,
-# 55 raised bogs scattered over five forests) and would be invented.
-map_rows <- gam_rows |> filter(model %in% forest_sets$map)
-recall_curve_max <- map_rows |>
-  filter(response == "bog") |>
-  mutate(abin = floor(bio10 / 0.25)) |>
-  count(model, abin) |>
-  filter(n >= MIN_POS) |>
-  summarise(hi = 0.25 * (max(abin) + 1)) |>
-  pull(hi)
-CURVE_STEP <- 0.05
-forest_curves <- function(fit, metric, rows, hi) {
-  span <- rows |> group_by(model) |> summarise(lo = min(bio10), hi = min(max(bio10), hi), .groups = "drop")
-  grid <- span |>
-    filter(hi > lo) |>
-    rowwise() |>
-    reframe(model = model, bio10 = seq(ceiling(lo / CURVE_STEP) * CURVE_STEP, hi, by = CURVE_STEP))
-  nd <- grid
-  names(nd)[names(nd) == "bio10"] <- AXIS_FEATURE
-  nd$model <- factor(nd$model, levels = levels(fit$model$model))
-  grid |> mutate(metric = metric, est = as.numeric(predict(fit, nd, type = "response")))
-}
-skill_curves_by_forest <- bind_rows(
-  forest_curves(axis_fits$fpr$bio10, "fpr_bog", filter(map_rows, response != "bog"), Inf),
-  forest_curves(axis_fits$recall$bio10, "recall_bog", filter(map_rows, response == "bog"), recall_curve_max)
-)
-skill_curves <- skill_curves_by_forest |>
-  mutate(bio10 = round(bio10, 2)) |>
-  group_by(metric, bio10) |>
-  summarise(lo = min(est), hi = max(est), n_forests = n(), est = mean(est), .groups = "drop")
-# Per-forest binned values along each axis, for the figure only (0.25 C for bio10 and
-# offset, 0.1 for DI; a forest-bin is drawn with >= MIN_POS / MIN_NEG rows). Recall is also
-# kept for bins with THIN_MIN to MIN_POS - 1 test raised bogs, flagged `recall_thin`: above
-# ~16.75 C no forest-bin reaches MIN_POS, and Fig 4 shows these values as thin rather than
-# hiding that recall recovers there.
-THIN_MIN <- 5
-AXIS_BIN_WIDTH <- c(bio10 = 0.25, offset = 0.25, DI = 0.1)
+# The GAMs serve this comparison only and are not drawn as curves: a common smooth plus a
+# forest intercept assumes every forest's curve has the same shape, and they do not (above
+# 20 C the forest trained below 15.95 C calls most absences raised bog, the others almost
+# none).
+
+# Per-forest binned FPR along each axis, for the supplementary figure (F5; 0.25 C for bio10
+# and offset, 0.1 for DI; a forest-bin is kept with >= MIN_NEG absence rows).
+AXIS_BIN_WIDTH <- c(bio10 = BIO10_BIN, offset = BIO10_BIN, DI = 0.1)
 axis_bins <- map_dfr(names(AXIS_CANDIDATES), function(a) {
   col <- unname(AXIS_CANDIDATES[a])
   gam_rows |>
-    filter(model %in% forest_sets$map) |>
+    filter(model %in% forest_sets$main, response != "bog") |>
     mutate(axis = a, value = .data[[col]], abin = floor(value / AXIS_BIN_WIDTH[[a]])) |>
     group_by(axis, model, abin) |>
-    summarise(
-      value = median(value),
-      n_pos = sum(response == "bog"),
-      n_neg = sum(response != "bog"),
-      recall_bog = if (n_pos >= THIN_MIN) mean(called[response == "bog"]) else NA_real_,
-      recall_thin = n_pos < MIN_POS,
-      fpr_bog = if (n_neg >= MIN_NEG) mean(called[response != "bog"]) else NA_real_,
-      .groups = "drop"
-    )
+    summarise(value = median(value), n_neg = n(), fpr_bog = mean(called), .groups = "drop") |>
+    filter(n_neg >= MIN_NEG)
 }) |>
   left_join(model_ref |> select(model, ref_edge), by = "model")
 
@@ -653,14 +647,12 @@ error_profiles <- list(
   profiles = profiles,
   by_model = by_model,
   profiles_compare = profiles_compare,
-  inside = inside,
+  bio10_bins = bio10_bins,
+  bio10_by_forest = bio10_by_forest,
   axis_comparison = axis_comparison,
-  skill_curves = skill_curves,
-  skill_curves_by_forest = skill_curves_by_forest,
   axis_bins = axis_bins,
   axis_forests = forest_sets,
   gam_k = GAM_K,
-  inside_by_model = inside_by_model,
   inside_models = inside_models,
   profiles_all = profiles_all,
   by_model_all = by_model_all,
@@ -673,16 +665,18 @@ error_profiles <- list(
   axis = PROFILE_AXIS,
   axis_feature = AXIS_FEATURE,
   offset_ref = OFFSET_REF,
-  map_offset_min = MAP_OFFSET_MIN,
   axis_ref_production = axis_ref_production,
   axis_ref_production_all = axis_ref_production_all,
   model_ref = model_ref,
   aoa_threshold = aoa_threshold,
   aoa_by_arm = aoa_by_arm,
+  aoa_arm = AOA_ARM,
   cv_arm = CV_ARM,
   compare_arm = COMPARE_ARM,
   min_pos = MIN_POS,
   min_neg = MIN_NEG,
+  thin_min = THIN_MIN,
+  bio10_bin = BIO10_BIN,
   ruler_train_avg_dist = ruler$train_avg_dist,
   source = "pl2_fitErrorProfiles.R"
 )
@@ -695,20 +689,17 @@ write_csv(by_model_all, "output/pl2/error_profiles_by_model.csv", append = FALSE
 write_csv(composition_all, "output/pl2/error_profiles_composition.csv", append = FALSE)
 write_csv(fit_di$profiles, "output/pl2/error_profiles_by_bin_di.csv", append = FALSE)
 write_csv(axis_comparison, "output/pl2/error_profiles_axis_comparison.csv", append = FALSE)
-write_csv(skill_curves, "output/pl2/error_profiles_bio10_curves.csv", append = FALSE)
-write_csv(
-  bind_rows(inside_by_model, inside |> mutate(model = "mean over models")),
-  "output/pl2/error_profiles_inside.csv",
-  append = FALSE
-)
+write_csv(bio10_bins, "output/pl2/error_profiles_bio10_bins.csv", append = FALSE)
+write_csv(bio10_by_forest, "output/pl2/error_profiles_bio10_by_forest.csv", append = FALSE)
 
-# The bootstrap-interval file of the pooled method is gone (plan D6). Removed rather than
-# left behind, so nothing downstream reads a stale interval.
-if (file.exists("output/pl2/error_profiles_ci.csv")) {
-  file.remove("output/pl2/error_profiles_ci.csv")
+# Files of superseded versions (pooled bootstrap intervals, plan D6; GAM curves and the
+# inside-range value, F2-F3). Removed rather than left behind, so nothing reads them.
+for (f in c("output/pl2/error_profiles_ci.csv", "output/pl2/error_profiles_bio10_curves.csv",
+            "output/pl2/error_profiles_inside.csv")) {
+  if (file.exists(f)) file.remove(f)
 }
 
-cat("\nWrote output/pl2/error_profiles.rds (+ nine CSVs)\n")
+cat("\nWrote output/pl2/error_profiles.rds (+ ten CSVs)\n")
 
 ## Figures ####
 
@@ -739,7 +730,7 @@ p_ref <- ggplot() +
     data = points_long(filter(by_model_all, arm == CV_ARM)),
     aes(axis_median, value), colour = arm_col[[CV_ARM]], alpha = 0.45, size = 1.2
   ) +
-  # Lines broken at 0: on the edge axis no row falls between -2.1 and 0 (see MAP_OFFSET_MIN),
+  # Lines broken at 0: on the edge axis no row falls between -2.1 and 0 (see OFFSET_REF),
   # and a line across that gap would invent values.
   geom_line(
     data = curve_long(filter(profiles_all, n_models > 0)) |>

@@ -1,53 +1,24 @@
 # Map reliability over the projection domain ####
 
-# PURPOSE: Computes DI for every projection cell on the frozen ruler and reads the error profiles onto it, giving per-pixel expected skill and an area-of-applicability mask.
+# PURPOSE: Computes, for every projection cell, its dissimilarity index on the frozen ruler, its bio10 offset beyond the warmest training raised bog, and the area-of-applicability mask.
 
-# The last step, and the one the whole DI apparatus exists for. pl2_predict.R says WHAT the
-# model predicts at each cell; this says HOW MUCH THAT PREDICTION CAN BE TRUSTED there, by
-# measuring the cell's novelty on the frozen ruler and reading the cross-validated skill at
-# that novelty off the curves fitted in pl2_fitErrorProfiles.R.
+# pl2_predict.R says WHAT the model predicts at each cell; this says how far each cell is
+# from what the model learned from, on two scales: DI, the multivariate distance the area of
+# applicability is defined on, and the signed bio10 offset, which says in degrees how much
+# warmer (or colder) the cell is than the warmest raised bog in the training data. The
+# offset's origin is `axis_ref_production` from error_profiles.rds, so map offsets and
+# cross-validation offsets share it.
 #
-# The framing to keep in mind is forecast lead time. Skill-versus-lead-time is measured on
-# past forecasts exactly as skill-versus-DI is measured on held-out folds, and it is why a
-# single accuracy number for the map is the wrong thing to ask for. The sentence these
-# layers are built to support:
-#
-#   "This pixel's climate is THIS far outside anything the model was trained on. In
-#    cross-validation at that degree of novelty, the model correctly identified X% of known
-#    bogs while falsely flagging Y% of known non-bogs."
-#
-# Per-pixel, in units ecologists use, no prevalence assumption, and no claim to be a
-# posterior probability of bog.
-#
-# WHAT THESE LAYERS ARE NOT. `exp_recall_bog` is not P(bog) at the cell, and must never be
-# read as one. It is the expected TRUE-POSITIVE RATE of the classifier among cells that
-# really are bog, at this cell's novelty -- a property of the model's discrimination, not of
-# the cell's ecology. Combining it with the class probability from rf_local_pred_brf.tif to
-# get a posterior would require the prevalence of bog in the future domain, which is exactly
-# the unknown being estimated.
-#
-# WHICH AXIS THE CURVES ARE READ ON (notebook 2026-09-12). Skill is interpolated on SIGNED
-# bio10 OFFSET from the training bogs, not on DI. DI still gets a layer and still sets the
-# AOA mask -- applicability is a multivariate question -- but it could not carry the skill
-# read: its bog-count bins all ended below DI 0.187 while the whole projection sat above
-# that, so every cell read one bin; and because DI is unsigned it scored cold-novel and
-# warm-novel cells alike when the model treats them oppositely. The offset axis is
-# one-dimensional, signed and bog-referenced, so a pixel position on it means "this much
-# warmer than the typical bog the model learned from", and the projection spreads across the
-# curve instead of collapsing into its end. The origin is `axis_ref_production` from
-# error_profiles.rds (the median or the warmest of all training bogs, whichever reference
-# the curves were profiled on: `offset_ref`), so map offsets and CV offsets share it.
-#
-# BEYOND THE LAST BIN. Interpolation is clamped (`rule = 2`), so cells more novel than the
-# most novel CV bin inherit that bin's skill rather than an extrapolated trend. That is
-# deliberate and optimistic-leaning, which is why the AOA mask matters: past the threshold
-# the honest statement is "no estimate", not a clamped one. Report the two together.
+# NO SKILL LAYERS (plan_skillRevision.md F3, JV 2026-12-22). Until then this script read
+# cross-validated recall and false-positive rate onto the map. The patterns in Fig 4 are not
+# strong enough to present geographically: a reader looks up a bog's bio10 (offset + the
+# reference) and reads its likely skill off Fig 4. Past the area-of-applicability threshold
+# the honest statement is "no estimate".
 
 library(readr)
 library(dplyr)
 library(tidyr)
 library(purrr)
-library(ggplot2)
 library(sf)
 library(terra)
 
@@ -64,18 +35,16 @@ for (ssp in setdiff(FUTURE_SCENARIOS, FUTURE_SCENARIO)) {
     paste0("output/pl2/scenario_future", scenario_suffix(ssp), ".tif")
 }
 
-# Layers written per scenario, and the profile column each is read from.
-PROFILE_LAYERS <- c(
-  exp_auc_bog = "auc_bog",
-  exp_recall_bog = "recall_bog",
-  exp_fpr_bog = "fpr_bog",
-  exp_macro_auc = "macro_auc"
-)
+LAYERS <- c("DI", "offset", "aoa")
+
+# The scenarios are independent and nearly all the time is the nearest-neighbour search, so
+# each runs in its own process, leaving a core free. The numbers do not depend on it.
+N_WORKERS <- max(1, min(length(SCENARIOS), parallel::detectCores(logical = FALSE) - 1))
 
 ## Inputs ####
 
 # The profiles must postdate the predictions they were fitted on, and those the frame they
-# were scored on; a map read from stale curves is the failure this guards against.
+# were scored on; a mask cut at a stale threshold is the failure this guards against.
 assert_fresher(
   "output/pl2/error_profiles.rds",
   "output/pl2/predictions_cv_topfeature.csv"
@@ -92,28 +61,17 @@ assert_fresher(
 ruler <- readRDS("output/pl2/di_ruler_production.rds")
 profiles_obj <- readRDS("output/pl2/error_profiles.rds")
 
-profiles <- profiles_obj$profiles
 aoa_threshold <- profiles_obj$aoa_threshold
 mn <- ruler$metric_names
 
-# The skill axis, frozen upstream. The axis feature must be one of the ruler variables,
+# The offset axis, frozen upstream. The axis feature must be one of the ruler variables,
 # otherwise the per-block scenario subset read below would not carry it.
 axis_feature <- profiles_obj$axis_feature
 axis_ref <- profiles_obj$axis_ref_production
-stopifnot(profiles_obj$axis == "offset", axis_feature %in% mn)
-
-# Two regimes (plan_skillRevision.md E6, E7, E12). Beyond the warmest training bog (offset >
-# map_offset_min) skill is interpolated on the warm-truncation curve. Inside the production
-# model's range it is the one value of the LOPO forests that hold out an interior partition,
-# the only CV forests whose held-out rows lie inside their own range; the curve's own bins
-# below 0 are cold extrapolation and are never read. `inside_range` flags the regime.
-map_offset_min <- profiles_obj$map_offset_min
-inside <- profiles_obj$inside
 stopifnot(
-  is.numeric(map_offset_min), profiles_obj$offset_ref == "edge",
-  nrow(inside) == 1, inside$n_models >= 2
+  profiles_obj$axis == "offset", profiles_obj$offset_ref == "edge", axis_feature %in% mn,
+  is.finite(axis_ref), is.finite(aoa_threshold)
 )
-profiles <- profiles |> filter(bin_lo >= map_offset_min)
 
 mf <- read_csv("output/pl2/modeling_frame_regional.csv", show_col_types = FALSE)
 train <- mf |> filter(scenario == "current")
@@ -121,10 +79,8 @@ train <- mf |> filter(scenario == "current")
 cat("Metric variables:", length(mn), "\n")
 cat("Training rows:", nrow(train), "\n")
 cat("AOA threshold (DI):", round(aoa_threshold, 4), "\n")
-cat("Skill axis:", axis_feature, "offset from the", profiles_obj$offset_ref,
-    "training bog, reference", round(axis_ref, 3), "\n")
-cat("Profile bins:", nrow(profiles), "spanning offset",
-    paste(round(range(profiles$axis_median), 2), collapse = " to "), "\n\n")
+cat("Offset axis:", axis_feature, "offset from the", profiles_obj$offset_ref,
+    "training bog, reference", round(axis_ref, 3), "\n\n")
 
 ## Reference matrix ####
 
@@ -139,63 +95,27 @@ apply_ruler <- function(m) {
 
 train_ruled <- apply_ruler(as.matrix(train[, mn]))
 
-## Interpolators ####
-
-# One linear interpolator per reported quantity, over the bins' median offset, from the
-# bins at least one model entered (the curves are per model, then averaged; a bin no model
-# had enough rows in carries no estimate and is skipped, not read as zero). Clamped at both
-# ends (see header).
-make_interp <- function(col) {
-  # Per metric: recall, FPR and AUC each enter by their own rule (E9).
-  ok <- !is.na(profiles[[col]])
-  stopifnot(sum(ok) >= 2)
-  approxfun(profiles$axis_median[ok], profiles[[col]][ok], rule = 2)
-}
-interp <- lapply(PROFILE_LAYERS, make_interp)
-
-# The band is the RANGE OVER MODELS of recall in the bin (plan_skillRevision.md D6), not a
-# bootstrap interval: with a handful of models the spread between them is the honest
-# uncertainty. It exists only where two or more models entered the bin; one model's range
-# is zero width, which would read as certainty. Interpolated from the bins that carry it.
-band <- profiles |>
-  filter(n_models_pos >= 2, !is.na(recall_bog_min), !is.na(recall_bog_max))
-n_est <- sum(!is.na(profiles$recall_bog))
-
-cat("Bins carrying a recall range over models:", nrow(band), "of", n_est, "with an estimate\n")
-
-# Clamped like the point estimates ONLY when every bin with an estimate carries a band. If
-# the band bins are a subset, clamping would pin the band to a different terminal bin than
-# the estimate and produce a band entirely above or below its own point estimate. So a
-# partial band is not clamped (`rule = 1`): past its last bin, NA.
-na_fun <- function(x) rep(NA_real_, length(x))
-band_rule <- if (nrow(band) == n_est) 2 else 1
-if (nrow(band) >= 2) {
-  interp_min <- approxfun(band$axis_median, band$recall_bog_min, rule = band_rule)
-  interp_max <- approxfun(band$axis_median, band$recall_bog_max, rule = band_rule)
-} else {
-  interp_min <- na_fun
-  interp_max <- na_fun
-}
-
-cat("Calibrating arm:", profiles_obj$cv_arm, "| band defined over offset",
-    paste(round(range(band$axis_median), 2), collapse = " to "),
-    if (band_rule == 2) "(clamped with the estimates)\n\n" else "(NA outside)\n\n")
+record_settings(
+  "R/pl2_mapReliability.R",
+  layers = LAYERS,
+  aoa_threshold = aoa_threshold,
+  aoa_arm = profiles_obj$aoa_arm,
+  offset_ref = profiles_obj$offset_ref
+)
 
 ## Per-scenario reliability ####
 
 # Processed in raster blocks rather than all at once: the projection grid holds ~5.3M
 # non-NA cells and pulling 32 layers for all of them would need well over a gigabyte of
 # doubles at once, for no gain.
-map_scenario <- function(name, path) {
-  cat("=== scenario:", name, "===\n")
+map_scenario <- function(name) {
+  path <- SCENARIOS[[name]]
   r <- rast(path)
   stopifnot(all(mn %in% names(r)))
   rsub <- r[[mn]]
 
-  out_names <- c("DI", "offset", "aoa", "inside_range", names(PROFILE_LAYERS),
-                 "exp_recall_bog_min", "exp_recall_bog_max")
-  out <- rast(r[[1]], nlyrs = length(out_names))
-  names(out) <- out_names
+  out <- rast(r[[1]], nlyrs = length(LAYERS))
+  names(out) <- LAYERS
 
   out_path <- sprintf("output/pl2/reliability_%s.tif", name)
   b <- blocks(rsub)
@@ -217,38 +137,35 @@ map_scenario <- function(name, path) {
       )$nn.dist[, 1] / ruler$train_avg_dist
     }
 
-    # The skill read runs on the signed offset; DI only masks. NA propagates from `v`, so
-    # cells outside the land mask stay NA on both.
+    # NA propagates from `v`, so cells outside the land mask stay NA in every layer.
     off <- v[, axis_feature] - axis_ref
     off[!ok] <- NA_real_
-    # Beyond the warmest training bog: the truncation curve. Inside: the interior value.
-    beyond <- off > map_offset_min
-    two_regimes <- function(curve, inside_value) ifelse(beyond, curve(off), inside_value)
-
-    block_out <- cbind(
-      DI = di,
-      offset = off,
-      aoa = as.numeric(di <= aoa_threshold),
-      inside_range = as.numeric(!beyond),
-      vapply(names(PROFILE_LAYERS), function(nm) {
-        two_regimes(interp[[nm]], inside[[PROFILE_LAYERS[[nm]]]])
-      }, numeric(length(off))),
-      exp_recall_bog_min = two_regimes(interp_min, inside$recall_bog_min),
-      exp_recall_bog_max = two_regimes(interp_max, inside$recall_bog_max)
-    )
+    block_out <- cbind(DI = di, offset = off, aoa = as.numeric(di <= aoa_threshold))
     writeValues(out, block_out, b$row[i], b$nrows[i])
-    cat("  block", i, "of", b$n, "\n")
   }
   writeStop(out)
 
-  cat(sprintf(
-    "  done in %.1f min -> %s\n",
-    as.numeric(difftime(Sys.time(), t0, units = "mins")), out_path
-  ))
-  rast(out_path)
+  # A SpatRaster does not survive the trip between processes; its path does.
+  list(path = out_path, minutes = as.numeric(difftime(Sys.time(), t0, units = "mins")))
 }
 
-maps <- imap(SCENARIOS, ~ map_scenario(.y, .x))
+cl <- parallel::makePSOCKcluster(N_WORKERS)
+# memmax (GB) sizes each worker's raster blocks: without it every worker would plan its
+# blocks as if it had the machine's free memory to itself.
+parallel::clusterEvalQ(cl, {
+  suppressMessages(library(terra))
+  terraOptions(memmax = 2)
+}) |> invisible()
+parallel::clusterExport(cl, c("SCENARIOS", "LAYERS", "mn", "ruler", "apply_ruler", "train_ruled",
+                              "axis_feature", "axis_ref", "aoa_threshold"),
+                        envir = environment())
+done <- tryCatch(
+  parallel::parLapplyLB(cl, names(SCENARIOS), map_scenario),
+  finally = parallel::stopCluster(cl)
+)
+names(done) <- names(SCENARIOS)
+iwalk(done, ~ cat(sprintf("%s: %.1f min -> %s\n", .y, .x$minutes, .x$path)))
+maps <- map(done, ~ rast(.x$path))
 
 ## Summaries ####
 
@@ -257,8 +174,6 @@ summarise_scenario <- function(r, name) {
   di <- di[!is.na(di)]
   off <- values(r[["offset"]])
   off <- off[!is.na(off)]
-  rec <- values(r[["exp_recall_bog"]])
-  rec <- rec[!is.na(rec)]
   tibble(
     scenario = name,
     n_cells = length(di),
@@ -269,9 +184,7 @@ summarise_scenario <- function(r, name) {
     offset_median = median(off),
     offset_q90 = quantile(off, 0.90),
     offset_max = max(off),
-    pct_beyond_edge = 100 * mean(off > map_offset_min),
-    exp_recall_bog_median = median(rec),
-    exp_recall_bog_q10 = quantile(rec, 0.10)
+    pct_beyond_edge = 100 * mean(off > 0)
   )
 }
 
@@ -297,32 +210,8 @@ lyngstad <- st_read("data/DMraisedbog.gpkg", layer = "lyngstad-MTYPE_A", quiet =
   st_transform(3035) |>
   vect()
 
-# The band layers are NA wherever the offset falls outside the bins that carry a range,
-# and `fun = mean, na.rm = TRUE` would average whatever few cells remain and present it as if
-# it described the bogs -- at the future scenario that was 7 cells of 1,689 reporting
-# lower = 0.92 against a point estimate of 0.79. So coverage is measured cell-by-cell first,
-# and the band is reported only if most cells actually have one.
-MIN_BAND_COVERAGE <- 0.5
-
-record_settings(
-  "R/pl2_mapReliability.R",
-  min_band_coverage = MIN_BAND_COVERAGE,
-  beyond_last_bin = "clamped to the terminal bin (rule = 2)",
-  recall_band = "range over models, bins with >= 2 models",
-  skill_read = "beyond the warmest training bog: truncation curve; inside the range: interior LOPO folds (one value)",
-  profile_layers = names(PROFILE_LAYERS)
-)
-
-band_coverage <- function(r) {
-  z <- terra::extract(r[[c("offset", "exp_recall_bog_min")]], lyngstad)
-  ok <- !is.na(z$offset)
-  mean(!is.na(z$exp_recall_bog_min[ok]))
-}
-
 lyng_tbl <- imap_dfr(maps, function(r, name) {
   z <- terra::extract(r, lyngstad, fun = mean, na.rm = TRUE)
-  cover <- band_coverage(r)
-  blank <- function(x) if (cover >= MIN_BAND_COVERAGE) x else NA_real_
   tibble(
     scenario = name,
     n_polygons = sum(!is.na(z$DI)),
@@ -330,12 +219,7 @@ lyng_tbl <- imap_dfr(maps, function(r, name) {
     pct_outside_aoa = 100 * mean(z$DI > aoa_threshold, na.rm = TRUE),
     offset_median = median(z$offset, na.rm = TRUE),
     offset_q90 = quantile(z$offset, 0.90, na.rm = TRUE),
-    pct_beyond_edge = 100 * mean(z$offset > map_offset_min, na.rm = TRUE),
-    exp_recall_bog = median(z$exp_recall_bog, na.rm = TRUE),
-    band_coverage = cover,
-    exp_recall_bog_min = blank(median(z$exp_recall_bog_min, na.rm = TRUE)),
-    exp_recall_bog_max = blank(median(z$exp_recall_bog_max, na.rm = TRUE)),
-    exp_fpr_bog = median(z$exp_fpr_bog, na.rm = TRUE)
+    pct_beyond_edge = 100 * mean(z$offset > 0, na.rm = TRUE)
   )
 })
 
@@ -347,8 +231,7 @@ write_csv(lyng_tbl, "output/pl2/reliability_at_lyngstad.csv", append = FALSE)
 
 for (nm in names(maps)) {
   plot(maps[[nm]][["DI"]], main = paste("Dissimilarity index —", nm))
-  plot(maps[[nm]][["offset"]], main = paste("bio10 offset from training bogs (C) —", nm))
-  plot(maps[[nm]][["exp_recall_bog"]], main = paste("Expected bog recall —", nm))
+  plot(maps[[nm]][["offset"]], main = paste("bio10 offset beyond the warmest training bog (C) —", nm))
   plot(maps[[nm]][["aoa"]], main = paste("Inside area of applicability —", nm))
 }
 
@@ -357,12 +240,13 @@ plot(maps[["future"]][["DI"]], main = "Dissimilarity index, future")
 dev.off()
 
 png("output/pl2/reliability_offset_future.png", width = 900, height = 900, res = 120)
-plot(maps[["future"]][["offset"]], main = "bio10 offset from training bogs (C), future")
+plot(maps[["future"]][["offset"]], main = "bio10 offset beyond the warmest training bog (C), future")
 dev.off()
 
-png("output/pl2/reliability_recall_future.png", width = 900, height = 900, res = 120)
-plot(maps[["future"]][["exp_recall_bog"]], main = "Expected bog recall, future")
-dev.off()
+# The expected-recall map of the superseded version (F3), so nothing mistakes it for current.
+if (file.exists("output/pl2/reliability_recall_future.png")) {
+  file.remove("output/pl2/reliability_recall_future.png")
+}
 
 cat("\nWrote reliability rasters, summaries and figures to output/pl2/\n")
 
