@@ -78,6 +78,7 @@ library(dplyr)
 library(tidyr)
 library(purrr)
 library(ggplot2)
+library(mgcv)
 
 source("R/functions.R")
 source("R/config.R")
@@ -456,6 +457,121 @@ inside |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 
+## Which axis does skill follow? Absolute bio10, offset, DI (plan E21) ####
+
+# For each metric, the same smooth is fitted to every forest's held-out rows along one of
+# three candidate axes: the row's absolute bio10, its offset beyond the forest's warmest
+# training raised bog, and its DI to the forest's training set. A forest random effect is in
+# every fit, so skill is still per model (the population smooth is the across-forest
+# aggregate), and the fits differ only in which axis the forests' curves are aligned on. If
+# skill followed similarity to the training data, offset or DI would fit best.
+# Per row, binomial: recall over held-out raised bogs (called raised bog or not), FPR over
+# the other rows. Three row sets: the forests the map reads (truncation + interior LOPO);
+# every forest, rows warmer than the forest's warmest training bog only (the side the
+# projection extrapolates to); every forest, every row. On 2026-12-22 bio10 won the first
+# two clearly; on all rows, narrow forests scored on both sides favoured DI for recall and
+# offset (barely) for FPR, because offset is one-sided and cannot register distance below a
+# forest's range (plan E21).
+AXIS_CANDIDATES <- c(bio10 = AXIS_FEATURE, offset = "offset_edge", DI = "DI")
+GAM_K <- 10
+gam_rows <- preds |>
+  mutate(
+    model = factor(model),
+    called = pred_class == "bog",
+    bio10 = .data[[AXIS_FEATURE]]
+  )
+forest_sets <- list(
+  map = c(unique(preds$model[preds$arm == CV_ARM]), inside_models),
+  warm_side = unique(preds$model),
+  all = unique(preds$model)
+)
+row_filter <- list(map = quote(TRUE), warm_side = quote(offset_edge > 0), all = quote(TRUE))
+metric_rows <- list(recall = quote(response == "bog"), fpr = quote(response != "bog"))
+
+fit_axis <- function(d, axis) {
+  f <- as.formula(sprintf("called ~ s(%s, k = %d) + s(model, bs = 're')", axis, GAM_K))
+  bam(f, family = binomial, data = d, method = "fREML", discrete = TRUE)
+}
+axis_comparison <- list()
+axis_fits <- list()
+for (set in names(forest_sets)) {
+  for (m in names(metric_rows)) {
+    d <- gam_rows |>
+      filter(model %in% forest_sets[[set]], !!metric_rows[[m]], !!row_filter[[set]]) |>
+      droplevels()
+    for (a in names(AXIS_CANDIDATES)) {
+      fit <- fit_axis(d, unname(AXIS_CANDIDATES[a]))
+      if (set == "map") axis_fits[[m]][[a]] <- fit
+      axis_comparison[[length(axis_comparison) + 1]] <- tibble(
+        forests = set, metric = m, axis = a, n_rows = nrow(d), n_forests = nlevels(d$model),
+        aic = AIC(fit), dev_expl = summary(fit)$dev.expl
+      )
+    }
+  }
+}
+axis_comparison <- bind_rows(axis_comparison) |>
+  group_by(forests, metric) |>
+  mutate(delta_aic = aic - min(aic)) |>
+  ungroup()
+cat("\n== Axis comparison (lower AIC = the axis the forests' curves align on) ==\n")
+print(as.data.frame(axis_comparison), row.names = FALSE, digits = 4)
+
+# The curves the map reads, along absolute bio10. Skill per model, then aggregated: each
+# forest's own fitted curve (its random effect included) over the bio10 span it was scored
+# on, then at each bio10 the mean over the forests scored there, with their range. The
+# population curve (random effect excluded) is not used: where only one group of forests
+# has rows, their random effect absorbs the level and the curve falls outside every forest.
+# Recall is drawn only as far as some forest has MIN_POS held-out raised bogs in a 0.25 C
+# bin: beyond that the smooth bridges a span with no estimate (16.6-18.05 C on 2026-12-22,
+# 55 raised bogs scattered over five forests) and would be invented.
+map_rows <- gam_rows |> filter(model %in% forest_sets$map)
+recall_curve_max <- map_rows |>
+  filter(response == "bog") |>
+  mutate(abin = floor(bio10 / 0.25)) |>
+  count(model, abin) |>
+  filter(n >= MIN_POS) |>
+  summarise(hi = 0.25 * (max(abin) + 1)) |>
+  pull(hi)
+CURVE_STEP <- 0.05
+forest_curves <- function(fit, metric, rows, hi) {
+  span <- rows |> group_by(model) |> summarise(lo = min(bio10), hi = min(max(bio10), hi), .groups = "drop")
+  grid <- span |>
+    filter(hi > lo) |>
+    rowwise() |>
+    reframe(model = model, bio10 = seq(ceiling(lo / CURVE_STEP) * CURVE_STEP, hi, by = CURVE_STEP))
+  nd <- grid
+  names(nd)[names(nd) == "bio10"] <- AXIS_FEATURE
+  nd$model <- factor(nd$model, levels = levels(fit$model$model))
+  grid |> mutate(metric = metric, est = as.numeric(predict(fit, nd, type = "response")))
+}
+skill_curves_by_forest <- bind_rows(
+  forest_curves(axis_fits$fpr$bio10, "fpr_bog", filter(map_rows, response != "bog"), Inf),
+  forest_curves(axis_fits$recall$bio10, "recall_bog", filter(map_rows, response == "bog"), recall_curve_max)
+)
+skill_curves <- skill_curves_by_forest |>
+  mutate(bio10 = round(bio10, 2)) |>
+  group_by(metric, bio10) |>
+  summarise(lo = min(est), hi = max(est), n_forests = n(), est = mean(est), .groups = "drop")
+# Per-forest binned values along each axis, for the figure only (0.25 C for bio10 and
+# offset, 0.1 for DI; a forest-bin is drawn with >= MIN_POS / MIN_NEG rows).
+AXIS_BIN_WIDTH <- c(bio10 = 0.25, offset = 0.25, DI = 0.1)
+axis_bins <- map_dfr(names(AXIS_CANDIDATES), function(a) {
+  col <- unname(AXIS_CANDIDATES[a])
+  gam_rows |>
+    filter(model %in% forest_sets$map) |>
+    mutate(axis = a, value = .data[[col]], abin = floor(value / AXIS_BIN_WIDTH[[a]])) |>
+    group_by(axis, model, abin) |>
+    summarise(
+      value = median(value),
+      n_pos = sum(response == "bog"),
+      n_neg = sum(response != "bog"),
+      recall_bog = if (n_pos >= MIN_POS) mean(called[response == "bog"]) else NA_real_,
+      fpr_bog = if (n_neg >= MIN_NEG) mean(called[response != "bog"]) else NA_real_,
+      .groups = "drop"
+    )
+}) |>
+  left_join(model_ref |> select(model, ref_edge), by = "model")
+
 ## Composition check ####
 
 comp_flag <- composition_all |>
@@ -533,6 +649,12 @@ error_profiles <- list(
   by_model = by_model,
   profiles_compare = profiles_compare,
   inside = inside,
+  axis_comparison = axis_comparison,
+  skill_curves = skill_curves,
+  skill_curves_by_forest = skill_curves_by_forest,
+  axis_bins = axis_bins,
+  axis_forests = forest_sets,
+  gam_k = GAM_K,
   inside_by_model = inside_by_model,
   inside_models = inside_models,
   profiles_all = profiles_all,
@@ -567,6 +689,8 @@ write_csv(profiles_all, "output/pl2/error_profiles_by_bin_all.csv", append = FAL
 write_csv(by_model_all, "output/pl2/error_profiles_by_model.csv", append = FALSE)
 write_csv(composition_all, "output/pl2/error_profiles_composition.csv", append = FALSE)
 write_csv(fit_di$profiles, "output/pl2/error_profiles_by_bin_di.csv", append = FALSE)
+write_csv(axis_comparison, "output/pl2/error_profiles_axis_comparison.csv", append = FALSE)
+write_csv(skill_curves, "output/pl2/error_profiles_bio10_curves.csv", append = FALSE)
 write_csv(
   bind_rows(inside_by_model, inside |> mutate(model = "mean over models")),
   "output/pl2/error_profiles_inside.csv",
@@ -579,7 +703,7 @@ if (file.exists("output/pl2/error_profiles_ci.csv")) {
   file.remove("output/pl2/error_profiles_ci.csv")
 }
 
-cat("\nWrote output/pl2/error_profiles.rds (+ seven CSVs)\n")
+cat("\nWrote output/pl2/error_profiles.rds (+ nine CSVs)\n")
 
 ## Figures ####
 

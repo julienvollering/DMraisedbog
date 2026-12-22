@@ -1192,108 +1192,97 @@ metric_lab <- c(
   auc_bog = "AUC, raised bog vs rest"
 )
 
-# The bins the map reads: beyond the warmest training bog. Each metric enters by its own
-# rule (recall needs held-out raised bogs, FPR absences, AUC both), so each has its own
-# count of models per bin.
-n_col <- c(recall_bog = "n_models_pos", fpr_bog = "n_models_neg", auc_bog = "n_models")
-enter_col <- c(recall_bog = "enters_pos", fpr_bog = "enters_neg", auc_bog = "enters")
-read_bins <- ep$profiles_all |>
-  filter(arm == ep$cv_arm, offset_ref == "edge", bin_lo >= map_min)
-x_lo <- min(-3.3, quantile(lyng_off_mild, 0.1, na.rm = TRUE) - 0.4)
-x_hi <- max(3, max(read_bins$axis_median[!is.na(read_bins$fpr_bog)]) + 0.4)
-
-offset_panel <- function(metrics, title, ylab, ylim = c(0, 1)) {
-  lab <- function(m) factor(metric_lab[m], levels = metric_lab[metrics])
-  d_line <- bind_rows(lapply(metrics, function(m) {
-    read_bins |>
-      transmute(axis_median, estimate = .data[[m]], n = .data[[n_col[[m]]]], metric = lab(m))
-  })) |>
-    filter(!is.na(estimate)) |>
-    mutate(several = n >= 2)
-  d_pts <- bind_rows(lapply(metrics, function(m) {
-    ep$by_model_all |>
-      filter(arm == ep$cv_arm, offset_ref == "edge", bin_lo >= map_min, .data[[enter_col[[m]]]]) |>
-      transmute(axis_median, estimate = .data[[m]], metric = lab(m))
-  }))
-  d_in_pts <- bind_rows(lapply(metrics, function(m) {
-    ep$inside_by_model |> transmute(axis_median = offset_edge_median, estimate = .data[[m]], metric = lab(m))
-  }))
-  d_in <- bind_rows(lapply(metrics, function(m) {
-    tibble(x = x_lo, xend = map_min, estimate = ep$inside[[m]], metric = lab(m))
-  }))
-  band_rect <- function(off, scen, alpha) {
-    annotate(
-      "rect",
-      xmin = quantile(off, 0.1, na.rm = TRUE),
-      xmax = quantile(off, 0.9, na.rm = TRUE),
-      ymin = -Inf,
-      ymax = Inf,
-      fill = SCEN_COL[[scen]],
-      alpha = alpha
-    )
-  }
-  band_text <- function(off, label) {
-    annotate(
-      "label",
-      x = mean(quantile(off, c(0.1, 0.9), na.rm = TRUE)),
-      fill = "white",
-      linewidth = 0,
-      label.padding = unit(0.1, "lines"),
-      y = ylim[1] + 0.01 * diff(ylim),
-      label = label,
-      hjust = 0.5,
-      vjust = 0,
-      size = 2.1,
-      lineheight = 0.9,
-      colour = "grey25"
-    )
-  }
-  ggplot(d_line, aes(axis_median, estimate, colour = metric)) +
-    annotate("rect", xmin = -Inf, xmax = map_min, ymin = -Inf, ymax = Inf, fill = "grey92") +
-    annotate(
-      "text",
-      x = (x_lo + map_min) / 2,
-      y = ylim[2] - 0.02 * diff(ylim),
-      label = "inside the training range:\none value, from forests that\nhold out an interior partition",
-      hjust = 0.5,
-      vjust = 1,
-      size = 2.1,
-      lineheight = 0.9,
-      colour = "grey35"
-    ) +
-    band_rect(lyng_off_fut, "SSP3-7.0", 0.18) +
-    band_rect(lyng_off_mild, "SSP1-2.6", 0.25) +
-    band_text(lyng_off_fut, "mapped bogs\nSSP3-7.0") +
-    band_text(lyng_off_mild, "mapped bogs\nSSP1-2.6") +
-    geom_segment(data = d_in, aes(x = x, xend = xend, y = estimate, yend = estimate),
-                 linewidth = 0.7) +
-    geom_point(data = d_in_pts, alpha = 0.45, size = 1.1) +
-    geom_point(data = d_pts, alpha = 0.45, size = 1.1) +
-    geom_line(linewidth = 0.7) +
-    # Filled: mean over two or more models; open: one model only.
-    geom_point(aes(shape = several), size = 1.8, fill = "white", stroke = 0.8) +
-    scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-    geom_vline(xintercept = map_min, colour = "grey30") +
-    scale_colour_brewer(palette = "Dark2", name = NULL) +
-    coord_cartesian(ylim = ylim, xlim = c(x_lo, x_hi)) +
-    labs(
-      title = title,
-      x = "bio10 offset beyond the warmest training raised bog (°C)",
-      y = ylab
-    ) +
-    theme_ms +
-    guides(colour = guide_legend(nrow = 2)) +
-    theme(legend.position = "bottom")
+# Fig 4: skill against ABSOLUTE bio10 (plan E21). Per held-out row, a binomial GAM with a
+# forest random effect, over the forests the map reads (warm truncation + interior LOPO);
+# the line is the mean of the forests' own fitted curves where they were scored, the band
+# their range, the points per-forest 0.25 C bins. Recall
+# stops at the warmest raised bog: no raised bog is warmer, so recall cannot be tested there.
+lyng_bio_fut <- lyng_off_fut + axis_ref
+lyng_bio_cur <- lyng_off_cur + axis_ref
+lyng_bio_mild <- lyng_off_mild + axis_ref
+for (sc in c("cur", "mild", "fut")) {
+  v <- get(paste0("lyng_bio_", sc))
+  numbers[[paste0("lyngstad_bio10_", sc, "_q10")]] <- quantile(v, 0.10, na.rm = TRUE)
+  numbers[[paste0("lyngstad_bio10_", sc, "_median")]] <- median(v, na.rm = TRUE)
+  numbers[[paste0("lyngstad_bio10_", sc, "_q90")]] <- quantile(v, 0.90, na.rm = TRUE)
 }
+ac <- ep$axis_comparison
+for (r in seq_len(nrow(ac))) {
+  numbers[[sprintf("axis_%s_%s_%s_dev", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$dev_expl[r]
+  numbers[[sprintf("axis_%s_%s_%s_daic", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$delta_aic[r]
+}
+curves <- ep$skill_curves
+at_bio <- function(metric, x) approx(curves$bio10[curves$metric == metric], curves$est[curves$metric == metric], x)$y
+numbers$fpr_at_lyngstad_fut_median <- median(at_bio("fpr_bog", lyng_bio_fut), na.rm = TRUE)
+numbers$fpr_at_lyngstad_cur_median <- median(at_bio("fpr_bog", lyng_bio_cur), na.rm = TRUE)
+numbers$fpr_at_lyngstad_mild_median <- median(at_bio("fpr_bog", lyng_bio_mild), na.rm = TRUE)
 
-p3a <- offset_panel(
-  c("recall_bog", "fpr_bog"),
-  "A",
-  "proportion of held-out cells called raised bog"
+SCEN_COL_ALL <- c(today = "#7a9cc6", SCEN_COL[c("SSP1-2.6", "SSP3-7.0")])
+bands <- tibble(
+  scen = c("today", "SSP1-2.6", "SSP3-7.0"),
+  lo = c(quantile(lyng_bio_cur, 0.1, na.rm = TRUE), quantile(lyng_bio_mild, 0.1, na.rm = TRUE), quantile(lyng_bio_fut, 0.1, na.rm = TRUE)),
+  hi = c(quantile(lyng_bio_cur, 0.9, na.rm = TRUE), quantile(lyng_bio_mild, 0.9, na.rm = TRUE), quantile(lyng_bio_fut, 0.9, na.rm = TRUE))
 )
-p3b <- offset_panel("auc_bog", "B", "AUC, raised bog", ylim = c(0.3, 1)) +
-  geom_hline(yintercept = 0.5, linetype = 3, colour = "grey50")
-save_fig(p3a + p3b, "fig_skill_offset", 7.5, 3.8)
+x_rng <- c(min(curves$bio10), max(curves$bio10))
+
+bio10_panel <- function(metric, title, ylab) {
+  cv <- curves |> filter(metric == !!metric)
+  pts <- ep$axis_bins |>
+    filter(axis == "bio10", !is.na(.data[[metric]])) |>
+    mutate(forest = ifelse(grepl("^truncation", model), "warm truncation", "interior LOPO"))
+  g <- ggplot() +
+    geom_rect(data = bands, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf, fill = scen), alpha = 0.22) +
+    scale_fill_manual(values = SCEN_COL_ALL, breaks = bands$scen, name = "mapped raised bogs (10-90%)")
+  if (metric == "recall_bog") {
+    g <- g +
+      annotate("rect", xmin = axis_ref, xmax = Inf, ymin = -Inf, ymax = Inf, fill = "grey85") +
+      annotate("text", x = (axis_ref + x_rng[2]) / 2, y = 0.97, size = 2.2, colour = "grey30", vjust = 1,
+               lineheight = 0.9, label = "no raised bog is\nwarmer: recall\ncannot be tested")
+  }
+  g +
+    geom_vline(xintercept = axis_ref, colour = "grey30") +
+    geom_ribbon(data = cv, aes(bio10, ymin = lo, ymax = hi), fill = "grey60", alpha = 0.45) +
+    geom_point(data = pts, aes(value, .data[[metric]], shape = forest), size = 1.1, alpha = 0.6) +
+    geom_line(data = cv, aes(bio10, est), linewidth = 0.8) +
+    scale_shape_manual(values = c(`warm truncation` = 16, `interior LOPO` = 1), name = "per forest, 0.25 °C bins") +
+    coord_cartesian(xlim = x_rng, ylim = c(0, 1)) +
+    labs(title = title, x = "bio10 of the cell (°C)", y = ylab) +
+    theme_ms +
+    theme(legend.position = "bottom", legend.box = "vertical")
+}
+p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate")
+p4b <- bio10_panel("recall_bog", "B  raised-bog cells called raised bog", "recall")
+save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.box = "vertical"),
+         "fig_skill_bio10", 7.5, 4.2)
+unlink(c("ms/figures/fig_skill_offset.png", "ms/figures/fig_skill_offset.pdf"))
+
+# Fig S (axes): which axis do the forests' skill curves line up on? Per-forest 0.25 C (bio10,
+# offset) or 0.1 (DI) bins, forests the map reads; deviance explained by the single-axis GAM
+# (with forest random effect) in each panel.
+axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the forest's\nwarmest training raised bog (°C)",
+              DI = "DI to the forest's training data")
+met_lab <- c(fpr_bog = "false-positive rate", recall_bog = "recall")
+ab <- ep$axis_bins |>
+  pivot_longer(c(fpr_bog, recall_bog), names_to = "metric", values_to = "est") |>
+  filter(!is.na(est)) |>
+  mutate(axis = factor(axis_lab[axis], levels = axis_lab), metric = factor(met_lab[metric], levels = met_lab))
+dev_txt <- ac |>
+  filter(forests == "map") |>
+  mutate(metric = factor(met_lab[paste0(metric, "_bog")], levels = met_lab),
+         axis = factor(axis_lab[axis], levels = axis_lab),
+         label = sprintf("deviance explained %.2f", dev_expl))
+p_axes <- ggplot(ab, aes(value, est, group = model, colour = ref_edge)) +
+  geom_line(alpha = 0.8) +
+  geom_point(size = 0.8) +
+  geom_text(data = dev_txt, aes(x = -Inf, y = Inf, label = label), inherit.aes = FALSE,
+            hjust = -0.05, vjust = 1.3, size = 2.3) +
+  facet_grid(metric ~ axis, scales = "free_x", switch = "x") +
+  scale_colour_viridis_c(name = "forest's warmest\ntraining raised bog (°C)") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = NULL, y = NULL) +
+  theme_ms +
+  theme(strip.placement = "outside", legend.position = "right")
+save_fig(p_axes, "fig_skill_axes", 7.5, 4.6)
 
 # Table 4 (S5): the inside-range value, then per bin beyond the warmest training bog and
 # per arm, the models that entered (recall: >= min_pos raised-bog rows; FPR: >= min_neg
