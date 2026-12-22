@@ -762,67 +762,66 @@ skill_rows <- function(d) c(
 run_check(
   "Invariants",
   "I25",
-  "The map's skill curve, re-derived per model in base R, equals error_profiles_by_bin.csv",
+  "Fig 4's bio10 bins, re-derived per forest in base R, equal error_profiles_bio10_bins.csv",
   {
-    stopifnot(profiles$offset_ref %in% c("median", "edge"))
-    cv <- cvp[cvp$arm == profiles$cv_arm, ]
-    cv <- merge(cv, distinct(part, dataset, x, y, bio10), by = c("dataset", "x", "y"))
-    stopifnot(nrow(cv) == sum(cvp$arm == profiles$cv_arm))
-    bog_b <- part$bio10[part$response == "bog"]
-    bog_p <- part$partition[part$response == "bog"]
-    ref_of <- function(lbl) {
-      b <- if (grepl("^below-", lbl)) {
-        bog_b[bog_b < as.numeric(sub("^below-", "", lbl))]
-      } else {
-        tr <- if (grepl("^all-but-", lbl)) setdiff(unique(bog_p), as.integer(sub("all-but-", "", lbl)))
-              else if (grepl("..", lbl, fixed = TRUE)) do.call(seq, as.list(as.integer(strsplit(lbl, "..", fixed = TRUE)[[1]])))
-              else as.integer(lbl)
-        bog_b[bog_p %in% tr]
-      }
-      if (profiles$offset_ref == "edge") max(b) else median(b)
-    }
-    refs <- vapply(unique(cv$train_partition), ref_of, numeric(1))
-    cv$bin <- cut(cv$bio10 - refs[cv$train_partition], profiles$breaks,
-                  labels = FALSE, include.lowest = TRUE, right = FALSE)
-    per <- do.call(rbind, lapply(split(cv, list(cv$train_partition, cv$bin), drop = TRUE), function(d) {
-      data.frame(model = d$train_partition[1], bin = d$bin[1],
-                 n_pos = sum(d$response == "bog"), n_neg = sum(d$response != "bog"),
-                 t(skill_rows(d)))
+    ref <- read_csv(out("pl2/error_profiles_bio10_bins.csv"), show_col_types = FALSE)
+    cv <- merge(cvp[cvp$arm %in% c("truncation", "lopo", "cumulative", "pairwise"), ],
+                distinct(part, dataset, x, y, bio10), by = c("dataset", "x", "y"))
+    stopifnot(nrow(cv) == nrow(cvp))
+    # Fig 4's forests by rule, not by the list the pipeline saved: every truncation forest,
+    # and the leave-one-out folds that hold out neither the coldest nor the warmest partition.
+    ends <- paste0("all-but-", range(part$partition))
+    set_of <- list(
+      main = cv$arm == "truncation" | (cv$arm == "lopo" & !cv$train_partition %in% ends),
+      cumulative = cv$arm == "cumulative",
+      pairwise = cv$arm == "pairwise"
+    )
+    devs <- unlist(lapply(names(set_of), function(st) {
+      d <- cv[set_of[[st]], ]
+      d$lo <- 0.25 * (d$bio10 %/% 0.25)
+      per <- do.call(rbind, lapply(
+        split(d, list(d$arm, d$train_partition, d$lo), drop = TRUE),
+        function(g) data.frame(lo = g$lo[1], n_pos = sum(g$response == "bog"),
+                               n_neg = sum(g$response != "bog"), t(skill_rows(g)))
+      ))
+      pos <- per$n_pos >= profiles$thin_min
+      neg <- per$n_neg >= profiles$min_neg
+      per$recall_bog[!pos] <- NA
+      per$fpr_bog[!neg] <- NA
+      per$auc_bog[!(pos & neg)] <- NA
+      r <- ref[ref$forests == st, ]
+      stopifnot(setequal(r$bin_lo, per$lo))
+      unlist(lapply(c("recall_bog", "fpr_bog", "auc_bog"), function(m) {
+        got <- tapply(per[[m]], per$lo, function(z) if (all(is.na(z))) NA else mean(z, na.rm = TRUE))
+        want <- r[[m]][match(as.numeric(names(got)), r$bin_lo)]
+        # A value on one side only is a failure, not a missing comparison.
+        ifelse(is.na(got) & is.na(want), 0, ifelse(is.na(got) | is.na(want), Inf, abs(got - want)))
+      }))
     }))
-    # Entry per metric: recall needs min_pos raised-bog rows, FPR min_neg others, AUC both.
-    pos <- per$n_pos >= profiles$min_pos
-    neg <- per$n_neg >= profiles$min_neg
-    one <- function(v, keep) {
-      a <- tapply(ifelse(keep, v, NA), per$bin, function(z) if (all(is.na(z))) NA else mean(z, na.rm = TRUE))
-      a[as.character(sort(unique(per$bin)))]
-    }
-    agg <- data.frame(bin = sort(unique(per$bin)), recall_bog = one(per$recall_bog, pos),
-                      fpr_bog = one(per$fpr_bog, neg), auc_bog = one(per$auc_bog, pos & neg))
-    ref <- read_csv(out("pl2/error_profiles_by_bin.csv"), show_col_types = FALSE)
-    m <- merge(agg, ref, by = "bin", suffixes = c("", ".pipe"))
-    d <- c(m$recall_bog - m$recall_bog.pipe, m$fpr_bog - m$fpr_bog.pipe, m$auc_bog - m$auc_bog.pipe)
-    na_match <- identical(is.na(m$recall_bog), is.na(m$recall_bog.pipe)) &&
-      identical(is.na(m$fpr_bog), is.na(m$fpr_bog.pipe)) && identical(is.na(m$auc_bog), is.na(m$auc_bog.pipe))
-    dev <- max(abs(d), na.rm = TRUE)
-    list(ok = nrow(m) == nrow(ref) && na_match && dev < 1e-9,
-         detail = sprintf("%d bins (%s arm, %s offset); estimates in the same bins: %s; max |difference| %.1e",
-                          nrow(ref), profiles$cv_arm, profiles$offset_ref, na_match, dev))
+    list(ok = length(devs) == 3 * nrow(ref) && max(devs) < 1e-9,
+         detail = sprintf("%d bins over %d forest sets; max |difference| %.1e",
+                          nrow(ref), length(set_of), max(devs)))
   }
 )
 
 run_check(
   "Invariants",
   "I27",
-  "The inside-range value (interior LOPO folds), re-derived per model in base R, equals error_profiles.rds",
+  "The area-of-applicability threshold is the Tukey fence of DI over all five leave-one-out folds, and masks the map",
   {
-    ins <- cvp[paste(cvp$arm, cvp$train_partition, sep = ":") %in% profiles$inside_models, ]
-    per <- do.call(rbind, lapply(split(ins, ins$train_partition), function(d) data.frame(t(skill_rows(d)))))
-    got <- colMeans(per)
-    want <- unlist(profiles$inside[c("recall_bog", "fpr_bog", "auc_bog")])
-    dev <- max(abs(got - want))
-    list(ok = length(profiles$inside_models) >= 2 && nrow(per) == length(profiles$inside_models) && dev < 1e-9,
-         detail = sprintf("%s; recall %.3f, FPR %.3f, AUC %.3f; max |difference| %.1e",
-                          paste(profiles$inside_models, collapse = ", "), got[1], got[2], got[3], dev))
+    di <- cvp$DI[cvp$arm == "lopo"]
+    q <- quantile(di, c(0.25, 0.75), names = FALSE)
+    fence <- q[2] + 1.5 * (q[2] - q[1])
+    n_folds <- length(unique(cvp$train_partition[cvp$arm == "lopo"]))
+    r <- rast(out("pl2/reliability_future.tif"))
+    smp <- spatSample(r, 1e6, method = "regular", na.rm = TRUE)
+    # Cells within single precision of the threshold may fall either way in the FLT4S raster.
+    clear <- abs(smp$DI - fence) > 1e-5
+    mask_ok <- all((smp$DI <= fence)[clear] == (smp$aoa == 1)[clear])
+    list(ok = n_folds == 5 && abs(fence - profiles$aoa_threshold) < 1e-9 && mask_ok &&
+           identical(names(r), c("DI", "offset", "aoa")),
+         detail = sprintf("fence %.4f over %d folds, %s rows; pipeline %.4f; mask agrees on %s sampled cells: %s",
+                          fence, n_folds, fmt(length(di)), profiles$aoa_threshold, fmt(nrow(smp)), mask_ok))
   }
 )
 

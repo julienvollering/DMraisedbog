@@ -1121,23 +1121,21 @@ for (ssp in names(SCEN_LAB)) {
   ]
 }
 
-## Fig 3 and Table 4: skill against warming beyond the training bogs ####
+## Fig 4 and Table 4: skill along bio10 ####
 
-# Skill is computed within each cross-validation model and then averaged
-# (plan_skillRevision.md): each model is drawn as a point, the equal-weight mean as the line.
-# The axis is the bio10 offset beyond the warmest training raised bog (D4). Two regimes, as
-# the map reads them (section 7, E6/E7/E12): beyond 0, the warm-truncation curve; at or
-# below 0 (inside the production model's range), one value from the leave-one-partition-out
-# forests that hold out an interior partition, drawn flat across the shaded region because
-# the map applies it to every cell there.
+# Skill is computed within each cross-validation forest and then averaged
+# (plan_skillRevision.md). The axis is absolute bio10 (E21), in 0.25 C bins: each forest's
+# value is a point, the plain mean over the forests in the bin the line (F2; no smoother, no
+# band). The forests are the warm-truncation arm (beyond the forest's warmest training bog)
+# and the leave-one-partition-out folds holding out an interior partition (inside it).
 ep <- readRDS("output/pl2/error_profiles.rds")
 stopifnot(
   ep$cv_arm == "truncation",
   ep$offset_ref == "edge",
-  nrow(ep$inside) == 1
+  ep$aoa_arm == "lopo",
+  "main" %in% ep$bio10_bins$forests
 )
 axis_ref <- ep$axis_ref_production # bio10 of the warmest training raised bog
-map_min <- ep$map_offset_min
 
 rel_fut <- rast("output/pl2/reliability_future.tif")
 rel_cur <- rast("output/pl2/reliability_current.tif")
@@ -1147,7 +1145,7 @@ stopifnot(
   as.numeric(global(rel_fut[["offset"]], "notNA")) > 0,
   as.numeric(global(rel_cur[["offset"]], "notNA")) > 0,
   as.numeric(global(rel_mild[["offset"]], "notNA")) > 0,
-  "inside_range" %in% names(rel_fut)
+  identical(names(rel_fut), c("DI", "offset", "aoa"))
 )
 poly_offset <- function(r) {
   terra::extract(r[["offset"]], vect(bogs), fun = mean, na.rm = TRUE)$offset
@@ -1165,38 +1163,22 @@ numbers$lyngstad_edge_offset_current_median <- median(lyng_off_cur, na.rm = TRUE
 numbers$lyngstad_edge_offset_mild_q10 <- quantile(lyng_off_mild, 0.10, na.rm = TRUE)
 numbers$lyngstad_edge_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
 numbers$lyngstad_edge_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
-numbers$lyngstad_share_beyond_edge <- mean(lyng_off_fut > map_min, na.rm = TRUE)
-numbers$lyngstad_share_beyond_edge_mild <- mean(lyng_off_mild > map_min, na.rm = TRUE)
+numbers$lyngstad_share_beyond_edge <- mean(lyng_off_fut > 0, na.rm = TRUE)
+numbers$lyngstad_share_beyond_edge_mild <- mean(lyng_off_mild > 0, na.rm = TRUE)
 # Polygons with no cell in the projection domain have no offset (one, with no cell that
 # passes the land-use screen); the offsets cover the same polygons as the scenario table.
 numbers$n_polygons_offset <- sum(!is.na(lyng_off_cur))
 numbers$aoa_threshold <- ep$aoa_threshold
-numbers$aoa_threshold_pairwise <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == "pairwise"]
 numbers$skill_min_pos <- ep$min_pos
 numbers$skill_min_neg <- ep$min_neg
-for (a in ep$aoa_by_arm$arm[ep$aoa_by_arm$arm %in% c("truncation", "cumulative", "pairwise", "lopo")]) {
+numbers$skill_thin_min <- ep$thin_min
+numbers$skill_bio10_bin <- ep$bio10_bin
+for (a in ep$aoa_by_arm$arm) {
   numbers[[paste0("aoa_threshold_", a)]] <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == a]
 }
-for (m in c("recall_bog", "fpr_bog", "auc_bog")) {
-  numbers[[paste0("inside_", m)]] <- ep$inside[[m]]
-  numbers[[paste0("inside_", m, "_min")]] <- ep$inside[[paste0(m, "_min")]]
-  numbers[[paste0("inside_", m, "_max")]] <- ep$inside[[paste0(m, "_max")]]
-}
-numbers$inside_n_models <- ep$inside$n_models
-numbers$inside_offset_lo <- ep$inside$offset_edge_lo
-numbers$inside_offset_hi <- ep$inside$offset_edge_hi
-
-metric_lab <- c(
-  recall_bog = "true raised-bog cells called raised bog (recall)",
-  fpr_bog = "absence cells called raised bog (false positives)",
-  auc_bog = "AUC, raised bog vs rest"
-)
-
-# Fig 4: skill against ABSOLUTE bio10 (plan E21). Per held-out row, a binomial GAM with a
-# forest random effect, over the forests the map reads (warm truncation + interior LOPO);
-# the line is the mean of the forests' own fitted curves where they were scored, the band
-# their range, the points per-forest 0.25 C bins. Recall
-# stops at the warmest raised bog: no raised bog is warmer, so recall cannot be tested there.
+# Fig 4 is read by looking up a bog's bio10, so the mapped bogs' bio10 under each scenario is
+# drawn as bands. Recall stops at the warmest raised bog: no raised bog is warmer, so recall
+# cannot be tested there.
 lyng_bio_fut <- lyng_off_fut + axis_ref
 lyng_bio_cur <- lyng_off_cur + axis_ref
 lyng_bio_mild <- lyng_off_mild + axis_ref
@@ -1211,11 +1193,26 @@ for (r in seq_len(nrow(ac))) {
   numbers[[sprintf("axis_%s_%s_%s_dev", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$dev_expl[r]
   numbers[[sprintf("axis_%s_%s_%s_daic", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$delta_aic[r]
 }
-curves <- ep$skill_curves
-at_bio <- function(metric, x) approx(curves$bio10[curves$metric == metric], curves$est[curves$metric == metric], x)$y
-numbers$fpr_at_lyngstad_fut_median <- median(at_bio("fpr_bog", lyng_bio_fut), na.rm = TRUE)
-numbers$fpr_at_lyngstad_cur_median <- median(at_bio("fpr_bog", lyng_bio_cur), na.rm = TRUE)
-numbers$fpr_at_lyngstad_mild_median <- median(at_bio("fpr_bog", lyng_bio_mild), na.rm = TRUE)
+bins_main <- ep$bio10_bins |> filter(forests == "main") |> arrange(abin)
+pts_main <- ep$bio10_by_forest |> filter(forests == "main")
+# The FPR of the bin each mapped bog falls in, median over the bogs, with the share of the
+# bogs whose bin has a value (bogs colder than the first tested bin have none).
+fpr_at <- function(x) bins_main$fpr_bog[match(floor(x / ep$bio10_bin), bins_main$abin)]
+for (sc in c("cur", "mild", "fut")) {
+  v <- get(paste0("lyng_bio_", sc))
+  v <- v[!is.na(v)]
+  numbers[[paste0("fpr_bin_lyngstad_", sc, "_median")]] <- median(fpr_at(v), na.rm = TRUE)
+  numbers[[paste0("fpr_bin_lyngstad_", sc, "_covered")]] <- mean(!is.na(fpr_at(v)))
+}
+# Beyond 20 C the forests disagree: the one trained below 15.95 C still calls most absences
+# raised bog, so the mean there is one forest's.
+warm_fpr <- pts_main |>
+  filter(bin_lo >= 20, !is.na(fpr_bog)) |>
+  group_by(model) |>
+  summarise(fpr = weighted.mean(fpr_bog, n_neg), .groups = "drop") |>
+  arrange(desc(fpr))
+numbers$fpr_above20_highest_forest <- warm_fpr$fpr[1]
+numbers$fpr_above20_second_forest <- warm_fpr$fpr[2]
 
 SCEN_COL_ALL <- c(today = "#7a9cc6", SCEN_COL[c("SSP1-2.6", "SSP3-7.0")])
 bands <- tibble(
@@ -1223,20 +1220,21 @@ bands <- tibble(
   lo = c(quantile(lyng_bio_cur, 0.1, na.rm = TRUE), quantile(lyng_bio_mild, 0.1, na.rm = TRUE), quantile(lyng_bio_fut, 0.1, na.rm = TRUE)),
   hi = c(quantile(lyng_bio_cur, 0.9, na.rm = TRUE), quantile(lyng_bio_mild, 0.9, na.rm = TRUE), quantile(lyng_bio_fut, 0.9, na.rm = TRUE))
 )
-x_rng <- c(min(curves$bio10), max(curves$bio10))
+x_rng <- c(min(bins_main$bin_lo), max(bins_main$bin_hi))
 
-ep_thin_min <- 5
-shape_vals <- c(`warm truncation` = 16, `interior LOPO` = 1, 2)
-names(shape_vals)[3] <- sprintf("%d-%d test raised bogs", ep_thin_min, ep$min_pos - 1)
 bio10_panel <- function(metric, title, ylab) {
-  cv <- curves |> filter(metric == !!metric)
-  pts <- ep$axis_bins |>
-    filter(axis == "bio10", !is.na(.data[[metric]])) |>
-    mutate(forest = ifelse(grepl("^truncation", model), "warm truncation", "interior LOPO"))
-  if (metric == "recall_bog") {
-    pts <- pts |>
-      mutate(forest = ifelse(recall_thin, sprintf("%d-%d test raised bogs", ep_thin_min, ep$min_pos - 1), forest))
-  }
+  thin_applies <- metric == "recall_bog"
+  pts <- pts_main |>
+    filter(!is.na(.data[[metric]])) |>
+    mutate(thin = thin_applies & recall_thin)
+  # The mean as segments between neighbouring bins, dashed where either end is thin.
+  ln <- bins_main |>
+    filter(!is.na(.data[[metric]])) |>
+    transmute(
+      x = bio10, y = .data[[metric]], xend = lead(x), yend = lead(y),
+      thin = thin_applies & (bin_thin | lead(bin_thin))
+    ) |>
+    filter(!is.na(xend))
   g <- ggplot() +
     geom_rect(data = bands, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf, fill = scen), alpha = 0.22) +
     scale_fill_manual(values = SCEN_COL_ALL, breaks = bands$scen, name = "mapped raised bogs (10-90%)")
@@ -1248,54 +1246,50 @@ bio10_panel <- function(metric, title, ylab) {
   }
   g +
     geom_vline(xintercept = axis_ref, colour = "grey30") +
-    geom_ribbon(data = cv, aes(bio10, ymin = lo, ymax = hi), fill = "grey60", alpha = 0.45) +
-    geom_point(data = pts, aes(value, .data[[metric]], shape = forest), size = 1.1, alpha = 0.6) +
-    geom_line(data = cv, aes(bio10, est), linewidth = 0.8) +
-    scale_shape_manual(values = shape_vals, limits = names(shape_vals), name = "per forest, 0.25 °C bins") +
+    geom_point(data = pts, aes(bio10_median, .data[[metric]], alpha = thin), size = 1.2) +
+    geom_segment(data = ln, aes(x, y, xend = xend, yend = yend, linetype = thin), linewidth = 0.7) +
+    scale_alpha_manual(values = c(`FALSE` = 0.65, `TRUE` = 0.25), guide = "none") +
+    scale_linetype_manual(values = c(`FALSE` = 1, `TRUE` = 2), guide = "none") +
     coord_cartesian(xlim = x_rng, ylim = c(0, 1)) +
     labs(title = title, x = "bio10 of the cell (°C)", y = ylab) +
     theme_ms +
-    theme(legend.position = "bottom", legend.box = "vertical")
+    theme(legend.position = "bottom")
 }
-p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate") + guides(shape = "none")
+p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate")
 p4b <- bio10_panel("recall_bog", "B  raised-bog cells called raised bog", "recall")
-save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.box = "vertical"),
+save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom"),
          "fig_skill_bio10", 7.5, 4.2)
 unlink(c("ms/figures/fig_skill_offset.png", "ms/figures/fig_skill_offset.pdf"))
 
-# Fig S (axes): which axis do the forests' skill curves line up on? Per-forest 0.25 C (bio10,
-# offset) or 0.1 (DI) bins, forests the map reads; deviance explained by the single-axis GAM
-# (with forest random effect) in each panel.
+# Fig S (axes): which axis do the forests' false-positive rates line up on? Per-forest 0.25 C
+# (bio10, offset) or 0.1 (DI) bins, the forests of Fig 4; deviance explained by the
+# single-axis GAM (with forest random effect) in each panel. FPR only (F5): recall cannot
+# tell the axes apart, its rows sit in two clusters.
 axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the forest's\nwarmest training raised bog (°C)",
               DI = "DI to the forest's training data")
-met_lab <- c(fpr_bog = "false-positive rate", recall_bog = "recall")
-ab <- ep$axis_bins |>
-  mutate(recall_bog = ifelse(recall_thin, NA_real_, recall_bog)) |>
-  pivot_longer(c(fpr_bog, recall_bog), names_to = "metric", values_to = "est") |>
-  filter(!is.na(est)) |>
-  mutate(axis = factor(axis_lab[axis], levels = axis_lab), metric = factor(met_lab[metric], levels = met_lab))
+ab <- ep$axis_bins |> mutate(axis = factor(axis_lab[axis], levels = axis_lab))
 dev_txt <- ac |>
-  filter(forests == "map") |>
-  mutate(metric = factor(met_lab[paste0(metric, "_bog")], levels = met_lab),
-         axis = factor(axis_lab[axis], levels = axis_lab),
+  filter(forests == "main", metric == "fpr") |>
+  mutate(axis = factor(axis_lab[axis], levels = axis_lab),
          label = sprintf("deviance explained %.2f", dev_expl))
-p_axes <- ggplot(ab, aes(value, est, group = model, colour = ref_edge)) +
+p_axes <- ggplot(ab, aes(value, fpr_bog, group = model, colour = ref_edge)) +
   geom_line(alpha = 0.8) +
   geom_point(size = 0.8) +
   geom_text(data = dev_txt, aes(x = -Inf, y = Inf, label = label), inherit.aes = FALSE,
             hjust = -0.05, vjust = 1.3, size = 2.3) +
-  facet_grid(metric ~ axis, scales = "free_x", switch = "x") +
+  facet_wrap(~axis, scales = "free_x", strip.position = "bottom") +
   scale_colour_viridis_c(name = "forest's warmest\ntraining raised bog (°C)") +
   coord_cartesian(ylim = c(0, 1)) +
-  labs(x = NULL, y = NULL) +
+  labs(x = NULL, y = "false-positive rate") +
   theme_ms +
   theme(strip.placement = "outside", legend.position = "right")
-save_fig(p_axes, "fig_skill_axes", 7.5, 4.6)
+save_fig(p_axes, "fig_skill_axes", 7.5, 2.9)
 
-# Table 4 (S5): the inside-range value, then per bin beyond the warmest training bog and
-# per arm, the models that entered (recall: >= min_pos raised-bog rows; FPR: >= min_neg
-# others; AUC: both), the rows behind them, and each metric as the mean over models with
-# the range between them.
+# Table 4 (S5): Fig 4's bins in numbers, then the two sensitivity arms on the same bins. Per
+# bin, the forests that entered (recall: >= thin_min raised-bog rows; FPR: >= min_neg
+# others; AUC: both), the held-out raised bogs and absences behind them (the most any one
+# forest holds: the forests score largely the same rows), and each metric as the mean over
+# forests with the range between them. `thin`: no forest holds min_pos raised bogs.
 fmt_range <- function(est, lo, hi, n) {
   case_when(
     is.na(est) | n == 0 ~ "-",
@@ -1303,50 +1297,28 @@ fmt_range <- function(est, lo, hi, n) {
     TRUE ~ sprintf("%.2f (%.2f-%.2f)", est, lo, hi)
   )
 }
-tbl_row <- function(d) {
-  d |>
-    mutate(
-      recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models_pos),
-      fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models_neg),
-      auc_bog = fmt_range(auc_bog, auc_bog_min, auc_bog_max, n_models)
-    )
-}
-tbl_inside <- ep$inside |>
-  tbl_row() |>
+tbl_bio10 <- ep$bio10_bins |>
+  arrange(factor(forests, levels = c("main", "cumulative", "pairwise")), abin) |>
   mutate(
-    arm = "lopo, interior folds",
-    bin = 0L,
-    offset_range = sprintf("inside (%.2f to %.2f)", offset_edge_lo, offset_edge_hi),
-    offset_median = sprintf("%+.2f", median(ep$inside_by_model$offset_edge_median))
-  )
-tbl_bins <- ep$profiles_all |>
-  filter(offset_ref == "edge", bin_lo >= map_min) |>
-  tbl_row() |>
-  mutate(
-    arm = as.character(factor(arm, levels = c("truncation", "cumulative", "pairwise", "lopo"))),
-    offset_range = ifelse(
-      is.finite(bin_hi),
-      sprintf("%g to %g", bin_lo, bin_hi),
-      sprintf("> %g", bin_lo)
-    ),
-    offset_median = sprintf("%+.2f", axis_median)
+    recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models_pos),
+    fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models_neg),
+    auc_bog = fmt_range(auc_bog, auc_bog_min, auc_bog_max, n_models),
+    bio10_range = sprintf("%.2f to %.2f", bin_lo, bin_hi)
   ) |>
-  arrange(factor(arm, levels = c("truncation", "cumulative", "pairwise", "lopo")), bin)
-tbl_bins <- bind_rows(tbl_inside, tbl_bins) |>
   select(
-    arm,
-    bin,
-    offset_range,
-    offset_median,
-    n_models_pos,
-    n_models_neg,
-    n_pos,
-    n_neg,
+    forests,
+    bio10_range,
+    n_forests_recall = n_models_pos,
+    n_forests_fpr = n_models_neg,
+    n_bog = n_pos_max,
+    n_absence = n_neg_max,
+    thin = bin_thin,
     recall_bog,
     fpr_bog,
     auc_bog
   )
-save_tbl(tbl_bins, "tbl_offset_bins")
+save_tbl(tbl_bio10, "tbl_bio10_bins")
+unlink("ms/tables/tbl_offset_bins.csv")
 
 ## Fig 4: projected class probabilities over Norway ####
 
@@ -1548,19 +1520,10 @@ numbers$lyngstad_future_pbog_above_0.5 <- mean(
 
 ## Fig 6: reliability layers over the future domain ####
 
-rel_agg <- aggregate(
-  rel_fut[[c("offset", "DI", "exp_recall_bog", "exp_fpr_bog")]],
-  fact = AGG,
-  fun = "mean",
-  na.rm = TRUE
-)
+# No skill is mapped (plan_skillRevision.md F3): A, how far each cell is beyond the warmest
+# training raised bog; B, the dissimilarity index the area of applicability is cut on.
+rel_agg <- aggregate(rel_fut[[c("offset", "DI")]], fact = AGG, fun = "mean", na.rm = TRUE)
 rel_df <- as.data.frame(rel_agg, xy = TRUE)
-
-# The dissimilarity index is an applicability mask, not a panel: cells beyond the AOA
-# threshold are blanked in the expected-recall panel, so no skill is read there. Cells
-# inside the production model's range (offset <= 0 beyond the warmest training bog) carry
-# no expected recall either (pl2_mapReliability.R): grey in panel B.
-rel_df$exp_recall_bog[rel_df$DI > ep$aoa_threshold] <- NA
 
 p6a <- ggplot() +
   geom_raster(data = rel_df, aes(x, y, fill = offset)) +
@@ -1576,11 +1539,11 @@ p6a <- ggplot() +
   labs(title = "A") +
   theme_map
 p6b <- ggplot() +
-  geom_raster(data = rel_df, aes(x, y, fill = exp_recall_bog)) +
+  geom_raster(data = rel_df, aes(x, y, fill = DI)) +
   scale_fill_viridis_c(
-    limits = c(0, 1),
-    name = "expected recall\nof raised bog",
-    na.value = "grey85"
+    limits = c(0, ep$aoa_threshold),
+    name = "dissimilarity\nindex (scale ends\nat the threshold)",
+    na.value = "red"
   ) +
   geom_sf(data = footprint, fill = NA, colour = "white", linewidth = 0.2) +
   coord_sf(expand = FALSE) +
@@ -1952,6 +1915,24 @@ cu5 <- auc_bog_fold$auc_bog[
 ]
 numbers$cumulative_auc_bog_warmest_min <- min(cu5)
 numbers$cumulative_auc_bog_warmest_max <- max(cu5)
+# The folds holding out an interior partition: the only ones scored inside their own training
+# range, hence the skill that applies to bogs that stay inside it (SSP1-2.6). Mean over the
+# folds, with their range.
+interior_partitions <- setdiff(unique(part$partition), range(part$partition))
+lopo_interior <- met |>
+  mutate(test_partition = as.character(test_partition)) |>
+  filter(arm == "lopo", slice == "all", test_partition %in% interior_partitions) |>
+  select(test_partition, recall_bog, fpr_bog) |>
+  left_join(
+    auc_bog_fold |> filter(arm == "lopo", slice == "all") |> select(test_partition, auc_bog),
+    by = "test_partition"
+  )
+stopifnot(nrow(lopo_interior) == length(ep$inside_models))
+for (m in c("recall_bog", "fpr_bog", "auc_bog")) {
+  numbers[[paste0("lopo_interior_", m)]] <- mean(lopo_interior[[m]])
+  numbers[[paste0("lopo_interior_", m, "_min")]] <- min(lopo_interior[[m]])
+  numbers[[paste0("lopo_interior_", m, "_max")]] <- max(lopo_interior[[m]])
+}
 auc_bog_cv <- auc_bog_fold |>
   group_by(arm, slice) |>
   summarise(auc_bog = mean(auc_bog, na.rm = TRUE), .groups = "drop") |>
