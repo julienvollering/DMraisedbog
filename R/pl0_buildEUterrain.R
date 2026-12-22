@@ -2,6 +2,8 @@
 
 # PURPOSE: Fetches and derives EU elevation and slope at 250 m via elevatr, mirroring the aggregate-then-slope recipe used for Norway DTM50.
 
+# REPORTED IN: Methods, "Predictors"; S1 Table.
+
 # DTM50 is Norway-only, so the two terrain predictors have no EU source. This script
 # builds them once, on the same 250 m grid the EU block is drawn from, mirroring the
 # Norwegian methodology in pl0_collatePredictors.R: the mean of the DEM pixels in each

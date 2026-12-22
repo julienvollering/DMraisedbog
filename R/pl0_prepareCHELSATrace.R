@@ -2,6 +2,9 @@
 
 # PURPOSE: Turns the 21k-year TraCE series into the paleo_* predictors, chiefly time since deglaciation and long-run temperature/precipitation summaries.
 
+# REPORTED IN: Methods, "Predictors"; S1 Table; S1 Text, "Predictor extraction". The
+# deglaciation age is also used in S2 Text, "Deglaciation".
+
 library(tidyverse)
 library(terra)
 library(sf)

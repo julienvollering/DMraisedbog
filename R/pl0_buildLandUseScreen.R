@@ -2,14 +2,17 @@
 
 # PURPOSE: Builds the ESA WorldCover fractional cropland/built-up/water/no-data screen at 250 m -- one absence-eligibility rule for both blocks.
 
-# One screen, ONE rule, applied to BOTH blocks (plan_EUintegration.md section 3's
+# REPORTED IN: Methods, "Land-use screen and climate-stratified draw"; S1 Text, "Land-use and
+# water screen". History: plan_EUintegration.md.
+
+# One screen, ONE rule, applied to BOTH blocks (the
 # "one rule, stated once" principle, extended from the absence draw to the absence
 # *eligibility*). It exists because the first full projection (notebook 2026-08-19) put
 # all 564 Lyngstad raised bogs into `nonpeat`, and the cells anchoring that answer turned
 # out to be coastal, urban-fringe land: 48.5% water and 23.8% built-up or cultivated on
 # average, against 5.1% and 7.3% for ordinary Norwegian non-peat.
 #
-# The problem those numbers describe is that `nonpeat` currently conflates three things:
+# The problem those numbers describe is that an unscreened `nonpeat` conflates three things:
 # land whose climate cannot support peat, land that is half sea, and land that was drained
 # and built on. Only the first is evidence about climate, and the error runs in the unsafe
 # direction -- it charges anthropogenic conversion and open ocean to warming.
@@ -36,7 +39,7 @@
 # costs ~2 minutes per tile instead of ~2 seconds, and is the whole point of the exercise.
 #
 # Emits FOUR bands, deliberately keeping water and no-data apart (the same care
-# plan section 3 rule 9 takes over EPM's NA): class 80 is mapped permanent water, while
+# pl0_buildEPMmask.R takes over EPM's NA): class 80 is mapped permanent water, while
 # no-data is territory outside the WorldCover footprint, i.e. open ocean. Both mean "not
 # land" for our purposes but they are not the same measurement, and a reader should be
 # able to see which is which.

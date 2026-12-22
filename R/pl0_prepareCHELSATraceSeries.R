@@ -2,6 +2,8 @@
 
 # PURPOSE: Builds per-variable multi-layer stacks of the centennial TraCE21k climate over Norway for 10-0 ka, keeping the time dimension that pl0_prepareCHELSATrace.R collapses.
 
+# REPORTED IN: Methods, "The climate history of today's raised bogs"; S2 Text, "TraCE21k".
+
 library(tidyverse)
 library(terra)
 
@@ -9,7 +11,7 @@ source("R/config.R")
 
 # Read-only to the model. pl2_exploreClimateHistory.R asks whether the future climate of
 # today's bogs lies inside the climate those bogs have lived through since they formed
-# (plan_climateHistory.md). That needs the TIME dimension, which pl0_prepareCHELSATrace.R
+# (History: plan_climateHistory.md). That needs the TIME dimension, which pl0_prepareCHELSATrace.R
 # averages away into the static paleo_* predictors. This script keeps it.
 #
 # WHY A REMOTE WINDOW READ, NOT A DOWNLOAD. Every centennial slice for 10-0 ka is 101 files
@@ -31,13 +33,14 @@ source("R/config.R")
 ## Configuration ####
 
 # bio10 and bio12 are the primary axes; bio18 (warmest-quarter precipitation) and bio06
-# (coldest-month minimum) are the plan's sensitivity axes. None of gsp, gdd*, gsl, gst, npp
+# (coldest-month minimum) were considered for sensitivities;
+# only the bio18 one is reported (S2 Text, "Measures and sensitivities"). None of gsp, gdd*, gsl, gst, npp
 # exist in TraCE (checked 2026-10-06).
 SERIES_VARS <- c("bio10", "bio12", "bio18", "bio06")
 TEMPERATURE_VARS <- c("bio10", "bio06")
 
 # Every centennial slice from 10 ka (time -80) to the last slice (time 20). Five-hundred-year
-# spacing samples one century in five and can miss the warmest HTM century (plan, gap 3).
+# spacing samples one century in five and can miss the warmest HTM century.
 SERIES_TIMES <- seq(-80, 20, by = 1)
 
 # Mainland Norway with a margin; the same box pl0_downloadCHELSA.R documents.

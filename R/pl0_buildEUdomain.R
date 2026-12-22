@@ -2,7 +2,9 @@
 
 # PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the 5 km working grid, minus Norway).
 
-# Plan section 3 ("Domain") and section 5. The EU block is drawn from
+# REPORTED IN: Methods, "Europe block"; Fig 1. History: plan_EUintegration.md.
+
+# The EU block is drawn from
 #
 #   Tanneberger mire region IV  n  EU-27  n  EPM2025 country coverage
 #                               n  5 km working grid extent  -  Norway
@@ -13,8 +15,7 @@
 # continental east. Norway is dropped separately because it is the Norway block; under
 # the EU-27 clip that subtraction should be a no-op, and the script asserts it is.
 #
-# Runs BEFORE pl0_buildEPMmask.R even though the plan lists the mask first: the domain
-# is what bounds the EPM warp, and warping only the domain countries avoids reading
+# Runs BEFORE pl0_buildEPMmask.R: the domain is what bounds the EPM warp, and warping only the domain countries avoids reading
 # ~10 Gcell of 1-arcsec source over countries that can never contribute a row. EPM
 # *coverage* is a country-level fact taken from the raster filenames here, so there is
 # no circular dependency on the warped rasters themselves.
@@ -144,16 +145,20 @@ cat(
 
 domain_sf <- st_sf(domain_id = 1L, geometry = st_sfc(domain, crs = 3035))
 
-## Verification against plan section 4.1 ####
+## Verification of the domain ####
+
+# NOT REPORTED: eu_domain_summary.csv is a diagnostic, kept because it is the check that the
+# domain still spans the climate Norway is going to; RUNALL compares it between runs.
+# eu_domain_area_by_country.csv is read by pl0_collateEuropeanRaisedBog.R.
 
 # Two load-bearing checks. Region IV is partly *defined* by mire occurrence, and the
 # EU-27 clip removes most of its area -- either could have cut off the warm flank that
-# is the entire reason for recruiting EU data. Recompute the table rather than trust it.
+# is the entire reason for recruiting EU data.
 #
 # Cell rule: touches = TRUE. A 5 km cell that is only partly inside the domain still
 # supplies EU information, and the centre rule would silently drop the coastal and
-# border cells that carry much of the warm flank. This is the rule behind the plan's
-# section 4.1 table.
+# border cells that carry much of the warm flank. This rule
+# is for the diagnostic only; the draw uses the domain polygon at 250 m.
 
 domain_mask_5km <- rasterize(
   vect(domain_sf), grid_5km[[1]],
@@ -216,7 +221,7 @@ domain_summary <- tibble(
 print(as.data.frame(domain_summary))
 write_csv(domain_summary, "output/pl0/eu_domain_summary.csv", append = FALSE)
 
-# Area by country, for the record (plan section 4.1 reports this for full Region IV).
+# Area by country, for the record.
 area_by_country <- countries |>
   filter(ADM0_A3 %in% epm_iso3) |>
   select(ADM0_A3) |>

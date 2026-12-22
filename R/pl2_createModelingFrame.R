@@ -2,32 +2,19 @@
 
 # PURPOSE: Row-binds the Norway and EU blocks into the pooled 3-class training frame and writes the current/future scenario raster stacks.
 
-# Plan section 5 step 6. Row-binds the two blocks built in pl0 into one training frame:
+# REPORTED IN: Methods, "Predictors"; S1 Text, "Predictor extraction" and "Projection domain".
+# Not reported: the predictor ranges and row counts it writes, which are checks.
+# History: plan_EUintegration.md.
+
+# Row-binds the two blocks built in pl0 into one training frame:
 #
 #   Norway  pl0_labelNorwayBlock.R  -> bog / otherpeat / nonpeat, dataset = "NO"
 #   Europe  pl0_sampleEUabsences.R  -> otherpeat / nonpeat,       dataset = "EU"
 #           Presences_EU            -> bog,                        dataset = "EU"
 #
-# THREE CHANGES FROM THE PREVIOUS VERSION, all of them deliberate:
-#
-# 1. `rf_global` is gone (plan section 1.2). The global model trains on the same 41-layer
-#    stack at coarser grain, so the covariate added no predictor axis -- only EU label
-#    information, through a channel redundant with bio10/gdd -- and it put the local
-#    model's DI on two training sets at once, which makes the reliability map
-#    uninterpretable. 43 predictors, not 44.
-#
-# 2. The `artype_60 >= 0.5 | presence` mask is gone. That mask deleted every cell warm
-#    enough to hold no peat at all, which is precisely the warm flank the model needs in
-#    order to learn where bogs stop on the warm side. artype_60 is now a LABEL source in
-#    pl0_labelNorwayBlock.R, and it is dropped from the predictors here so the response
-#    cannot leak into the features.
-#
-# 3. The response is 3-class and carries a `dataset` column. Downstream scripts that
-#    tested `response == 1` / `response == 0` broke against it, which was the intent --
-#    breaking loudly beats carrying a compatibility column that invites silent misuse.
-#    All of pipeline 2 was converted on 2026-08-19 (plan section 5 step 8). `dataset` is
-#    bookkeeping for the section 1.5 dataset-blocked comparison and must never enter a
-#    model as a predictor; every downstream script excludes it explicitly.
+# The response is 3-class. artype_60, the Norwegian label source, is dropped from the
+# predictors so the response cannot leak into the features. `dataset` is bookkeeping and must
+# never enter a model as a predictor; every downstream script excludes it explicitly.
 #
 # WHERE EACH BLOCK'S PREDICTORS COME FROM. Both blocks are read at 250 m grain, but only
 # Norway needs a 250 m SURFACE -- it is the projection domain, and scenario_*.tif below is

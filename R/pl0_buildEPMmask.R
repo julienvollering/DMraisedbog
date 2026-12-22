@@ -2,7 +2,10 @@
 
 # PURPOSE: Warps EPM2025 map_cat to the 250 m grid per country, giving the EU absence label split (0 = non-peat, 1 = other-peat, 2 = excluded) plus a coverage mask.
 
-# Plan section 3 (rules 8-9) and section 5. EPM2025 is the absence-label source for the
+# REPORTED IN: Methods, "Europe block"; S1 Text, "Labels". Not reported: the class areas
+# (epm_map_cat_summary.csv), a diagnostic. History: plan_EUintegration.md.
+
+# EPM2025 is the absence-label source for the
 # EU block: map_cat 0 = no peatland (non-peat), 1 = peat dominated (other-peat),
 # 2 = peat in soil mosaic (excluded -- that class *is* the mixed-cell problem, already
 # labelled by the data producers). EPM is a compilation of national peatland maps, not a
@@ -31,7 +34,7 @@
 # 3. Reprojecting a lon/lat bounding box into LAEA leaves uncovered corners. Those must
 #    stay NA rather than becoming a manufactured "no peatland", hence -dstnodata 255.
 #
-# Rule 9 (NA handling) is the reason for the separate coverage mask: inside a covered
+# NA handling is the reason for the separate coverage mask: inside a covered
 # country NA means 0, outside coverage it means unknown, and uncovered cells are
 # excluded rather than defaulted to non-peat.
 
@@ -178,7 +181,7 @@ for (p in parts) {
 map_cat_250m <- merge(sprc(lapply(parts, rast)))
 names(map_cat_250m) <- "map_cat"
 
-## Coverage, and rule 9 ####
+## Coverage, and what NA means ####
 
 # Coverage is the union of countries EPM actually ships, clipped to the buffered domain.
 # Inside it, an NA left by the merge is a real "no peatland"; outside it, NA is unknown

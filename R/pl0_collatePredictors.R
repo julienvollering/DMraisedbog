@@ -3,6 +3,9 @@
 # PURPOSE: Assembles the 5 km EU working grid and the 250 m Norway predictor stack
 # (CHELSA, paleo, DTM50 terrain, AR50 land cover) on a common EPSG:3035 origin.
 
+# REPORTED IN: Methods, "Predictors"; S1 Table; S1 Text, "Predictor extraction". The 5 km grid
+# is a working grid and is not reported.
+
 # TWO GRIDS, AND WHY THEY ARE DIFFERENT RESOLUTIONS. The 250 m Norway stack is a
 # modelling surface: the projection runs over it and the Norwegian training rows are read
 # off it. The 5 km EU grid is NOT a modelling surface and nothing is ever trained,

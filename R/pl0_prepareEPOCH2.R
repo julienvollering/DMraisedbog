@@ -2,13 +2,15 @@
 
 # PURPOSE: Fetches the EPOCH-2 gridded pollen-based Holocene reconstruction (Mauri et al. 2015) and writes its summer-temperature and annual-precipitation anomalies over Norway, the second record of the bogs' past next to TraCE21k.
 
+# REPORTED IN: Methods, "The climate history of today's raised bogs"; S2 Text, "EPOCH-2".
+
 library(tidyverse)
 library(terra)
 
 source("R/config.R")
 
 # Read-only to the model. pl2_exploreClimateHistory.R runs the bogs' climate history on two
-# independent records in parallel (plan_climateHistory.md 3.9): TraCE21k (a transient climate
+# independent records in parallel (History: plan_climateHistory.md): TraCE21k (a transient climate
 # simulation, centennial) and EPOCH-2 (pollen-based, millennial). They are never blended:
 # TraCE's mid-Holocene error is not systematic in time (Karger et al. 2023, Fig. 5).
 #

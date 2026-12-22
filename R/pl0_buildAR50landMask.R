@@ -2,6 +2,8 @@
 
 # PURPOSE: Rasterises the AR50 land classes to the 250 m Norway grid as the land mask that bounds the Norway predictor stack and the projection domain.
 
+# REPORTED IN: S1 Text, "Projection domain".
+
 # Restored as a pipeline step on 2026-12 (spec diff J6). The mask had been written by an
 # earlier version of the predictor script (git aeac937, 2025-09; file on disk from
 # 2025-11-23), from seven 50 m AR50 class indicator rasters made in QGIS
@@ -18,7 +20,7 @@
 # extent as the 250 m Norway template in pl0_collatePredictors.R, so 5 x 5 blocks nest
 # exactly in 250 m cells.
 #
-# ACCEPTANCE (plan_specdiffFixes.md, J6): the mask defines the projection domain and
+# ACCEPTANCE: the mask defines the projection domain and
 # masks every Norway predictor, so a rebuild must not change it silently. The result is
 # written to a temporary file first; an existing mask is replaced only if the two agree
 # cell for cell. Set allow_change <- TRUE to replace it anyway, deliberately.

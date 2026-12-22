@@ -37,7 +37,7 @@ scenario_suffix <- function(ssp) if (ssp == FUTURE_SCENARIO) "" else paste0("_",
 RESPONSE_LEVELS <- c("nonpeat", "otherpeat", "bog")
 
 # The one predictor the cross-validation partitions are cut on AND the skill/reliability
-# curves are indexed on (as a signed offset from the training bogs). It is also the axis
+# curves are read along. It is also the axis
 # of the climate-stratified absence draw. Warmest-quarter temperature is the axis the
 # projection travels; pinning it here replaces a data-driven choice (top-importance
 # materially shifting predictor) that picked a different, collinear temperature predictor
@@ -48,7 +48,7 @@ PARTITION_AXIS <- "bio10"
 # BOTH blocks: every cell a mapped bog touches is dilated by this many cells (a square,
 # queen-neighbourhood dilation) and none of the result may be drawn as an absence. Spec
 # diff D7 exists because the EU exclusion mask had this buffer and the Norway block did
-# not; one constant, read by pl0_collateEuropeanRaisedBog.R (rule 4) and
+# not; one constant, read by pl0_collateEuropeanRaisedBog.R and
 # pl0_labelNorwayBlock.R, is what keeps the two rules the same. 0 means no dilation.
 BOG_EDGE_BUFFER_CELLS <- 1L
 

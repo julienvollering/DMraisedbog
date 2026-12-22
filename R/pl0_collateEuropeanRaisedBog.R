@@ -2,7 +2,10 @@
 
 # PURPOSE: Selects EU raised-bog presences from Natura 2000 and EUNIS under stated evidence bars, and builds the exclusion mask M.
 
-# Plan section 3, rules 1-8 and 10. Two products, deliberately asymmetric:
+# REPORTED IN: Methods, "Europe block"; S1 Text, "European presences" and "Raised-bog mask
+# (Europe)"; Fig 1. History: plan_EUintegration.md.
+
+# Two products, deliberately asymmetric:
 #
 #   Presences P  -- narrow. Natura 2000 7110/7120 only, G-quality, representativity D
 #                   excluded, inside the unbuffered domain.
@@ -11,19 +14,19 @@
 #                   takes 7130 blanket bog, every DATAQUALITY and REPRESENTATIVITY grade,
 #                   EUNIS Q11 and Q12 plots, and EPM bog-like polygons.
 #
-# Rule 10 is the point of the asymmetry: a large Natura polygon that fails the presence
+# The point of the asymmetry: a large Natura polygon that fails the presence
 # rules stays in M, so it is excluded from BOTH absence classes and becomes unlabelled
 # rather than being quietly relabelled other-peat or non-peat. That is structural here,
 # not a filter that can silently fail.
 #
-# EUNIS Q-codes are used for LOCATION only, never as labels (plan section 2). Poor fen
+# EUNIS Q-codes are used for LOCATION only, never as labels. Poor fen
 # and quaking mire are constituents of raised-bog complexes -- lagg, hollows -- so a Q22
 # relevé inside a bog complex would be a spurious absence, systematically rather than
 # randomly. And the response is active raised-bog *function*, a landform and hydrology
 # concept; vegetation-type labels would silently redefine it.
 #
 # Site attributes are not used. COVER_HA, PERCENTAGE_COVER, CONSERVATION and RELSURFACE
-# are not trusted and play no part in any rule (plan section 3, section 4.3).
+# are not trusted and play no part in any rule.
 
 library(sf)
 library(terra)
@@ -38,7 +41,7 @@ dir.create("output/pl0", showWarnings = FALSE, recursive = TRUE)
 
 crs_3035 <- "EPSG:3035"
 
-# Buffers. The plan left "at least 1 cell" open (section 6); it is fixed here at one
+# Buffers, fixed at one
 # 250 m cell, applied twice for different reasons:
 #   - plot_buffer_m: EUNIS relevés are ~1 m2 point records with positional error, so a
 #     plot marks its cell, not its coordinate.
@@ -48,7 +51,7 @@ crs_3035 <- "EPSG:3035"
 plot_buffer_m <- 250
 domain_buffer_m <- 5000 # matches pl0_buildEPMmask.R, so M can reach the domain edge
 
-# Rule 6 cutoff: a site is "small" below this summed area of all its parts (D10).
+# Site-size cutoff: a site is "small" below this summed area of all its parts (D10).
 large_site_km2 <- 1
 
 ## Grids and domain ####
@@ -71,8 +74,8 @@ habitats <- st_read(natura_gpkg, layer = "HABITATS", quiet = TRUE)
 hab_mask <- habitats |>
   filter(HABITATCODE %in% c("7110", "7120", "7130"))
 
-# Presence side: rule 5 (7110/7120, G quality) and rule 7 (drop representativity D,
-# keep NA). Excluding on missing metadata would induce bias correlated with national
+# Presence side: 7110/7120 with G quality; representativity D is dropped (but
+# NA is kept). Excluding on missing metadata would induce bias correlated with national
 # reporting completeness -- the same error pattern avoided with PRECISION -- and the NA
 # rows are immaterial either way.
 hab_pres <- habitats |>
@@ -110,7 +113,7 @@ natura_parts <- function(hab) {
 sites_mask <- natura_parts(hab_mask) |>
   st_filter(domain_buf, .predicate = st_intersects)
 
-# The 1 km2 rule (rule 6) is a property of the SITE, not of its polygon parts: a site is
+# The 1 km2 rule is a property of the SITE, not of its polygon parts: a site is
 # multi-part, and most small parts are fragments of large sites (spec diff D10). Site
 # area is therefore the summed geometric area of ALL its parts, counted before the domain
 # clip, so a site straddling the domain edge is not shrunk into "small".
@@ -153,7 +156,7 @@ cat("EUNIS plots -- Q11:", nrow(eunis_q11), " Q11+Q12:", nrow(eunis_mask), "\n")
 
 ## Presences (rules 5-7) ####
 
-# Rule 6. Sites under 1 km2 are taken directly; larger ones are only usable where a Q11
+# Sites under 1 km2 are taken directly; larger ones are only usable where a Q11
 # relevé pins the bog inside the designated complex. A Natura site polygon delimits the
 # protected area, not the habitat, so the cutoff keeps sites small enough that the site
 # is mostly bog.
@@ -219,8 +222,7 @@ presence_lineage <- tibble(
 print(as.data.frame(presence_lineage))
 write_csv(presence_lineage, "output/pl0/eu_presence_lineage.csv", append = FALSE)
 
-# Plan section 4.2: the large-polygon loss is severe but climate-neutral. Recompute it
-# rather than trust the table -- it is the evidence that the loss costs power, not
+# The large-polygon loss is severe but climate-neutral. This table is the evidence that the loss costs power, not
 # coverage, and it is the first thing a reviewer will probe.
 large_with_q11 <- large$SITECODE %in% q11_large$SITECODE # whole site, any part
 
@@ -274,7 +276,7 @@ cat("Presence cells -- small sites:", presence_lineage$cells[1],
     " Q11 in large sites:", presence_lineage$cells[2],
     " total:", nrow(presences), "\n")
 
-## Exclusion mask M (rules 1-4) ####
+## Exclusion mask M ####
 
 # Built as a raster on the 250 m EU grid, because that is the form the absence sampler
 # consumes. The vector components are written alongside it for inspection.
@@ -288,7 +290,7 @@ mask_vector <- bind_rows(
 
 mask_rast <- rasterize(vect(mask_vector), grid_250m, field = 1L, touches = TRUE)
 
-# Rule 3: EPM bog-like polygons, where available. This is the component that stops a
+# EPM bog-like polygons, where available. This is the component that stops a
 # mapped European bog from being labelled other-peat by the EPM raster, so it is not
 # optional decoration -- without it the EU block would manufacture false negatives for
 # the bog class exactly where bogs are known.
@@ -397,7 +399,7 @@ writeRaster(
 epm_bog <- rast(epm_bog_path)
 cat("EPM bog-like cells in mask:", as.numeric(global(epm_bog, "sum", na.rm = TRUE)), "\n")
 
-# Rule 4: union, then dilate by BOG_EDGE_BUFFER_CELLS. focal max over a (2n+1)x(2n+1)
+# Union, then dilate by BOG_EDGE_BUFFER_CELLS. focal max over a (2n+1)x(2n+1)
 # window is exactly an n-cell square dilation on this grid.
 mask_M <- (!is.na(mask_rast)) | (epm_bog == 1)
 if (BOG_EDGE_BUFFER_CELLS > 0) {

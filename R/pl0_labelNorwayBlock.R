@@ -2,17 +2,14 @@
 
 # PURPOSE: Labels the Norwegian block into bog / other-peat / non-peat using artype_60 as a LABEL, applies the land-use screen, and draws the stratified absences.
 
-# The plan's remaining blocker (section 6): Norway's response has to mean the same thing
-# as the EU block's before the two can be row-bound. This script builds it.
-#
-# THE CHANGE IN ONE SENTENCE: artype_60 stops being a MASK and becomes a LABEL.
-#
-# pl2_createModelingFrame.R currently masks the population to `artype_60 >= 0.5 |
-# presence` and fits a binary response. That mask is what deleted the warm flank -- every
-# cell that is warm enough to have no peat at all was removed from the population, so the
-# model never saw where bogs stop on the warm side, only where they stop on the cold
-# side. Under the 3-class reframing (notebook 2026-06-05) the same layer instead splits
-# the absences into the two ecologically opposite flanks that raised bog sits between:
+# REPORTED IN: Methods, "Norway block" and "Land-use screen and climate-stratified draw";
+# S1 Text, "Labels" and "Absence draw". History: plan_EUintegration.md.
+
+# Norway's response has to mean the same thing as the EU block's before the two can be
+# row-bound. artype_60 (peatland share of the cell) is a LABEL here, never a mask: masking
+# the population to peatland would remove every cell too warm to hold peat, and with it the
+# evidence of where bogs stop on the warm side. The layer splits the absences into the two
+# ecologically opposite flanks that raised bog sits between:
 #
 #   Lyngstad presence         -> bog
 #   artype_60 >= 0.5          -> otherpeat   (cold flank: other mire)
@@ -21,15 +18,14 @@
 #   artype_60 NA              -> EXCLUDED    (no label available)
 #
 # The excluded middle band mirrors EPM map_cat 2 on the EU side, which the data producers
-# already label as the mixed-cell problem and which rule 9 drops. Without it Norway's
+# already label as the mixed-cell problem and which is dropped there. Without it Norway's
 # mixed cells would land in nonpeat while Europe's equivalents are discarded, and
 # "other-peat" would not mean the same thing on the two blocks -- which is precisely the
 # coherence that pooling depends on.
 #
 # The absence draw uses the shared sampler in R/functions.R, with the same bins and the
-# same budget constant as pl0_sampleEUabsences.R. Retiring the mask grows the Norway
-# candidate population from ~63k rows to the full ~1.76M-cell survey footprint, nearly
-# all of it nonpeat, so the same climate stratification that the EU block needs applies
+# same budget constant as pl0_sampleEUabsences.R. The Norway candidate
+# population is the full ~1.76M-cell survey footprint, nearly all of it nonpeat, so the same climate stratification that the EU block needs applies
 # here for the same reason.
 #
 # The footprint itself is NOT relaxed: absences are only meaningful inside the area
@@ -76,7 +72,7 @@ absence <- read_csv("output/absence_coords_regional.csv", show_col_types = FALSE
 
 ## Bog-edge buffer ####
 
-# The same rule as the EU exclusion mask (pl0_collateEuropeanRaisedBog.R, rule 4): every
+# The same rule as the EU exclusion mask (pl0_collateEuropeanRaisedBog.R): every
 # cell a mapped bog touches, dilated by BOG_EDGE_BUFFER_CELLS (config.R), is unavailable
 # as an absence (spec diff D7). Without it a cell partly covered by a Lyngstad bog, or
 # next to one, was a valid Norwegian absence while its EU equivalent was not. Presence cells are

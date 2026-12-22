@@ -2,6 +2,8 @@
 
 # PURPOSE: Converts the Lyngstad bog polygons and the survey footprint into presence and absence cell coordinate tables on the 250 m Norway grid.
 
+# REPORTED IN: Methods, "Norway block" (the presence rule: cell centre inside a polygon).
+
 library(tidyverse)
 library(sf)
 library(terra)

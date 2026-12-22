@@ -2,7 +2,10 @@
 
 # PURPOSE: Draws the EU absence block from domain minus M by the same shared stratified rule and land-use screen as the Norway block.
 
-# Plan section 3, rules 9-12. Absences A = domain \ M, split categorically by the EPM
+# REPORTED IN: Methods, "Europe block" and "Land-use screen and climate-stratified draw";
+# S1 Text, "Absence draw". History: plan_EUintegration.md.
+
+# Absences A = domain \ M, split categorically by the EPM
 # map_cat label:
 #
 #   map_cat 0  no peatland          -> nonpeat
@@ -10,14 +13,13 @@
 #   map_cat 2  peat in soil mosaic  -> EXCLUDED. This class *is* the mixed-cell problem,
 #                                     already labelled as such by the data producers.
 #
-# Rule 9 (NA handling) is settled upstream: pl0_buildEPMmask.R masks map_cat to EPM
+# NA handling is settled upstream: pl0_buildEPMmask.R masks map_cat to EPM
 # coverage, so an NA here is out-of-coverage and unknown, never a defaulted non-peat.
 #
-# Rules 11 and 12 are carried by draw_stratified_absences() in R/functions.R, which
+# The stratified draw is draw_stratified_absences() in R/functions.R, which
 # pl0_labelNorwayBlock.R calls with the same bins and the same budget constant. Keeping
 # the rule in one place is what makes the two blocks comparable: an "other-peat cell at
-# 18 degrees" means the same thing on both sides, which is what the dataset-blocked
-# comparison of section 1.5 relies on.
+# 18 degrees" means the same thing on both sides.
 
 library(sf)
 library(terra)
@@ -91,9 +93,9 @@ pool <- pool[keep_pool, ]
 
 ## Stratification axis ####
 
-# bio10 is the stratification axis because it is also the axis the section 1.3 sweep cuts
-# along; stratifying on one axis and cutting on another would leave the warm end of the
-# sweep to chance.
+# bio10 is the stratification axis because it is also the axis the
+# cross-validation partitions are cut along; stratifying on one axis and cutting on another
+# would leave the warm partitions to chance.
 #
 # Read by extract_native_predictors(), the function that later gives these rows their
 # training values in pl2_createModelingFrame.R, so a row's stratum and its training bio10

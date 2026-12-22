@@ -360,7 +360,7 @@ LANDUSE_MAX_NONLAND_PCT <- 50
 # because they are different measurements even though both mean "not usable land".
 #
 # Cells with no screen value are DROPPED, not kept: absence of WorldCover means absence of
-# land, and rule 9's principle applies -- uncovered cells are excluded, never defaulted.
+# land, so uncovered cells are excluded, never defaulted.
 landuse_screen_keep <- function(
   xy,
   label = "",
@@ -1104,28 +1104,27 @@ partition_by_presence_sorting <- function(
 
 # Shared absence sampling for the pooled EU + Norway block ####
 
-# One rule, stated once, applied to both blocks (plan_EUintegration.md section 3 rule 11
-# and section 5). Two properties the EU block was recruited for depend on it:
+# One rule, stated once, applied to both blocks (History:
+# plan_EUintegration.md). Two properties the EU block was recruited for depend on it:
 #
 #  - Climate stratification, never uniform-random. Non-peat supply is effectively
 #    unlimited in both domains, so a uniform draw puts almost every absence in the cool
 #    wet core where Norway already has data and almost none on the warm flank. That exact
 #    failure is already logged for pl0_modelGlobalScale.R.
 #  - Symmetry between blocks. Norway and Europe are sampled by the same function with the
-#    same bins, so "other-peat at 18 degrees" means the same thing on both sides and the
-#    dataset-blocked comparison of section 1.5 compares like with like.
+#    same bins, so "other-peat at 18 degrees" means the same thing on both sides.
 
 # Fixed 1-degree bio10 bins with a fixed origin, spanning both domains (Norway 1.8-17.9,
 # EU 6.1-21.0). Fixed rather than per-block quantiles so a stratum index is comparable
 # across blocks and across re-runs.
 BIO10_BREAKS <- seq(0, 25, by = 1)
 
-# Absences drawn per bog cell, per absence class. THE swept parameter of the sampling
-# design (section 1.5: any weight that survives must be swept, not tuned). Equal targets
+# Absences drawn per bog cell, per absence class. Fixed, not tuned and not
+# swept. Equal targets
 # per absence class deliberately depart from the natural class shares: raised bog is a
 # climatic intermediate flanked by two ecologically opposite classes, so both flanks need
 # real sample, and an area-proportional draw would leave other-peat too thin on the EU
-# side to carry the contrast. This is stated, symmetric and swept -- not silent.
+# side to carry the contrast. This is stated and symmetric between blocks.
 ABSENCES_PER_BOG_PER_CLASS <- 25
 
 # Equal allocation across strata, by water-filling: every stratum that holds cells gets

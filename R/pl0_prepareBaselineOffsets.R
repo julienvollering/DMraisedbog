@@ -2,6 +2,8 @@
 
 # PURPOSE: Computes, from Berkeley Earth gridded observations, the summer (JJA) warming from each palaeoclimate record's own "present" to 1981-2010, so both records can be placed on the CHELSA 1981-2010 baseline.
 
+# REPORTED IN: Methods, "The climate history of today's raised bogs"; S2 Text, "Baseline offsets".
+
 library(tidyverse)
 library(terra)
 
@@ -9,7 +11,7 @@ source("R/config.R")
 
 # Read-only to the model. Both records of the bogs' past arrive as anomalies against their own
 # present, while the future (CHELSA 2071-2100) is an absolute climate whose baseline is
-# CHELSA 1981-2010 (plan_climateHistory.md 3.9, decision 1):
+# CHELSA 1981-2010 (History: plan_climateHistory.md):
 #   - EPOCH-2 is relative to ~100 cal BP (~1850 CE). Its offset uses 1850-1900, the IPCC AR6
 #     preindustrial reference period.
 #   - TraCE21k is relative to its last slice, the 1900-1990 mean (CHELSA-TraCE21k technical
