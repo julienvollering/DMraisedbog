@@ -302,6 +302,7 @@ The bins of Figure 4.
 Each metric is the mean over the forests in the bin, with the range between them in brackets.
 Raised bogs and absences are the most held-out cells any one forest scored in the bin, not a sum over forests, because the forests score largely the same cells.
 A forest enters recall with at least `r S("skill_thin_min")` raised-bog cells, the false-positive rate (FPR) with at least `r S("skill_min_neg")` absence cells, and the AUC with both; an asterisk marks thin bins, where no forest holds `r S("skill_min_pos")` raised-bog cells.
+Above 20 °C the forests part: the one trained on the coldest range (below `r f2(min(TRUNC_CUTS))` °C) called `r pc(S("fpr_above20_highest_forest"))` of absence cells raised bog, the four others at most `r pc(S("fpr_above20_second_forest"))`, so the mean there describes none of them.
 The last two columns give the cumulative arm (S3 Table) in the same bins: its forests include some trained only on the coldest partitions, which call most warm cells raised bog, so both of its rates are higher in the warm bins.
 
 ```{r}
