@@ -553,7 +553,11 @@ skill_curves <- skill_curves_by_forest |>
   group_by(metric, bio10) |>
   summarise(lo = min(est), hi = max(est), n_forests = n(), est = mean(est), .groups = "drop")
 # Per-forest binned values along each axis, for the figure only (0.25 C for bio10 and
-# offset, 0.1 for DI; a forest-bin is drawn with >= MIN_POS / MIN_NEG rows).
+# offset, 0.1 for DI; a forest-bin is drawn with >= MIN_POS / MIN_NEG rows). Recall is also
+# kept for bins with THIN_MIN to MIN_POS - 1 test raised bogs, flagged `recall_thin`: above
+# ~16.75 C no forest-bin reaches MIN_POS, and Fig 4 shows these values as thin rather than
+# hiding that recall recovers there.
+THIN_MIN <- 5
 AXIS_BIN_WIDTH <- c(bio10 = 0.25, offset = 0.25, DI = 0.1)
 axis_bins <- map_dfr(names(AXIS_CANDIDATES), function(a) {
   col <- unname(AXIS_CANDIDATES[a])
@@ -565,7 +569,8 @@ axis_bins <- map_dfr(names(AXIS_CANDIDATES), function(a) {
       value = median(value),
       n_pos = sum(response == "bog"),
       n_neg = sum(response != "bog"),
-      recall_bog = if (n_pos >= MIN_POS) mean(called[response == "bog"]) else NA_real_,
+      recall_bog = if (n_pos >= THIN_MIN) mean(called[response == "bog"]) else NA_real_,
+      recall_thin = n_pos < MIN_POS,
       fpr_bog = if (n_neg >= MIN_NEG) mean(called[response != "bog"]) else NA_real_,
       .groups = "drop"
     )

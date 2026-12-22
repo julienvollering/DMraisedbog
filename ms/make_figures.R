@@ -1225,11 +1225,18 @@ bands <- tibble(
 )
 x_rng <- c(min(curves$bio10), max(curves$bio10))
 
+ep_thin_min <- 5
+shape_vals <- c(`warm truncation` = 16, `interior LOPO` = 1, 2)
+names(shape_vals)[3] <- sprintf("%d-%d test raised bogs", ep_thin_min, ep$min_pos - 1)
 bio10_panel <- function(metric, title, ylab) {
   cv <- curves |> filter(metric == !!metric)
   pts <- ep$axis_bins |>
     filter(axis == "bio10", !is.na(.data[[metric]])) |>
     mutate(forest = ifelse(grepl("^truncation", model), "warm truncation", "interior LOPO"))
+  if (metric == "recall_bog") {
+    pts <- pts |>
+      mutate(forest = ifelse(recall_thin, sprintf("%d-%d test raised bogs", ep_thin_min, ep$min_pos - 1), forest))
+  }
   g <- ggplot() +
     geom_rect(data = bands, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf, fill = scen), alpha = 0.22) +
     scale_fill_manual(values = SCEN_COL_ALL, breaks = bands$scen, name = "mapped raised bogs (10-90%)")
@@ -1244,13 +1251,13 @@ bio10_panel <- function(metric, title, ylab) {
     geom_ribbon(data = cv, aes(bio10, ymin = lo, ymax = hi), fill = "grey60", alpha = 0.45) +
     geom_point(data = pts, aes(value, .data[[metric]], shape = forest), size = 1.1, alpha = 0.6) +
     geom_line(data = cv, aes(bio10, est), linewidth = 0.8) +
-    scale_shape_manual(values = c(`warm truncation` = 16, `interior LOPO` = 1), name = "per forest, 0.25 °C bins") +
+    scale_shape_manual(values = shape_vals, limits = names(shape_vals), name = "per forest, 0.25 °C bins") +
     coord_cartesian(xlim = x_rng, ylim = c(0, 1)) +
     labs(title = title, x = "bio10 of the cell (°C)", y = ylab) +
     theme_ms +
     theme(legend.position = "bottom", legend.box = "vertical")
 }
-p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate")
+p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate") + guides(shape = "none")
 p4b <- bio10_panel("recall_bog", "B  raised-bog cells called raised bog", "recall")
 save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.box = "vertical"),
          "fig_skill_bio10", 7.5, 4.2)
@@ -1263,6 +1270,7 @@ axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the forest
               DI = "DI to the forest's training data")
 met_lab <- c(fpr_bog = "false-positive rate", recall_bog = "recall")
 ab <- ep$axis_bins |>
+  mutate(recall_bog = ifelse(recall_thin, NA_real_, recall_bog)) |>
   pivot_longer(c(fpr_bog, recall_bog), names_to = "metric", values_to = "est") |>
   filter(!is.na(est)) |>
   mutate(axis = factor(axis_lab[axis], levels = axis_lab), metric = factor(met_lab[metric], levels = met_lab))
