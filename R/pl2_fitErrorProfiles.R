@@ -392,6 +392,8 @@ error_profiles <- list(
   axis_feature = AXIS_FEATURE,
   offset_ref = OFFSET_REF,
   axis_ref_production = axis_ref_production,
+  # NOT REPORTED: each forest's own reference and number of training bogs, for reading by hand.
+  model_ref = model_ref,
   aoa_threshold = aoa_threshold,
   aoa_arm = AOA_ARM,
   cv_arm = CV_ARM,
