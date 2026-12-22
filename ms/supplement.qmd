@@ -102,10 +102,10 @@ These defaults depend on the package version.
 
 *Dissimilarity index.* We departed from the original method in three ways.
 Only the 32 climate predictors entered the distance: terrain and palaeoclimate do not change under future climate, so they cannot register projected change and would only dilute the distance.
-The weights were the permutation importance for the raised-bog class (how many more raised-bog cells are misclassified when a predictor's values are shuffled), so that the distance stresses what separates raised bog from the rest rather than peatland from non-peat.
+The weights were the importance of each predictor for the raised-bog class (how many more raised-bog cells are misclassified when cells are sent to the wrong side of every split on that predictor), so that the distance stresses what separates raised bog from the rest rather than peatland from non-peat.
 For the threshold we kept the original method's outlier fence (the upper quartile plus 1.5 times the interquartile range of the held-out cells' distances to the training cells of their fold), and computed it over all five leave-one-partition-out folds, in which every training cell is held out once.
 A cell inside it is therefore no more dissimilar from its training data than nearly all held-out cells were from theirs.
-Weights, standardisation and the mean distance between training cells were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are the raised-bog-class permutation importance (randomForestSRC's out-of-bag "anti" importance for the raised-bog class), as the median over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
+Weights, standardisation and the mean distance between training cells were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are randomForestSRC's out-of-bag "anti" importance for the raised-bog class, as the median over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
 The raised-bog column was used rather than the overall one because the balanced sample puts raised-bog cells out of bag in few trees, so the overall importance is driven by errors between the two abundant classes and measures what separates peatland from non-peat more than what separates raised bog from the rest.
 Projected cells were measured against the whole training frame.
 Terrain and palaeoclimate, left out of the distance, carry `r pc(static_share)` of the raised-bog-class importance.
@@ -183,7 +183,7 @@ rd("tables", "tblS_predictors.csv") |>
 The 43 predictors, in order of importance over all classes.
 *Changes*: whether the predictor changes in the future (2071--2100); those that do enter the dissimilarity index, and terrain and palaeoclimate, which are the same in every scenario, do not.
 *Shift (SD)*: the mean change from current to 2071--2100 climate (SSP3-7.0) at the Norwegian training cells, in standard deviations of the predictor in the pooled training frame.
-*Importance*: the permutation importance in the production forest, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when the predictor's values are shuffled).
+*Importance*: the "anti" importance in the production forest, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when cells are sent to the wrong side of every split on the predictor).
 Built by ms/make_figures.R as ms/tables/tblS_predictors.csv.
 
 # S2 Table. Partitions {#s2-table}
