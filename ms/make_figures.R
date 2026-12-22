@@ -103,12 +103,10 @@ no_grid <- rast("output/ar50_250m_land_EPSG3035.tif")
 no_bbox <- st_as_sfc(st_bbox(no_grid))
 
 numbers$n_lyngstad_polygons <- nrow(bogs)
-numbers$lyngstad_area_km2 <- as.numeric(sum(st_area(bogs))) / 1e6
 numbers$footprint_km2 <- as.numeric(sum(st_area(footprint))) / 1e6
 numbers$n_survey_projects <- nrow(projects)
 # Presences_EU holds one point per 250 m presence cell (D1), before the land-use screen
 numbers$n_eu_presence_cells <- nrow(eu_pres)
-numbers$eu_domain_km2 <- as.numeric(sum(st_area(domain))) / 1e6
 
 ## Fig 1: study area ####
 
@@ -184,7 +182,6 @@ mf <- read_csv(
     "y",
     "bio10",
     "gsp",
-    "elevation",
     "slope"
   ),
   show_col_types = FALSE
@@ -200,11 +197,7 @@ future_xy <- mf |> filter(scenario == "future") |> select(x, y, bio10, gsp)
 # Same bound as MAX_PLAUSIBLE["gsp"] in R/config.R. The wettest real cells are ~6,000 mm.
 GSP_MAX_PLAUSIBLE <- 1e5
 numbers$gsp_nodata_rows_training <- sum(train$gsp > GSP_MAX_PLAUSIBLE)
-numbers$gsp_nodata_rows_training_bog <- sum(
-  train$gsp > GSP_MAX_PLAUSIBLE & train$response == "bog"
-)
 numbers$gsp_nodata_rows_future <- sum(future_xy$gsp > GSP_MAX_PLAUSIBLE)
-numbers$gsp_nodata_max_bio10 <- max(train$bio10[train$gsp > GSP_MAX_PLAUSIBLE])
 future_bog <- train |>
   filter(response == "bog", dataset == "NO") |>
   select(x, y) |>
@@ -240,12 +233,6 @@ numbers$future_bog_bio10_median <- median(future_bog$bio10)
 numbers$future_bog_bio10_max <- max(future_bog$bio10)
 numbers$future_bog_share_above_pooled_bog_max <-
   mean(future_bog$bio10 > max(bog_tr$bio10))
-numbers$future_bog_share_above_no_bog_max <-
-  mean(future_bog$bio10 > max(bog_tr$bio10[bog_tr$dataset == "NO"]))
-warm18 <- train |> filter(bio10 > 18)
-numbers$warm18_n <- nrow(warm18)
-numbers$warm18_elevation_min <- min(warm18$elevation)
-numbers$warm18_elevation_max <- max(warm18$elevation)
 otherpeat <- train |> filter(response == "otherpeat")
 numbers$otherpeat_flat_share_NO <- mean(
   otherpeat$slope[otherpeat$dataset == "NO"] < 1
@@ -469,7 +456,7 @@ save_tbl(
 # For the authors, not the manuscript (JV, 2026-12-14): verifies the place names in
 # Results ("the Massif Central, Jura, Alpine foothills and the Bohemian belt") and the
 # one-degree-square counts read from output/pl2/occupancy_warm_evidence_cells.csv
-# (R/pl2_exploreOccupancy.R draws the same cells without a basemap). Written to ms/checks/.
+# (written by R/pl2_exploreOccupancy.R). Written to ms/checks/.
 CHECK_DIR <- "ms/checks"
 dir.create(CHECK_DIR, showWarnings = FALSE, recursive = TRUE)
 
@@ -507,10 +494,7 @@ towns <- tribble(
 )
 
 countries <- rnaturalearth::ne_countries(scale = 50, returnclass = "sf")
-dom_poly <- rast("output/pl0/eu_domain_5km.tif") |>
-  as.polygons() |>
-  st_as_sf() |>
-  st_transform(4326)
+dom_poly <- st_transform(domain, 4326)
 terrain <- rast("output/pl0/eu_terrain_250m.tif")[["elevation"]]
 
 warm_window <- function(xlim, ylim, title) {
