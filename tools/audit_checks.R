@@ -765,7 +765,7 @@ run_check(
   "Fig 4's bio10 bins, re-derived per forest in base R, equal error_profiles_bio10_bins.csv",
   {
     ref <- read_csv(out("pl2/error_profiles_bio10_bins.csv"), show_col_types = FALSE)
-    cv <- merge(cvp[cvp$arm %in% c("truncation", "lopo", "cumulative", "pairwise"), ],
+    cv <- merge(cvp,
                 distinct(part, dataset, x, y, bio10), by = c("dataset", "x", "y"))
     stopifnot(nrow(cv) == nrow(cvp))
     # Fig 4's forests by rule, not by the list the pipeline saved: every truncation forest,
@@ -773,8 +773,7 @@ run_check(
     ends <- paste0("all-but-", range(part$partition))
     set_of <- list(
       main = cv$arm == "truncation" | (cv$arm == "lopo" & !cv$train_partition %in% ends),
-      cumulative = cv$arm == "cumulative",
-      pairwise = cv$arm == "pairwise"
+      cumulative = cv$arm == "cumulative"
     )
     devs <- unlist(lapply(names(set_of), function(st) {
       d <- cv[set_of[[st]], ]

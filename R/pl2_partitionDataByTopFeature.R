@@ -2,6 +2,9 @@
 
 # PURPOSE: Cuts the frame into k CV partitions by sorting bog presences along the pinned partition axis (bio10), assigning other classes by range overlap.
 
+# REPORTED IN: Methods, "Partitions and cross-validation arms"; S2 Table (built from the frame
+# written here by ms/make_figures.R). NOT REPORTED: the three plots, checks for the log.
+
 # This script implements presence-based partitioning on the pinned partition axis.
 # Sorts presences along the feature and divides into k groups.
 # Absences are assigned by a complete tiling of the feature axis: interior cuts at the
@@ -70,10 +73,7 @@ cat("Total presences needed:", k_partitions * min_presences, "\n")
 
 # The axis is pinned (PARTITION_AXIS in R/config.R), not chosen by importance. It is
 # warmest-quarter temperature, the gradient the projection travels, and it is the same
-# axis the absence draw is stratified on and the skill curves are indexed on. An earlier
-# rule took the top-importance predictor among those that shift >= 0.5 SD under the
-# scenario; after the gsp rerun that picked a collinear temperature predictor other than
-# bio10, which left the partitions and the offset curves on different axes. The guard
+# axis the absence draw is stratified on and the skill curves are indexed on. The guard
 # below only confirms the pinned axis still moves under the scenario.
 most_important_feature <- PARTITION_AXIS
 

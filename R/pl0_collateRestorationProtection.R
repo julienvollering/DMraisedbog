@@ -5,9 +5,12 @@
 #  - Statsforvalteren's mire-restoration register (public view layers behind the dashboard
 #    "Myrrestaurering Innsyn Offentlig"): restoration projects and the actions mapped under
 #    them. Used with Statsforvalteren's permission; the layers carry no licence (notebook
-#    2026-11-19, plan_restorationProtection.md).
+#    2026-11-19).
 #  - Miljødirektoratet's protected areas (naturvernområder, Naturbase; NLOD 2.0), current
 #    and proposed.
+#
+# REPORTED IN: Methods, "Restoration and protection of the mapped raised bogs"; S10 Table, through
+# pl2_restorationProtection.R. History: plan_restorationProtection.md.
 #
 # Snapshot. RESTORATION_SNAPSHOT (R/config.R) names the date. The raw pages go to a folder
 # named after it, and the download is skipped if that folder exists, so a rerun reproduces

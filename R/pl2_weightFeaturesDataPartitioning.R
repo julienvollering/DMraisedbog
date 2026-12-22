@@ -2,45 +2,37 @@
 
 # PURPOSE: Fits the production balanced 3-class forest to derive the feature weights used by every weighted distance downstream, flagged dynamic/material.
 
-# Produces the feature weights used by every weighted feature-space distance
-# downstream: the partitioning feature (pl2_partitionDataByTopFeature.R) and the DI ruler
-# (pl2_freezeDIRuler.R).
+# REPORTED IN: Methods, "Area of applicability"; S1 Text, *Dissimilarity index* (the weights and
+# the share held by terrain and palaeoclimate); S1 Table (the shift column). The importances in
+# S1 Table are the production forest's own (pl2_predict.R). History: plan_EUintegration.md.
+
+# Produces the feature weights of the DI ruler (pl2_freezeDIRuler.R), and flags which
+# predictors change under the scenario at all.
 #
-# Three things changed with the EU integration (plan_EUintegration.md):
+# The weights are fitted on the whole pooled frame with the production learner (balanced
+# 3-class rfsrc, case.wt = make.wt(y), sampsize = make.size(y)), five forests that differ only
+# in their seed; the median over the five is the weight. `dataset` is a bookkeeping column,
+# never a predictor.
 #
-#  1. The response is a 3-level factor (nonpeat / otherpeat / bog), not binary. RFQ is
-#     therefore unavailable -- imbalanced()'s q* classifier is two-class only -- but that
-#     is a limit of the q* threshold, not of the package: rfsrc() is natively J-class and
-#     the documented balanced-RF recipe (case.wt = make.wt(y), sampsize = make.size(y),
-#     under ?rfsrc "imbalanced classification data") is written generically over the
-#     number of classes. One model, one training set, one prediction pass
-#     (notebook 2026-06-18).
-#  2. The frame is pooled over two blocks. `dataset` is a bookkeeping column, never a
-#     predictor -- it is the block label the dataset-blocked comparison of section 1.5
-#     is built on, and letting the forest split on it would let the model learn "EU" as
-#     a shortcut for the warm flank.
-#  3. Section 1.4 requires the DI ruler to be frozen across the pl3 sweep, taken once
-#     from the *production* fit. So the primary weights here are fitted on the whole
-#     pooled frame with the production learner, without absence subsampling: subsampling
-#     would make these weights something other than the production fit's. The reps vary
-#     only the seed, so `sd` measures the forest's own bootstrap/mtry noise.
-#
-# WHICH IMPORTANCE (spec diff M3, 2026-12-08). The weights are the *bog-class* column of
-# rfsrc's permutation VIMP, not the "all" column. "all" is the overall OOB misclassification
+# WHICH IMPORTANCE (spec diff M3, 2026-12-08). The weights are the *raised-bog-class* column of
+# rfsrc's out-of-bag importance, not the "all" column. "all" is the overall OOB misclassification
 # rate, and with make.wt/make.size the bog rows are almost always in bag, so that column is
-# set by the nonpeat/otherpeat errors: on the 2026-09 fit it had Spearman 0.95 with the
-# other-peat column and 0.65 with the bog column, and slope alone held 0.33 of "all" but
-# 0.04 of bog. The research question is where raised bog sits, so the ruler measures
-# distance along what separates bog from the rest. perf.type = "gmean" is not an
-# alternative here: rfsrc's G-mean is the two-class (imbalanced()) metric.
-# The bog-class column rests on fewer OOB rows than "all", so its seed-to-seed spread is
-# larger; the stability diagnostic below shows it.
+# set by the nonpeat/otherpeat errors. The research question is where raised bog sits, so the
+# ruler measures distance along what separates bog from the rest. perf.type = "gmean" is not
+# an alternative here: rfsrc's G-mean is the two-class (imbalanced()) metric.
 #
-# Two cross-checks from other architectures (randomForest's balanced forest, a multinomial
-# elastic net) are fitted alongside and written under their own `method` labels. They set
-# no weight downstream -- every consumer filters on the production label -- but the rank
-# agreement between them and the production ruler is the evidence that the ruler is a
-# property of the data rather than of one implementation.
+# `importance = TRUE` in randomForestSRC is "anti" importance, not Breiman-Cutler permutation:
+# an out-of-bag row is sent to the opposite daughter at every split on the predictor. The
+# manual warns it can be less accurate than permutation under strong class imbalance. The
+# randomForest cross-check below is a true permutation importance.
+#
+# NOT REPORTED: two cross-checks from other architectures (randomForest's balanced forest, a
+# multinomial elastic net), written under their own `method` labels; every consumer filters on
+# the production label. Kept as evidence that the ruler is a property of the data: on the
+# 2026-12 fit its Spearman rank correlation with the randomForest importance is 0.87 (0.81
+# over the dynamic predictors), with the elastic net's coefficients 0.03, which collinear
+# climate variables share out arbitrarily. Likewise the per-class importances
+# (weights_feature_by_class.csv), the seed-stability figure and the plots in the log.
 
 library(readr)
 library(dplyr)
@@ -60,7 +52,7 @@ NTREE <- 500
 
 # Reps vary the seed only, so they measure the forest's own bootstrap/mtry noise -- not
 # sampling variability in the training set, which is fixed by design here. A handful is
-# enough for that, and permutation VI over 85k rows is the expensive part: each rep costs
+# enough for that, and importance over 85k rows is the expensive part: each rep costs
 # 43 variables x NTREE OOB prediction passes over the whole frame.
 N_REPS <- 5
 
@@ -181,7 +173,7 @@ summarise_importance <- function(importance_reps, column = RULER_CLASS) {
 }
 
 # Cross-implementation check on the ruler: a different package, a different balancing
-# mechanism (per-class sampsize rather than case weights), the same permutation-VI idea.
+# mechanism (per-class sampsize rather than case weights), and permutation importance.
 get_brf_rf_importance <- function(outcome, predictors, n_reps = N_REPS_RF) {
   train_data <- cbind(outcome = droplevels(outcome), predictors) |>
     as.data.frame()
@@ -327,11 +319,8 @@ weights_glmnet <- summarise_importance(importance_glmnet)
 # metric and compresses measured novelty toward zero, biasing the reliability reading in
 # the direction that makes the projection look safer than it is.
 #
-# This is not a hypothetical here. Under the earlier all-class ruler `slope` alone took
-# 39.9% of the weight mass, and it is bit-identical between scenarios; so are `elevation`
-# and all nine `paleo_*` variables, which describe deglaciation history. Together that was
-# 55.5% of the ruler, inert. The bog-class ruler puts less on slope (0.04 vs 0.33 on the
-# 2026-09 fit), but terrain and paleo still carry weight; the share is printed below.
+# `slope`, `elevation` and all nine `paleo_*` variables are identical between scenarios and
+# still carry weight; the share is printed below and quoted in S1 Text.
 #
 # The restriction applies to the METRIC only. All 43 predictors stay in the model.
 
