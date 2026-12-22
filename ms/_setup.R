@@ -119,6 +119,8 @@ stopifnot(
   "the interior folds are not better than all folds" =
     S("lopo_interior_auc_bog") > cvv("lopo", "all", "auc_bog") &&
       S("lopo_interior_recall_bog") > cvv("lopo", "all", "recall_bog"),
+  "the interior folds no longer have the higher false-positive rate" =
+    S("lopo_interior_fpr_bog") > cvv("lopo", "all", "fpr_bog"),
   "interior forests score cells above 16 degC, or truncation forests below 15.75" =
     max(bf$bio10_median[grepl("^lopo", bf$model)]) < 16 &&
       min(bf$bio10_median[grepl("^trunc", bf$model)]) > 15.9,

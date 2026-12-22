@@ -1,8 +1,8 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-22, end of session): **design settled in section 8 (F1-F7); next is its TODO
-list, from item 1.** Rows E1-E22 of section 7 are the history behind it. `ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in
-`notebook.md` 2026-12-21 (c).
+Status (2026-12-22): **done; section 8's TODO is complete, branch `skill-revision` waits for
+JV's review and merge.** Section 8 (F1-F7) is the design in force; sections 2 and 7 are the
+history behind it. Results in `notebook.md` 2026-12-22.
 Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
 (JV's edits committed, section not closed) until this plan reaches stage 6.
@@ -108,14 +108,14 @@ Stage 2 deliverable: the table above with a JV column (default `ok`), as for the
       (aggregate line plus each model's points, per D6), S5 Table per-model counts and
       spread, by-class FPR (D7). `study_numbers.csv` keys renamed where their meaning
       changes (do not keep a key whose definition changed under the old name).
-- [ ] **6. Manuscript.** Rewrite, in this order, against the new numbers: M9/M10 (arm,
+- [x] **6. Manuscript.** Rewrite, in this order, against the new numbers: M9/M10 (arm,
       offset, bins, aggregation, uncertainty; one sentence on why skill is computed per
       model), R5, R1, Discussion (ii), the Fig 4 caption, S5 note, S1 Text *Dissimilarity
       index* if the AoA threshold moved. Revisit claims C5 (drop or rephrase "ranks raised
       bogs about as well") and C6 in `ms/shorten/claims.md`, for JV. Guards in `_setup.R`
       for every new fixed word. Then the `ms-shorten` workflow resumes for M9/M10 (outside
       reader, JV's edits, close).
-- [ ] **7. Close.** Full render (HTML, PDF, docx), `tools/audit_checks.R`, word counts;
+- [x] **7. Close.** Full render (HTML, PDF, docx), `tools/audit_checks.R`, word counts;
       `notebook.md` entry with old -> new for every changed number in the manuscript;
       update `CLAUDE.md` (section 4, item 5) and memory `pl3-evaluation-approach`.
 
@@ -201,7 +201,7 @@ Decisions and findings, 2026-12-22 (after JV saw the two-regime Fig 4):
 |---|---|---|
 | E17 | JV: the step at offset 0 in the two-regime Fig 4 is implausible (too optimistic just inside, too pessimistic just outside); offset alone is too simple a measure of difficulty | Partly drawing (inside value measured at -3.1 to -2.1, drawn flat to 0 across a 2 C gap with no data), partly real: at the same offset, forests with edges mid-range score AUC ~0.8 and forests with edge ~16 C score ~0.6, and recall/FPR at argmax depend on the training mix (pairwise:2 vs cumulative:1..2, same rows, AUC 0.80/0.76, recall 0.52/0.95) |
 | E18 | JV: cumulative arm to the supplement only; continue with truncation | Supersedes E8 for cumulative |
-| E19 | Tried: skill ~ s(offset from forest edge) + s(bio10) (+ s(offset from median)), binomial on rows (recall, FPR), beta on per-forest bins (AUC), forest random effect. **Not identified**: concurvity 1.00 with the forest effect (offset = bio10 - a per-forest constant), 0.98-1.00 without it; the production-line curves are artefacts (recall -> 1 beyond the edge). Structural reason: every map cell lies on edge = 18.05; the only forests with that edge (interior LOPO) are scored at 15-16 C. Raised bogs warmer than ~16.75 C are scored (below-15.95 scores all 370 up to 18.05; below-17.00 the 33 above 17), but they are few (55 above 16.75, 9 above 17.25: no 0.25 C bin reaches 30 per forest), and only forests with edges <= 17 C can score them, never one with edge 18.05. Recall beyond the production edge is unmeasurable in any design (no raised bogs are warmer than 18.05 C). FPR, by contrast, depends on absolute bio10 far more than on the forest's edge (forests of all edges agree; peak ~0.6-0.8 at 17.5-18.2 C, ~0 beyond 20 C) | `R/archive/explore_skillGAM.R`, `output/pl2/gam_identification_check.png` |
+| E19 | Tried: skill ~ s(offset from forest edge) + s(bio10) (+ s(offset from median)), binomial on rows (recall, FPR), beta on per-forest bins (AUC), forest random effect. **Not identified**: concurvity 1.00 with the forest effect (offset = bio10 - a per-forest constant), 0.98-1.00 without it; the production-line curves are artefacts (recall -> 1 beyond the edge). Structural reason: every map cell lies on edge = 18.05; the only forests with that edge (interior LOPO) are scored at 15-16 C. Raised bogs warmer than ~16.75 C are scored (below-15.95 scores all 370 up to 18.05; below-17.00 the 33 above 17), but they are few (55 above 16.75, 9 above 17.25: no 0.25 C bin reaches 30 per forest), and only forests with edges <= 17 C can score them, never one with edge 18.05. Recall beyond the production edge is unmeasurable in any design (no raised bogs are warmer than 18.05 C). FPR, by contrast, depends on absolute bio10 far more than on the forest's edge (forests of all edges agree; peak ~0.6-0.8 at 17.5-18.2 C, ~0 beyond 20 C; *corrected 2026-12-22: not beyond 20 C, where the forest trained below 15.95 C calls 79% of absences raised bog*) | `R/archive/explore_skillGAM.R`, `output/pl2/gam_identification_check.png` |
 | E21 | JV: show in the paper that skill follows absolute bio10 more than similarity to the training data. Implemented in `pl2_fitErrorProfiles.R` (per-row binomial GAM, s(axis) + forest random effect, axes bio10 / offset / DI; `error_profiles_axis_comparison.csv`) and `ms/make_figures.R` (`fig_skill_bio10`, `fig_skill_axes`). FPR: bio10 best for the map's forests (deviance explained 0.24 vs 0.15 offset, 0.17 DI) and for warm-side rows of all forests (0.42 vs 0.37 / 0.37); on all rows of all forests offset ties bio10 (0.397 / 0.394) and DI wins recall (narrow forests scored on both sides). Recall cannot discriminate the axes (two clusters of rows). Inside the range the per-forest curves step at partition boundaries: each interior LOPO forest scores only its own partition and they differ in FPR by up to ~0.3, so forest identity (operating point) is a second driver | 2026-12-22; map not rerun |
 | E22 | Recall-first robustness check, `R/pl2_thresholdSensitivity.R` (in RUNALL after compareScenarios). Scores are balanced vote fractions, not probabilities: cutoffs are placed by the production model's OOB recall/FPR. Same cutoff today and future. Result: loss holds until the cutoff inflates today's raised-bog map several-fold (SSP3-7.0 cells keep the label: 0% at argmax (OOB FPR 0.05), 1.5% at cutoff 0.3 (FPR 0.08, 1.5x area), 13% at 0.2 (FPR 0.12, 2.5x), 69% at 0.1 (FPR 0.20, 6x)). Median polygon bog score 0.99 today (near in-sample), 0.31 SSP1-2.6, 0.11 SSP3-7.0. Lost cells go 94-99% to non-peat, not other peat. JV (2026-12-22): recall-first labels as a method are dropped (FPR saturates in the SSP3-7.0 core); LOPO interior folds are the fair skill for SSP1-2.6 (Table 3 overall LOPO a floor); thin recall (5-29 test bogs per forest-bin) now drawn in Fig 4B: recall recovers to ~0.6-0.7 at 17-18 C | `output/pl2/threshold_sensitivity*.csv/png` |
 | E20 | Flag (JV, for later): consider adjusting the forests' operating point; the application would trade FPR for recall | Not started |
@@ -220,7 +220,7 @@ Decisions (JV, 2026-12-22), superseding earlier rows where they conflict:
 | F6 | Cumulative arm: supplement only; truncation for beyond the edge (E18) |
 | F7 | Manuscript framings and caveats are recorded as a comment block in `ms/ms.qmd` under "Skill against warming beyond the training bogs", plus a note on Discussion (ii) |
 
-TODO, in order:
+TODO, in order (**all done 2026-12-22**; the interior-fold skill now comes from the `lopo_interior_*` study numbers, not the pipeline):
 1. `pl2_fitErrorProfiles.R`: per-forest bin means along bio10 for Fig 4 (F2), AOA fence = LOPO (F4); drop `skill_curves`, the GAM curves and the inside-range value (keep the axis-comparison GAMs).
 2. `ms/make_figures.R`: Fig 4 (F2), `fig_skill_axes` FPR only (F5), Table 4 by bio10 bin.
 3. `pl2_mapReliability.R`: remove the skill layers, the recall band and `inside_range` (F3); keep DI, offset and AOA; drop the skill columns from `reliability_summary.csv` and `reliability_at_lyngstad.csv` and fix their readers (`ms/make_figures.R`, `ms/_setup.R`, `tools/audit_checks.R`).

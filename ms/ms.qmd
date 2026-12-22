@@ -434,7 +434,7 @@ The fading shows how plausible each $t_0$ is for a typical raised-bog cell (S2 T
 ## Cross-validated skill
 
 Leave-one-partition-out folds, each trained on four of the five partitions and so on nearly as many cells as the production model, ranked raised-bog cells above the others with an AUC of `r f2(cvv("lopo", "all", "auc_bog"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
-The three interior folds, which test the forest inside its own temperature range, did better: AUC `r f2(S("lopo_interior_auc_bog"))`, with `r pc(S("lopo_interior_recall_bog"))` of raised-bog cells recovered and `r pc(S("lopo_interior_fpr_bog"))` of absence cells called raised bog.
+The three interior folds, which test the forest inside its own temperature range, ranked raised bogs better (AUC `r f2(S("lopo_interior_auc_bog"))`) and recovered more of them (`r pc(S("lopo_interior_recall_bog"))`), but also called more absence cells raised bog (`r pc(S("lopo_interior_fpr_bog"))`).
 The warm-truncation forests, scored only on cells warmer than their training data, recovered `r pc(cvv("truncation", "all", "recall_bog"))` of raised-bog cells at a false-positive rate of `r pc(cvv("truncation", "all", "fpr_bog"))` and an AUC of `r f2(cvv("truncation", "all", "auc_bog"))`.
 In the leave-one-partition-out arm, the forest called raised bog more readily in Norway than in Europe: it recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe (S3 Table).
 
@@ -533,7 +533,7 @@ The advantage of bio10 holds for forests extended towards warmer climates: over 
 
 The `r n0(S("n_polygons_scenario"))` mapped raised bogs move along this gradient from a median bio10 of `r f1(S("lyngstad_bio10_cur_median"))` °C today to `r f1(S("lyngstad_bio10_mild_median"))` °C under SSP1-2.6 and `r f1(S("lyngstad_bio10_fut_median"))` °C under SSP3-7.0.
 Under SSP1-2.6 they stay within the temperature range of the training raised bogs, so the skill of the interior folds applies, although the warmer half of that range (above 16 °C) was tested only by extrapolating forests.
-Under SSP3-7.0 `r pc(S("lyngstad_share_in_fpr_peak_fut"))` of them fall in the range where the forests call raised bog liberally (17.50--18.25 °C), and `r pc(S("lyngstad_share_beyond_fpr_peak_fut"))` end up beyond it, where the forests call fewer cells raised bog and recall cannot be tested.
+Under SSP3-7.0, `r pc(S("lyngstad_share_in_fpr_peak_fut"))` of them fall in the range where the forests call raised bog liberally (17.50--18.25 °C), and `r pc(S("lyngstad_share_beyond_fpr_peak_fut"))` end up beyond it, where the forests call fewer cells raised bog and recall cannot be tested.
 The projected loss is therefore not explained by a forest that turns to absence as soon as it leaves its training range, but the skill behind it is incompletely known where it matters most.
 
 ![**Cross-validated skill along the temperature gradient.** Each point is one forest's value in a bin of `r f2(S("skill_bio10_bin"))` °C of warmest-quarter temperature (bio10); the line is the mean over the forests in the bin.
@@ -594,7 +594,7 @@ In other words, the projection is well supported by labelled cells of the two ot
 Its skill at the mapped raised bogs under SSP3-7.0 can therefore be stated only in part: the false-positive rate can be read off @fig-skill at each bog's temperature, the recall cannot.
 
 ![**Reliability layers over the 2071--2100 projection domain (SSP3-7.0).** (A) Warmest-quarter temperature relative to the warmest raised bog in the training data; red: warmer.
-(B) Dissimilarity index to the training data of all classes; the colour scale ends at the applicability threshold (`r f2(S("aoa_threshold"))`), which `r n0(n_out("future"))` cells exceed, too few to see at this scale.
+(B) Dissimilarity index to the training data of all classes; the colour scale ends at the applicability threshold (`r f2(S("aoa_threshold"))`), which `r n0(n_out("future"))` cells exceed (red, hardly visible at this scale).
 Rasters aggregated to 2 km.](figures/fig_reliability.png){#fig-reliability}
 
 # Discussion
