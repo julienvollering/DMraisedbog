@@ -3,7 +3,7 @@
 # PURPOSE: Asks whether the projected 2071-2100 climate of today's Norwegian raised bogs lies inside the climate those same bogs have lived through since an assumed fen-to-bog transition age t0, using two palaeoclimate records.
 
 # REPORTED IN: Methods "The climate history of today's raised bogs"; Results "The future
-# against the bogs' own past" (Fig 3); S2 Text; S7 Table. Drawn and tabulated by
+# against the bogs' own past" (fig-climatehistory); S2 Text; S7 Table. Drawn and tabulated by
 # ms/make_figures.R ("climate history" section) from the climatehistory_*.csv written here.
 # Not reported: the TraCE baseline check, the low-elevation flag and the reference hull,
 # each tagged NOT REPORTED below. History: plan_climateHistory.md.

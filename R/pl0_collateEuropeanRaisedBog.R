@@ -3,7 +3,7 @@
 # PURPOSE: Selects EU raised-bog presences from Natura 2000 and EUNIS under stated evidence bars, and builds the exclusion mask M.
 
 # REPORTED IN: Methods, "Europe block"; S1 Text, "European presences" and "Raised-bog mask
-# (Europe)"; Fig 1. History: plan_EUintegration.md.
+# (Europe)"; fig-studyarea. History: plan_EUintegration.md.
 
 # Two products, deliberately asymmetric:
 #

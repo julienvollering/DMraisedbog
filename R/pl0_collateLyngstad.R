@@ -2,7 +2,7 @@
 
 # PURPOSE: Reads the raw Lyngstad shapefiles/dbf per region, standardises attributes and CRS, and writes the merged bog polygons to data/DMraisedbog.gpkg.
 
-# REPORTED IN: Methods, "Norway block"; Fig 1.
+# REPORTED IN: Methods, "Norway block"; fig-studyarea.
 
 library(tidyverse)
 library(foreign)

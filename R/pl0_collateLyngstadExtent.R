@@ -2,7 +2,7 @@
 
 # PURPOSE: Matches NiB orthophoto stripes to the Lyngstad project reports to delimit the area actually surveyed -- the only area where an absence is meaningful.
 
-# REPORTED IN: Methods, "Norway block"; S1 Text, "Survey footprint (Norway)"; Fig 1.
+# REPORTED IN: Methods, "Norway block"; S1 Text, "Survey footprint (Norway)"; fig-studyarea.
 
 library(tidyverse)
 library(sf)

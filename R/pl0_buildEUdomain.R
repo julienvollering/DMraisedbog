@@ -2,7 +2,7 @@
 
 # PURPOSE: Delimits the EU absence domain (Tanneberger mire region IV, intersected with EU-27, EPM coverage and the 5 km working grid, minus Norway).
 
-# REPORTED IN: Methods, "Europe block"; Fig 1. History: plan_EUintegration.md.
+# REPORTED IN: Methods, "Europe block"; fig-studyarea. History: plan_EUintegration.md.
 
 # The EU block is drawn from
 #

@@ -3,8 +3,8 @@
 # PURPOSE: Design-weighted bog prevalence, per data block, across the climate space the future Norwegian bog cells move into, and where the warm evidence lies.
 
 # REPORTED IN: Methods, "A model-free description of climate occupancy"; Results, "Where the
-# future takes today's raised bogs"; Fig 2B-C; S4 Table (occupancy_grid.csv); the
-# one-degree-square counts in Results (occupancy_warm_evidence_cells.csv). Fig 2A and its
+# future takes today's raised bogs"; fig-occupancy (B-C); S4 Table (occupancy_grid.csv); the
+# one-degree-square counts in Results (occupancy_warm_evidence_cells.csv). fig-occupancy (A) and its
 # numbers come from the modelling frame in ms/make_figures.R, not from here.
 # Not reported: the bio12 grid at the end, tagged there.
 
