@@ -108,9 +108,9 @@ numbers$n_survey_projects <- nrow(projects)
 # Presences_EU holds one point per 250 m presence cell (D1), before the land-use screen
 numbers$n_eu_presence_cells <- nrow(eu_pres)
 
-## Fig 1: study area ####
+## fig-studyarea ####
 
-# Fig 1 shows the mapped polygons the Results count: the one polygon with no cell that
+# fig-studyarea shows the mapped polygons the Results count: the one polygon with no cell that
 # passes the land-use screen is left out, as in the projection summaries.
 fig1_ids <- read_csv(
   "output/pl2/scenario_comparison_polygons.csv",
@@ -170,7 +170,7 @@ p1b <- ggplot() +
 
 save_fig(p1a + p1b + plot_layout(widths = c(1.9, 1)), "fig_studyarea", 7.5, 6)
 
-## Fig 2: climate space and occupancy ####
+## fig-occupancy and S4 Table: climate space and occupancy ####
 
 mf <- read_csv(
   "output/pl2/modeling_frame_regional.csv",
@@ -597,7 +597,7 @@ cat("wrote", file.path(CHECK_DIR, "warm_evidence_map.png"), "\n")
 
 ## Fig: climate history of today's bogs against the future ####
 
-# From R/pl2_exploreClimateHistory.R (plan_climateHistory.md). Two independent records of
+# From R/pl2_exploreClimateHistory.R. Two independent records of
 # the bogs' past, run in parallel and never blended (plan 3.9): TraCE21k (a transient climate
 # simulation, centennial) and EPOCH-2 (a pollen-based reconstruction, millennial). Both are
 # placed on the CHELSA 1981-2010 baseline with the observed summer warming from each record's
@@ -1072,11 +1072,11 @@ for (ssp in names(SCEN_LAB)) {
   ]
 }
 
-## Fig 4 and Table 4: skill along bio10 ####
+## fig-skill, S3 Fig and S5 Table: skill along bio10 ####
 
 # Skill is computed within each cross-validation forest and then averaged
-# (plan_skillRevision.md). The axis is absolute bio10 (E21), in 0.25 C bins: each forest's
-# value is a point, the plain mean over the forests in the bin the line (F2; no smoother, no
+# The axis is absolute bio10, in 0.25 C bins: each forest's
+# value is a point, the plain mean over the forests in the bin the line (no smoother, no
 # band). The forests are the warm-truncation arm (beyond the forest's warmest training bog)
 # and the leave-one-partition-out folds holding out an interior partition (inside it).
 ep <- readRDS("output/pl2/error_profiles.rds")
@@ -1106,14 +1106,6 @@ lyng_off_cur <- poly_offset(rel_cur)
 lyng_off_mild <- poly_offset(rel_mild)
 
 numbers$axis_ref_edge_bio10 <- axis_ref
-numbers$axis_ref_median_bio10 <- ep$axis_ref_production_all[["median"]]
-numbers$lyngstad_edge_offset_future_q10 <- quantile(lyng_off_fut, 0.10, na.rm = TRUE)
-numbers$lyngstad_edge_offset_future_median <- median(lyng_off_fut, na.rm = TRUE)
-numbers$lyngstad_edge_offset_future_q90 <- quantile(lyng_off_fut, 0.90, na.rm = TRUE)
-numbers$lyngstad_edge_offset_current_median <- median(lyng_off_cur, na.rm = TRUE)
-numbers$lyngstad_edge_offset_mild_q10 <- quantile(lyng_off_mild, 0.10, na.rm = TRUE)
-numbers$lyngstad_edge_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
-numbers$lyngstad_edge_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
 numbers$lyngstad_share_beyond_edge <- mean(lyng_off_fut > 0, na.rm = TRUE)
 numbers$lyngstad_share_beyond_edge_mild <- mean(lyng_off_mild > 0, na.rm = TRUE)
 # Warmer than the interior folds test (their bins end at 16 C) under SSP1-2.6.
@@ -1126,37 +1118,25 @@ numbers$skill_min_pos <- ep$min_pos
 numbers$skill_min_neg <- ep$min_neg
 numbers$skill_thin_min <- ep$thin_min
 numbers$skill_bio10_bin <- ep$bio10_bin
-for (a in ep$aoa_by_arm$arm) {
-  numbers[[paste0("aoa_threshold_", a)]] <- ep$aoa_by_arm$aoa_threshold[ep$aoa_by_arm$arm == a]
-}
-# Fig 4 is read by looking up a bog's bio10, so the mapped bogs' bio10 under each scenario is
+# fig-skill is read by looking up a bog's bio10, so the mapped bogs' bio10 under each scenario is
 # drawn as bands. Recall stops at the warmest raised bog: no raised bog is warmer, so recall
 # cannot be tested there.
 lyng_bio_fut <- lyng_off_fut + axis_ref
 lyng_bio_cur <- lyng_off_cur + axis_ref
 lyng_bio_mild <- lyng_off_mild + axis_ref
 for (sc in c("cur", "mild", "fut")) {
-  v <- get(paste0("lyng_bio_", sc))
-  numbers[[paste0("lyngstad_bio10_", sc, "_q10")]] <- quantile(v, 0.10, na.rm = TRUE)
-  numbers[[paste0("lyngstad_bio10_", sc, "_median")]] <- median(v, na.rm = TRUE)
-  numbers[[paste0("lyngstad_bio10_", sc, "_q90")]] <- quantile(v, 0.90, na.rm = TRUE)
+  numbers[[paste0("lyngstad_bio10_", sc, "_median")]] <- median(
+    get(paste0("lyng_bio_", sc)),
+    na.rm = TRUE
+  )
 }
 ac <- ep$axis_comparison
-for (r in seq_len(nrow(ac))) {
-  numbers[[sprintf("axis_%s_%s_%s_dev", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$dev_expl[r]
-  numbers[[sprintf("axis_%s_%s_%s_daic", ac$forests[r], ac$metric[r], ac$axis[r])]] <- ac$delta_aic[r]
+# The deviance explained by each axis, false positives only (S3 Fig).
+for (r in which(ac$metric == "fpr")) {
+  numbers[[sprintf("axis_%s_fpr_%s_dev", ac$forests[r], ac$axis[r])]] <- ac$dev_expl[r]
 }
 bins_main <- ep$bio10_bins |> filter(forests == "main") |> arrange(abin)
 pts_main <- ep$bio10_by_forest |> filter(forests == "main")
-# The FPR of the bin each mapped bog falls in, median over the bogs, with the share of the
-# bogs whose bin has a value (bogs colder than the first tested bin have none).
-fpr_at <- function(x) bins_main$fpr_bog[match(floor(x / ep$bio10_bin), bins_main$abin)]
-for (sc in c("cur", "mild", "fut")) {
-  v <- get(paste0("lyng_bio_", sc))
-  v <- v[!is.na(v)]
-  numbers[[paste0("fpr_bin_lyngstad_", sc, "_median")]] <- median(fpr_at(v), na.rm = TRUE)
-  numbers[[paste0("fpr_bin_lyngstad_", sc, "_covered")]] <- mean(!is.na(fpr_at(v)))
-}
 # Where the mapped bogs sit relative to the false-positive peak (17.50-18.25 C) under SSP3-7.0.
 v <- lyng_bio_fut[!is.na(lyng_bio_fut)]
 numbers$lyngstad_share_in_fpr_peak_fut <- mean(v >= 17.5 & v < 18.25)
@@ -1215,11 +1195,10 @@ p4a <- bio10_panel("fpr_bog", "A", "false-positive rate")
 p4b <- bio10_panel("recall_bog", "B", "recall")
 save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom"),
          "fig_skill_bio10", 7.5, 4.2)
-unlink(c("ms/figures/fig_skill_offset.png", "ms/figures/fig_skill_offset.pdf"))
 
-# Fig S (axes): which axis do the forests' false-positive rates line up on? Per-forest 0.25 C
-# (bio10, offset) or 0.1 (DI) bins, the forests of Fig 4; deviance explained by the
-# single-axis GAM (with forest random effect) in each panel. FPR only (F5): recall cannot
+# S3 Fig: which axis do the forests' false-positive rates line up on? Per-forest 0.25 C
+# (bio10, offset) or 0.1 (DI) bins, the forests of fig-skill; deviance explained by the
+# single-axis GAM (with forest random effect) in each panel. FPR only: recall cannot
 # tell the axes apart, its rows sit in two clusters.
 axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the forest's\nwarmest training raised bog (°C)",
               DI = "DI to the forest's training data")
@@ -1241,7 +1220,7 @@ p_axes <- ggplot(ab, aes(value, fpr_bog, group = model, colour = ref_edge)) +
   theme(strip.placement = "outside", legend.position = "right")
 save_fig(p_axes, "fig_skill_axes", 7.5, 2.9)
 
-# Table 4 (S5): Fig 4's bins in numbers, then the two sensitivity arms on the same bins. Per
+# S5 Table: fig-skill's bins in numbers, then the cumulative arm on the same bins. Per
 # bin, the forests that entered (recall: >= thin_min raised-bog rows; FPR: >= min_neg
 # others; AUC: both), the held-out raised bogs and absences behind them (the most any one
 # forest holds: the forests score largely the same rows), and each metric as the mean over
@@ -1254,7 +1233,7 @@ fmt_range <- function(est, lo, hi, n) {
   )
 }
 tbl_bio10 <- ep$bio10_bins |>
-  arrange(factor(forests, levels = c("main", "cumulative", "pairwise")), abin) |>
+  arrange(factor(forests, levels = c("main", "cumulative")), abin) |>
   mutate(
     recall_bog = fmt_range(recall_bog, recall_bog_min, recall_bog_max, n_models_pos),
     fpr_bog = fmt_range(fpr_bog, fpr_bog_min, fpr_bog_max, n_models_neg),
@@ -1274,9 +1253,8 @@ tbl_bio10 <- ep$bio10_bins |>
     auc_bog
   )
 save_tbl(tbl_bio10, "tbl_bio10_bins")
-unlink("ms/tables/tbl_offset_bins.csv")
 
-## Fig 4: projected class probabilities over Norway ####
+## fig-projection: projected class probabilities over Norway ####
 
 # Panels A-B: scores averaged over 2 km display blocks. Panels C-D: the class is decided
 # per 250 m cell first, and a block is shown raised bog if any of its cells is predicted
@@ -1397,7 +1375,7 @@ domain_transitions <- as.data.frame(
   )
 save_tbl(domain_transitions, "tbl_domain_transitions")
 
-## Fig 5 and Table 5: change at the Lyngstad raised bogs ####
+## S1 Fig and tbl-transitions (SSP3-7.0): change at the mapped raised bogs ####
 
 lyng_pred <- st_read(
   "output/pl2/lyngstad_predictions.gpkg",
@@ -1463,20 +1441,12 @@ tbl_trans <- lyng_pred |>
 save_tbl(tbl_trans, "tbl_transitions")
 
 pb <- lyng_pred |> st_drop_geometry()
-numbers$lyngstad_pbog_current_mean <- mean(pb$prob_bog_current, na.rm = TRUE)
-numbers$lyngstad_pbog_future_mean <- mean(pb$prob_bog_future, na.rm = TRUE)
 numbers$lyngstad_pbog_change_median <- median(pb$change_bog, na.rm = TRUE)
-numbers$lyngstad_pbog_change_q05 <- quantile(pb$change_bog, 0.05, na.rm = TRUE)
-numbers$lyngstad_pbog_change_q95 <- quantile(pb$change_bog, 0.95, na.rm = TRUE)
 numbers$lyngstad_share_declining <- mean(pb$change_bog < 0, na.rm = TRUE)
-numbers$lyngstad_future_pbog_above_0.5 <- mean(
-  pb$prob_bog_future > 0.5,
-  na.rm = TRUE
-)
 
-## Fig 6: reliability layers over the future domain ####
+## fig-reliability: reliability layers over the future domain ####
 
-# No skill is mapped (plan_skillRevision.md F3): A, how far each cell is beyond the warmest
+# No skill is mapped: A, how far each cell is beyond the warmest
 # training raised bog; B, the dissimilarity index the area of applicability is cut on.
 rel_agg <- aggregate(rel_fut[[c("offset", "DI")]], fact = AGG, fun = "mean", na.rm = TRUE)
 rel_df <- as.data.frame(rel_agg, xy = TRUE)
@@ -1507,7 +1477,7 @@ p6b <- ggplot() +
   theme_map
 save_fig(p6a + p6b, "fig_reliability", 7.5, 3.6)
 
-## Fig 7 and table: the milder scenario ####
+## fig-scenarios and tbl-transitions: the milder scenario ####
 
 # Polygon-level comparison written by pl2_compareScenarios.R (ID = row of the Lyngstad
 # layer). The SSP3-7.0 classes must be the ones pl2_interpret.R wrote, or the two legs
@@ -1661,9 +1631,8 @@ save_tbl(tbl_sc, "tbl_transitions_scenarios")
 
 # What the polygons that keep the class have in common (a gradient, not a split: the ranges
 # overlap), and how far the raised-bog score falls under each scenario.
-lat <- st_coordinates(st_transform(bog_pts, 4326))[, 2]
 kept_cmp <- today_bog |>
-  mutate(kept = class_mild == "bog", lat = lat[ID])
+  mutate(kept = class_mild == "bog")
 numbers$n_polygons_scenario <- nrow(poly_sc)
 numbers$n_bog_today_polygons <- nrow(today_bog)
 numbers$n_bog_kept_mild <- sum(today_bog$class_mild == "bog")
@@ -1676,8 +1645,6 @@ numbers$kept_bio10_current_median <- median(kept_cmp$bio10_current[
 numbers$nonpeat_bio10_current_median <- median(kept_cmp$bio10_current[
   kept_cmp$class_mild == "nonpeat"
 ])
-numbers$kept_lat_median <- median(kept_cmp$lat[kept_cmp$kept])
-numbers$lost_lat_median <- median(kept_cmp$lat[!kept_cmp$kept])
 numbers$polygon_pbog_change_mean_mild <- mean(
   poly_sc$pbog_mild - poly_sc$pbog_current
 )
@@ -1686,9 +1653,6 @@ numbers$polygon_pbog_change_mean_harsh <- mean(
 )
 numbers$polygon_share_declining_mild <- mean(
   poly_sc$pbog_mild < poly_sc$pbog_current
-)
-numbers$polygon_share_declining_harsh <- mean(
-  poly_sc$pbog_harsh < poly_sc$pbog_current
 )
 
 # The strict loss criterion per polygon, over all mapped polygons in the projection domain
@@ -1711,9 +1675,9 @@ numbers$n_bog_strict_harsh <- sum(poly_sc$pbog_harsh >= ref_cut)
 numbers$polygon_pbog_max_mild <- max(poly_sc$pbog_mild)
 numbers$polygon_pbog_max_harsh <- max(poly_sc$pbog_harsh)
 
-## Restoration and protection of the mapped raised bogs ####
+## S10 Table: restoration and protection of the mapped raised bogs ####
 
-# From R/pl2_restorationProtection.R (plan_restorationProtection.md): one row per mapped
+# From R/pl2_restorationProtection.R: one row per mapped
 # raised-bog polygon (ID = row of the Lyngstad layer) with its fate in the scenario figure,
 # its protection and the restoration projects in and beside it, and a long summary with
 # the register checks and the protection tests. Numbers for the text and S10 Table; no
@@ -1785,20 +1749,13 @@ save_tbl(tbl_rp, "tbl_restoration_protection")
 rp_persist <- rp_cls |> filter(fate_group == "persists under SSP1-2.6")
 rp_lost <- rp_cls |> filter(fate_group == "lost under both")
 rp_restored <- rp_cls |> filter(restored_in)
-rp_cand <- rp_cls |> filter(candidate_near)
 rp_completed <- rp_cls |> filter(n_in_completed > 0)
 
 # Restoration register
 numbers$rp_share_actions_in_bog <- rp("share_actions_in_raised_bog")
 numbers$rp_georef_median_m <- rp("median_point_to_action_m", "completed")
-numbers$rp_georef_share_250m <- rp("share_point_within_250m_of_action", "completed")
-numbers$rp_n_point_outside_actions_in <- rp("projects_point_outside_actions_in")
-numbers$rp_n_projects_completed <- rp("projects", "completed")
-numbers$rp_n_projects_planned <- rp("projects", "planned")
-numbers$rp_n_projects_candidate <- rp("projects", "candidate")
 # Raised bogs with completed or planned work in them, by fate
 numbers$rp_n_restored <- nrow(rp_restored)
-numbers$rp_n_restored_near <- sum(rp_cls$restored_near)
 numbers$rp_n_restored_kept_mild <- sum(rp_restored$fate_group == "persists under SSP1-2.6", na.rm = TRUE)
 numbers$rp_n_restored_kept_harsh <- sum(rp_restored$class_harsh == "bog")
 numbers$rp_n_restored_lost <- sum(rp_restored$fate == "lost under both")
@@ -1807,20 +1764,13 @@ numbers$rp_n_restored_not_today <- sum(rp_restored$fate == "not raised bog today
 numbers$rp_n_candidate_projects_in <- rp("projects_in", "candidate")
 numbers$rp_n_candidate_projects_beside <- rp("projects_beside", "candidate")
 numbers$rp_n_candidate_projects_on_lost <- rp("candidate_projects_in_or_beside", "lost under both")
-numbers$rp_n_candidate_bogs <- nrow(rp_cand)
-numbers$rp_n_candidate_bogs_unprotected <- sum(!rp_cand$protected)
 # Protection, persisting against lost
 numbers$rp_n_protected <- sum(rp_cls$protected)
 numbers$rp_n_protected_not_reserve <- sum(rp_cls$protected & rp_cls$prot_type != "nature reserve")
-numbers$rp_n_proposed <- sum(rp_cls$proposed)
 numbers$rp_n_persist <- nrow(rp_persist)
 numbers$rp_n_persist_protected <- sum(rp_persist$protected)
 numbers$rp_n_lost <- nrow(rp_lost)
 numbers$rp_n_lost_protected <- sum(rp_lost$protected)
-numbers$rp_share_any_overlap_persist <- mean(rp_persist$prot_share > 0)
-numbers$rp_share_any_overlap_lost <- mean(rp_lost$prot_share > 0)
-numbers$rp_area_share_persist <- sum(rp_persist$prot_share * rp_persist$area_ha) / sum(rp_persist$area_ha)
-numbers$rp_area_share_lost <- sum(rp_lost$prot_share * rp_lost$area_ha) / sum(rp_lost$area_ha)
 numbers$rp_fisher_or <- rp("fisher_or")
 numbers$rp_fisher_or_lo <- rp("fisher_or_lo")
 numbers$rp_fisher_or_hi <- rp("fisher_or_hi")
@@ -1837,10 +1787,6 @@ numbers$rp_n_namdalen <- nrow(rp_nf)
 numbers$rp_n_namdalen_protected <- sum(rp_nf$protected)
 numbers$rp_n_namdalen_persist <- sum(rp_nf$fate_group == "persists under SSP1-2.6", na.rm = TRUE)
 numbers$rp_namdalen_dist_km_median <- median(rp_nf$dist_protected_m) / 1000
-numbers$rp_n_persist_in_unprotected_regions <- rp_persist |>
-  group_by(region) |>
-  filter(!any(protected)) |>
-  nrow()
 # The survey's conservation value of the raised-bog parts (1 = highest), persisting
 # against lost
 numbers$rp_value_mean_persist <- rp("value_mean", "persists under SSP1-2.6")
@@ -1852,7 +1798,7 @@ numbers$rp_value_region_se <- rp("value_region_se")
 numbers$rp_n_completed <- nrow(rp_completed)
 numbers$rp_n_completed_reserve <- sum(rp_completed$prot_type == "nature reserve")
 
-## Table 1: training frame ####
+## tbl-frame: training frame ####
 
 frame <- read_csv(
   "output/pl2/modeling_frame_summary.csv",
@@ -1921,40 +1867,7 @@ tbl_part <- part |>
   )
 save_tbl(tbl_part, "tbl_partitions")
 
-# Held-out raised-bog cells that fall inside the 10th-90th percentile band of the mapped
-# bogs' 2071-2100 offset (SSP3-7.0), by CV arm: how much calibration data each arm has where
-# the projection is read. Offsets follow pl2_fitErrorProfiles.R: row bio10 minus the bio10
-# of the warmest raised bog in that model's training set (ep$model_ref).
-stopifnot(!anyDuplicated(part[c("x", "y", "dataset")]))
-cvp <- read_csv(
-  "output/pl2/predictions_cv_topfeature.csv",
-  col_select = c("arm", "train_partition", "x", "y", "dataset", "response"),
-  col_types = cols(.default = col_guess(), train_partition = col_character()),
-  show_col_types = FALSE
-) |>
-  filter(response == "bog") |>
-  left_join(
-    part |> select(x, y, dataset, bio10),
-    by = c("x", "y", "dataset")
-  ) |>
-  left_join(
-    ep$model_ref |>
-      mutate(train_partition = as.character(train_partition)) |>
-      distinct(arm, train_partition, ref_edge),
-    by = c("arm", "train_partition")
-  ) |>
-  mutate(offset = bio10 - ref_edge)
-stopifnot(!anyNA(cvp$offset))
-band <- quantile(lyng_off_fut, c(0.10, 0.90), na.rm = TRUE)
-for (a in unique(cvp$arm)) {
-  numbers[[paste0("band_edge_bog_rows_", a)]] <-
-    sum(cvp$arm == a & cvp$offset >= band[[1]] & cvp$offset <= band[[2]])
-}
-
-numbers$rows_above_envelope <- sum(part$envelope_side == "above")
-numbers$rows_below_envelope <- sum(part$envelope_side == "below")
-
-## Table 3: cross-validated skill ####
+## tbl-cv and S3 Table: cross-validated skill ####
 
 met <- read_csv("output/pl2/metrics_cv_topfeature.csv", show_col_types = FALSE)
 
@@ -1998,23 +1911,9 @@ numbers$lopo_auc_bog_warmest <- auc_bog_fold$auc_bog[
     auc_bog_fold$test_partition == warmest_partition &
     auc_bog_fold$slice == "all"
 ]
-pw5 <- auc_bog_fold$auc_bog[
-  auc_bog_fold$arm == "pairwise" &
-    auc_bog_fold$test_partition == warmest_partition &
-    auc_bog_fold$slice == "all"
-]
-numbers$pairwise_auc_bog_warmest_min <- min(pw5)
-numbers$pairwise_auc_bog_warmest_max <- max(pw5)
-cu5 <- auc_bog_fold$auc_bog[
-  auc_bog_fold$arm == "cumulative" &
-    auc_bog_fold$test_partition == warmest_partition &
-    auc_bog_fold$slice == "all"
-]
-numbers$cumulative_auc_bog_warmest_min <- min(cu5)
-numbers$cumulative_auc_bog_warmest_max <- max(cu5)
 # The folds holding out an interior partition: the only ones scored inside their own training
 # range, hence the skill that applies to bogs that stay inside it (SSP1-2.6). Mean over the
-# folds, with their range.
+# folds.
 interior_partitions <- setdiff(unique(part$partition), range(part$partition))
 lopo_interior <- met |>
   mutate(test_partition = as.character(test_partition)) |>
@@ -2027,8 +1926,6 @@ lopo_interior <- met |>
 stopifnot(nrow(lopo_interior) == length(ep$inside_models))
 for (m in c("recall_bog", "fpr_bog", "auc_bog")) {
   numbers[[paste0("lopo_interior_", m)]] <- mean(lopo_interior[[m]])
-  numbers[[paste0("lopo_interior_", m, "_min")]] <- min(lopo_interior[[m]])
-  numbers[[paste0("lopo_interior_", m, "_max")]] <- max(lopo_interior[[m]])
 }
 auc_bog_cv <- auc_bog_fold |>
   group_by(arm, slice) |>
@@ -2061,21 +1958,6 @@ tbl_cv <- met |>
   arrange(arm, slice) |>
   mutate(across(c(macro_auc:auc_bog), ~ round(.x, 3)))
 save_tbl(tbl_cv, "tbl_cv")
-
-conf <- read_csv(
-  "output/pl2/confusion_cv_topfeature.csv",
-  show_col_types = FALSE
-) |>
-  filter(arm == "lopo") |>
-  group_by(Actual, Predicted) |>
-  summarise(n = sum(Freq), .groups = "drop") |>
-  mutate(
-    Actual = factor(CLASS_LAB[Actual], levels = CLASS_LAB),
-    Predicted = factor(CLASS_LAB[Predicted], levels = CLASS_LAB)
-  ) |>
-  arrange(Actual, Predicted) |>
-  pivot_wider(names_from = Predicted, values_from = n)
-save_tbl(conf, "tbl_confusion_lopo")
 
 ## S1 Table: predictors ####
 
@@ -2169,7 +2051,7 @@ save_tbl(tbl_pred, "tblS_predictors")
 # Why the presences are confined to region IV (Methods, Europe; JV, 2026-12-17): habitat
 # 7110 is reported far outside the typical raised bog region, notably in the Atlantic bog
 # region (V), so the code alone does not pick out typical raised bogs. Reads the raw
-# Natura 2000 release and the mire-region shapefile directly (as Fig 1 reads the country
+# Natura 2000 release and the mire-region shapefile directly (as fig-studyarea reads the country
 # borders): no pipeline output holds the 7110 sites outside the domain. One point per site,
 # coloured by its best 7110 record (data quality "good" or not); representativity is not
 # shown. 7120 is left out.
