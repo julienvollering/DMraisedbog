@@ -50,11 +50,12 @@ git_state <- function() {
   )
 }
 
-# Files under output/, with modification times. The logs, the previous-run snapshot and
-# the manifest itself are not script outputs and are left out.
+# Files under output/, with modification times. The logs, the previous-run snapshot, the
+# archive of stale outputs (tools/archive_outputs.R) and the manifest itself are not script
+# outputs and are left out.
 output_files <- function() {
   f <- list.files("output", recursive = TRUE, full.names = TRUE)
-  f <- f[!grepl("^output/(_previous/|logs/|run_manifest)", f)]
+  f <- f[!grepl("^output/(_previous/|_archive/|logs/|run_manifest)", f)]
   data.frame(
     path = sub("^output/", "", f),
     mtime = file.mtime(f),

@@ -1,0 +1,48 @@
+path,last_writer,reason
+pl2/climatehistory_coverage.png,R/pl2_exploreClimateHistory.R (before 2026-12-22),"figure superseded by fig-climatehistory, or dropped from the manuscript"
+pl2/climatehistory_trajectories.png,R/pl2_exploreClimateHistory.R (before 2026-12-22),"figure superseded by fig-climatehistory, or dropped from the manuscript"
+pl2/climatehistory_slices.png,R/pl2_exploreClimateHistory.R (before 2026-12-22),"figure superseded by fig-climatehistory, or dropped from the manuscript"
+pl2/climatehistory_exceedance_map.png,R/pl2_exploreClimateHistory.R (before 2026-12-22),"figure superseded by fig-climatehistory, or dropped from the manuscript"
+pl2/climatehistory_tstar.csv,R/pl2_exploreClimateHistory.R (before 2026-12-22),t* is not in the manuscript
+pl2/occupancy_quantiles_by_group.csv,R/pl2_exploreOccupancy.R (before 2026-12-22),not reported; fig-occupancy is built in ms/make_figures.R
+pl2/occupancy_boxplots.png,R/pl2_exploreOccupancy.R (before 2026-12-22),not reported; fig-occupancy is built in ms/make_figures.R
+pl2/occupancy_boxplots_z.png,R/pl2_exploreOccupancy.R (before 2026-12-22),not reported; fig-occupancy is built in ms/make_figures.R
+pl2/occupancy_grid.png,R/pl2_exploreOccupancy.R (before 2026-12-22),not reported; fig-occupancy is built in ms/make_figures.R
+pl2/occupancy_warm_evidence_map.png,R/pl2_exploreOccupancy.R (before 2026-12-22),not reported; fig-occupancy is built in ms/make_figures.R
+pl2/calibration_prior_shift.csv,R/pl2_calibrationCheck.R (before 2026-12-22),prior-shifted probabilities are not in the manuscript
+pl2/calibration_reliability_bins.csv,R/pl2_calibrationCheck.R (before 2026-12-22),prior-shifted probabilities are not in the manuscript
+pl2/calibration_reliability.png,R/pl2_calibrationCheck.R (before 2026-12-22),prior-shifted probabilities are not in the manuscript
+pl2/scenario_comparison_transitions.csv,R/pl2_compareScenarios.R (before 2026-12-22),not reported; ms/make_figures.R counts the polygons itself
+pl2/scenario_comparison_persistence_polygons.csv,R/pl2_compareScenarios.R (before 2026-12-22),not reported; ms/make_figures.R counts the polygons itself
+pl2/scenario_comparison_polygon_change.csv,R/pl2_compareScenarios.R (before 2026-12-22),not reported; ms/make_figures.R counts the polygons itself
+pl2/scenario_comparison_persistence.png,R/pl2_compareScenarios.R (before 2026-12-22),diagnostic map; replaced by fig-scenarios
+pl2/cv_fold_composition.csv,R/pl2_evaluate.R (before 2026-12-22),not reported
+pl2/cv_novelty_coverage.csv,R/pl2_evaluate.R (before 2026-12-22),not reported
+pl2/cv_novelty_coverage.png,R/pl2_evaluate.R (before 2026-12-22),not reported
+pl2/error_profiles_by_bin.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/error_profiles_by_bin_all.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/error_profiles_by_bin_compare.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/error_profiles_by_bin_di.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/error_profiles_by_model.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/error_profiles_composition.csv,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/reliability_curves_by_ref.png,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/reliability_curves_by_model.png,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/reliability_curve_di.png,R/pl2_fitErrorProfiles.R (before 2026-12-22),skill in bins of the offset or of DI; the manuscript reports bins of bio10
+pl2/ruler_importance_vs_shift.png,R/pl2_freezeDIRuler.R (before 2026-12-22),"diagnostic figure, not reported"
+pl2/ruler_weight_mass.png,R/pl2_freezeDIRuler.R (before 2026-12-22),"diagnostic figure, not reported"
+pl2/reliability_di_future.png,R/pl2_mapReliability.R (before 2026-12-22),superseded by fig-reliability
+pl2/reliability_offset_future.png,R/pl2_mapReliability.R (before 2026-12-22),superseded by fig-reliability
+pl2/weighted_pca_domains.png,R/archive/pl2_exploreWeightedPCA.R,output of an archived script
+pl2/weighted_pca_extrapolation_summary.csv,R/archive/pl2_exploreWeightedPCA.R,output of an archived script
+pl2/weighted_pca_loadings.csv,R/archive/pl2_exploreWeightedPCA.R,output of an archived script
+pl2/Wsample_by_feature.csv,R/archive/pl2_exploreFeatureSpaceDistances.R,output of an archived script
+pl2/gam_identification_check.png,R/archive/explore_skillGAM.R,"output of an archived script (plan_skillRevision.md, E19)"
+explore_dryness,R/archive/explore_drynessIndex.R,output of an archived exploration
+explore_restoration,"R/archive/explore_restorationOverlay.R, explore_bogProtection.R, explore_lyngstadCondition.R",output of archived explorations; superseded by R/pl2_restorationProtection.R
+predictors_global_5km_EUNorway_EPSG3035.tif,R/pl0_collatePredictors.R (before 2026-12),predictors of the retired European model; the grid is now eu_working_grid_5km_EPSG3035.tif
+presence_coords_global_eu.csv,"unknown; read by R/archive/pl0_modelGlobalScale.R",coordinates of the retired European model
+presence_coords_global_no.csv,"unknown; read by R/archive/pl0_modelGlobalScale.R",coordinates of the retired European model
+pl2/_pre_skillRevision,"copied by hand, 2026-12-21","outputs before the skill revision, kept for comparison (notebook.md)"
+_previous/cv_novelty_coverage.csv,R/RUNALL.R (copy of the previous run),"snapshot of a file no longer written, so never compared again"
+_previous/error_profiles_by_bin.csv,R/RUNALL.R (copy of the previous run),"snapshot of a file no longer written, so never compared again"
+_previous/error_profiles_ci.csv,R/RUNALL.R (copy of the previous run),"snapshot of a file no longer written, so never compared again"
