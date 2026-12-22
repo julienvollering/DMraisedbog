@@ -36,3 +36,6 @@ ms/ms.typ
 ms/supplement.typ
 ms/.quarto/
 ms/plos2015.bst
+
+# Temporary files knitr::spin leaves while a script is being knitted
+R/*.spin.*
