@@ -79,7 +79,7 @@ Of the Norwegian absence candidates, 1.32 million were non-peat, 61,181 other pe
 Europe: the European Peatland Map 2025 was resampled by majority to the 250 m grid.
 Map category 0 (no peatland) became *non-peat* and category 1 (peat-dominated) became *other peatland*; category 2 (peat in a soil mosaic) was excluded.
 
-*Raised-bog mask (Europe).* The mask removed from the European candidate pool all Natura 2000 raised-bog and blanket-bog sites of any quality, raised-bog and blanket-bog vegetation plots, and the bog peatland polygons of the European Peatland Map, which are available for every domain country except Austria, all dilated by one cell (`r pc(msk[["mask share of domain"]], 0)` of the 250 m grid of the domain plus a 5 km buffer).
+*Raised-bog mask (Europe).* The mask removed from the European candidate pool all Natura 2000 raised-bog and blanket-bog sites of any quality, raised-bog and blanket-bog vegetation plots, and the bog peatland polygons of the European Peatland Map, which are available for every domain country except Austria; the plots were first buffered by 250 m, and the whole mask was then dilated by one cell (`r pc(msk[["mask share of domain"]], 0)` of the 250 m grid of the domain plus a 5 km buffer).
 
 *Land-use and water screen.* A cell was dropped if more than 50% of its area in the 10 m ESA WorldCover map was cropland plus built-up land, or more than 50% was water plus unmapped.
 The screen removed 2% of Norwegian (21 of 1,137) and `r pc(1 - fr("raised bog", "Europe") / S("n_eu_presence_cells"), 0)` of European raised-bog cells (`r n0(S("n_eu_presence_cells") - fr("raised bog", "Europe"))` of `r n0(S("n_eu_presence_cells"))`).
