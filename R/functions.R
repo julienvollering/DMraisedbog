@@ -559,11 +559,10 @@ compute_feature_scaling <- function(data, feature_names) {
 # Aggregates over it (a fold's mean, a cut's distribution) are summaries computed
 # downstream; this function's output is always the full per-row vector.
 #
-# Two arguments exist for the frozen-ruler requirement (plan_EUintegration.md section
-# 1.4): the pl3 sweep must measure every cut against ONE ruler, so `scaling` and
-# `train_avg_dist` can be supplied from the production fit instead of being re-derived
-# per training set. Left NULL (the pl2 default) they are derived from `train_data`, which
-# is the ordinary definition of DI relative to that training set.
+# Two arguments exist for the frozen ruler (S1 Text, *Dissimilarity index*): every fold and the
+# projection are measured against ONE ruler, so `scaling` and `train_avg_dist` are supplied
+# from di_ruler_production.rds instead of being re-derived per training set. Left NULL, they
+# are derived from `train_data`; pl2_freezeDIRuler.R gets the constant that way.
 calculate_weighted_di <- function(
   train_data,
   test_data,
@@ -728,7 +727,7 @@ calculate_weighted_di <- function(
 # had scored them. Rows pooled from several models describe their mixture, which can show
 # skill no model has: when models differ and contribute different shares of each class,
 # pooled recall can exceed pooled FPR and pooled AUC can be well above 0.5 while every
-# model is at chance (plan_skillRevision.md; the warm offset bin, 2026-12-21). Pass the
+# model is at chance (tools/check_skill_aggregation.R). Pass the
 # rows' model identifiers as `model` and the functions stop on more than one. To score
 # held-out predictions from several models, use skill_by_model() and aggregate_skill()
 # below, which group by model first and have no pooled path.
@@ -881,8 +880,8 @@ skill_by_model <- function(pred, model, by = NULL, levels = RESPONSE_LEVELS,
 }
 
 # Aggregates skill_by_model() output across models, per `by` group. Equal weight per model
-# (a model is the unit, not a row). Which models enter depends on what the metric needs
-# (plan_skillRevision.md E9): recall needs rows of the positive class (>= min_pos), the
+# (a model is the unit, not a row). Which models enter depends on what the metric
+# needs: recall needs rows of the positive class (>= min_pos), the
 # false-positive rate needs other rows (>= min_neg), AUC and the macro summaries need both.
 # So the FPR curve can extend where held-out positives have run out. Counts per bin:
 # `n_models` and `n_models_excluded` for the both-classes rule, `n_models_pos`,
