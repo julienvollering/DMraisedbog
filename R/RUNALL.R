@@ -100,7 +100,6 @@ scripts_pl2 <- c(
   # Parallel interpretation leg: the production model under the milder scenario (SSP1-2.6)
   # against the primary one. Needs the reliability rasters of both, hence last.
   "R/pl2_compareScenarios.R", # bog area, transitions and persistence, SSP1-2.6 vs SSP3-7.0
-  "R/pl2_thresholdSensitivity.R", # persistence when raised bog is called at a recall-first cutoff
   "R/pl2_persistenceSeparation.R", # what separates polygons kept under SSP1-2.6 from lost ones
   # Read-only on the projections: where prevalence is known (Lyngstad footprint), how
   # generous is the argmax bog map, and which loss criterion to quote.

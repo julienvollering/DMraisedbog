@@ -66,8 +66,9 @@ SWEEP <- c(0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
 REL_BREAKS <- seq(0, 1, by = 0.1)
 
 # Cuts on balanced P(bog) for the persistence sweep in step C: how the share of present
-# bog that stays suitable depends on where the strict cut is put.
-PERSIST_CUTS <- seq(0.30, 0.70, by = 0.05)
+# bog that stays suitable depends on where the strict cut is put. Extended down to 0.01 on
+# 2026-12-22 (plan_skillRevision.md E22): does the loss survive a lenient, recall-first cut?
+PERSIST_CUTS <- c(0.01, 0.02, 0.05, seq(0.10, 0.70, by = 0.05))
 
 # Sidecar reference fit (see REFERENCE FIT above). At ~1.5% OOB per bog row, 13,000 trees
 # leave each bog row OOB in ~200. The diagnostic fit counts the actual OOB rate from the
@@ -601,6 +602,31 @@ sweep_tbl <- expand_grid(population = names(pop_rows), scenario = SCEN$scenario)
       max_pbog = max(pb)
     )
   })
+# A third population, defined by the cut itself: cells with P(bog) >= cut today over Norway
+# (projection), and the share of them still >= the same cut in each scenario. This is the
+# self-consistent reading of a lenient cut (it also widens today's map); the fixed
+# populations above hold today's bog constant. Its n_population grows as the cut falls,
+# and the absolute area is not a measure of how lenient the cut is: argmax already calls
+# 137x the mapped bog area in the footprint (step A).
+same_cut_tbl <- map_dfr(PERSIST_CUTS, function(cut) {
+  now <- P[["current"]][, "bog"] >= cut
+  map_dfr(SCEN$scenario, function(s) {
+    kept <- now & P[[s]][, "bog"] >= cut
+    tibble(
+      population = "P(bog) >= cut today (Norway)",
+      scenario = s,
+      cut = cut,
+      is_reference = FALSE,
+      n_population = sum(now),
+      cells_suitable = sum(kept),
+      km2_suitable = cells_suitable * cell_km2,
+      pct_suitable = 100 * cells_suitable / sum(now),
+      max_pbog = max(P[[s]][now, "bog"])
+    )
+  })
+})
+sweep_tbl <- bind_rows(sweep_tbl, same_cut_tbl)
+
 cat("\nShare of present-day bog with balanced P(bog) >= cut:\n")
 sweep_tbl |>
   select(population, scenario, cut, pct_suitable) |>
@@ -609,6 +635,25 @@ sweep_tbl |>
   as.data.frame() |>
   print(row.names = FALSE, digits = 3)
 write_csv(sweep_tbl, "output/pl2/scenario_comparison_criteria_sweep.csv", append = FALSE)
+
+# Where present-day bog goes when it loses the class (class-flip criterion): still
+# peatland (other peat) or not (non-peat), by the future argmax.
+lost_to <- expand_grid(
+  population = names(pop_rows), scenario = c(MILD_SCENARIO, FUTURE_SCENARIO)
+) |>
+  pmap_dfr(function(population, scenario) {
+    cls <- argmax(values_for(population, scenario, pop_rows[[population]]))
+    tibble(
+      population = population,
+      scenario = scenario,
+      cells_lost = sum(cls != "bog"),
+      share_to_otherpeat = mean(cls[cls != "bog"] == "otherpeat"),
+      share_to_nonpeat = mean(cls[cls != "bog"] == "nonpeat")
+    )
+  })
+cat("\nWhere present-day bog goes when it loses the class:\n")
+print(as.data.frame(lost_to), row.names = FALSE, digits = 3)
+write_csv(lost_to, "output/pl2/scenario_comparison_lost_to.csv", append = FALSE)
 
 # sessionInfo ####
 
