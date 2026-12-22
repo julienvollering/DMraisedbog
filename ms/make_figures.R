@@ -2133,14 +2133,14 @@ pred_desc <- c(
   # Definitions as in R/pl0_prepareCHELSATrace.R (spec diff P1). The ice-free window is
   # the centennial TraCE slices no older than the cell's deglaciation (at most 16 ka).
   paleo_years_icefreeland = "Years since deglaciation (22,000 outside the ice sheets; NA under present-day ice)",
-  paleo_bio01_mean_icefree = "Mean of annual mean temperature (°C) over the centennial slices since deglaciation",
-  paleo_bio01_sum_icefree = "Sum of annual mean temperature (°C) over the centennial slices since deglaciation",
-  paleo_bio12_mean_icefree = "Mean of annual precipitation over the centennial slices since deglaciation",
-  paleo_bio12_sum_icefree = "Sum of annual precipitation over the centennial slices since deglaciation",
-  paleo_bio01_mean_16ka = "Mean of annual mean temperature (°C) over the centennial slices, 16 ka to present",
-  paleo_bio01_sum_16ka = "Sum of annual mean temperature (°C) over the centennial slices, 16 ka to present",
-  paleo_bio12_mean_16ka = "Mean of annual precipitation over the centennial slices, 16 ka to present",
-  paleo_bio12_sum_16ka = "Sum of annual precipitation over the centennial slices, 16 ka to present"
+  paleo_bio01_mean_icefree = "Mean of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years",
+  paleo_bio01_sum_icefree = "Sum of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years",
+  paleo_bio12_mean_icefree = "Mean of annual precipitation over the centennial slices since deglaciation, one every 500 years",
+  paleo_bio12_sum_icefree = "Sum of annual precipitation over the centennial slices since deglaciation, one every 500 years",
+  paleo_bio01_mean_16ka = "Mean of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years",
+  paleo_bio01_sum_16ka = "Sum of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years",
+  paleo_bio12_mean_16ka = "Mean of annual precipitation over the centennial slices from 16 ka to present, one every 500 years",
+  paleo_bio12_sum_16ka = "Sum of annual precipitation over the centennial slices from 16 ka to present, one every 500 years"
 )
 pred_source <- function(f) {
   case_when(
