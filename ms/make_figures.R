@@ -1165,6 +1165,8 @@ numbers$lyngstad_edge_offset_mild_median <- median(lyng_off_mild, na.rm = TRUE)
 numbers$lyngstad_edge_offset_mild_q90 <- quantile(lyng_off_mild, 0.90, na.rm = TRUE)
 numbers$lyngstad_share_beyond_edge <- mean(lyng_off_fut > 0, na.rm = TRUE)
 numbers$lyngstad_share_beyond_edge_mild <- mean(lyng_off_mild > 0, na.rm = TRUE)
+# Warmer than the interior folds test (their bins end at 16 C) under SSP1-2.6.
+numbers$lyngstad_share_above16_mild <- mean(lyng_off_mild + axis_ref > 16, na.rm = TRUE)
 # Polygons with no cell in the projection domain have no offset (one, with no cell that
 # passes the land-use screen); the offsets cover the same polygons as the scenario table.
 numbers$n_polygons_offset <- sum(!is.na(lyng_off_cur))
@@ -1226,11 +1228,11 @@ bands <- tibble(
 )
 x_rng <- c(min(bins_main$bin_lo), max(bins_main$bin_hi))
 
-bio10_panel <- function(metric, title, ylab) {
+bio10_panel <- function(metric, tag, ylab) {
   thin_applies <- metric == "recall_bog"
-  pts <- pts_main |>
-    filter(!is.na(.data[[metric]])) |>
-    mutate(thin = thin_applies & recall_thin)
+  # Opaque points, all alike: with transparency, forests that share a value look like one
+  # darker point. Thin bins are marked by the line only.
+  pts <- pts_main |> filter(!is.na(.data[[metric]]))
   # The mean as segments between neighbouring bins, dashed where either end is thin.
   ln <- bins_main |>
     filter(!is.na(.data[[metric]])) |>
@@ -1250,17 +1252,16 @@ bio10_panel <- function(metric, title, ylab) {
   }
   g +
     geom_vline(xintercept = axis_ref, colour = "grey30") +
-    geom_point(data = pts, aes(bio10_median, .data[[metric]], alpha = thin), size = 1.2) +
+    geom_point(data = pts, aes(bio10_median, .data[[metric]]), size = 1.2, colour = "grey35") +
     geom_segment(data = ln, aes(x, y, xend = xend, yend = yend, linetype = thin), linewidth = 0.7) +
-    scale_alpha_manual(values = c(`FALSE` = 0.65, `TRUE` = 0.25), guide = "none") +
     scale_linetype_manual(values = c(`FALSE` = 1, `TRUE` = 2), guide = "none") +
     coord_cartesian(xlim = x_rng, ylim = c(0, 1)) +
-    labs(title = title, x = "bio10 of the cell (°C)", y = ylab) +
+    labs(title = tag, x = "bio10 of the cell (°C)", y = ylab) +
     theme_ms +
     theme(legend.position = "bottom")
 }
-p4a <- bio10_panel("fpr_bog", "A  absence cells called raised bog", "false-positive rate")
-p4b <- bio10_panel("recall_bog", "B  raised-bog cells called raised bog", "recall")
+p4a <- bio10_panel("fpr_bog", "A", "false-positive rate")
+p4b <- bio10_panel("recall_bog", "B", "recall")
 save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "bottom"),
          "fig_skill_bio10", 7.5, 4.2)
 unlink(c("ms/figures/fig_skill_offset.png", "ms/figures/fig_skill_offset.pdf"))

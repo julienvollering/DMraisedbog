@@ -272,6 +272,7 @@ Means over folds.
 The leave-one-partition-out and warm-truncation arms are described in Methods.
 The two others are sensitivities whose forests saw narrower parts of the gradient: the cumulative arm trained on the coldest one to four partitions and tested on the warmer ones (and the mirror image from the warm end), and the pairwise arm trained on one partition and tested on each of the other four.
 The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean are undefined there and the false-positive rate is the informative column.
+In the leave-one-partition-out arm, the forests called raised bog more readily in Norway than in Europe: they recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe.
 Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
 
@@ -541,7 +542,9 @@ European presences were taken only inside region IV (Methods).](figures/figS_nat
 
 ![Each line is one of the eight forests of Figure 4, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the forest was trained on.
 Lines that coincide on an axis show that the error follows it.
-Deviance explained is that of a binomial additive model of the held-out absence cells with a smooth of the axis and a random effect of forest.
+For each axis we fitted a binomial additive model to the held-out absence cells (called raised bog or not), with a smooth of the axis and a random effect of forest, and compared the deviance explained.
+Bio10 explained `r pc(S("axis_main_fpr_bio10_dev"))`, the offset beyond the warmest training raised bog `r pc(S("axis_main_fpr_offset_dev"))` and the DI `r pc(S("axis_main_fpr_DI_dev"))`, so the false positives of these forests follow the temperature gradient more closely than they follow similarity to the training data.
+The advantage of bio10 holds for forests extended towards warmer climates; over all arms and both directions, the offset did as well.
 Over the forests of all four arms, the same models explained `r pc(S("axis_all_fpr_bio10_dev"))` (bio10), `r pc(S("axis_all_fpr_offset_dev"))` (offset) and `r pc(S("axis_all_fpr_DI_dev"))` (DI); over their cells warmer than the forest's warmest training raised bog only, `r pc(S("axis_warm_side_fpr_bio10_dev"))`, `r pc(S("axis_warm_side_fpr_offset_dev"))` and `r pc(S("axis_warm_side_fpr_DI_dev"))`.](figures/fig_skill_axes.png)
 
 # References

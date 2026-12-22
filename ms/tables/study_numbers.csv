@@ -86,6 +86,7 @@ lyngstad_edge_offset_mild_median,-1.6762933731079102
 lyngstad_edge_offset_mild_q90,-1.097357940673828
 lyngstad_share_beyond_edge,0.8632326820603907
 lyngstad_share_beyond_edge_mild,0
+lyngstad_share_above16_mild,0.7619893428063943
 n_polygons_offset,563
 aoa_threshold,2.057152561398084
 skill_min_pos,30
