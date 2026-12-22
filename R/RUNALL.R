@@ -73,7 +73,10 @@ scripts_pl0 <- c(
   # Presence/absence cells and the two training blocks
   "R/pl0_rasterizePresenceAbsence.R", # bog polygons -> presence/absence cells
   "R/pl0_labelNorwayBlock.R", # Norway 3-class labels + stratified absence draw
-  "R/pl0_sampleEUabsences.R" # EU absence draw, same shared rule
+  "R/pl0_sampleEUabsences.R", # EU absence draw, same shared rule
+  # Registers read against the projection, not used to train it. Needs the network only
+  # when RESTORATION_SNAPSHOT (R/config.R) names a snapshot not yet in data/.
+  "R/pl0_collateRestorationProtection.R" # mire-restoration register + protected areas
 )
 
 ## Stage pl2 — production pipeline ####
@@ -101,6 +104,7 @@ scripts_pl2 <- c(
   # against the primary one. Needs the reliability rasters of both, hence last.
   "R/pl2_compareScenarios.R", # bog area, transitions and persistence, SSP1-2.6 vs SSP3-7.0
   "R/pl2_persistenceSeparation.R", # what separates polygons kept under SSP1-2.6 from lost ones
+  "R/pl2_restorationProtection.R", # restoration projects and protection vs the polygon fates
   # Read-only on the projections: where prevalence is known (Lyngstad footprint), how
   # generous is the argmax bog map, and which loss criterion to quote.
   "R/pl2_calibrationCheck.R" # footprint commission, prior-shifted P(bog), loss criteria

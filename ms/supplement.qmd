@@ -529,6 +529,31 @@ pers_sep |>
   kable(align = paste0("lr", strrep("r", length(PS_KM))))
 ```
 
+# S10 Table. Protection, conservation value and restoration of the mapped raised bogs, by their fate under the two scenarios {#s10-table}
+Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in Figure 6 (B)<!-- main-text number, update by hand --> of the main text, with the polygons not predicted raised bog today in a row of their own).
+*Protected*: at least half of the polygon's area lies in a protected area (Norwegian Environment Agency, all forms of protection; snapshot 21 December 2026); *Proposed*: not protected, but at least half of it lies in an area proposed for protection.
+*Value*: mean conservation value from the Lyngstad survey, rated per raised-bog part from 1 (highest) to 5 (lowest) and averaged over the parts of each polygon by area.
+*Restoration*: polygons with a completed or planned project of the County Governors' (Statsforvalteren) mire-restoration register in them (the project's point or any of its mapped actions inside the polygon), and in or within 250 m of them.
+*Candidates*: the same for candidate projects not yet assessed.
+
+```{r}
+#| label: supp-restoration
+#| echo: false
+rp_tbl |>
+  select(
+    Fate = fate,
+    Polygons = polygons,
+    Protected = protected,
+    Proposed = proposed,
+    Value = value,
+    `Restoration, in` = restored_in,
+    `Restoration, in or within 250 m` = restored_near,
+    `Candidates, in` = candidate_in,
+    `Candidates, in or within 250 m` = candidate_near
+  ) |>
+  kable(align = "lrrrrrrrr")
+```
+
 # S1 Fig. Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs {#s1-fig}
 
 ![(A) Polygon-mean raised-bog score under current against future climate (dotted line: no change).
