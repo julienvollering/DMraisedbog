@@ -2,6 +2,10 @@
 
 # PURPOSE: Computes, for every projection cell, its dissimilarity index on the frozen ruler, its bio10 offset beyond the warmest training raised bog, and the area-of-applicability mask.
 
+# REPORTED IN: Methods, "Area of applicability"; Results, "Reliability of the projection where it
+# is read" and "A milder scenario"; fig-reliability; the bio10 bands of
+# fig-skill (offset + reference).
+
 # pl2_predict.R says WHAT the model predicts at each cell; this says how far each cell is
 # from what the model learned from, on two scales: DI, the multivariate distance the area of
 # applicability is defined on, and the signed bio10 offset, which says in degrees how much
@@ -9,11 +13,9 @@
 # offset's origin is `axis_ref_production` from error_profiles.rds, so map offsets and
 # cross-validation offsets share it.
 #
-# NO SKILL LAYERS (plan_skillRevision.md F3, JV 2026-12-22). Until then this script read
-# cross-validated recall and false-positive rate onto the map. The patterns in Fig 4 are not
-# strong enough to present geographically: a reader looks up a bog's bio10 (offset + the
-# reference) and reads its likely skill off Fig 4. Past the area-of-applicability threshold
-# the honest statement is "no estimate".
+# NO SKILL LAYERS (JV, 2026-12-22). The patterns in fig-skill are not strong enough to present
+# geographically: a reader looks up a bog's bio10 (offset + the reference) and reads its
+# likely skill off fig-skill. History: plan_skillRevision.md.
 
 library(readr)
 library(dplyr)
@@ -229,26 +231,14 @@ write_csv(lyng_tbl, "output/pl2/reliability_at_lyngstad.csv", append = FALSE)
 
 ## Figures ####
 
+# In the knitted log only; fig-reliability is built by ms/make_figures.R.
 for (nm in names(maps)) {
   plot(maps[[nm]][["DI"]], main = paste("Dissimilarity index —", nm))
   plot(maps[[nm]][["offset"]], main = paste("bio10 offset beyond the warmest training bog (C) —", nm))
   plot(maps[[nm]][["aoa"]], main = paste("Inside area of applicability —", nm))
 }
 
-png("output/pl2/reliability_di_future.png", width = 900, height = 900, res = 120)
-plot(maps[["future"]][["DI"]], main = "Dissimilarity index, future")
-dev.off()
-
-png("output/pl2/reliability_offset_future.png", width = 900, height = 900, res = 120)
-plot(maps[["future"]][["offset"]], main = "bio10 offset beyond the warmest training bog (C), future")
-dev.off()
-
-# The expected-recall map of the superseded version (F3), so nothing mistakes it for current.
-if (file.exists("output/pl2/reliability_recall_future.png")) {
-  file.remove("output/pl2/reliability_recall_future.png")
-}
-
-cat("\nWrote reliability rasters, summaries and figures to output/pl2/\n")
+cat("\nWrote reliability rasters, and summaries to output/pl2/\n")
 
 # sessionInfo ####
 

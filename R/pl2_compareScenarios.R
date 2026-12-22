@@ -1,23 +1,21 @@
 # Milder against harsher future: SSP1-2.6 and SSP3-7.0 compared ####
 
-# PURPOSE: Compares the production projection under the milder scenario with the primary one: bog area by class, current-to-future transitions, and which present-day bog stays bog (the cells and Lyngstad polygons that "still stand a chance").
+# PURPOSE: Compares the production projection under the milder scenario with the primary one: climate shift, area by class, and which present-day bog stays bog (the cells and Lyngstad polygons that "still stand a chance").
+
+# REPORTED IN: Methods, "Projection"; Results, "A milder scenario"; tbl-transitions; fig-scenarios; S6
+# Table; S8 Table (the class criterion is checked against the persistence table). ms/make_figures.R
+# counts the polygon transitions and score changes from scenario_comparison_polygons.csv.
 
 # The model is fitted once on current climate and never sees either scenario, so the two
-# projections differ only in the future climate they are handed. This script reads both and
-# asks how sensitive the predicted loss is to the degree of warming. Four pieces:
+# projections differ only in the future climate they are handed. Four pieces:
 #
-#  1. Climate. How much of the bio10 shift at present-day bog cells does the milder
-#     scenario avoid? Everything else is read against this number.
-#  2. Area. Argmax class area and expected bog area (sum of P(bog) x cell area) under
-#     current / SSP1-2.6 / SSP3-7.0. The expected area uses the probability and so does not
-#     hide small shifts behind a class boundary.
-#  3. Transitions. The 3 x 3 current -> future argmax table per scenario, in km2.
-#  4. Persistence. Cells predicted bog today, split by whether they are still bog under
-#     both scenarios, under the milder one only (the cells that still stand a chance), under
-#     the harsher one only, or under neither; and the same split over the Lyngstad polygons.
-#     Each persistence class is also read against the area of applicability from
-#     pl2_mapReliability.R, because a cell that "survives" outside the area where the model
-#     is reliable is weaker evidence than one that survives inside it.
+#  1. Climate. How much of the bio10 shift does the milder scenario avoid?
+#  2. Area. Argmax class area and expected area (sum of the class score x cell area).
+#  3. Persistence, cells. Cells predicted bog today, split by whether they are still bog under
+#     both scenarios, one of them, or neither, with the share inside the area of
+#     applicability from pl2_mapReliability.R.
+#  4. Persistence, polygons. The class, the mean scores and the mean bio10 of every mapped
+#     raised-bog polygon under each scenario.
 #
 # Argmax is the operating point of the balanced forest, as in pl2_interpret.R.
 
@@ -79,7 +77,6 @@ argmax_of <- function(prefix) {
   factor(RESPONSE_LEVELS[max.col(m, ties.method = "first")], levels = RESPONSE_LEVELS)
 }
 cls <- set_names(map(SCEN$prefix, argmax_of), SCEN$scenario)
-pbog <- set_names(map(SCEN$prefix, ~ P[, paste0(.x, "bog")]), SCEN$scenario)
 
 ## 1. Climate: how much warming does the milder scenario avoid? ####
 
@@ -128,19 +125,7 @@ cat("\nArea by class (km2) and change against current:\n")
 print(as.data.frame(area), row.names = FALSE, digits = 4)
 write_csv(area, "output/pl2/scenario_comparison_area.csv", append = FALSE)
 
-## 3. Transitions ####
-
-transitions <- map_dfr(c(MILD, HARSH), function(s) {
-  tibble(from = cls[["current"]], to = cls[[s]]) |>
-    count(from, to, name = "cells") |>
-    mutate(scenario = s, km2 = cells * cell_km2, .before = 1)
-}) |>
-  arrange(scenario, desc(cells))
-cat("\nArgmax transitions, current -> scenario:\n")
-print(as.data.frame(transitions), row.names = FALSE, digits = 4)
-write_csv(transitions, "output/pl2/scenario_comparison_transitions.csv", append = FALSE)
-
-## 4. Persistence of present-day bog ####
+## 3. Persistence of present-day bog, cells ####
 
 persist_levels <- c(
   "bog under both", paste("bog under", MILD, "only"),
@@ -179,7 +164,9 @@ cat("\nPresent-day predicted-bog cells, by what each scenario does to them:\n")
 print(as.data.frame(cells_tbl), row.names = FALSE, digits = 4)
 write_csv(cells_tbl, "output/pl2/scenario_comparison_persistence_cells.csv", append = FALSE)
 
-# The same split over the surveyed raised bogs themselves. Polygon means of the class
+## 4. The mapped raised-bog polygons ####
+
+# The same scenarios over the surveyed raised bogs themselves. Polygon means of the class
 # probabilities, then argmax, exactly as pl2_interpret.R does for the primary scenario.
 lyngstad <- st_read("data/DMraisedbog.gpkg", layer = "lyngstad-MTYPE_A", quiet = TRUE) |>
   st_transform(3035) |>
@@ -225,57 +212,7 @@ poly <- poly_all |>
 # and the transition table from this file.
 write_csv(poly, "output/pl2/scenario_comparison_polygons.csv", append = FALSE)
 
-polygons_tbl <- poly |>
-  mutate(
-    persist = persistence(class_mild == "bog", class_harsh == "bog"),
-    now = if_else(class_current == "bog", "bog today", "not bog today")
-  ) |>
-  group_by(now, persist) |>
-  summarise(polygons = n(), mean_pbog_current = mean(pbog_current),
-            mean_pbog_mild = mean(pbog_mild), mean_pbog_harsh = mean(pbog_harsh),
-            .groups = "drop")
-cat("\nLyngstad polygons (", nrow(poly), " classified):\n", sep = "")
-print(as.data.frame(polygons_tbl), row.names = FALSE, digits = 3)
-write_csv(polygons_tbl, "output/pl2/scenario_comparison_persistence_polygons.csv", append = FALSE)
-
-poly |>
-  summarise(
-    n = n(),
-    mean_change_mild = mean(pbog_mild - pbog_current),
-    mean_change_harsh = mean(pbog_harsh - pbog_current),
-    prop_declining_mild = mean(pbog_mild < pbog_current),
-    prop_declining_harsh = mean(pbog_harsh < pbog_current)
-  ) |>
-  write_csv("output/pl2/scenario_comparison_polygon_change.csv", append = FALSE)
-
-## Map ####
-
-# Present-day predicted-bog cells coloured by persistence. At 250 m over Norway the cells
-# are small, so this is a diagnostic; the manuscript figure is built by ms/make_figures.R.
-codes <- rep(NA_integer_, length(ok))
-codes_ok <- rep(NA_integer_, nrow(P))
-codes_ok[bog_now] <- as.integer(cell_persist[bog_now])
-codes[ok] <- codes_ok
-persist_map <- rast(pred[[1]])
-values(persist_map) <- codes
-levels(persist_map) <- data.frame(id = seq_along(persist_levels), persistence = persist_levels)
-
-# Colours are tied to the class id: only the classes that occur are drawn, and a bare
-# `col` vector would then be matched by position rather than by class.
-coltab(persist_map) <- data.frame(
-  value = seq_along(persist_levels),
-  col = c("#2b6a3f", "#e0a030", "#8a8a8a", "#c1462c")
-)
-
-png("output/pl2/scenario_comparison_persistence.png", width = 1100, height = 1100, res = 120)
-plot(
-  persist_map,
-  main = "Present-day predicted bog: persistence under the two scenarios",
-  mar = c(3, 3, 3, 14), plg = list(cex = 0.8)
-)
-dev.off()
-
-cat("\nWrote output/pl2/scenario_comparison_*.csv and the persistence map\n")
+cat("\nLyngstad polygons classified:", nrow(poly), "\n")
 
 # sessionInfo ####
 

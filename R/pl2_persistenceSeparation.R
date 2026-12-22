@@ -2,6 +2,10 @@
 
 # PURPOSE: Of the Lyngstad polygons predicted raised bog today, compares those still predicted bog under SSP1-2.6 with those that become non-peat: per-predictor differences, and how well each predictor set separates the two groups under leave-block-out CV.
 
+# REPORTED IN: Methods, "Which raised bogs persist under the milder scenario"; Results, "A
+# milder scenario"; S9 Table. Not reported, tagged below: the univariate table except gdd10,
+# the checks on pooling over block forests, the within-block AUC, and the plots.
+
 # pl2_compareScenarios.R finds that ~19% of the polygons predicted bog today stay bog under
 # SSP1-2.6 and ~77% become non-peat, with no obvious geographic pattern on the national map.
 # This script asks whether the two groups differ systematically, and in what: current
@@ -101,7 +105,8 @@ y <- poly$group[two] == "persist"
 ## 1. Per-predictor differences ####
 
 # Standardised mean difference (persist - lost, pooled SD) and univariate AUC (persist
-# ranked high), for the current value, the future value and the change.
+# ranked high), for the current value, the future value and the change. Results quote the AUC
+# of present-day gdd10; the other rows are NOT REPORTED, kept as the screen that found it.
 auc1 <- function(x, y) {
   r <- rank(x)
   (sum(r[y]) - sum(y) * (sum(y) + 1) / 2) / (sum(y) * sum(!y))
@@ -186,12 +191,13 @@ sets <- list(
   static_plus_future = pfut[PRED],
   static_plus_current = pnow[PRED]
 )
-#
-# POOLED OVER BLOCK FORESTS (plan_skillRevision.md, section 5). `block_cv_auc` ranks the
+
+# POOLED OVER BLOCK FORESTS. `block_cv_auc`, the AUC of S9 Table, ranks the
 # out-of-block scores of all the block forests together, so it compares one forest's score
 # against another's. That is the usual spatial-CV statistic, and the question the block
 # design asks (does the relationship transfer between regions?), PROVIDED the forests score
-# on a common scale. If they do not, pooled rows can show separation no forest has (the
+# on a common scale. The two checks are NOT REPORTED; they are kept because the pooled AUC
+# rests on them. If the scales differ, pooled rows can show separation no forest has (the
 # error found in the skill curves, 2026-12-21), and here the risk is real because most
 # blocks hold one group only. Two checks, written out with each AUC:
 #
@@ -310,6 +316,8 @@ ggplot(sep, aes(block_km, block_cv_auc, colour = set)) +
   theme_bw(9)
 
 ## Where the two groups sit in summer-heat space ####
+
+# NOT REPORTED: a look at the gdd10 threshold, in the knitted log only.
 
 tibble(group = poly$group, now = pnow$gdd10, fut = pfut$gdd10) |>
   ggplot(aes(now, fut, colour = group)) +

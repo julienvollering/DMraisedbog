@@ -93,7 +93,7 @@ scripts_pl2 <- c(
   "R/pl2_exploreOccupancy.R", # model-free: where the future goes, what is observed there
   "R/pl2_exploreClimateHistory.R", # model-free: future bog climate vs the bogs' Holocene past
   "R/pl2_partitionDataByTopFeature.R", # cut CV partitions along the pinned axis (bio10)
-  "R/pl2_evaluate.R", # pairwise CV: skill, confusion, per-row DI
+  "R/pl2_evaluate.R", # four-arm CV: skill, confusion, per-row DI
   "R/pl2_predict.R", # production fit and projection
   "R/pl2_interpret.R", # Lyngstad class transitions and change in P(bog)
   # Reliability mapping. Both read the CV output above rather than generating their own,
@@ -102,12 +102,12 @@ scripts_pl2 <- c(
   "R/pl2_mapReliability.R", # offset, DI and area of applicability over the projection domain
   # Parallel interpretation leg: the production model under the milder scenario (SSP1-2.6)
   # against the primary one. Needs the reliability rasters of both, hence last.
-  "R/pl2_compareScenarios.R", # bog area, transitions and persistence, SSP1-2.6 vs SSP3-7.0
+  "R/pl2_compareScenarios.R", # climate shift, area and persistence, SSP1-2.6 vs SSP3-7.0
   "R/pl2_persistenceSeparation.R", # what separates polygons kept under SSP1-2.6 from lost ones
   "R/pl2_restorationProtection.R", # restoration projects and protection vs the polygon fates
   # Read-only on the projections: where prevalence is known (Lyngstad footprint), how
   # generous is the argmax bog map, and which loss criterion to quote.
-  "R/pl2_calibrationCheck.R" # footprint commission, prior-shifted P(bog), loss criteria
+  "R/pl2_calibrationCheck.R" # footprint over-call of the map, loss criteria
 )
 
 scripts <- c(scripts_pl0, scripts_pl2)

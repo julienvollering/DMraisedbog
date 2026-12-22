@@ -2,19 +2,17 @@
 
 # PURPOSE: Summarises the projection across Lyngstad polygons as class transitions and the change in P(bog).
 
-# Reads the prediction rasters for current and future scenarios and summarizes them
-# spatially across Lyngstad survey polygons (raised bogs).
-#
-# The 3-class response changes what "change" means here, and for the better. The binary
-# version could only ask whether P(presence) crossed a prevalence threshold. The simplex
-# says what a bog polygon is predicted to become: the interesting transition is
-# bog -> otherpeat (the site stays peatland but stops being an active raised bog), and
-# that was previously invisible -- both classes were the same `0`.
-#
-# Two readings are reported, because they answer different questions:
-#  - the argmax class transition, the operating point implied by the balanced forest;
-#  - the change in P(bog) itself, which is continuous and does not hide small shifts
-#    behind a class boundary.
+# REPORTED IN: Results, "Projected change at the mapped raised bogs"; tbl-transitions and S1
+# Fig, both
+# built by ms/make_figures.R from lyngstad_predictions.gpkg. The printed summary and
+# lyngstad_transitions.csv repeat them, as a check that RUNALL compares between runs.
+
+# Reads the prediction rasters for current and future scenarios and summarises them over the
+# Lyngstad raised-bog polygons. Two readings, because they answer different questions:
+#  - the argmax class transition, the operating point implied by the balanced forest; it says
+#    what a polygon is predicted to become, other peatland or non-peat;
+#  - the change in the raised-bog score itself, which is continuous and does not hide small
+#    shifts behind a class boundary.
 
 library(readr)
 library(dplyr)

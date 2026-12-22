@@ -5,18 +5,13 @@
 # Trains the production model on ALL training data (no partitions) and generates current
 # and future predictions over the Norwegian projection domain.
 #
-# Changes with the EU integration (plan_EUintegration.md):
+# REPORTED IN: Methods, "The model" and "Projection"; Results, "Projected change at the mapped
+# raised bogs"; fig-projection; tbl-transitions; S1 Table (importance); S6 Table. Not reported, tagged below: the
+# out-of-bag metrics. History: plan_EUintegration.md.
 #
-#  - One model, not two. RFQ is two-class only and the response is 3-class, so the
-#    production learner is a balanced `rfsrc()` using the package's own recipe
-#    (notebook 2026-06-18). Predictions are a three-layer probability simplex per
-#    scenario rather than a single presence probability.
-#  - Training is pooled (EU + Norway); prediction is Norway only. That asymmetry is the
-#    architecture: the EU block exists to give the model labelled data on the warm flank
-#    Norway is moving into, not to be projected itself.
-#  - The frozen DI ruler is NOT built here any more. It moved to pl2_freezeDIRuler.R so
-#    that pl2_evaluate.R, which runs earlier, can measure its cross-validation on the same
-#    axis the projection is read on (section 1.4).
+# Training is pooled (EU + Norway); prediction is Norway only. The EU block exists to give the
+# model labelled data on the warm flank Norway is moving into, not to be projected itself.
+# Predictions are a three-layer probability simplex per scenario.
 
 library(readr)
 library(dplyr)
@@ -51,15 +46,14 @@ cat("Training data loaded:", nrow(train_data), "observations\n")
 print(table(train_data$dataset, train_data$response))
 cat("\n")
 
-# `dataset` is bookkeeping, never a predictor -- and here there is a second reason
-# beyond section 1.5's: the prediction rasters carry no such layer, so a model that
+# `dataset` is bookkeeping, never a predictor -- and the prediction rasters carry no such layer, so a model that
 # split on it could not be applied to them at all.
 predictor_names <- setdiff(names(train_data), c("response", "dataset"))
 assert_no_bookkeeping(predictor_names)
 
 # Load scenario rasters for spatial prediction. They are already restricted to the
 # projection domain -- AR50 land cells that pass the land-use / water screen every
-# training row passed (pl2_createModelingFrame.R, spec diff J2) -- and na.rm = TRUE below
+# training row passed (pl2_createModelingFrame.R) -- and na.rm = TRUE below
 # leaves the screened-out cells NA in every prediction layer.
 current_rasters <- rast("output/pl2/scenario_current.tif")
 future_rasters <- rast("output/pl2/scenario_future.tif")
@@ -115,7 +109,7 @@ cat("Top 10 most important variables:\n")
 print(head(importance_df, 10))
 cat("\n")
 
-# OOB skill of the production fit: a diagnostic, not the skill the manuscript reports.
+# NOT REPORTED: OOB skill of the production fit, a diagnostic, not the skill the manuscript reports.
 # make.size draws 3 x n_bog rows per tree without replacement at equal class weight, so
 # each tree takes ~98.6% of the bog rows and a bog row is OOB in only ~1.4% of the trees
 # (~14 of 1,000; unevenly, from 0 to a few hundred). Bog OOB scores therefore rest on a

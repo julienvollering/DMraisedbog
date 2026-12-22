@@ -2,7 +2,13 @@
 
 # PURPOSE: Reads the mire-restoration register and the protected areas against the fate of each mapped raised bog in the scenario figure, and writes one per-bog table and one summary.
 #
-# Two questions on the Lyngstad raised-bog polygons (plan_restorationProtection.md):
+# REPORTED IN: Methods, "Restoration and protection of the mapped raised bogs"; Results, "A
+# milder scenario"; S10 Table. Not reported: the logistic regression with bog size, the
+# overlap and area shares, the counts by region and project status, and the name check. They
+# stay in the long summary as checks on the reported contrasts. History:
+# plan_restorationProtection.md.
+#
+# Two questions on the Lyngstad raised-bog polygons:
 #  1. Restoration. Which raised bogs have mire-restoration projects in them (completed,
 #     planned, candidate), and what does each scenario predict for them?
 #  2. Protection. Are the raised bogs that persist under SSP1-2.6 less protected than those
@@ -24,14 +30,14 @@
 # check on that link. A project is "in" a raised bog if its point or any of its actions is
 # inside a Lyngstad M_TYPE A polygon, "beside" one if not in but within NEAR_M of one, and
 # "elsewhere" otherwise. The Lyngstad polygons are accurate (aerial-photo mapping), so the
-# headline counts "in" only; "beside" is reported alongside (JV, plan section 4.3). Inside
+# headline counts "in" only; "beside" is reported alongside (JV). Inside
 # the survey footprint the mapping is complete, so a project elsewhere is off raised bog;
 # outside the footprint no raised bog was mapped.
 #
-# Protection. Miljødirektoratet's current protected areas, every verneform (JV, plan 4.1:
-# the register only, nothing outside it); proposed areas are kept apart. A polygon is
-# protected if at least PROT_SHARE of its area lies inside a protected area (JV, plan
-# 4.2); the share itself is kept, so the threshold can be varied downstream. Persistence
+# Protection. Miljødirektoratet's current protected areas, every verneform (JV: the
+# register only, nothing outside it); proposed areas are kept apart. A polygon is
+# protected if at least PROT_SHARE of its area lies inside a protected area (JV);
+# the share itself is kept, so the threshold can be varied downstream. Persistence
 # is a summer-warmth gradient (notebook 2026-11-19) and protection history differs by
 # county, so the comparison is also made within Lyngstad survey regions; it remains
 # descriptive.
@@ -451,7 +457,7 @@ mh <- mantelhaen.test(
   exact = TRUE
 )
 
-# The same with bog size, which matters for whether a bog was protected.
+# NOT REPORTED: the same with bog size, which matters for whether a bog was protected.
 lr <- glm(
   protected ~ I(fate_group == "persists under SSP1-2.6") + log(area_ha) + region,
   family = binomial, data = today
