@@ -466,6 +466,51 @@ cv |>
 
 ## Skill against warming beyond the training bogs
 
+<!--
+STAGE 6 NOTES (skill revision, 2026-12-22; plan_skillRevision.md sections 7-8). This section and
+its Methods counterpart still describe the superseded pairwise/offset design. Framings, caveats
+and arguments agreed with JV for the rewrite:
+1. Skill is computed within each forest, then aggregated across forests; pooled held-out rows from
+   several forests can show skill no forest has (the error that started the revision).
+2. No silver bullet: skill in the hard part of SSP3-7.0 rests on incomplete lines of evidence that
+   each fail differently. Fig 4 gets limited weight; say so rather than oversell it.
+3. Recall cannot be tested warmer than the warmest raised bog (18.05 C) by any design: no raised
+   bog is warmer. State this plainly; it is a finding, not a gap to paper over. Between ~16.75 and
+   18.05 C recall rests on few bogs (55; 9 above 17.25 C), scored only by forests whose own edge is
+   <= 17 C.
+4. Skill follows position on the bio10 gradient more than similarity to the training data
+   (offset or DI) for production-like forests on the warm side (FPR deviance explained 0.24 vs
+   0.15 / 0.17; warm-side rows of all forests 0.42 vs 0.37 / 0.37). Not a general claim against
+   similarity-based reliability (e.g. local training-point density, Schumacher et al. 2025: check
+   that paper's own claim before citing): forests trained on narrow slices and scored on both
+   sides favour DI for recall. Reading: dissimilarity measures how far a model extrapolates;
+   overlap of the classes in climate space (raised bogs grading into other peat at their warm
+   margin; absences near 18 C that look bog-like) sets how hard the call is. FPR peaks ~0.6-0.8
+   near 18 C for forests of every edge, ~0 beyond 20 C.
+5. Extrapolating forests are not biased against calling raised bog: just past their edge near
+   17-18 C they call it liberally (thin recall ~0.6-0.7, FPR ~0.6). So the projected loss cannot
+   be attributed to a conservative bias of extrapolation. Do NOT claim the loss is conservative:
+   the CV forests never saw the 18 C absences the production model trained on, and above
+   ~18.5 C (half the SSP3-7.0 band, median 18.7 C) FPR is low and recall untestable.
+6. SSP1-2.6: the mapped bogs stay inside the training range; the interior leave-one-out folds are
+   the fair skill there (recall 0.86, FPR 0.41, AUC 0.80); Table 3's overall leave-one-out skill
+   is a floor (it includes the two end folds, which extrapolate). The warmer half of the
+   SSP1-2.6 band (16-17 C) is tested only by extrapolating forests.
+7. Raised-bog scores are balanced vote fractions, not probabilities: no "probability" wording.
+8. Loss robustness (pl2_calibrationCheck.R, S8): with the same cut today and in the future,
+   SSP3-7.0 loss holds except at very lenient cuts (13% of today's cells keep the label at cut
+   0.2, 69% at 0.1). Median polygon score 0.99 / 0.31 / 0.11 (today, in-sample / SSP1-2.6 /
+   SSP3-7.0). Do not use area multiples as a yardstick of leniency: argmax already calls 137x the
+   mapped bog area in the footprint (suitable but unoccupied land is expected), and FPR on
+   absences carries the same confound; anchor on the mapped bogs. Lost cells go to non-peat
+   (91-99%), not other peat: "no longer a peatland climate".
+9. Less bog-like than today's bogs is not lost: established bogs persist through hydrological
+   feedbacks in conditions wider than where they form (notebook 2026-09-17; Discussion iii).
+10. Arms: warm truncation for beyond the edge, interior leave-one-out inside; cumulative in the
+   supplement only; pairwise retired from the main text. Jumps between interior leave-one-out
+   forests (up to ~0.3 in FPR) are forest-to-forest (operating point) differences, not position.
+-->
+
 The previous section scored whole held-out partitions.
 Here each held-out cell of the pairwise arm is given its offset from the training bogs: how much warmer in summer (bio10) it is than the median raised bog its forest was trained on.
 Skill is computed in eight bins of that offset, so that the skill of a projected cell can be looked up from its own offset (@fig-skill, S5 Table).
@@ -543,6 +588,8 @@ This recall is higher than in the bins where the bogs sit today because the fore
 Rasters aggregated to 2 km.](figures/fig_reliability.png){#fig-reliability}
 
 # Discussion
+
+<!-- STAGE 6: point (ii) below is superseded by the skill revision: the warm-bin "calls raised bog readily" reading came from cold-trained forests. Replace with note 5 under "Skill against warming beyond the training bogs" (not biased against calling raised bog, but not "conservative"), and add notes 2-4 and 8. -->
 
 TODO(JV): not drafted.
 Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the held-out warm partition and the warm offset bin show the forest extends the raised-bog label into warmer climates when the warm labels are withheld, which is the reply to "the model just defaults to absence outside its range"; in the warm bin the forest calls raised bog readily (false-positive rate `r f2(rL("future", "exp_fpr_bog"))` at the mapped raised bogs), so its non-peat verdict there is stronger evidence than it would be from a forest that did not lean that way; (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).

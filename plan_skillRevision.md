@@ -1,8 +1,7 @@
 # Plan: revise the skill evaluation (metrics pooled across models)
 
-Status (2026-12-21, late): **two-regime design (section 7) implemented and run; stages
-0-5 done for it. Next: JV looks at Fig 4 and the open points E15-E16, then stage 6
-(manuscript).** `ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in
+Status (2026-12-22, end of session): **design settled in section 8 (F1-F7); next is its TODO
+list, from item 1.** Rows E1-E22 of section 7 are the history behind it. `ms/_setup.R` and `ms.qmd` do not render until stage 6. Numbers in
 `notebook.md` 2026-12-21 (c).
 Worked in the scratch worktree (not a new one), branch `skill-revision`, cut from `ms-shorten` (which carries the manuscript text, Table 3's
 raised-bog AUC and the redrawn Fig 4B this plan builds on). `ms-shorten` pauses at M9/M10
@@ -206,6 +205,29 @@ Decisions and findings, 2026-12-22 (after JV saw the two-regime Fig 4):
 | E21 | JV: show in the paper that skill follows absolute bio10 more than similarity to the training data. Implemented in `pl2_fitErrorProfiles.R` (per-row binomial GAM, s(axis) + forest random effect, axes bio10 / offset / DI; `error_profiles_axis_comparison.csv`) and `ms/make_figures.R` (`fig_skill_bio10`, `fig_skill_axes`). FPR: bio10 best for the map's forests (deviance explained 0.24 vs 0.15 offset, 0.17 DI) and for warm-side rows of all forests (0.42 vs 0.37 / 0.37); on all rows of all forests offset ties bio10 (0.397 / 0.394) and DI wins recall (narrow forests scored on both sides). Recall cannot discriminate the axes (two clusters of rows). Inside the range the per-forest curves step at partition boundaries: each interior LOPO forest scores only its own partition and they differ in FPR by up to ~0.3, so forest identity (operating point) is a second driver | 2026-12-22; map not rerun |
 | E22 | Recall-first robustness check, `R/pl2_thresholdSensitivity.R` (in RUNALL after compareScenarios). Scores are balanced vote fractions, not probabilities: cutoffs are placed by the production model's OOB recall/FPR. Same cutoff today and future. Result: loss holds until the cutoff inflates today's raised-bog map several-fold (SSP3-7.0 cells keep the label: 0% at argmax (OOB FPR 0.05), 1.5% at cutoff 0.3 (FPR 0.08, 1.5x area), 13% at 0.2 (FPR 0.12, 2.5x), 69% at 0.1 (FPR 0.20, 6x)). Median polygon bog score 0.99 today (near in-sample), 0.31 SSP1-2.6, 0.11 SSP3-7.0. Lost cells go 94-99% to non-peat, not other peat. JV (2026-12-22): recall-first labels as a method are dropped (FPR saturates in the SSP3-7.0 core); LOPO interior folds are the fair skill for SSP1-2.6 (Table 3 overall LOPO a floor); thin recall (5-29 test bogs per forest-bin) now drawn in Fig 4B: recall recovers to ~0.6-0.7 at 17-18 C | `output/pl2/threshold_sensitivity*.csv/png` |
 | E20 | Flag (JV, for later): consider adjusting the forests' operating point; the application would trade FPR for recall | Not started |
+
+## 8. Decisions and TODO at the end of the 2026-12-22 session
+
+Decisions (JV, 2026-12-22), superseding earlier rows where they conflict:
+
+| # | Decision |
+|---|---|
+| F1 | Recall-first operating points dropped as a method. Kept only as a robustness check, merged into `pl2_calibrationCheck.R` (cuts down to 0.01, a population using the same cut today and in the future, lost-to class); `pl2_thresholdSensitivity.R` deleted |
+| F2 | Fig 4: points plus plain bin means. Per-forest 0.25 C bio10 bin values in one symbol, thin bins (5-29 test bogs) lighter, a line joining the mean over forests per bin; no GAM curve, no band. Keep the scenario bands and the "recall untestable" region above 18.05 C. Main text, limited weight |
+| F3 | Map skill layers: binned per-forest means by absolute bio10 (FPR everywhere, recall to its last bin); cells colder than the map forests' rows (14.95 C) read the leave-one-out forest holding out partition 1. The GAM stays only for the axis comparison |
+| F4 | Area of applicability: Tukey fence over all five leave-one-out folds (2.06; resolves E15) |
+| F5 | `fig_skill_axes` (supplement): FPR row only |
+| F6 | Cumulative arm: supplement only; truncation for beyond the edge (E18) |
+| F7 | Manuscript framings and caveats are recorded as a comment block in `ms/ms.qmd` under "Skill against warming beyond the training bogs", plus a note on Discussion (ii) |
+
+TODO, in order:
+1. `pl2_fitErrorProfiles.R`: per-forest bin means along bio10 (F2/F3), the partition-1 forest for cold cells, AOA fence = LOPO (F4); drop `skill_curves` and the GAM curves (keep the axis-comparison GAMs).
+2. `ms/make_figures.R`: Fig 4 (F2), `fig_skill_axes` FPR only (F5), Table 4 by bio10 bin.
+3. `pl2_mapReliability.R`: read the bin means by absolute bio10 (F3); retire the offset/inside-value regime and its band.
+4. `tools/audit_checks.R`: rewrite I25/I27 for the bin means; L6/I20/I20b unchanged.
+5. Rerun `pl2_fitErrorProfiles.R` -> `pl2_mapReliability.R` -> `pl2_compareScenarios.R` -> `ms/make_figures.R` -> audit; record in `notebook.md`.
+6. Stage 6 (manuscript): Methods and Results for the new design, Discussion (ii), Fig 4 and S-figure captions, S8 note on the lenient cuts, `_setup.R` keys; claims C5/C6 for JV. Uses the ms.qmd notes (F7).
+7. Stage 7: update the memory note on the reliability layer; close the plan.
 
 ## 6. Not in scope
 
