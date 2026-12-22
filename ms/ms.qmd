@@ -442,8 +442,8 @@ The test that bears on the projection is what the forest does with a climate war
 The warmest partition holds the warmest fifth of the raised bogs (`r n0(part$n_bog[part$partition == 5])` cells) and, beyond the warmest of them, `r n0(cvv("lopo", "above", "n_test_rows"))` cells of the other two classes.
 When that partition was held out, the model called `r pc(cvv("lopo", "above", "fpr_bog"))` of them raised bog (warm-truncation arm: `r pc(cvv("truncation", "above", "fpr_bog"))`).
 It also ranked the partition's raised bogs close to chance (AUC `r f2(S("lopo_auc_bog_warmest"))`).
-A forest asked to extend beyond the warmest raised bog it has seen therefore neither defaults to absence nor separates raised bogs well.
-Where on the gradient it does which is the subject of the next subsection.
+A forest asked to extend beyond the warmest raised bog it has seen therefore does not simply default to absence.
+Where on the gradient it calls raised bog is the subject of the next subsection.
 
 ```{r}
 #| label: tbl-cv
