@@ -18,8 +18,8 @@
 #
 # IN-SAMPLE CAVEAT. Every Norwegian bog cell, and a subsample of the footprint's absence
 # cells, is a training row of the production forest, so the projected probability there is
-# in-sample and flatters recall. At those cells the OOB probability from the production fit
-# is substituted for the current-climate value. Future values are always the projection: no
+# in-sample and flatters recall. At those cells the OOB probability from the reference fit
+# (below) is substituted for the current-climate value. Future values are always the projection: no
 # training row carries future climate.
 #
 # REFERENCE FIT. The production forest draws 3 x n_bog rows per tree without replacement
