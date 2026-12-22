@@ -196,6 +196,15 @@ Open after the two-regime run (for JV):
 | E15 | Keep E11 (AOA fence over the rows the map reads, 1.14) or the old fence (2.16)? | With 1.14, 1.5% of the domain under SSP3-7.0 is outside the AOA (was 0.001%); mapped bogs and persistence cells unaffected. Production-like truncation forests sit closer to their held-out rows, which is the situation of the production model, so the lower fence is arguably the more faithful one |
 | E16 | The warm-bin reading reverses: production-like forests withhold raised bog beyond the edge (recall 0.23-0.26, FPR 0.10-0.19 at 0-1 °C), where the cold-trained cumulative forests over-called it (recall 0.69, FPR 0.49 on the same rows). Discussion (ii), claim C5 (second half) and C6 change: under SSP3-7.0 the non-peat verdict is weaker evidence, not stronger | For stage 6 |
 
+Decisions and findings, 2026-12-22 (after JV saw the two-regime Fig 4):
+
+| # | Decision / finding | Note |
+|---|---|---|
+| E17 | JV: the step at offset 0 in the two-regime Fig 4 is implausible (too optimistic just inside, too pessimistic just outside); offset alone is too simple a measure of difficulty | Partly drawing (inside value measured at -3.1 to -2.1, drawn flat to 0 across a 2 C gap with no data), partly real: at the same offset, forests with edges mid-range score AUC ~0.8 and forests with edge ~16 C score ~0.6, and recall/FPR at argmax depend on the training mix (pairwise:2 vs cumulative:1..2, same rows, AUC 0.80/0.76, recall 0.52/0.95) |
+| E18 | JV: cumulative arm to the supplement only; continue with truncation | Supersedes E8 for cumulative |
+| E19 | Tried: skill ~ s(offset from forest edge) + s(bio10) (+ s(offset from median)), binomial on rows (recall, FPR), beta on per-forest bins (AUC), forest random effect. **Not identified**: concurvity 1.00 with the forest effect (offset = bio10 - a per-forest constant), 0.98-1.00 without it; the production-line curves are artefacts (recall -> 1 beyond the edge). Structural reason: every map cell lies on edge = 18.05; the only forests with that edge (interior LOPO) are scored at 15-16 C, and no forest is scored on raised bogs warmer than 16.6 C. Recall beyond the production edge is unmeasurable in any design (no raised bogs exist there). FPR, by contrast, depends on absolute bio10 far more than on the forest's edge (forests of all edges agree; peak ~0.6-0.8 at 17.5-18.2 C, ~0 beyond 20 C) | `R/archive/explore_skillGAM.R`, `output/pl2/gam_identification_check.png` |
+| E20 | Flag (JV, for later): consider adjusting the forests' operating point; the application would trade FPR for recall | Not started |
+
 ## 6. Not in scope
 
 The pinned partition axis (bio10), the three classes, the production model and the
