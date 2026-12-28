@@ -83,6 +83,15 @@ n_all <- sum(frame$total)
 
 cv <- rd("tables", "tbl_cv.csv")
 cvv <- function(arm, slice, col) cv[[col]][cv$arm == arm & cv$slice == slice]
+# False-positive rate of each warm-truncation forest on the cells warmer than any raised bog
+trunc_above <- rd(OUT, "pl2", "metrics_cv_topfeature.csv") |>
+  filter(arm == "truncation", slice == "above") |>
+  pull(fpr_bog)
+stopifnot(
+  # GUARD: the prose gives their range and says that the forests differ widely
+  "the warm-truncation forests no longer differ widely above the warmest raised bog" =
+    length(trunc_above) == 5 && max(trunc_above) > 3 * min(trunc_above)
+)
 
 # Fig 4's bins: the mean over forests per 0.25 degC bin of bio10. fb(18, "fpr_bog") is the
 # bin starting at 18 degC.

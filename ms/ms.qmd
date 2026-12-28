@@ -242,10 +242,12 @@ Each forest keeps four fifths of the raised-bog cells, and together they test ev
 The three forests tested on an interior partition stay inside their own temperature range, the case closest to SSP1-2.6; the two tested on an end partition have to extrapolate.
 The *warm-truncation* arm, closest to SSP3-7.0, tests forests in climates warmer than any they were trained on: each of its `r length(TRUNC_CUTS)` forests trained on every cell colder than a cutoff inside the warmest partition (`r f2(min(TRUNC_CUTS))`--`r f2(max(TRUNC_CUTS))` °C) and was tested on every warmer cell.
 
+Skill was measured for raised bog against the two other classes: the AUC is how well a forest ranks raised-bog cells above the others, recall the share of raised-bog cells predicted raised bog, and the false-positive rate the share of absence cells predicted raised bog.
+
 ### Skill along the temperature gradient
 
 The projection is read at the mapped raised bogs, whose future temperatures cover only part of the gradient, so one score averaged over all held-out cells does not describe the skill there.
-We therefore also grouped the held-out cells by bio10 into bins of `r f2(S("skill_bio10_bin"))` °C and computed recall and the false-positive rate (defined in @tbl-cv) in each bin, within each forest first and then averaged over the forests.
+We therefore also grouped the held-out cells by bio10 into bins of `r f2(S("skill_bio10_bin"))` °C and computed recall and the false-positive rate in each bin, within each forest first and then averaged over the forests.
 The three interior leave-one-partition-out forests cover about 15 to 16 °C, and the five warm-truncation forests the temperatures above; bins with few raised bogs are marked as thin (S5 Table).
 
 The skill at a mapped cell can also be read off its similarity to the training data [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023].
@@ -396,8 +398,8 @@ The warm-truncation forests, scored only on cells warmer than their training dat
 
 The test that bears most on SSP3-7.0 is what the forest does with a climate warmer than any raised bog it has seen.
 The training data hold `r n0(cvv("lopo", "above", "n_test_rows"))` cells warmer than the warmest raised bog, all of them absences, so every one that is called raised bog is a false positive.
-The forest trained without the warmest partition called `r pc(cvv("lopo", "above", "fpr_bog"))` of these cells raised bog, and the warm-truncation forests `r pc(cvv("truncation", "above", "fpr_bog"))` on average.
-A forest asked to extend beyond the warmest raised bog it has seen therefore does not simply default to absence.
+The forest trained without the warmest partition called `r pc(cvv("lopo", "above", "fpr_bog"))` of these cells raised bog, and the warm-truncation forests between `r pc(min(trunc_above))` and `r pc(max(trunc_above))`.
+A forest asked to extend beyond the warmest raised bog it has seen therefore does not always default to absence, but how often it calls raised bog there differs widely between forests.
 
 ```{r}
 #| label: tbl-cv

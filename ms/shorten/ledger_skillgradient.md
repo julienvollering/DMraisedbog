@@ -93,6 +93,10 @@ bogs" holds under SSP3-7.0 only; "used bio10 instead" for what.
 
 > JV: Report a range for the truncation arm (9-59%?), and soften the sentence about defaulting to absence.
 
+Applied. **Correction to O2:** C5 does not rest on two forests. In the bins around 18 °C (17.75-18.25 °C) all five
+truncation forests call 57-78% of the absence cells raised bog (@fig-skill); they part further up, where only the one cut at
+15.95 °C keeps calling raised bog.
+
 - O3 (a), partly fixed: the interior folds are "closest to SSP1-2.6", but 76% of the mapped bogs end up warmer than
   they cover. Results says so; Methods gives only the range (15 to 16 °C).
 
