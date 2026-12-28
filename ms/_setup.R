@@ -268,6 +268,24 @@ stopifnot(
   ) >
     0
 )
+# Discussion (ii): the share of the mapped polygons at 16-17 degC under SSP1-2.6, and the recall
+# of the warm-truncation RFs there (Fig 5's bins).
+mild_16_17 <- local({
+  x <- rd(OUT, "pl2", "scenario_comparison_polygons.csv")$bio10_mild
+  mean(x >= 16 & x < 17)
+})
+recall_16_17 <- vapply(c(16, 16.25, 16.5, 16.75), fb, numeric(1), "recall_bog")
+# A milder scenario: the polygons kept and lost under SSP1-2.6 "occur largely in the same
+# regions" (survey regions that hold both groups)
+local({
+  d <- rd(OUT, "pl2", "bog_restoration_protection.csv")
+  d <- d[d$class_current == "bog" & d$class_mild %in% c("bog", "nonpeat"), ]
+  both <- intersect(d$region[d$class_mild == "bog"], d$region[d$class_mild == "nonpeat"])
+  stopifnot(
+    "the polygons kept and lost no longer occur largely in the same regions" =
+      all(tapply(d$region %in% both, d$class_mild, mean) > 0.9)
+  )
+})
 rel <- rd(OUT, "pl2", "reliability_summary.csv")
 rl <- function(scn, col) rel[[col]][rel$scenario == scn]
 n_out <- function(scn) {

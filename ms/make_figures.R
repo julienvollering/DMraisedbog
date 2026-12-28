@@ -538,7 +538,7 @@ p2c <- occ_grid(
   share,
   RED,
   scales::label_percent(),
-  "share of future raised-bog cells",
+  "share of today's raised-bog cells",
   "C",
   "Mean temperature of the warmest quarter, bio10 (°C)"
 )
@@ -2052,13 +2052,24 @@ stopifnot(nrow(lopo_interior) == length(ep$inside_models))
 for (m in c("recall_bog", "fpr_bog", "auc_bog")) {
   numbers[[paste0("lopo_interior_", m)]] <- mean(lopo_interior[[m]])
 }
-auc_bog_cv <- auc_bog_fold |>
+# The same two sets of folds as rows of S3 Table ("interior", "warmest").
+fold_sets <- function(d) {
+  a <- d |>
+    mutate(test_partition = as.character(test_partition)) |>
+    filter(arm == "lopo", slice == "all")
+  bind_rows(
+    d |> mutate(test_partition = as.character(test_partition)),
+    a |> filter(test_partition %in% interior_partitions) |> mutate(slice = "interior"),
+    a |> filter(test_partition == warmest_partition) |> mutate(slice = "warmest")
+  )
+}
+auc_bog_cv <- fold_sets(auc_bog_fold) |>
   group_by(arm, slice) |>
   summarise(auc_bog = mean(auc_bog, na.rm = TRUE), .groups = "drop") |>
   mutate(auc_bog = ifelse(is.nan(auc_bog), NA_real_, auc_bog))
 
-tbl_cv <- met |>
-  filter(slice %in% c("all", "NO", "EU", "inside", "below", "above")) |>
+tbl_cv <- fold_sets(met) |>
+  filter(slice %in% c("all", "interior", "warmest", "NO", "EU", "inside", "below", "above")) |>
   group_by(arm, slice) |>
   summarise(
     n_folds = n(),
@@ -2076,7 +2087,7 @@ tbl_cv <- met |>
   mutate(
     slice = factor(
       slice,
-      levels = c("all", "NO", "EU", "inside", "below", "above")
+      levels = c("all", "interior", "warmest", "NO", "EU", "inside", "below", "above")
     ),
     arm = factor(arm, levels = c("lopo", "truncation", "cumulative", "pairwise"))
   ) |>
