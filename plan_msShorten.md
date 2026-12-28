@@ -3,8 +3,13 @@
 Status (2026-12-28): **every section is rewritten: Methods 3,411 + Results 1,742 = 5,153 against 5,300, 147 under
 (952 over this morning). No closed section has to be reopened.** Branch `ms-shorten` (new, from `main`), scratch
 worktree. Counts per section and JV's budget decisions are in section 3.
-**Next:** (1) the whole-manuscript pass: an outside reader on the full Methods and Results
-(M11, M12 and M14 have not had one), then the render and audit checks; (2) JV's merge.
+JV has read M14 and Figure 1; "RF" replaces "forest" for the model throughout.
+**Now: whole-manuscript pass, started 2026-12-28 (JV approved the outside reader and the full figure run).**
+- [ ] Outside reader on the full Methods and Results (first outside read of M11, M12 and M14)
+- [ ] Full run of `ms/make_figures.R`: does it reproduce every committed table and figure?
+- [ ] Audit checks, both renders
+- [ ] Clear errors fixed; open decisions listed for JV
+**Then:** JV's merge.
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
