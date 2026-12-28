@@ -17,15 +17,15 @@ bogs that persist are protected.
 | P3 | Linking actions to projects (3 km), "in" and "beside" (250 m), project status groups | S | *How* | ok |
 | P4 | Fisher, Mantel-Haenszel and Wilcoxon tests | S | *How*; the body gives counts only | ok |
 | P5 | 24 bogs with completed or planned work; 7 persist under SSP1-2.6, none under SSP3-7.0 | B | Finding 1 | ok |
-| P6 | 2.1% of the national restoration actions are in a mapped raised bog; project placement check (17 m) | S | Context and a check | ok |
+| P6 | 2.1% of the national restoration actions are in a mapped raised bog; project placement check (17 m) | S | Context and a check | X |
 | P7 | All 17 candidate projects are on bogs lost under both scenarios | S | Closest call: relevant to managers, about 25 words if wanted in the body | ok |
 | P8 | Protected: 16 of 108 persisting against 43 of 433 lost | B, counts only | Finding 2 | ok |
 | P9 | Odds ratios, intervals and p-values | S | "If anything" carries the uncertainty | ok |
 | P10 | Conservation value, 2.4 against 2.9 | S | Also in S10 Table | ok |
-| P11 | The comparison is descriptive (region confounds it) | S | Caveat on the tests, which are there too | ok |
+| P11 | The comparison is descriptive (region confounds it) | S | Caveat on the tests, which are there too | X |
 | P12 | 85% of the persisting bogs are unprotected | B | The figure that matters for policy | ok |
 | P13 | Namdalen and Fosen: none of the 41 bogs protected | S | Regional detail | ok |
-| P14 | Every protected bog is in a nature reserve; 16 of 23 restored bogs too | S | Detail | ok |
+| P14 | Every protected bog is in a nature reserve; 16 of 23 restored bogs too | S | Detail | X |
 
 **Cold-read questions for JV (optional):** Are the bogs that persist better protected than those that
 are lost? What share of them has no protection?
