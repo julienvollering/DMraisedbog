@@ -11,7 +11,7 @@ JV has read M14 and Figure 1; "RF" replaces "forest" for the model throughout.
 - [x] Clear errors fixed; decisions in `ms/shorten/ledger_finalpass.md`
 - [x] JV's decisions applied, rendered, recounted
 - [x] Claim C5 rewritten (JV): the projected loss rests on the warm absences in training; the production RF's rates are in the note to S5 Table
-**Then:** JV's merge.
+**Finished and merged into `main` 2026-12-28 (at JV's request); branch `ms-shorten` deleted.**
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
