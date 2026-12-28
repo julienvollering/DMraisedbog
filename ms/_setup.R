@@ -268,6 +268,14 @@ stopifnot(
   ) >
     0
 )
+# Skill along the gradient, Discussion (ii), S5 Table: the production RF "hardly ever" calls
+# absences raised bog where the warm-truncation RFs do so liberally, or beyond; and none of
+# those RFs "had seen cells that warm"
+stopifnot(
+  "the production RF calls over 2% of warm absences raised bog (prose: hardly ever)" =
+    max(S("prod_oob_fpr_peak"), S("prod_oob_fpr_beyond")) < 0.02,
+  "a warm-truncation RF was trained on cells at 17.50 degC or warmer" = max(TRUNC_CUTS) < 17.5
+)
 # Discussion (ii): the share of the mapped polygons at 16-17 degC under SSP1-2.6, and the recall
 # of the warm-truncation RFs there (Fig 5's bins).
 mild_16_17 <- local({

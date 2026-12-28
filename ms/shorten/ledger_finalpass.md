@@ -1,7 +1,8 @@
 # Decision table: whole-manuscript pass (outside reader on the full Methods and Results)
 
 Status (2026-12-28): **decided by JV and applied** (A4: no change). Methods + Results 5,154 -> 5,138 words against 5,300 (162 left).
-A2 was applied as proposed; JV's question there is answered below the tables, and JV can still change it.
+A2 was applied as proposed; JV's question there is answered below the tables, and JV then had the argument (A1, C5) rewritten around that answer:
+the projected loss reflects the warm absences in training rather than a default.
 An outside reader read the rendered Methods, Results, figures and Supplement cold. Claude checked every point below against the text
 and the pipeline outputs. Line numbers are lines of `ms/ms.qmd` at the commit that adds this file.
 

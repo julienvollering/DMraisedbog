@@ -85,6 +85,10 @@ lyngstad_share_in_fpr_peak_fut,0.0941385435168739
 lyngstad_share_beyond_fpr_peak_fut,0.7975133214920072
 fpr_above20_highest_forest,0.7930883639545057
 fpr_above20_second_forest,0.06561679790026244
+prod_oob_fpr_peak,0.0057553956834532375
+prod_oob_n_peak,1390
+prod_oob_fpr_beyond,0
+prod_oob_n_beyond,4109
 lyngstad_pbog_change_median,-0.8550000190734863
 lyngstad_share_declining,0.9893428063943162
 n_polygons_scenario,563

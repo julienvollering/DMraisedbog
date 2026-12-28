@@ -47,7 +47,7 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 | S2 Table (partitions) | `tables/tbl_partitions.csv` | `pl2/modeling_frame_regional_partitioned_topfeature.csv` | `pl2_partitionDataByTopFeature` |
 | S3 Table (skill in full) | `tables/tbl_cv.csv` | as `tbl-cv` | `pl2_evaluate` |
 | S4 Table (prevalence) | `tables/tbl_occupancy.csv` | `pl2/occupancy_grid.csv` | `pl2_exploreOccupancy` |
-| S5 Table (skill by bin) | `tables/tbl_bio10_bins.csv` | `pl2/error_profiles.rds` | `pl2_fitErrorProfiles` |
+| S5 Table (skill by bin) | `tables/tbl_bio10_bins.csv` | `pl2/error_profiles.rds`; note: `pl2/model_production_brf.rds` (out-of-bag predictions) | `pl2_fitErrorProfiles`, `pl2_predict` |
 | S6 Table (two scenarios) | `tables/tbl_domain_*.csv` | `pl2/scenario_comparison_{climate,area,persistence_cells}.csv`; `pl2/rf_local_pred_brf.tif` | `pl2_compareScenarios`; `pl2_predict` |
 | S7 Table (own past) | `tables/tbl_climatehistory.csv` | `pl2/climatehistory_coverage.csv`, `pl2/climatehistory_pixels.csv` | `pl2_exploreClimateHistory` |
 | S8 Table (loss criteria) | | `pl2/scenario_comparison_criteria*.csv`, `pl2/calibration_{reference,oob_trees}.csv` | `pl2_calibrationCheck` |

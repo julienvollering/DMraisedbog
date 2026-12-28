@@ -1280,6 +1280,26 @@ warm_fpr <- pts_main |>
 numbers$fpr_above20_highest_forest <- warm_fpr$fpr[1]
 numbers$fpr_above20_second_forest <- warm_fpr$fpr[2]
 
+# The production RF on its own training cells, by the trees that had not used the cell
+# (note to S5 Table): how often it calls an absence raised bog where the warm-truncation RFs
+# do so liberally (17.50-18.25 C), and beyond. Read from the saved model, nothing is fitted.
+prod_rf <- readRDS("output/pl2/model_production_brf.rds")
+prod_oob <- tibble(
+  bio10 = prod_rf$xvar$bio10,
+  absence = prod_rf$yvar != "bog",
+  bog_called = colnames(prod_rf$predicted.oob)[
+    max.col(prod_rf$predicted.oob, ties.method = "first")
+  ] == "bog"
+) |>
+  filter(absence, bio10 >= 17.5) |>
+  mutate(range = ifelse(bio10 < 18.25, "peak", "beyond"))
+stopifnot(!anyNA(prod_oob$bog_called), "bog" %in% colnames(prod_rf$predicted.oob))
+for (r in c("peak", "beyond")) {
+  numbers[[paste0("prod_oob_fpr_", r)]] <- mean(prod_oob$bog_called[prod_oob$range == r])
+  numbers[[paste0("prod_oob_n_", r)]] <- sum(prod_oob$range == r)
+}
+rm(prod_rf)
+
 SCEN_COL_ALL <- c(today = "#7a9cc6", SCEN_COL[c("SSP1-2.6", "SSP3-7.0")])
 bands <- tibble(
   scen = c("today", "SSP1-2.6", "SSP3-7.0"),
