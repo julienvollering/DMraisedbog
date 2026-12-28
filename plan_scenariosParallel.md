@@ -1,8 +1,18 @@
 # Plan: treat SSP1-2.6 and SSP3-7.0 in parallel in Methods and Results
 
-Status (2026-12-28): **plan only. Nothing in `ms/ms.qmd` or the pipeline has been changed.**
-Branch `scenarios-parallel`, scratch worktree. The figure session's outcome is worked in (D5-D9)
-and its four conflicts with this plan are decided (D10-D13). Still open: D4 and the claims.
+Status (2026-12-28): **implemented on branch `scenarios-parallel`; waits for JV's review and merge.**
+Methods + Results 5,183 of 5,300 words. Where the text differs from the drafts in section 5:
+
+- *Study system*: "most of their **area**" (share of 250 m cells), not "most of them". By polygon only
+  47% become warmer than any Norwegian raised bog today under SSP1-2.6 (99% under SSP3-7.0); by cell 69% and 98%.
+- *Occupancy*: raised bogs are "no rarer" in Europe at 16-18 °C, not "at least as common": the two
+  bands tie at 500-650 mm (ratio 1.000).
+- *Occupancy*: the precipitation sentence is kept, now for both scenarios (median gsp at the cells
+  591 -> 642 and 741 mm), so nothing is lost there. The European-only reading keeps the short reason.
+- *Reliability*: "none" instead of a count of 0 under SSP1-2.6.
+- Extra output: `output/pl2/occupancy_future_bog_cells.csv` (bio10 and gsp per cell and scenario),
+  because `ms/make_figures.R` had no SSP1-2.6 climate to read.
+- S1 Fig (C): the inset shows the whole survey area, so the western bogs are visible as well as the northern.
 
 ## 1. Goal
 
@@ -39,12 +49,12 @@ evidence agree; under strong mitigation they do not, and the outcome is open.** 
 under SSP3-7.0 stays the firmest result.
 
 Occupancy under both scenarios, for the 1,116 Norwegian raised-bog cells. The SSP1-2.6 column was
-computed read-only on 2026-12-28 with the bands of `R/pl2_exploreOccupancy.R`; it is **not yet a
-pipeline output**. The same code reproduced the pipeline's SSP3-7.0 values.
+computed read-only on 2026-12-28 with the bands of `R/pl2_exploreOccupancy.R` and is now a pipeline
+output (same values; the median of today and of SSP3-7.0 corrected here from 15.3 and 19.1 °C).
 
 | | SSP1-2.6 | SSP3-7.0 |
 |---|---|---|
-| Median bio10 (today 15.3 °C) | 16.7 °C | 19.1 °C |
+| Median bio10 (today 15.5 °C) | 16.7 °C | 19.0 °C |
 | Warmer than any Norwegian raised bog today | 69% | 98% |
 | Warmer than any training raised bog (18.05 °C) | 0% | 90% |
 | Land at 16-18 °C / above 18 °C | 83% / 0% | 10% / 90% |
@@ -164,65 +174,65 @@ count was 5,158 of 5,300 for Methods + Results.
 ## 6. Steps
 
 **A. Occupancy numbers**
-- [ ] `R/pl2_exploreOccupancy.R`: carry the same raised-bog cells to SSP1-2.6. The modelling frame
+- [x] `R/pl2_exploreOccupancy.R`: carry the same raised-bog cells to SSP1-2.6. The modelling frame
       holds SSP3-7.0 only as its future, so read bio10 and gsp from
       `output/predictors_regional_250m_Norway_future_ssp126_EPSG3035.tif`. Add *new* columns to
       `occupancy_grid.csv`; keep `n_future_bog` and `pct_future_bog` as SSP3-7.0, because
       `fig-occupancy` reads them.
-- [ ] Rerun it alone (`Rscript --vanilla tools/knit_one.R R/pl2_exploreOccupancy.R`), after checking
+- [x] Rerun it alone (`Rscript --vanilla tools/knit_one.R R/pl2_exploreOccupancy.R`), after checking
       that no other `Rscript` is running. Existing columns must be unchanged; the new ones must
       match section 3. No model refit and no projection rerun.
-- [ ] `ms/make_figures.R`, tables and numbers only: SSP1-2.6 column in `tbl_occupancy.csv`;
+- [x] `ms/make_figures.R`, tables and numbers only: SSP1-2.6 column in `tbl_occupancy.csv`;
       `future_bog_*` counterparts and the share warmer than any Norwegian raised bog in
       `study_numbers.csv`. `fig_occupancy.png` must come out unchanged.
-- [ ] `ms/supplement.qmd`, S4 Table: one column per scenario, and its note.
+- [x] `ms/supplement.qmd`, S4 Table: one column per scenario, and its note.
 
 **B. Figures (D5-D13), before the text (D11)**
 
 None of this needs step A or a pipeline rerun: `output/pl2/rf_local_pred_brf_ssp126.tif` and
 `scenario_comparison_polygons.csv` hold the SSP1-2.6 values.
 
-- [ ] `fig-projection` (`ms/make_figures.R`): 2 x 3 panels, columns 1981-2010, SSP1-2.6 and SSP3-7.0.
+- [x] `fig-projection` (`ms/make_figures.R`): 2 x 3 panels, columns 1981-2010, SSP1-2.6 and SSP3-7.0.
       (A-C) raised-bog score, (D-F) predicted class. All of mainland Norway, because raised-bog
       climate also appears in the north. The caption says that the class is the lenient criterion and
       points to the occupancy result under SSP1-2.6 (D10).
-- [ ] The display rule of the class maps needs a fix. A 2 km block is drawn raised bog
+- [x] The display rule of the class maps needs a fix. A 2 km block is drawn raised bog
       if any of its 250 m cells is, so the map shows 38% fewer raised-bog blocks under SSP1-2.6 and 76% fewer under SSP3-7.0, where the
       area falls by 60% and 93%. The bias differs between scenarios, so it matters more once they are
       side by side. Try shading each block by its share of raised-bog cells; otherwise give the true
       falls in the caption. JV: Forget shaing in such small maps, just report the true falls in the caption.
-- [ ] S1 Fig: score today against 2071-2100, one panel per scenario; fate map with the four fates of
+- [x] S1 Fig: score today against 2071-2100, one panel per scenario; fate map with the four fates of
       S10 Table, zoomed on the south-east (471 of the 543 polygons predicted raised bog today), with
       the northern bogs in an inset. Persisting and lost bogs stay mixed when zoomed, which supports
       "largely in the same regions". Say "score", not "P(raised bog)", on the axes.
-- [ ] Remove the `fig-reliability` and `fig-scenarios` plots and their PNGs. **Keep** in
+- [x] Remove the `fig-reliability` and `fig-scenarios` plots and their PNGs. **Keep** in
       `ms/make_figures.R`: `rel_fut` (the bogs' offsets for `fig-skill` and the study numbers), and in
       the `fig-scenarios` section `poly_sc`, `tbl_transitions_scenarios` and all `numbers$...`.
       `pl2_mapReliability.R` stays in the pipeline (cells beyond the applicability
       threshold, in the text and S6 Table).
-- [ ] `ms/ms.qmd`: remove both figure blocks. Their references go when the text is rewritten (C), so
+- [x] `ms/ms.qmd`: remove both figure blocks. Their references go when the text is rewritten (C), so
       render only after that.
-- [ ] `ms/supplement.qmd`, hand-typed numbers: "Figure 7" in S3 Text and "Figure 7 (B)" in the S10
+- [x] `ms/supplement.qmd`, hand-typed numbers: "Figure 7" in S3 Text and "Figure 7 (B)" in the S10
       Table note become S1 Fig. "Figure 4" and "Figure 5" stay.
-- [ ] `ms/CORRESPONDENCE.md` (rows of the three figures and S1 Fig); `REPORTED IN` headers and
+- [x] `ms/CORRESPONDENCE.md` (rows of the three figures and S1 Fig); `REPORTED IN` headers and
       comments of `pl2_compareScenarios.R` and `pl2_mapReliability.R`.
 - `fig-occupancy`: no SSP1-2.6 (D1, D10). `fig-design`: caption only (section 4).
 
 **C. Text**
-- [ ] JV confirms D4 and the claims.
-- [ ] Results 5, 6 and 7, then the Methods scenario sentence (these need no rerun).
-- [ ] Results 2 and 3, and the occupancy and study-system Methods (need A).
-- [ ] Guards in `ms/_setup.R` for each new worded claim: none above 18 °C under SSP1-2.6; Europe not
+- [x] JV confirms D4 and the claims.
+- [x] Results 5, 6 and 7, then the Methods scenario sentence (these need no rerun).
+- [x] Results 2 and 3, and the occupancy and study-system Methods (need A).
+- [x] Guards in `ms/_setup.R` for each new worded claim: none above 18 °C under SSP1-2.6; Europe not
       rarer at 16-18 °C; Norway rarer there; no polygon by the strict criterion under either
       scenario; all mapped bogs inside the training range under SSP1-2.6.
-- [ ] Abstract skeleton (3)-(5) and Discussion points (i), (ii), (v) and (viii): the new framing and
+- [x] Abstract skeleton (3)-(5) and Discussion points (i), (ii), (v) and (viii): the new framing and
       the disagreement (D2).
-- [ ] References to the old headings: `ms/shorten/budget.csv` (the word count matches on heading
+- [x] References to the old headings: `ms/shorten/budget.csv` (the word count matches on heading
       text), `ms/shorten/claims.md`, the `REPORTED IN` headers of `pl2_compareScenarios.R`,
       `pl2_persistenceSeparation.R`, `pl2_mapReliability.R`, `pl2_restorationProtection.R` and
       `pl2_calibrationCheck.R`, and comments in `ms/_setup.R` and `ms/make_figures.R`. Comments
       only. Dated plans and ledgers stay as they are.
-- [ ] Word count, audit, both renders, notebook entry.
+- [x] Word count, audit, both renders, notebook entry.
 
 ## 7. The cool end under SSP1-2.6 (basis for D13)
 

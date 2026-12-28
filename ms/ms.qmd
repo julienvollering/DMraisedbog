@@ -482,7 +482,7 @@ trs |>
 ```
 
 ![**Projected raised-bog score and class over mainland Norway.** Raised-bog score under (A) 1981--2010 climate and 2071--2100 climate under (B) SSP1-2.6 and (C) SSP3-7.0, and (D--F) the predicted (highest-scoring) class under the same climates, which is the lenient criterion for loss.
-At the temperatures SSP1-2.6 brings to most of today's raised-bog cells, raised bogs are no rarer in Europe than in cooler climates (S4 Table), so the loss in (E) is less certain than that in (F).
+At the temperatures SSP1-2.6 brings to most of today's raised-bog cells, raised bogs are no rarer in Europe than in cooler climates (S4 Table), which does not support the loss in (E).
 Rasters aggregated to 2 km for display: scores are averaged, and a 2 km block is shown raised bog if any of its 250 m cells is predicted raised bog (otherwise its most probable class).
 This overstates the raised-bog area and understates its fall, which over the 250 m cells is `r f1(-sca(MILD, "bog", "argmax_change_pct"), 0)`% under SSP1-2.6 and `r f1(-sca(HARSH, "bog", "argmax_change_pct"), 0)`% under SSP3-7.0.
 Outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
