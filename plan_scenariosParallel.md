@@ -21,7 +21,7 @@ scenario sections would repeat criteria, denominators and caveats.
 | D1 | `fig-occupancy` stays SSP3-7.0 only, to keep it simple. The SSP1-2.6 occupancy results are reported in the text | JV, 2026-12-28 |
 | D2 | The text presents SSP1-2.6 occupancy as a point of disagreement with the RF | JV, 2026-12-28 |
 | D3 | ~~Figure work comes last: a separate session is considering which figures are superfluous~~ Superseded by D11 | JV, 2026-12-28 |
-| D4 | The rest of this plan (structure, wording, claims) | proposed; JV to confirm |
+| D4 | The rest of this plan (structure, wording, claims) | proposed; JV confirmed. |
 | D5 | `fig-reliability` is cut, with no supplement version. `fig-design` (B), `fig-occupancy` (A) and `fig-skill` already show that most mapped bogs end up warmer than any training bog; its colour ramp suggests that reliability falls steadily with warming, which `fig-skill` contradicts; its DI panel shows a null result (190 cells, not visible) that the text and S6 Table give | figure session, worked in at JV's request, 2026-12-28 |
 | D6 | `fig-scenarios` leaves the main text. (A) is dropped (it repeats `tbl-transitions`); (B) moves to S1 Fig, redrawn with a zoom | as D5 |
 | D7 | `fig-projection` gains SSP1-2.6: raised-bog score and predicted class for today, SSP1-2.6 and SSP3-7.0 (2 x 3 panels) | as D5; both rows kept by D12 |
@@ -190,7 +190,7 @@ None of this needs step A or a pipeline rerun: `output/pl2/rf_local_pred_brf_ssp
       if any of its 250 m cells is, so the map shows 38% fewer raised-bog blocks under SSP1-2.6 and 76% fewer under SSP3-7.0, where the
       area falls by 60% and 93%. The bias differs between scenarios, so it matters more once they are
       side by side. Try shading each block by its share of raised-bog cells; otherwise give the true
-      falls in the caption.
+      falls in the caption. JV: Forget shaing in such small maps, just report the true falls in the caption.
 - [ ] S1 Fig: score today against 2071-2100, one panel per scenario; fate map with the four fates of
       S10 Table, zoomed on the south-east (471 of the 543 polygons predicted raised bog today), with
       the northern bogs in an inset. Persisting and lost bogs stay mixed when zoomed, which supports
