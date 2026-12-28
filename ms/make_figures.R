@@ -543,7 +543,7 @@ warm_window <- function(xlim, ylim, title) {
       aes(sq_lon + 0.5, sq_lat + 0.5, label = sprintf("#%d: %d", rank, n)),
       size = 2.3,
       alpha = 0.7,
-      label.size = 0
+      linewidth = 0
     ) +
     geom_point(
       data = towns,
@@ -698,9 +698,10 @@ ch_band <- ch_trace |>
     q95 = quantile(bio10, 0.95),
     .groups = "drop"
   )
-# EPOCH-2: per-slice median over the pixels, with the median of the pixels' own +/- 1 SE.
+# EPOCH-2: per-slice median over the pixels, with the median of the pixels' own +/- 1 SE. Its
+# 11 and 12 ka slices cover only part of the pixels and lie beyond the panel's 10 ka axis.
 ch_epoch <- ch_series |>
-  filter(record == "epoch2") |>
+  filter(record == "epoch2", age_ka <= 10) |>
   group_by(age_ka) |>
   summarise(med = median(bio10), se = median(bio10_se), .groups = "drop")
 ch_fut_band <- ch_future |>
@@ -1392,7 +1393,10 @@ lyng_pts <- lyng_pred |>
   mutate(geom = st_centroid(st_geometry(lyng_pred))) |>
   st_set_geometry("geom")
 
-p5a <- ggplot(lyng_pred, aes(prob_bog_current, prob_bog_future)) +
+# One polygon has no cell that passes the land-use screen, so it has no prediction to plot.
+p5a <- lyng_pred |>
+  filter(!is.na(prob_bog_current), !is.na(prob_bog_future)) |>
+  ggplot(aes(prob_bog_current, prob_bog_future)) +
   geom_abline(slope = 1, intercept = 0, linetype = 3, colour = "grey40") +
   geom_point(size = 0.9, alpha = 0.6, colour = "#2b6a3f") +
   coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
@@ -1403,7 +1407,9 @@ p5a <- ggplot(lyng_pred, aes(prob_bog_current, prob_bog_future)) +
   ) +
   theme_ms
 
-norway_crop <- st_crop(norway, st_bbox(no_grid))
+norway_crop <- norway |>
+  st_set_agr("constant") |>
+  st_crop(st_bbox(no_grid))
 p5b <- ggplot() +
   geom_sf(
     data = norway_crop,
@@ -2076,6 +2082,7 @@ sites_7110 <- st_read(
   semi_join(hab_7110, by = "SITECODE") |>
   st_transform(CRS) |>
   st_make_valid() |>
+  st_set_agr("constant") |>
   st_point_on_surface() |>
   left_join(hab_7110, by = "SITECODE")
 # GUARD: every site with a 7110 record has a polygon
@@ -2102,7 +2109,9 @@ mire_regions <- st_read(
     ),
     shown = factor(shown, levels = c(REGION_LAB, "other regions"))
   )
-region_labs <- st_point_on_surface(mire_regions)
+region_labs <- mire_regions |>
+  st_set_agr("constant") |>
+  st_point_on_surface()
 
 bb_7110 <- c(xmin = 2.6e6, xmax = 6.6e6, ymin = 1.4e6, ymax = 5.4e6)
 p_7110 <- ggplot() +
