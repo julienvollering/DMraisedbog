@@ -4,8 +4,8 @@ Status (2026-12-28): **resumed on a new branch `ms-shorten` from `main`, after t
 the restoration work were merged. Recounted: Methods 4,182 against 2,900, Results 2,070 against
 2,400, together 952 over (table and budget check in section 3). JV decided the budget check the same
 day (section 3). Restoration and protection (M15 and part of R8) cut 548 -> 145 and decided by JV. M9 + M10 rewritten from
-JV's decisions (573 -> 398 after one outside read) and M11 + M12 as drafted (345 -> 217); now
-275 over. JV reads and edits these sections (Claude does not touch them meanwhile). Then M14, last; then
+JV's decisions (573 -> 398 after one outside read) and M11 + M12 (345 -> 196),
+read and edited by JV; now 112 over. Next: M14, the last section, with the schematic figure; then
 recount and decide which closed sections to reopen.**
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
@@ -150,16 +150,16 @@ update this table.
 
 | # | Section (current heading) | Start | Now | Budget | Over now | Note |
 |---|---|---|---|---|---|---|
-| | **Results** | 2,257 | **1,871** | **2,070** | **-199** | Subsection budgets add up to 2,100: no reserve left |
+| | **Results** | 2,257 | **1,742** | **2,070** | **-328** | Subsection budgets add up to 2,100: no reserve left |
 | R1 | Reliability of the projection where it is read | 266 | 134 | 200 | -66 | Done (221); 134 after the skill revision |
 | R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 264 | 350 | -86 | Done (363 on the old count) |
 | R3 | The future against the bogs' own past | 383 | 270 | 330 | -60 | Done (235, corrected count); +35 on 2026-12-28 (the SSP1-2.6 precedent is thin) |
-| R4 | Cross-validated skill | 258 | 233 | 220 | 13 | Done (217); on 2026-12-28 the training size of the folds corrected, and a range instead of a mean for the warm-truncation forests |
-| R5 | Skill along the temperature gradient (was: Skill against warming beyond the training bogs) | 295 | 338 | 300 | 38 | Done (282); rewritten in the skill revision, with JV's edits |
+| R4 | Cross-validated skill | 258 | 119 | 220 | -101 | Done (217); on 2026-12-28 the training size of the folds corrected, and the paragraph on cells warmer than any raised bog cut, because R5 says it better (JV) |
+| R5 | Skill along the temperature gradient (was: Skill against warming beyond the training bogs) | 295 | 321 | 300 | 21 | Done (282); rewritten in the skill revision, with JV's edits; the SSP1-2.6 test reworded 2026-12-28 |
 | R6 | Projected change at the mapped raised bogs | 265 | 231 | 280 | -49 | Done (231) |
 | R7 | Training data | 97 | 107 | 120 | -13 | Done (107) |
-| R8 | A milder scenario | 536 | 294 | 300 | -6 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, cut to 92 on 2026-12-28 (`ledger_restoration.md`, JV decided) |
-| | **Methods** | 4,865 | **3,704** | **3,230** | **474** | Subsection budgets add up to 2,750, reserve 480 |
+| R8 | A milder scenario | 536 | 296 | 300 | -4 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, cut to 92 on 2026-12-28 (`ledger_restoration.md`, JV decided) |
+| | **Methods** | 4,865 | **3,670** | **3,230** | **440** | Subsection budgets add up to 2,750, reserve 480 |
 | M1 | Projection (was: Projection and reliability mapping) | 610 | 382 | 250 | 132 | Done (457); 382 after the skill revision |
 | M2 | The climate history of today's raised bogs | 605 | 442 | 300 | 142 | Done (442) |
 | M3 | A model-free description of climate occupancy | 406 | 276 | 200 | 76 | Done (276) |
@@ -168,18 +168,22 @@ update this table.
 | M6 | Software | 190 | 27 | 50 | -23 | Done (27) |
 | M7 | Predictors | 283 | 279 | 150 | 129 | Done (268); +11 on 2026-12-22 (palaeoclimate sampling) |
 | M8 | Norway block | 303 | 222 | 200 | 22 | Done in the training block (4a) |
-| M9 | Partitions and cross-validation arms | 296 | 254 | 200 | 54 | Rewritten with M10 (300 -> 254, `ledger_skillgradient.md`, JV decided; the metric definitions are back). Outside read once. JV reads and edits |
-| M10 | Skill along the temperature gradient (was: Skill as a function of warming beyond the training bogs) | 262 | 144 | 200 | -56 | Rewritten with M9 (273 -> 144). Outside read once |
-| M11 | Which raised bogs persist under the milder scenario | 138 | 87 | 80 | 7 | Rewritten with M12 (`ledger_model.md`, applied as drafted). JV reads and edits; outside read still to do |
-| M12 | The model | 204 | 130 | 150 | -20 | As M11 |
+| M9 | Partitions and cross-validation arms | 296 | 241 | 200 | 41 | Rewritten with M10 (300 -> 254, `ledger_skillgradient.md`, JV decided; the metric definitions are back). Outside read once. JV read and edited; closed |
+| M10 | Skill along the temperature gradient (was: Skill as a function of warming beyond the training bogs) | 262 | 144 | 200 | -56 | Rewritten with M9 (273 -> 144). Outside read once; closed |
+| M11 | Which raised bogs persist under the milder scenario | 138 | 87 | 80 | 7 | Rewritten with M12 (`ledger_model.md`, applied as drafted). JV read and edited; closed without an outside read |
+| M12 | The model | 204 | 109 | 150 | -41 | As M11 |
 | M13 | Three classes | 120 | 188 | 100 | 88 | Done in the training block (4a) |
 | M14 | Study system, question and design | 453 | 504 | 250 | 254 | **Open.** Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
-| M15 | Restoration and protection of the mapped raised bogs | 246 | 71 | 50 | 21 | Rewritten (246 -> 71), the rest in S3 Text; JV decided (`ledger_restoration.md`). Outside read once |
+| M15 | Restoration and protection of the mapped raised bogs | 246 | 71 | 50 | 21 | Rewritten (246 -> 71), the rest in S3 Text; JV decided (`ledger_restoration.md`). Outside read once; closed |
 | pilot | Land-use screen and climate-stratified draw (both blocks) | 570 | 193 | 250 | -57 | Done in the training block (4a) |
 
 "Start" is the count when the section order was set (2026-12-11; the pilot and R8 from the progress
 table, section 5), partly on the old counting rules. "Now" is `tools/ms_wordcount.R` on `ms-shorten`
-after the rewrite of M11 + M12 (2026-12-28); budgets as decided below.
+after JV's read of the rewritten sections (2026-12-28); budgets as decided below.
+
+**After JV's read and edits (2026-12-28):** Methods 3,670 + Results 1,742 = **5,412 against 5,300, 112 over**.
+Only M14 is left (504 words, guide 250). It closes the gap if it ends at about 390 words or fewer, so no closed
+section has to be reopened unless M14 fails to shrink.
 
 **After M11 + M12 (2026-12-28):** Methods 3,704 + Results 1,871 = **5,575 against 5,300, 275 over**.
 Only M14 is left (504 words, guide 250): at its guide the total is about 5,321, so one closed section will probably
@@ -321,5 +325,5 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 | Software (Methods, M6) | 190 | 50 | 27 | `ledger_software.md` (JV decided; list to a main-text table) | skipped (JV) | not answered (JV closed after edits) | done (citations filled in); closed |
 | Partitions and CV arms + Skill as a function of warming (Methods, M9 + M10) | 558 | 400 | 545 | `ledger_cvarms.md` (JV decided; P4 short, W12 cut) | done twice, 9 + 3 fixes; 4 open, for JV | | |
 | Restoration and protection (Methods M15 + part of R8) | 548 | about 150 | 163 | `ledger_restoration.md` (JV decided; P6, P11, P14 cut) | once, 2 fixes | | |
-| Partitions and CV arms + Skill along the temperature gradient (Methods, M9 + M10, after the skill revision) | 573 | 400 | 398 | `ledger_skillgradient.md` (JV decided; metric definitions to the @tbl-cv caption) | once, 5 fixes; open points answered by JV | | |
-| The model + Which raised bogs persist (Methods, M12 + M11) | 345 | 230 | 217 | `ledger_model.md` (applied as drafted) | not yet | | |
+| Partitions and CV arms + Skill along the temperature gradient (Methods, M9 + M10, after the skill revision) | 573 | 400 | 385 | `ledger_skillgradient.md` (JV decided; metric definitions to the @tbl-cv caption) | once, 5 fixes; open points answered by JV | | |
+| The model + Which raised bogs persist (Methods, M12 + M11) | 345 | 230 | 196 | `ledger_model.md` (applied as drafted) | skipped | | done; closed |

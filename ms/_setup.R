@@ -83,15 +83,6 @@ n_all <- sum(frame$total)
 
 cv <- rd("tables", "tbl_cv.csv")
 cvv <- function(arm, slice, col) cv[[col]][cv$arm == arm & cv$slice == slice]
-# False-positive rate of each warm-truncation forest on the cells warmer than any raised bog
-trunc_above <- rd(OUT, "pl2", "metrics_cv_topfeature.csv") |>
-  filter(arm == "truncation", slice == "above") |>
-  pull(fpr_bog)
-stopifnot(
-  # GUARD: the prose gives their range and says that the forests differ widely
-  "the warm-truncation forests no longer differ widely above the warmest raised bog" =
-    length(trunc_above) == 5 && max(trunc_above) > 3 * min(trunc_above)
-)
 
 # Fig 4's bins: the mean over forests per 0.25 degC bin of bio10. fb(18, "fpr_bog") is the
 # bin starting at 18 degC.
@@ -112,6 +103,10 @@ stopifnot(
   "the bin width is not 0.25 (the bins are named in the text)" = S("skill_bio10_bin") == 0.25,
   "the false-positive rate no longer peaks at 18.00-18.25 (the prose says so)" =
     bb$lo[which.max(bb$fpr_bog)] == 18,
+  "the forests no longer differ widely above 19.25 degC (range of the false-positive rate)" =
+    with(bb[bb$lo >= 19.25 & bb$lo < 21, ], mean(fpr_bog_max - fpr_bog_min)) > 0.3,
+  "the warm-truncation forests no longer miss most raised bogs between 16 and 17 degC" =
+    all(bb$recall_bog[bb$lo >= 16 & bb$lo < 17] < 0.5),
   "fewer than five forests in the peak bin" = fb(18, "n_models_neg") == 5,
   "forests extended beyond their warmest bog call over 10% of absences at 16.75 (prose: rarely)" =
     fb(16.75, "fpr_bog_max") < 0.1,
@@ -236,12 +231,8 @@ tr_n <- function(cur = NULL, fut = NULL) {
   sum(trans$n_polygons[ok])
 }
 # Results, Cross-validated skill: the warmest partition's raised bogs ranked "close to
-# chance" by the leave-one-partition-out forest, which still calls raised bog beyond them
-stopifnot(
-  abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1,
-  cvv("lopo", "above", "fpr_bog") > 0.1,
-  cvv("truncation", "above", "fpr_bog") > 0.1
-)
+# chance" by the leave-one-partition-out forest
+stopifnot(abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1)
 pr <- rd("tables", "tblS_predictors.csv")
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
 # Study system, decision 4: among the climate predictors bio10 is "one of the two most
@@ -553,7 +544,7 @@ stopifnot(
 )
 part <- rd("tables", "tbl_partitions.csv")
 stopifnot(
-  # GUARD: Methods and Results say that each leave-one-partition-out forest keeps four fifths
+  # GUARD: Methods say that each leave-one-partition-out forest keeps four fifths
   # of the raised-bog cells (not of all cells: partition 1 holds most of them)
   "a leave-one-partition-out forest does not keep four fifths of the raised bogs" =
     all(abs(1 - part$n_bog / sum(part$n_bog) - 0.8) < 0.005)

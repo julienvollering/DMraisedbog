@@ -233,7 +233,7 @@ Because of the balancing, the forest's raised-bog probability is not the chance 
 
 A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which under SSP3-7.0 moves most of Norway's raised bogs into summers warmer than any training bog [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
 We therefore partitioned the training frame along warmest-quarter temperature (bio10).
-The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
+The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned by the same cuts (S2 Table).
 
 The random forest was cross-validated in two arms.
 The *leave-one-partition-out* arm trained five forests, each on four partitions, and tested each on the fifth.
@@ -394,11 +394,6 @@ The three interior folds, which test the forest inside its own temperature range
 The forest trained without the warmest partition ranked raised-bog cells against the absence cells almost no better than chance (AUC `r f2(S("lopo_auc_bog_warmest"))`).
 The warm-truncation forests, scored only on cells warmer than their training data, recovered `r pc(cvv("truncation", "all", "recall_bog"))` of raised-bog cells at a false-positive rate of `r pc(cvv("truncation", "all", "fpr_bog"))` and an AUC of `r f2(cvv("truncation", "all", "auc_bog"))`.
 
-The test that bears most on SSP3-7.0 is what the forest does with a climate warmer than any raised bog it has seen.
-The training data hold `r n0(cvv("lopo", "above", "n_test_rows"))` cells warmer than the warmest raised bog, all of them absences, so every one that is called raised bog is a false positive.
-The forest trained without the warmest partition called `r pc(cvv("lopo", "above", "fpr_bog"))` of these cells raised bog, and the warm-truncation forests between `r pc(min(trunc_above))` and `r pc(max(trunc_above))`.
-A forest asked to extend beyond the warmest raised bog it has seen therefore does not always default to absence, but how often it calls raised bog there differs widely between forests.
-
 ```{r}
 #| label: tbl-cv
 #| tbl-cap: "**Cross-validated skill on data held out along bio10**, by arm (means over folds, all test cells). The AUC measures how well the forest ranks raised-bog cells above cells of the other two classes (0.5: no better than chance). Recall is the share of raised-bog cells predicted raised bog; the false-positive rate is the share of absence cells predicted raised bog. Macro AUC, per-class recall, the G-mean and the split by data block and by position relative to the training bogs are in S3 Table."
@@ -425,7 +420,7 @@ cv |>
 
 How often the forest calls a cell raised bog depends strongly on where the cell sits on the temperature gradient (@fig-skill, S5 Table).
 At 16.75--17.00 °C the warm-truncation forests rarely called absence cells raised bog (mean false-positive rate `r pc(fb(16.75, "fpr_bog"))`).
-The rate then rose to a peak of `r pc(fb(18, "fpr_bog"))` at 18.00--18.25 °C, where all five forests agreed (`r pc(fb(18, "fpr_bog_min"))`--`r pc(fb(18, "fpr_bog_max"))`), and fell to `r pc(fb(19, "fpr_bog"))` by 19.00--19.25 °C.
+The rate then rose to a peak of `r pc(fb(18, "fpr_bog"))` at 18.00--18.25 °C, where all five forests agreed (`r pc(fb(18, "fpr_bog_min"))`--`r pc(fb(18, "fpr_bog_max"))`), and fell to `r pc(fb(19, "fpr_bog"))` by 19.00--19.25 °C, above which the forests differed widely (S5 Table).
 
 Recall was high in the interior folds, but the warm-truncation forests missed most raised bogs just beyond their training range, with a low of `r pc(fb(16.5, "recall_bog"))` at 16.50--16.75 °C.
 It was higher again between 17.00 and 17.75 °C (`r pc(min(warm_recall))`--`r pc(max(warm_recall))`), but on `r max(bb$n_bog[bb$lo == 17])` raised-bog cells or fewer per bin.
