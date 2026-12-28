@@ -2,8 +2,9 @@
 
 Status (2026-12-28): **resumed on a new branch `ms-shorten` from `main`, after the skill revision and
 the restoration work were merged. Recounted: Methods 4,182 against 2,900, Results 2,070 against
-2,400, together 952 over (table and budget check in section 3). Waiting for JV on the budget
-check; then M9 + M10, M11, M12, M15, and M14 last.**
+2,400, together 952 over (table and budget check in section 3). JV decided the budget check the same
+day (section 3). Order: M15 with the restoration part of R8, then M9 + M10, M11, M12, and M14 last; then
+recount and decide which closed sections to reopen.**
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
@@ -195,12 +196,14 @@ table, section 5), partly on the old counting rules. "Now" is `tools/ms_wordcoun
   the closed Methods sections ended 38% over their guides.
 - **Restoration and protection is the largest unbudgeted item:** 548 words (M15 246, R8 302), and no
   claim in `claims.md` depends on it.
-- **Proposed, for JV to decide:** (a) cut restoration and protection to about 150 words in the body
-  (Methods about 50, Results about 100) and move the rest to the Supplement, or add it as a claim and give it a
-  budget; with (a) and the open sections at their guides, Methods + Results would be about 5,310.
-  (b) Let Methods use the 330 words Results does not need (the 5,300 total holds, the split does not).
-  (c) If the open sections overrun their guides as the closed ones did (about 335 words), reopen the closed sections
-  furthest over (Europe block, M2, M1, M7) or raise the total.
+- **Decided (JV, 2026-12-28):**
+  - (a) **Restoration and protection: about 150 words in the body** (Methods about 50, Results about
+    100), the rest to the Supplement. With this and the open sections at their guides, Methods +
+    Results would be about 5,310.
+  - (b) **Methods may use the 330 words Results does not need.** The 5,300 total holds; the split becomes
+    Methods 3,230, Results 2,070 (`budget.csv`; no reserve left in Results).
+  - (c) **If still over after the open sections, reopen the closed sections furthest over** (Europe
+    block, M2, M1, M7). The total is not raised. Look at the count first.
 
 Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results); Where the future takes today's raised bogs (Results); The future against the bogs' own past (Results); Cross-validated skill (Results); Skill against warming (Results); Projected change (Results); Training data (Results); Projection and reliability mapping (Methods, M1); The climate history of today's raised bogs (Methods, M2); A model-free description of climate occupancy (Methods, M3); Area of applicability (Methods, M4); Training data: three classes in two blocks (Methods, M5 + M8 + M13 + pilot, restructured); Software (Methods, M6); Predictors (Methods, M7).
 
