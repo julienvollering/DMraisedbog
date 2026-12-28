@@ -1,7 +1,8 @@
 # Plan: treat SSP1-2.6 and SSP3-7.0 in parallel in Methods and Results
 
 Status (2026-12-28): **plan only. Nothing in `ms/ms.qmd` or the pipeline has been changed.**
-Branch `scenarios-parallel`, scratch worktree.
+Branch `scenarios-parallel`, scratch worktree. The figure session's outcome is worked in (D5-D9);
+four conflicts with it are open (section 7).
 
 ## 1. Goal
 
@@ -21,6 +22,11 @@ scenario sections would repeat criteria, denominators and caveats.
 | D2 | The text presents SSP1-2.6 occupancy as a point of disagreement with the RF | JV, 2026-12-28 |
 | D3 | Figure work comes last: a separate session is considering which figures are superfluous | JV, 2026-12-28 |
 | D4 | The rest of this plan (structure, wording, claims) | proposed; JV to confirm |
+| D5 | `fig-reliability` is cut, with no supplement version. `fig-design` (B), `fig-occupancy` (A) and `fig-skill` already show that most mapped bogs end up warmer than any training bog; its colour ramp suggests that reliability falls steadily with warming, which `fig-skill` contradicts; its DI panel shows a null result (190 cells, not visible) that the text and S6 Table give | figure session, worked in at JV's request, 2026-12-28 |
+| D6 | `fig-scenarios` leaves the main text. (A) is dropped (it repeats `tbl-transitions`); (B) moves to S1 Fig, redrawn with a zoom | as D5 |
+| D7 | `fig-projection` becomes three class maps: today, SSP1-2.6, SSP3-7.0. The raised-bog score maps move to the supplement, for the same three climates | as D5; see Q3 |
+| D8 | S1 Fig shows both scenarios: the score today against each future (it has SSP3-7.0 only), and the fate map from D6 in place of its present (B) | follows from D6 and the parallel rule |
+| D9 | Main-text figures go from eight to six. Figures 1-6 keep their numbers | follows from D5 and D6 |
 
 ## 3. What changes in the framing
 
@@ -123,7 +129,7 @@ Starting points, not final wording. `X` is an inline R value.
 > In total, X of the cells land where the grid holds only a single raised bog today.
 
 <!-- draft: Projected change, replaces l. 453, 455, 457, 479-482; l. 451-452, 454, 458-459 stay -->
-> Of these X, X are still predicted raised bog in 2071--2100 under SSP1-2.6 and X under SSP3-7.0; most of the others become non-peat (X and X) and few other peatland (X and X; @tbl-transitions).
+> Of these X, X are still predicted raised bog in 2071--2100 under SSP1-2.6 and X under SSP3-7.0; most of the others become non-peat (X and X) and few other peatland (X and X; @tbl-transitions, @fig-projection (B, C)).
 > The predicted class is the lenient criterion for loss; by the strict one (a raised-bog score that nine in ten mapped raised-bog cells reach today), no polygon persists under either scenario.
 > The raised-bog score (the RF's probability for that class, read as a score; Methods) falls at X of all X polygons under SSP1-2.6 and X under SSP3-7.0, by a median of X and X on its 0--1 scale (S1 Fig).
 > Under SSP1-2.6 the RF thus rules out most of the polygons at temperatures where raised bogs are no rarer in Europe than in cooler climates, though they are rarer in Norway (above).
@@ -133,8 +139,11 @@ Starting points, not final wording. `X` is an inline R value.
 > By the dissimilarity index, which measures closeness to training cells of any class, neither projection leaves the training data to any extent: X of the X future cells exceed the applicability threshold under SSP1-2.6 and X under SSP3-7.0, and none of the mapped raised bogs do.
 > With respect to raised bogs the scenarios differ.
 > Under SSP1-2.6 the mapped bogs stay within the temperatures of the training raised bogs.
-> Under SSP3-7.0 most lie beyond them, among non-peat and other-peatland cells (@fig-occupancy (A), @fig-reliability (A)), so the projection is supported by labelled cells of the two other classes but is an extrapolation with respect to raised bogs.
+> Under SSP3-7.0 most lie beyond them, among non-peat and other-peatland cells (@fig-occupancy (A), @fig-skill), so the projection is supported by labelled cells of the two other classes but is an extrapolation with respect to raised bogs.
 > Recall, which tells whether a projected loss is real, cannot be tested for most of them.
+
+Figure references in the lines that stay: l. 451 cites `fig-projection` (A) instead of (A, C), and
+l. 483 cites S1 Fig instead of `fig-scenarios` (B). l. 454 depends on Q4.
 
 Two losses to check when the drafts go in: the growing-season precipitation sentence (l. 355) is
 left out because its shift under SSP1-2.6 has not been computed, and l. 357's reason for reading
@@ -161,7 +170,7 @@ count was 5,158 of 5,300 for Methods + Results.
 - [ ] `ms/supplement.qmd`, S4 Table: one column per scenario, and its note.
 
 **B. Text**
-- [ ] JV confirms D4 and the claims.
+- [ ] JV confirms D4 and the claims, and decides Q1-Q4 (section 7).
 - [ ] Results 5, 6 and 7, then the Methods scenario sentence (these need no rerun).
 - [ ] Results 2 and 3, and the occupancy and study-system Methods (need A).
 - [ ] Guards in `ms/_setup.R` for each new worded claim: none above 18 °C under SSP1-2.6; Europe not
@@ -176,13 +185,56 @@ count was 5,158 of 5,300 for Methods + Results.
       only. Dated plans and ledgers stay as they are.
 - [ ] Word count, audit, both renders, notebook entry.
 
-**C. Figures: last, and not before the figure session has decided (D3)**
-- [ ] Read that session's outcome first; it decides which figures exist.
-- `fig-occupancy`: no SSP1-2.6 (D1).
-- For that session to weigh, not decided here:
-  - `fig-projection` shows SSP3-7.0 only; an SSP1-2.6 column would match the text
-    (`output/pl2/rf_local_pred_brf_ssp126.tif` exists).
-  - `fig-scenarios` (A) repeats `tbl-transitions`.
-  - `fig-reliability` can stay SSP3-7.0 only: under SSP1-2.6 no mapped bog is beyond the training
-    raised bogs.
-- Until then the text cites the figures as they are, naming SSP3-7.0 where a figure shows only that.
+**C. Figures (D5-D9; when they are done depends on Q2)**
+
+None of this needs step A or a pipeline rerun: `output/pl2/rf_local_pred_brf_ssp126.tif` and
+`scenario_comparison_polygons.csv` hold the SSP1-2.6 values.
+
+- [ ] `fig-projection` (`ms/make_figures.R`): (A) 1981-2010, (B) SSP1-2.6, (C) SSP3-7.0, side by side,
+      about 7.5 x 4.6 in instead of 7.5 x 8.2. All of mainland Norway, because raised-bog climate
+      also appears in the north. New caption.
+- [ ] The display rule needs a fix. A 2 km block is drawn raised bog if any of its 250 m cells is, so
+      the map shows 38% fewer raised-bog blocks under SSP1-2.6 and 76% fewer under SSP3-7.0, where the
+      area falls by 60% and 93%. The bias differs between scenarios, so it matters more once they are
+      side by side. Try shading each block by its share of raised-bog cells; otherwise give the true
+      falls in the caption.
+- [ ] New supplement figure: raised-bog score maps for the same three climates.
+- [ ] S1 Fig: score today against 2071-2100, one panel per scenario; fate map with the four fates of
+      S10 Table, zoomed on the south-east (471 of the 543 polygons predicted raised bog today), with
+      the northern bogs in an inset. Persisting and lost bogs stay mixed when zoomed, which supports
+      "largely in the same regions". Say "score", not "P(raised bog)", on the axes.
+- [ ] Remove the `fig-reliability` and `fig-scenarios` plots and their PNGs. **Keep** in
+      `ms/make_figures.R`: `rel_fut` (the bogs' offsets for `fig-skill` and the study numbers), and in
+      the `fig-scenarios` section `poly_sc`, `tbl_transitions_scenarios` and all `numbers$...`.
+      `pl2_mapReliability.R` stays in the pipeline (cells beyond the applicability threshold, in the text and S6 Table).
+- [ ] `ms/ms.qmd`: remove both figure blocks and their references; add the new supplement figure to
+      *Supporting information*.
+- [ ] `ms/supplement.qmd`, hand-typed numbers: "Figure 7" in S3 Text and "Figure 7 (B)" in the S10
+      Table note become S1 Fig. "Figure 4" and "Figure 5" stay.
+- [ ] `ms/CORRESPONDENCE.md` (rows of the three figures and S1 Fig); `REPORTED IN` headers and
+      comments of `pl2_compareScenarios.R` and `pl2_mapReliability.R`.
+- `fig-occupancy`: no SSP1-2.6 (D1; see Q1). `fig-design`: caption only (section 4).
+
+## 7. Open conflicts between this plan and the figure streamlining (JV to decide)
+
+| # | Conflict | Options (recommended first) |
+|---|---|---|
+| Q1 | **D1 against D7.** The text presents SSP1-2.6 as a disagreement between occupancy and the RF (D2), but the main figures would show only the RF's side: `fig-projection` gains an SSP1-2.6 map, while `fig-occupancy` stays SSP3-7.0 only | (a) Keep D1; the `fig-projection` caption points to the occupancy result. (b) Reopen D1: add a small grid to `fig-occupancy` with where the cells land under SSP1-2.6 (needs step A). It would still show Europe's prevalence only, not Norway's |
+| Q2 | **D3 against the order of the steps.** Figures come last because the figure session was undecided. It is now decided, and text written first would cite two figures that are to be cut | (a) C before B. (b) Keep C last and correct the references then |
+| Q3 | **D7 against section 4, Results 5.** The text gives both loss criteria, but class maps show the lenient one only. By the strict one no polygon persists under either scenario | (a) Class maps in the main text, score maps in the supplement; the caption says the class is the lenient criterion. (b) Class and score maps, 2 x 3 panels, in the main text |
+| Q4 | **Results 6 "unchanged", l. 454 "stays", and claims C2 and C7, against the polygon data.** C7 says the bogs that keep the class are "the coolest ones", but see below | (a) Correct C7, limit C2 and l. 454 to SSP3-7.0, and add one sentence on the cool end to Results 6. (b) Correct the wording only, with no new sentence |
+
+Q4, predicted class under SSP1-2.6 of the 543 polygons predicted raised bog today
+(`output/pl2/scenario_comparison_polygons.csv`):
+
+| bio10 today | Raised bog | Other peatland | Non-peat |
+|---|---|---|---|
+| < 14 °C | 18 | 24 | 7 |
+| 14-15 °C | 83 | 4 | 68 |
+| 15-15.5 °C | 7 | 0 | 184 |
+| >= 15.5 °C | 0 | 2 | 146 |
+
+The coolest bogs mostly become other peatland; those that persist are mostly at 14-15 °C. The Results
+sentence (l. 483) is correct, because it compares them only with the bogs that become non-peat.
+"Not to become another kind of peatland" (l. 454, C2) holds under SSP3-7.0 (4 of 543), less so under
+SSP1-2.6 (30 of 543).
