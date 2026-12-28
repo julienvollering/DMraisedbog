@@ -192,7 +192,7 @@ ds_box <- tribble(
   0, 28, 50, 100, "#edf3ee", "Training data", "Raised bog, other peatland and\nnon-peat cells (250 m) in Norway\nand Europe, current climate",
   0, 28, 0, 29, "#edf3ee", "Past climate", "at Norway's raised bogs, from\ntwo Holocene records",
   36, 74, 71, 100, "#f6f6f6", "Climate occupancy (no model)", "How common are raised bogs today\nin the climates the future brings?",
-  36, 74, 35.5, 64.5, "#f6f6f6", "Random forest (tested as in B)", "Where will the climate still support\na raised bog?",
+  36, 74, 35.5, 64.5, "#f6f6f6", "Random forest", "Where will the climate still support\na raised bog? (tested with cross-validation)",
   36, 74, 0, 29, "#f6f6f6", "Climate history (no model)", "Have today's raised bogs already\nlived through such a climate?",
   82, 100, 30, 70, "#fbeeea", "Future climate", "2071\u20132100,\nSSP3-7.0 and\nSSP1-2.6"
 )

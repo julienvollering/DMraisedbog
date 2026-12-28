@@ -84,7 +84,7 @@ n_all <- sum(frame$total)
 cv <- rd("tables", "tbl_cv.csv")
 cvv <- function(arm, slice, col) cv[[col]][cv$arm == arm & cv$slice == slice]
 
-# Fig 4's bins: the mean over forests per 0.25 degC bin of bio10. fb(18, "fpr_bog") is the
+# fig-skill's bins: the mean over forests per 0.25 degC bin of bio10. fb(18, "fpr_bog") is the
 # bin starting at 18 degC.
 bb <- rd(OUT, "pl2", "error_profiles_bio10_bins.csv") |>
   filter(forests == "main") |>
@@ -128,7 +128,7 @@ stopifnot(
   "interior forests score cells above 16 degC, or truncation forests below 15.75" =
     max(bf$bio10_median[grepl("^lopo", bf$model)]) < 16 &&
       min(bf$bio10_median[grepl("^trunc", bf$model)]) > 15.9,
-  "bio10 is not the best axis for the forests of Fig 4" =
+  "bio10 is not the best axis for the forests of fig-skill" =
     S("axis_main_fpr_bio10_daic") == 0 && S("axis_warm_side_fpr_bio10_daic") == 0,
   "over all arms the offset no longer does as well as bio10" =
     abs(S("axis_all_fpr_offset_dev") - S("axis_all_fpr_bio10_dev")) < 0.01,
@@ -234,8 +234,19 @@ tr_n <- function(cur = NULL, fut = NULL) {
 # chance" by the leave-one-partition-out forest
 stopifnot(abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1)
 pr <- rd("tables", "tblS_predictors.csv")
+# Study system: "almost all" mapped raised bogs move into warmer summers than any of them has
+# today under SSP3-7.0, and the training data cover all their projected bio10
+local({
+  p <- rd(OUT, "pl2", "scenario_comparison_polygons.csv")
+  stopifnot(
+    "fewer than 95% of the mapped bogs become warmer than the warmest of them today" =
+      mean(p$bio10_harsh > max(p$bio10_current)) > 0.95,
+    "the training data no longer cover the projected bio10 of the mapped bogs" =
+      max(S("eu_absence_bio10_max"), S("no_train_bio10_max")) > max(p$bio10_harsh, p$bio10_mild)
+  )
+})
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
-# Study system, decision 4: among the climate predictors bio10 is "one of the two most
+# Study system: among the climate predictors bio10 is "one of the two most
 # important to the model" (over all classes and for raised bog) and "shifts by almost one
 # standard deviation under SSP3-7.0"
 dyn_rank <- function(col) {

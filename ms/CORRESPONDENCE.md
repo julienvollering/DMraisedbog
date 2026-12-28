@@ -17,6 +17,7 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 
 | Item | File in `ms/` | Read from | Script |
 |---|---|---|---|
+| `fig-design` | `figures/fig_design.png` | `pl2/modeling_frame_regional_partitioned_topfeature.csv`; `pl2/scenario_comparison_polygons.csv`; `pl2/error_profiles_bio10_by_forest.csv` (cutoffs); `tables/tbl_partitions.csv` | `pl2_partitionDataByTopFeature`, `pl2_compareScenarios`, `pl2_fitErrorProfiles` |
 | `fig-studyarea` | `figures/fig_studyarea.png` | `data/DMraisedbog.gpkg` (survey, domain, presences); `pl2/scenario_current.tif`; `pl2/scenario_comparison_polygons.csv` (which polygons count) | `pl0_collateLyngstad`, `pl0_collateLyngstadExtent`, `pl0_buildEUdomain`, `pl0_collateEuropeanRaisedBog` |
 | `fig-occupancy` | `figures/fig_occupancy.png` | A: `pl2/modeling_frame_regional.csv`; B-C: `pl2/occupancy_grid.csv` | `pl2_createModelingFrame`; `pl2_exploreOccupancy` |
 | `fig-climatehistory` | `figures/fig_climatehistory.png` | `pl2/climatehistory_{series,future,pixels,coverage}.csv` | `pl2_exploreClimateHistory` |

@@ -130,7 +130,7 @@ TraCE21k understates the warmth of the HTM at high northern latitudes: at our si
 Values were interpolated bilinearly to the pixels.
 Summer temperature anomalies were added to bio10 and annual precipitation anomalies (mm d^-1^ × 365) to bio12, floored at 1 mm.
 Only the slices themselves were used; nothing was interpolated between them.
-The reconstruction's standard error is shown in Figure 3 (A)<!-- main-text number, update by hand --> but does not enter the shares.
+The reconstruction's standard error is shown in Figure 4 (A)<!-- main-text number, update by hand --> but does not enter the shares.
 At our sites its warmest HTM slice is `r sg(S("ch_htm_epoch2_jja_max"))` °C above about 1850.
 
 *Baseline offsets.* Both records give anomalies against their own reference period, not against 1981--2010.
@@ -156,7 +156,7 @@ The sites are fixed: bogs that existed in warmer places and have since disappear
 
 # S3 Text. Restoration and protection of the mapped raised bogs {#s3-text}
 
-*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (Figure 6<!-- main-text number, update by hand -->), in snapshots taken on 21 December 2026.
+*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (Figure 7<!-- main-text number, update by hand -->), in snapshots taken on 21 December 2026.
 The County Governors' (Statsforvalteren) register of mire restoration holds restoration projects, each placed as a single point, and the restoration actions mapped under them (dams, blocked ditches, breach dams, restored peat cuttings and reprofiled ground).
 Project names are not unique, so each action was linked to its nearest project point within 3 km.
 A project counted as in a raised bog if its point or any of its actions lay inside a mapped raised-bog polygon, and as beside one if it was not in one but within 250 m.
@@ -320,7 +320,7 @@ occ |>
 ```
 
 # S5 Table. Held-out skill along the temperature gradient, by bin of bio10 {#s5-table}
-The bins of Figure 4.
+The bins of Figure 5<!-- main-text number, update by hand -->.
 Each metric is the mean over the forests in the bin, with the range between them in brackets.
 Raised bogs and absences are the most held-out cells any one forest scored in the bin, not a sum over forests, because the forests score largely the same cells.
 A forest enters recall with at least `r S("skill_thin_min")` raised-bog cells, the false-positive rate (FPR) with at least `r S("skill_min_neg")` absence cells, and the AUC with both; an asterisk marks thin bins, where no forest holds `r S("skill_min_pos")` raised-bog cells.
@@ -553,7 +553,7 @@ pers_sep |>
 ```
 
 # S10 Table. Protection, conservation value and restoration of the mapped raised bogs, by their fate under the two scenarios {#s10-table}
-Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in Figure 6 (B)<!-- main-text number, update by hand --> of the main text, with the polygons not predicted raised bog today in a row of their own).
+Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in Figure 7 (B)<!-- main-text number, update by hand --> of the main text, with the polygons not predicted raised bog today in a row of their own).
 *Protected*: at least half of the polygon's area lies in a protected area (Norwegian Environment Agency, all forms of protection; snapshot 21 December 2026); *Proposed*: not protected, but at least half of it lies in an area proposed for protection.
 *Value*: mean conservation value from the Lyngstad survey, rated per raised-bog part from 1 (highest) to 5 (lowest) and averaged over the parts of each polygon by area.
 *Restoration*: polygons with a completed or planned project of the County Governors' (Statsforvalteren) mire-restoration register in them (the project's point or any of its mapped actions inside the polygon), and in or within 250 m of them.
@@ -589,7 +589,7 @@ European presences were taken only inside region IV (Methods).](figures/figS_nat
 
 # S3 Fig. The forests' false-positive rates along three axes {#s3-fig}
 
-![Each line is one of the eight forests of Figure 4, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the forest was trained on.
+![Each line is one of the eight forests of Figure 5, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the forest was trained on.
 Lines that coincide on an axis show that the error follows it.
 For each axis we fitted a binomial additive model to the held-out absence cells (called raised bog or not), with a smooth of the axis and a random effect of forest, and compared the deviance explained.
 Bio10 explained `r pc(S("axis_main_fpr_bio10_dev"))`, the offset beyond the warmest training raised bog `r pc(S("axis_main_fpr_offset_dev"))` and the DI `r pc(S("axis_main_fpr_DI_dev"))`, so the false positives of these forests follow the temperature gradient more closely than they follow similarity to the training data.

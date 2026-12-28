@@ -88,34 +88,34 @@ Points the Methods and Results are written to connect to: raised bogs as ombrotr
 
 <!-- TODO(JV): A section introducing the three massif types in the Norway survey (not ridge raised bog A6), and their relationship to Atlantic raised bogs and blanket bogs. -->
 
+Moved from Methods (Study system), to be worked in:
+Typical raised bogs are domed, ombrotrophic peat landforms whose surface is fed only by precipitation.
+Their distribution in Europe is confined to a band of climate that is cool enough to limit decomposition but productive enough for *Sphagnum* peat to accumulate; on the cold and wet side they give way to fens, aapa mires and blanket bogs, and on the warm and dry side to forest, heath and farmland [@joostenMiresPeatlandsEurope2017; @tannebergerMiresEuropeRegional2021].
+
 # Materials and methods
 
 ## Study system, question and design
 
-Typical raised bogs are domed, ombrotrophic peat landforms whose surface is fed only by precipitation.
-Their distribution in Europe is confined to a band of climate that is cool enough to limit decomposition but productive enough for *Sphagnum* peat to accumulate; on the cold and wet side they give way to fens, aapa mires and blanket bogs, and on the warm and dry side to forest, heath and farmland [@joostenMiresPeatlandsEurope2017; @tannebergerMiresEuropeRegional2021].
-Norway holds the north-western edge of the typical raised bog region, so Norway's raised bogs sit at the cool end of the band.
-
+Norway holds the north-western edge of the typical raised bog region, so its raised bogs sit at the cool end of the band of climate that raised bogs occupy.
 We asked which of Norway's mapped typical raised bogs will still have a climate that supports a raised bog at the end of this century.
-The future climate of Norway's raised bogs lies outside the range they occupy today, so a model trained on Norwegian data alone would have to extrapolate.
-The analysis rests on five design decisions, each described in its own section below.
+Under a high-warming scenario (SSP3-7.0), almost all of them move into warmer summers than any of them has today, so a model trained on Norwegian data alone would have to extrapolate.
+We therefore pooled Norwegian and European data, which together cover all the summer temperatures projected for these bogs (@fig-design (B)).
 
-1. **Pool European and Norwegian data**, so that the model sees raised bogs and their warm-side neighbours in the climates Norway is moving into. The European block contains the whole range of warmest-quarter temperature (bio10) that Norway's raised bogs are projected to reach by 2071--2100 (Results).
-2. **Use three classes** (raised bog, other peatland, non-peat), because a bog lost to warming becomes either another kind of peatland or no peatland, and the two outcomes mean different things.
-3. **Build both data blocks the same way**: the same labelling logic, the same land-use screen and the same climate-stratified absence draw.
-4. **Test transfer along the axis the projection travels**: cross-validation partitions and skill curves are both cut on the warmest-quarter temperature (bio10), the same axis the absence draw is stratified on.
-   Among the climate predictors, bio10 is one of the two most important to the model, and it shifts by almost one standard deviation under SSP3-7.0 (S1 Table).
-5. **Read reliability on the temperature gradient itself** (bio10), the axis the projection travels.
-   A multivariate dissimilarity index is used only as an applicability mask.
+Three lines of evidence address the question (@fig-design (A)): how common raised bogs are today in the climates the future brings, where a random forest predicts a climate that still supports them, and whether today's raised bogs have already lived through such a climate.
+The first two compare places; the third compares times.
 
-These decisions concern the model, but the conclusion rests on three lines of evidence that fail in different ways.
-The model maps where the climate still supports a raised bog.
-A model-free reading of the same training data asks how common raised bogs are today in the climates the future brings.
-Both compare places, and both learn from where raised bogs occur, which mixes the climates in which bogs form with those in which existing bogs persist.
-The third line compares times: it asks whether today's raised bogs, at their own sites, have lived through the future climate since they became raised bogs, using two independent palaeoclimate records.
-The three share the projected future climate; they differ in what they take as precedent for it.
+One climate axis runs through the analysis: the mean temperature of the warmest quarter (bio10).
+The absence draw is stratified on it, the cross-validation is cut along it, and skill is read on it.
+Among the climate predictors, bio10 is one of the two most important to the model, and it shifts by almost one standard deviation under SSP3-7.0 (S1 Table).
 
-We first describe the data (this section and the next two), then the two model-free lines of evidence, one pooled model and its projection, and the cross-validation that says how the model behaves in warmer climates than its training bogs.
+![**Design of the study.** (A) The three lines of evidence, the question each asks and the data it uses.
+The climate occupancy analysis uses SSP3-7.0 only.
+The Norwegian and European training data were labelled by the same logic from different sources (Training data).
+(B) The analysis along the mean temperature of the warmest quarter (bio10).
+Absences and the cross-validation continue into colder climates than shown.
+Mapped raised bogs: the `r n0(S("n_polygons_scenario"))` polygons, with bars from the 10th to the 90th percentile and circles at the median, today and in 2071--2100.
+Each cross-validation line is one forest, with the climates it was trained on (grey) and tested on (purple).
+Shaded: warmer than any raised bog in the training data.](figures/fig_design.png){#fig-design}
 
 ## Training data: three classes in two blocks
 
