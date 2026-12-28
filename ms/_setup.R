@@ -268,11 +268,11 @@ stopifnot(
   ) >
     0
 )
-# Skill along the gradient, Discussion (ii), S5 Table: the production RF "hardly ever" calls
-# absences raised bog where the warm-truncation RFs do so liberally, or beyond; and none of
-# those RFs "had seen cells that warm"
+# Skill along the gradient, Discussion (ii), S5 Table: the production RF "almost never"
+# calls absences raised bog above 17.50 degC; and the warm-truncation RFs "were trained on
+# no cells" warmer than any training raised bog
 stopifnot(
-  "the production RF calls over 2% of warm absences raised bog (prose: hardly ever)" =
+  "the production RF calls over 2% of warm absences raised bog (prose: almost never)" =
     max(S("prod_oob_fpr_peak"), S("prod_oob_fpr_beyond")) < 0.02,
   "a warm-truncation RF was trained on cells at 17.50 degC or warmer" = max(TRUNC_CUTS) < 17.5
 )

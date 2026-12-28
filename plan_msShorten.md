@@ -1,6 +1,6 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-28): **every section is rewritten: Methods 3,437 + Results 1,739 = 5,176 against 5,300, 124 under
+Status (2026-12-28): **every section is rewritten: Methods 3,437 + Results 1,721 = 5,158 against 5,300, 142 under
 (952 over this morning). No closed section has to be reopened.** Branch `ms-shorten` (new, from `main`), scratch
 worktree. Counts per section and JV's budget decisions are in section 3.
 JV has read M14 and Figure 1; "RF" replaces "forest" for the model throughout.
@@ -10,7 +10,7 @@ JV has read M14 and Figure 1; "RF" replaces "forest" for the model throughout.
 - [x] Audit checks (keys, pointers, citations, terms, versions), both renders: clean
 - [x] Clear errors fixed; decisions in `ms/shorten/ledger_finalpass.md`
 - [x] JV's decisions applied, rendered, recounted
-- [x] Claim C5 rewritten (JV): the projected loss reflects the warm absences in training, not a default; the production RF's rates are in the note to S5 Table
+- [x] Claim C5 rewritten (JV): the projected loss rests on the warm absences in training; the production RF's rates are in the note to S5 Table
 **Then:** JV's merge.
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided

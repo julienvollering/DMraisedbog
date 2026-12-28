@@ -81,8 +81,6 @@ axis_all_fpr_offset_dev,0.39674493310613257
 axis_all_fpr_DI_dev,0.37560208669276546
 axis_main_fpr_bio10_daic,0
 axis_warm_side_fpr_bio10_daic,0
-lyngstad_share_in_fpr_peak_fut,0.0941385435168739
-lyngstad_share_beyond_fpr_peak_fut,0.7975133214920072
 fpr_above20_highest_forest,0.7930883639545057
 fpr_above20_second_forest,0.06561679790026244
 prod_oob_fpr_peak,0.0057553956834532375
