@@ -142,7 +142,6 @@ Basal peat dates were not used: they date the start of peat formation in a basin
 Within a bog the transition is oldest at the dome's centre and younger towards its margins [@vorrenHighresolutionStratigraphyNorthernmost2007; @sorensenHolocenVegetasjonshistorieOg2015; @granlundRecentLateralExpansion2022], and the mapped cells cover whole bogs, so the plausible range is for a typical cell, not for the oldest point in a bog.
 
 *Measures and sensitivities (S7 Table).* The main measure is the pooled convex hull in bio10 × bio12.
-Its reference counterpart is the hull of today's raised-bog training cells, Norwegian and European (Table 2<!-- main-text number, update by hand -->), in the same space.
 Sensitivities: the hull with uncorrected TraCE21k values (no anomaly, no offset); the hull with warmest-quarter precipitation (bio18) as the moisture axis (TraCE21k only); a 95% highest-density region of a kernel density estimate in place of the hull, which trims rare warm slices and so leans toward "unprecedented"; and, per pixel, whether the future summer is warmer than the warmest slice of that pixel's own past (bio10 only), with the median exceedance in °C. Winter temperature (bio06) is reported for completeness but is unprecedented almost by construction, because the HTM's warm summers came with cold winters.
 
 *Limits.* The past is a centennial (TraCE21k) or millennial (EPOCH-2) mean and the future a 30-year mean, so the warm decades the bogs lived through are averaged away; this biases the shares toward "unprecedented" and was not corrected.

@@ -5,8 +5,8 @@
 # REPORTED IN: Methods "The climate history of today's raised bogs"; Results "The future
 # against the bogs' own past" (fig-climatehistory); S2 Text; S7 Table. Drawn and tabulated by
 # ms/make_figures.R ("climate history" section) from the climatehistory_*.csv written here.
-# Not reported: the TraCE baseline check, the low-elevation flag and the reference hull,
-# each tagged NOT REPORTED below. History: plan_climateHistory.md.
+# Not reported: the TraCE baseline check and the low-elevation flag, each tagged
+# NOT REPORTED below. History: plan_climateHistory.md.
 #
 # WHY. pl2_exploreOccupancy.R compares the future with the climates bogs occupy TODAY, across
 # space. Raised bogs are millennial structures, so this script compares it with the climate
@@ -376,23 +376,6 @@ winter <- expand_grid(scenario = FUTURE_SCENARIOS, version = "delta", t0 = T0_GR
 curves <- bind_rows(curves, winter)
 
 write_csv(curves, "output/pl2/climatehistory_coverage.csv", append = FALSE)
-
-## Reference: today's pooled NO+EU bog climate ####
-
-# NOT REPORTED: S2 Text defines this hull, but no share is quoted in the manuscript. Kept
-# because the definition stands there (ms/shorten/codecheck_climatehistory.md, open points).
-# Read off the 250 m frame, not the pixels, because the EU bogs have no TraCE pixel here.
-ref_bogs <- mf |> filter(scenario == "current", response == "bog")
-reference <- map_dfr(FUTURE_SCENARIOS, \(ssp) tibble(
-  scenario = ssp,
-  definition = "2 pooled hull",
-  coverage = mean(in_hull(
-    future[[ssp]]$bio10, future[[ssp]]$bio12, ref_bogs$bio10, ref_bogs$bio12
-  ))
-))
-cat("\nReference: future NO bog pixels inside today's pooled NO+EU bog climate:\n")
-print(reference)
-write_csv(reference, "output/pl2/climatehistory_reference.csv", append = FALSE)
 
 ## Headline ####
 
