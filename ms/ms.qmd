@@ -234,31 +234,22 @@ It is a score that ranks cells and, together with the two other scores, decides 
 
 A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves Norway's raised bogs into summers warmer than the training bogs [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
 We therefore partitioned the training frame along warmest-quarter temperature (bio10).
-The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five groups with equal numbers of raised bogs, and the other cells were assigned to partitions by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
+The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
 
-Two cross-validation arms were run with the same random forest learner.
-The *leave-one-partition-out* arm trained on four partitions and tested on the fifth; trained on nearly as many cells as the production model, its skill is quoted as the estimate of production skill.
-Its three folds that hold out an interior partition test the forest inside its own temperature range, and its two folds that hold out an end partition make it extrapolate.
-The interior folds are the most relevant to SSP1-2.6, under which the mapped raised bogs stay within the temperature range of the training raised bogs.
-The *warm-truncation* arm is the most relevant to SSP3-7.0, under which most of the mapped raised bogs become warmer than any training raised bog: it asks forests to extend the temperature gradient at its warm end.
-Each of its `r length(TRUNC_CUTS)` forests trained on every cell colder than a cutoff inside the warmest partition (`r f2(min(TRUNC_CUTS))`--`r f2(max(TRUNC_CUTS))` °C) and was tested on every warmer cell.
-
-Skill was measured for raised bog against the two other classes.
-The AUC measures how well the forest ranks raised-bog cells above the others; recall and the false-positive rate measure how often the map's predicted class (the most probable of the three) is raised bog, among raised-bog cells and among absence cells.
+The random forest was cross-validated in two arms.
+The *leave-one-partition-out* arm trained on four partitions and tested on the fifth.
+Each of its forests keeps four fifths of the raised-bog cells, so its skill is quoted as the estimate of production skill.
+The three folds that hold out an interior partition test the forest inside its own temperature range, the case closest to SSP1-2.6; the two that hold out an end partition make it extrapolate.
+The *warm-truncation* arm, closest to SSP3-7.0, extends the gradient at its warm end: each of its `r length(TRUNC_CUTS)` forests trained on every cell colder than a cutoff inside the warmest partition (`r f2(min(TRUNC_CUTS))`--`r f2(max(TRUNC_CUTS))` °C) and was tested on every warmer cell.
 
 ### Skill along the temperature gradient
 
-A single cross-validated score averages over all held-out cells, whatever their temperature.
-The projection, however, is read at the mapped raised bogs, whose future temperatures cover only part of the gradient, and the forest may do better or worse there than on average.
-We therefore also computed skill separately for each stretch of the gradient, so that the skill relevant to a mapped raised bog can be read at the temperature the bog will have.
-The held-out cells were grouped by their bio10 into bins of `r f2(S("skill_bio10_bin"))` °C, and recall and the false-positive rate were computed from the cells in each bin.
-We did this for the three interior leave-one-partition-out forests, which cover about 15 to 16 °C, and the five warm-truncation forests, which cover the temperatures above.
-Skill was computed within each forest and then averaged over the forests in a bin.
-The average false-positive rate included only forests with at least `r S("skill_min_neg")` absence cells, and recall only forests with at least `r S("skill_thin_min")` raised-bog cells; bins where no forest holds `r S("skill_min_pos")` raised-bog cells are marked as thin.
-Recall cannot be tested above `r f2(S("axis_ref_edge_bio10"))` °C by any design, because no raised bog in the training data is warmer.
+The projection is read at the mapped raised bogs, whose future temperatures cover only part of the gradient, so one score averaged over all held-out cells does not describe the skill there.
+We therefore also grouped the held-out cells by bio10 into bins of `r f2(S("skill_bio10_bin"))` °C and computed recall and the false-positive rate (defined in @tbl-cv) in each bin, within each forest first and then averaged over the forests.
+The three interior leave-one-partition-out forests cover about 15 to 16 °C, and the five warm-truncation forests the temperatures above; bins with few raised bogs are marked as thin (S5 Table).
 
-Methods have been proposed that give each mapped cell a skill according to its similarity to the training data [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023].
-We used position on the temperature gradient instead, because the false-positive rates of these eight forests lined up better with bio10 itself than with two measures of distance from the training data: the offset in bio10 beyond the warmest raised bog the forest was trained on, and the dissimilarity index (next subsection; comparison in S3 Fig).
+Skill can also be assigned to each mapped cell by its similarity to the training data [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023].
+We used bio10 instead, because the false-positive rates of these eight forests followed it more closely than they followed two measures of distance from the training data (S3 Fig).
 
 ### Area of applicability
 
@@ -398,7 +389,7 @@ The fading shows how plausible each $t_0$ is for a typical raised-bog cell (S2 T
 
 ## Cross-validated skill
 
-Leave-one-partition-out folds, each trained on four of the five partitions and so on nearly as many cells as the production model, ranked raised-bog cells above the others with an AUC of `r f2(cvv("lopo", "all", "auc_bog"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
+Leave-one-partition-out folds, each trained on four of the five partitions and so on four fifths of the raised-bog cells, ranked raised-bog cells above the others with an AUC of `r f2(cvv("lopo", "all", "auc_bog"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
 The three interior folds, which test the forest inside its own temperature range, ranked raised bogs better (AUC `r f2(S("lopo_interior_auc_bog"))`) and recovered more of them (`r pc(S("lopo_interior_recall_bog"))`), but also called more absence cells raised bog (`r pc(S("lopo_interior_fpr_bog"))`).
 The forest trained without the warmest partition ranked raised-bog cells against the absence cells almost no better than chance (AUC `r f2(S("lopo_auc_bog_warmest"))`).
 The warm-truncation forests, scored only on cells warmer than their training data, recovered `r pc(cvv("truncation", "all", "recall_bog"))` of raised-bog cells at a false-positive rate of `r pc(cvv("truncation", "all", "fpr_bog"))` and an AUC of `r f2(cvv("truncation", "all", "auc_bog"))`.
@@ -410,7 +401,7 @@ A forest asked to extend beyond the warmest raised bog it has seen therefore doe
 
 ```{r}
 #| label: tbl-cv
-#| tbl-cap: "**Cross-validated skill on data held out along bio10**, by arm (means over folds, all test cells). AUC: raised bog against the other two classes. Recall is the share of raised-bog cells predicted raised bog; the false-positive rate is the share of absence cells predicted raised bog. Macro AUC, per-class recall, the G-mean and the split by data block and by position relative to the training bogs are in S3 Table."
+#| tbl-cap: "**Cross-validated skill on data held out along bio10**, by arm (means over folds, all test cells). The AUC measures how well the forest ranks raised-bog cells above cells of the other two classes (0.5: no better than chance). Recall is the share of raised-bog cells predicted raised bog; the false-positive rate is the share of absence cells predicted raised bog. Macro AUC, per-class recall, the G-mean and the split by data block and by position relative to the training bogs are in S3 Table."
 cv |>
   filter(slice == "all") |>
   mutate(arm = factor(arm, c("lopo", "truncation"))) |>

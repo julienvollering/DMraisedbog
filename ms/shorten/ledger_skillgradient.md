@@ -1,6 +1,7 @@
 # Decision table: "Partitions and cross-validation arms" (M9) and "Skill along the temperature gradient" (M10)
 
-Status (2026-12-28): **draft, for JV.** Replaces `ledger_cvarms.md`, which was decided on the
+Status (2026-12-28): **decided by JV and applied**, 573 -> 339 words (M9 195, M10 144). The AUC, recall and
+false-positive rate are defined in the @tbl-cv caption only (G11). Outside read still to do. Replaces `ledger_cvarms.md`, which was decided on the
 pairwise-arm text that the skill revision has since rewritten; JV's answers there are kept where they
 still apply. Before: M9 300 + M10 273 = **573** words; guides 200 + 200 = 400.
 

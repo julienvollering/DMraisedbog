@@ -543,6 +543,12 @@ stopifnot(
     ps("gdd10_only", max(PS_KM)) - 0.05
 )
 part <- rd("tables", "tbl_partitions.csv")
+stopifnot(
+  # GUARD: Methods and Results say that each leave-one-partition-out forest keeps four fifths
+  # of the raised-bog cells (not of all cells: partition 1 holds most of them)
+  "a leave-one-partition-out forest does not keep four fifths of the raised bogs" =
+    all(abs(1 - part$n_bog / sum(part$n_bog) - 0.8) < 0.005)
+)
 wts <- rd(OUT, "pl2", "weights_feature_data_partitioning.csv") |>
   filter(method == "Balanced Random Forest")
 static_share <- sum(wts$median[!wts$dynamic]) / sum(wts$median)
