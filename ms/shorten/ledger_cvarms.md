@@ -1,5 +1,7 @@
 # Decision table: "Partitions and cross-validation arms" (M9) and "Skill as a function of warming beyond the training bogs" (M10), together
 
+**Superseded 2026-12-28 by `ledger_skillgradient.md`** (the skill revision rewrote this text).
+
 Status (2026-12-21): **draft, for JV.** Considered together at JV's request (one ledger).
 Before: M9 296 + M10 262 = **558** words; guide budgets 200 + 200 = 400 (guides only;
 Methods is 3,983 against 2,900).

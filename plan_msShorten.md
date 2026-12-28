@@ -3,8 +3,8 @@
 Status (2026-12-28): **resumed on a new branch `ms-shorten` from `main`, after the skill revision and
 the restoration work were merged. Recounted: Methods 4,182 against 2,900, Results 2,070 against
 2,400, together 952 over (table and budget check in section 3). JV decided the budget check the same
-day (section 3). Restoration and protection (M15 and part of R8) cut 548 -> 145, now 549 over; waiting
-for JV's look. Then M9 + M10, M11, M12, and M14 last; then
+day (section 3). Restoration and protection (M15 and part of R8) cut 548 -> 145 and decided by JV, now 549 over.
+Now M9 + M10 (decision table `ms/shorten/ledger_skillgradient.md`, waiting for JV), then M11, M12, and M14 last; then
 recount and decide which closed sections to reopen.**
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
@@ -157,7 +157,7 @@ update this table.
 | R5 | Skill along the temperature gradient (was: Skill against warming beyond the training bogs) | 295 | 338 | 300 | 38 | Done (282); rewritten in the skill revision, with JV's edits |
 | R6 | Projected change at the mapped raised bogs | 265 | 231 | 280 | -49 | Done (231) |
 | R7 | Training data | 97 | 107 | 120 | -13 | Done (107) |
-| R8 | A milder scenario | 536 | 284 | 300 | -16 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, cut to 82 on 2026-12-28 (`ledger_restoration.md`), waiting for JV |
+| R8 | A milder scenario | 536 | 284 | 300 | -16 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, cut to 82 on 2026-12-28 (`ledger_restoration.md`, JV decided) |
 | | **Methods** | 4,865 | **3,999** | **3,230** | **769** | Subsection budgets add up to 2,750, reserve 480 |
 | M1 | Projection (was: Projection and reliability mapping) | 610 | 382 | 250 | 132 | Done (457); 382 after the skill revision |
 | M2 | The climate history of today's raised bogs | 605 | 442 | 300 | 142 | Done (442) |
@@ -173,7 +173,7 @@ update this table.
 | M12 | The model | 204 | 207 | 150 | 57 | **Open.** Not started |
 | M13 | Three classes | 120 | 188 | 100 | 88 | Done in the training block (4a) |
 | M14 | Study system, question and design | 453 | 504 | 250 | 254 | **Open.** Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
-| M15 | Restoration and protection of the mapped raised bogs | 246 | 63 | 50 | 13 | **Open:** rewritten (246 -> 63), the rest in S3 Text; waiting for JV (`ledger_restoration.md`) |
+| M15 | Restoration and protection of the mapped raised bogs | 246 | 63 | 50 | 13 | Rewritten (246 -> 63), the rest in S3 Text; JV decided (`ledger_restoration.md`). Outside read still to do |
 | pilot | Land-use screen and climate-stratified draw (both blocks) | 570 | 193 | 250 | -57 | Done in the training block (4a) |
 
 "Start" is the count when the section order was set (2026-12-11; the pilot and R8 from the progress
@@ -310,4 +310,4 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 | Predictors (Methods, M7) | 266 | 150 | 268 | `ledger_predictors.md` (JV decided; all ok, 4 questions answered) | done twice, 5 + 3 fixes; collinearity taken up by JV | not answered (JV closed after edits) | done; closed |
 | Software (Methods, M6) | 190 | 50 | 27 | `ledger_software.md` (JV decided; list to a main-text table) | skipped (JV) | not answered (JV closed after edits) | done (citations filled in); closed |
 | Partitions and CV arms + Skill as a function of warming (Methods, M9 + M10) | 558 | 400 | 545 | `ledger_cvarms.md` (JV decided; P4 short, W12 cut) | done twice, 9 + 3 fixes; 4 open, for JV | | |
-| Restoration and protection (Methods M15 + part of R8) | 548 | about 150 | 145 | `ledger_restoration.md` (default ok) | not yet | | |
+| Restoration and protection (Methods M15 + part of R8) | 548 | about 150 | 145 | `ledger_restoration.md` (JV decided; P6, P11, P14 cut) | not yet | | |
