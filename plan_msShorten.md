@@ -1,10 +1,10 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-28): **every section is rewritten: Methods 3,385 + Results 1,742 = 5,127 against 5,300, 173 under
+Status (2026-12-28): **every section is rewritten: Methods 3,413 + Results 1,742 = 5,155 against 5,300, 145 under
 (952 over this morning). No closed section has to be reopened.** Branch `ms-shorten` (new, from `main`), scratch
 worktree. Counts per section and JV's budget decisions are in section 3.
-**Next:** (1) JV's read of M14 and Figure 1; (2) the whole-manuscript pass: an outside reader on the full Methods and Results
-(M11, M12 and M14 have not had one), then the render and audit checks; (3) JV's merge.
+**Next:** (1) the whole-manuscript pass: an outside reader on the full Methods and Results
+(M11, M12 and M14 have not had one), then the render and audit checks; (2) JV's merge.
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
@@ -157,7 +157,7 @@ update this table.
 | R6 | Projected change at the mapped raised bogs | 265 | 231 | 280 | -49 | Done (231) |
 | R7 | Training data | 97 | 107 | 120 | -13 | Done (107) |
 | R8 | A milder scenario | 536 | 296 | 300 | -4 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, cut to 92 on 2026-12-28 (`ledger_restoration.md`, JV decided) |
-| | **Methods** | 4,865 | **3,385** | **3,230** | **155** | Subsection budgets add up to 2,750, reserve 480 |
+| | **Methods** | 4,865 | **3,413** | **3,230** | **183** | Subsection budgets add up to 2,750, reserve 480 |
 | M1 | Projection (was: Projection and reliability mapping) | 610 | 382 | 250 | 132 | Done (457); 382 after the skill revision |
 | M2 | The climate history of today's raised bogs | 605 | 442 | 300 | 142 | Done (442) |
 | M3 | A model-free description of climate occupancy | 406 | 276 | 200 | 76 | Done (276) |
@@ -171,7 +171,7 @@ update this table.
 | M11 | Which raised bogs persist under the milder scenario | 138 | 87 | 80 | 7 | Rewritten with M12 (`ledger_model.md`, applied as drafted). JV read and edited; closed without an outside read |
 | M12 | The model | 204 | 109 | 150 | -41 | As M11 |
 | M13 | Three classes | 120 | 188 | 100 | 88 | Done in the training block (4a) |
-| M14 | Study system, question and design | 453 | 219 | 250 | -31 | Rewritten around the design figure (504 -> 219; `ledger_studysystem.md`, JV decided); waiting for JV's read. No outside read yet |
+| M14 | Study system, question and design | 453 | 247 | 250 | -3 | Rewritten around the design figure (504 -> 247; `ledger_studysystem.md`, JV decided); read by JV, reason for bio10 rewritten. No outside read yet |
 | M15 | Restoration and protection of the mapped raised bogs | 246 | 71 | 50 | 21 | Rewritten (246 -> 71), the rest in S3 Text; JV decided (`ledger_restoration.md`). Outside read once; closed |
 | pilot | Land-use screen and climate-stratified draw (both blocks) | 570 | 193 | 250 | -57 | Done in the training block (4a) |
 
@@ -179,8 +179,8 @@ update this table.
 table, section 5), partly on the old counting rules. "Now" is `tools/ms_wordcount.R` on `ms-shorten`
 after the rewrite of M14 (2026-12-28); budgets as decided below.
 
-**After M14 (2026-12-28): Methods 3,385 + Results 1,742 = 5,127 against 5,300, 173 under.** Every section is
-rewritten and no closed section has to be reopened. The 173 words are the margin for the whole-manuscript pass.
+**After M14 (2026-12-28): Methods 3,413 + Results 1,742 = 5,155 against 5,300, 145 under.** Every section is
+rewritten and no closed section has to be reopened. The 145 words are the margin for the whole-manuscript pass.
 
 **After JV's read and edits (2026-12-28):** Methods 3,670 + Results 1,742 = **5,412 against 5,300, 112 over**.
 Only M14 is left (504 words, guide 250). It closes the gap if it ends at about 390 words or fewer, so no closed
@@ -328,4 +328,4 @@ unlabelled in presence-background SDMs) and not "non-bog" (too close to "non-pea
 | Restoration and protection (Methods M15 + part of R8) | 548 | about 150 | 163 | `ledger_restoration.md` (JV decided; P6, P11, P14 cut) | once, 2 fixes | | |
 | Partitions and CV arms + Skill along the temperature gradient (Methods, M9 + M10, after the skill revision) | 573 | 400 | 385 | `ledger_skillgradient.md` (JV decided; metric definitions to the @tbl-cv caption) | once, 5 fixes; open points answered by JV | | |
 | The model + Which raised bogs persist (Methods, M12 + M11) | 345 | 230 | 196 | `ledger_model.md` (applied as drafted) | skipped | | done; closed |
-| Study system, question and design (Methods, M14) + the design figure | 504 | 250 | 219 | `ledger_studysystem.md` (JV decided) | not yet | | |
+| Study system, question and design (Methods, M14) + the design figure | 504 | 250 | 247 | `ledger_studysystem.md` (JV decided) | not yet | | |

@@ -161,7 +161,7 @@ ds_lab <- bind_rows(
 )
 ds_head <- tibble(
   y = c(20, 15, 11),
-  label = c("Training data (full range)", "Norwegian raised bogs, today and in the future (middle 80% and median)", "Cross-validation forests")
+  label = c("Training data (full range)", "Norwegian raised bogs (middle 80% and median)", "Cross-validation forests")
 )
 clip_lo <- function(x) pmax(x, DS_AXIS[1])
 p_ds_axis <- ggplot() +
@@ -284,9 +284,14 @@ save_fig(p1a + p1b + plot_layout(widths = c(1.9, 1)), "fig_studyarea", 7.5, 6)
 
 ## fig-occupancy and S4 Table: climate space and occupancy ####
 
+# The growing-season warmth predictors other than bio10 (Study system: "nearly
+# interchangeable"); ms/_setup.R checks that they and bio10 are the six most important
+# scenario-dependent predictors for raised bog.
+WARMTH_VARS <- c("gst", "gdd0", "gdd5", "gdd10", "ngd10")
 mf <- read_csv(
   "output/pl2/modeling_frame_regional.csv",
   col_select = c(
+    all_of(WARMTH_VARS),
     "scenario",
     "response",
     "dataset",
@@ -339,6 +344,11 @@ numbers$no_train_bio10_max <- max(train$bio10[train$dataset == "NO"])
 numbers$eu_absence_bio10_max <- max(train$bio10[
   train$dataset == "EU" & train$response != "bog"
 ])
+numbers$bio10_cor_warmth_min <- min(vapply(
+  WARMTH_VARS,
+  function(v) cor(train$bio10, train[[v]], method = "spearman"),
+  numeric(1)
+))
 numbers$pooled_bog_bio10_max <- max(bog_tr$bio10)
 numbers$future_bog_bio10_min <- min(future_bog$bio10)
 numbers$future_bog_bio10_median <- median(future_bog$bio10)

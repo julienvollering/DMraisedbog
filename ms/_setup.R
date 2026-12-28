@@ -246,19 +246,21 @@ local({
   )
 })
 shift <- function(v) pr$projected_shift_sd[pr$predictor == v]
-# Study system: among the climate predictors bio10 is "one of the two most
-# important to the model" (over all classes and for raised bog) and "shifts by almost one
-# standard deviation under SSP3-7.0"
-dyn_rank <- function(col) {
+# Study system: of the predictors that change with the scenario, "the six most important
+# for raised bog all measure growing-season warmth" and are "nearly interchangeable";
+# bio10 "shifts by almost one standard deviation under SSP3-7.0"
+local({
   d <- pr[pr$changes_under_scenario == "yes", ]
-  rank(-d[[col]])[d$predictor == "bio10"]
-}
-stopifnot(
-  dyn_rank("importance_all") <= 2,
-  dyn_rank("importance_bog") <= 2,
-  shift("bio10") >= 0.8,
-  shift("bio10") < 1
-)
+  top6 <- d$predictor[order(-d$importance_bog)][1:6]
+  stopifnot(
+    "the six most important scenario-dependent predictors for raised bog changed" =
+      setequal(top6, c("bio10", "gst", "gdd0", "gdd5", "gdd10", "ngd10")),
+    "the warmth predictors are no longer nearly interchangeable" =
+      S("bio10_cor_warmth_min") >= 0.95,
+    "bio10 no longer shifts by almost one standard deviation" =
+      shift("bio10") >= 0.8 && shift("bio10") < 1
+  )
+})
 stopifnot(
   # GUARD: the prose says growing-season precipitation "rises"
   "gsp no longer rises under SSP3-7.0 (the prose says it rises)" = shift(

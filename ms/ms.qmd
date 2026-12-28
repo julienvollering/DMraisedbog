@@ -106,7 +106,8 @@ The first two compare places; the third compares times.
 
 One climate axis runs through the analysis: the mean temperature of the warmest quarter (bio10).
 The absence draw is stratified on it, the cross-validation is cut along it, and skill is read on it.
-Among the climate predictors, bio10 is one of the two most important to the model, and it shifts by almost one standard deviation under SSP3-7.0 (S1 Table).
+Of the predictors that change with the scenario, the six most important for raised bog all measure growing-season warmth (S1 Table) and are nearly interchangeable across the training data (rank correlations with bio10 of at least `r f2(floor(100 * S("bio10_cor_warmth_min")) / 100)`).
+We used bio10 because it is simple to interpret and shifts by almost one standard deviation under SSP3-7.0.
 
 ![**Design of the study.** (A) The three lines of evidence, the question each asks and the data it uses.
 The climate occupancy analysis uses SSP3-7.0 only.
