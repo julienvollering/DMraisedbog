@@ -220,13 +220,13 @@ Pooling, which compares each bog's future with all the bogs' pasts and lets the 
 
 ## The model
 
-We fitted one random forest (the production model) to the pooled three-class frame with the randomForestSRC package, using its balanced-sampling recipe for imbalanced classes [@chenUsingRandomForest2004]: each of 1,000 trees was grown on a class-balanced subsample drawn without replacement (three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency), so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
-The predicted class of a cell was the most probable of the three (argmax), which for a balanced forest needs no separately tuned threshold.
-Default values were used for the number of variables tried at each split and the terminal node size [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023]; the values and the package version are in S1 Text.
-The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
+We fitted one random forest (the production model) to the pooled three-class frame.
+Each tree was grown on a class-balanced subsample [@chenUsingRandomForest2004], so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
+The predicted class of a cell is the most probable of the three, which for a balanced forest needs no separately tuned threshold.
+We used the default settings [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023] (S1 Text).
+The data block (Norway or Europe) was not a predictor, because a forest could learn "Europe" as a shortcut for "warm".
 
-Because the forest was fitted under a rebalanced prior, its probability of raised bog is not the probability that a cell is a raised bog at the prevalence found in the landscape.
-It is a score that ranks cells and, together with the two other scores, decides the predicted class, and we treat it as such.
+Because of the balancing, the forest's raised-bog probability is not the chance that a cell in the landscape is a raised bog; we treat it as a score that ranks cells and, with the two other scores, decides the predicted class.
 
 ## Evaluating transfer into a warmer climate
 
@@ -277,9 +277,8 @@ Future scores need no such correction, because a cell's future climate is not in
 
 ## Which raised bogs persist under the milder scenario
 
-To ask whether the polygons still predicted raised bog under SSP1-2.6 differ systematically from those lost, we compared them (`r n0(pers_n$n[pers_n$y])` polygons) with the polygons that become non-peat (`r n0(pers_n$n[!pers_n$y])`; the few that become other peat were left out), each represented by the means of its predictors.
-Separation was measured by the AUC of each predictor alone and by the cross-validated AUC of a balanced random forest (500 trees) trained on one predictor set at a time: growing degree days above 10 °C (gdd10) alone, current climate, future climate, the change between them, and the static predictors (terrain and palaeoclimate).
-Neighbouring polygons mostly share their fate, so a forest can separate the groups by recognising places; we therefore held out spatial blocks of polygons (complete-linkage clusters of centroids cut at `r paste(PS_KM, collapse = ", ")` km) and read the separation from the largest blocks.
+To ask whether the polygons still predicted raised bog under SSP1-2.6 (`r n0(pers_n$n[pers_n$y])`) differ systematically from those that become non-peat (`r n0(pers_n$n[!pers_n$y])`), we measured how well the predictors separate the two groups, as an AUC: for each predictor alone, and for random forests trained on sets of predictors and cross-validated (S9 Table).
+Neighbouring polygons mostly share their fate, so a forest can separate the groups by recognising places; we therefore held out spatial blocks of polygons, up to `r max(PS_KM)` km across, and read the separation from the largest blocks.
 
 ## Restoration and protection of the mapped raised bogs
 

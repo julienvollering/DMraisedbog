@@ -97,7 +97,9 @@ Filling before interpolation matters: the Norwegian surface (GDAL warp) and the 
 The pipeline also stops if any value implies a growing-season precipitation above 100,000 mm.
 Elevation outside Norway was fetched with the elevatr package as zoom-10 terrain tiles, whose ground resolution over the domain is `r f1(min(dem_res$tile_ground_res_m), 0)`--`r f1(max(dem_res$tile_ground_res_m), 0)` m, averaged to exactly the 250 m grid, and slope was then computed at 250 m, the order used for the Norwegian 50 m terrain model.
 
-*Random forest settings.* All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
+*Random forest settings.* The production model has 1,000 trees, each grown on a class-balanced subsample drawn without replacement: three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency.
+The cross-validation forests were grown in the same way.
+All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
 These defaults depend on the package version.
 
 *Dissimilarity index.* We departed from the original method in three ways.
@@ -514,8 +516,9 @@ bind_rows(
 ```
 
 # S9 Table. How well each predictor set separates the polygons still predicted raised bog under SSP1-2.6 from those that become non-peat {#s9-table}
-Values are AUCs of a balanced random forest under leave-block-out cross-validation, by block size (complete-linkage clusters of polygon centroids; numbers of blocks in the header).
+Values are AUCs of a class-weighted random forest (500 trees) under leave-block-out cross-validation, by block size (complete-linkage clusters of polygon centroids; numbers of blocks in the header).
 A polygon's nearest neighbour is in the same group in `r pc(pers_nn$same_group_obs)` of cases against `r pc(pers_nn$same_group_perm_mean)` under random labels (median distance `r f1(pers_nn$median_nn_dist_km)` km), so small blocks still let the forest recognise places.
+Each polygon is represented by the means of its predictors over its cells; the few polygons that become other peatland are left out.
 Change: future minus current value of each climate predictor.
 Static: terrain and palaeoclimate.
 

@@ -1,6 +1,7 @@
 # Decision table: "The model" (M12) and "Which raised bogs persist under the milder scenario" (M11)
 
-Status (2026-12-28): **draft, for JV.** Before: M12 207 + M11 138 = **345** words; guides 150 + 80 = 230.
+Status (2026-12-28): **applied as drafted (every row ok; no edits by JV in the file when applied).** Before: M12 207 + M11 138 =
+**345** words; guides 150 + 80 = 230. No outside read yet; JV reads and edits first.
 
 Placement: **B** body, **S** Supplement, **X** cut (said elsewhere, or self-evident). M12 serves **C1**
 (the model takes nearly all the bogs out of the raised-bog class) and every section that uses the
