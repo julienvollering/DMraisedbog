@@ -3,9 +3,10 @@
 # PURPOSE: Design-weighted bog prevalence, per data block, across the climate space the future Norwegian bog cells move into, and where the warm evidence lies.
 
 # REPORTED IN: Methods, "A model-free description of climate occupancy"; Results, "Where the
-# future takes today's raised bogs"; fig-occupancy (B-C); S4 Table (occupancy_grid.csv); the
-# one-degree-square counts in Results (occupancy_warm_evidence_cells.csv). fig-occupancy (A) and its
-# numbers come from the modelling frame in ms/make_figures.R, not from here.
+# future takes today's raised bogs"; fig-occupancy (B-C, SSP3-7.0 only); S4 Table (both scenarios,
+# occupancy_grid.csv); the SSP1-2.6 numbers in Results (occupancy_future_bog_cells.csv); the
+# one-degree-square counts in Results (occupancy_warm_evidence_cells.csv). fig-occupancy (A) and the
+# SSP3-7.0 numbers come from the modelling frame in ms/make_figures.R, not from here.
 # Not reported: the bio12 grid at the end, tagged there.
 
 # A model-free companion to the reliability analysis. `pl2_fitErrorProfiles.R` asks how well
@@ -43,6 +44,7 @@ library(readr)
 library(dplyr)
 library(tidyr)
 library(sf)
+library(terra)
 
 source("R/config.R")
 
@@ -61,6 +63,7 @@ record_settings(
   temp_breaks = TEMP_BREAKS,
   moist_var = MOIST_VAR,
   moist_breaks = MOIST_BREAKS,
+  scenarios = FUTURE_SCENARIOS,
   prevalence = "design-weighted (available / drawn per block x class x bio10 stratum), per block"
 )
 
@@ -80,6 +83,55 @@ future_bog <- bog_xy |> inner_join(future, by = c("x", "y"))
 cat("Current training rows:", nrow(train), "\n")
 print(count(train, dataset, response))
 cat("\nNorwegian bog cells carried to the future scenario:", nrow(future_bog), "\n\n")
+
+# The modelling frame holds the primary scenario (SSP3-7.0) only, so the milder one is read from
+# its 250 m predictor stack at the same cells.
+climate_at_bogs <- function(ssp) {
+  r <- rast(paste0(
+    "output/predictors_regional_250m_Norway_future", scenario_suffix(ssp), "_EPSG3035.tif"
+  ))[[c(TEMP_VAR, MOIST_VAR)]]
+  bind_cols(bog_xy, as_tibble(terra::extract(r, as.matrix(bog_xy))))
+}
+future_bog_mild <- climate_at_bogs(MILD_SCENARIO)
+# GUARD: every cell has a plausible climate, and the same extraction from the primary scenario's
+# stack returns the modelling frame's values, so the two scenarios are read alike.
+primary_check <- climate_at_bogs(FUTURE_SCENARIO) |>
+  inner_join(future_bog, by = c("x", "y"), suffix = c("", "_frame"))
+stopifnot(
+  !anyNA(future_bog_mild),
+  nrow(future_bog) == nrow(bog_xy),
+  nrow(primary_check) == nrow(bog_xy),
+  max(future_bog_mild[[MOIST_VAR]]) < MAX_PLAUSIBLE[[MOIST_VAR]],
+  isTRUE(all.equal(primary_check[[TEMP_VAR]], primary_check[[paste0(TEMP_VAR, "_frame")]],
+    tolerance = 1e-6)),
+  isTRUE(all.equal(primary_check[[MOIST_VAR]], primary_check[[paste0(MOIST_VAR, "_frame")]],
+    tolerance = 1e-6))
+)
+
+# One row per Norwegian raised-bog cell and scenario, for the numbers in the text.
+bog_cells <- bind_rows(
+  train |> filter(response == "bog", dataset == "NO") |> mutate(scenario = "current"),
+  future_bog_mild |> mutate(scenario = MILD_SCENARIO),
+  future_bog |> mutate(scenario = FUTURE_SCENARIO)
+) |>
+  select(scenario, x, y, all_of(c(TEMP_VAR, MOIST_VAR)))
+write_csv(bog_cells, "output/pl2/occupancy_future_bog_cells.csv", append = FALSE)
+
+bog_max <- c(
+  NO = max(train[[TEMP_VAR]][train$response == "bog" & train$dataset == "NO"]),
+  pooled = max(train[[TEMP_VAR]][train$response == "bog"])
+)
+cat("Norwegian raised-bog cells, by scenario (bio10 in degC, gsp in mm; shares in %):\n")
+bog_cells |>
+  group_by(scenario) |>
+  summarise(
+    bio10_median = round(median(.data[[TEMP_VAR]]), 1),
+    gsp_median = round(median(.data[[MOIST_VAR]])),
+    warmer_than_any_NO_bog = round(100 * mean(.data[[TEMP_VAR]] > bog_max[["NO"]]), 1),
+    warmer_than_any_training_bog = round(100 * mean(.data[[TEMP_VAR]] > bog_max[["pooled"]]), 1)
+  ) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
 
 ## Design-weighted bog prevalence in the climate space the future moves into ####
 
@@ -154,10 +206,14 @@ future_b <- band(future_bog)
 future_share <- future_b |>
   count(temp_band, moist_band, name = "n_future_bog") |>
   mutate(pct_future_bog = 100 * n_future_bog / sum(n_future_bog))
+future_share_mild <- band(future_bog_mild) |>
+  count(temp_band, moist_band, name = "n_future_bog_ssp126") |>
+  mutate(pct_future_bog_ssp126 = 100 * n_future_bog_ssp126 / sum(n_future_bog_ssp126))
 
 # Prevalence per block and band. `prevalence` is the design-weighted share of landscape
 # cells that are bog; `prevalence_sampled` is n_bog / n_train as drawn, kept for comparison
-# only. The future columns describe the band, not the block, and repeat in each block.
+# only. The future columns describe the band, not the block, and repeat in each block: without a
+# suffix they are SSP3-7.0 (as in every other file), with `_ssp126` SSP1-2.6.
 occupancy_by_block <- function(d) {
   d |>
     group_by(dataset, temp_band, moist_band) |>
@@ -176,18 +232,29 @@ occupancy_by_block <- function(d) {
 
 occupancy <- occupancy_by_block(train_b) |>
   left_join(future_share, by = c("temp_band", "moist_band")) |>
-  replace_na(list(n_future_bog = 0L, pct_future_bog = 0)) |>
+  left_join(future_share_mild, by = c("temp_band", "moist_band")) |>
+  replace_na(list(
+    n_future_bog = 0L, pct_future_bog = 0,
+    n_future_bog_ssp126 = 0L, pct_future_bog_ssp126 = 0
+  )) |>
   arrange(dataset, moist_band, temp_band)
+# GUARD: every future cell lands in a band that both the grid and each block hold.
+occupancy |>
+  group_by(dataset) |>
+  summarise(harsh = sum(n_future_bog), mild = sum(n_future_bog_ssp126)) |>
+  filter(dataset == "EU") |>
+  (\(d) stopifnot(d$harsh == nrow(bog_xy), d$mild == nrow(bog_xy)))()
 
 cat("\n=== Occupancy:", TEMP_VAR, "x", MOIST_VAR, "per block, design-weighted ===\n")
 occupancy |>
   mutate(
     prevalence_pct = signif(100 * prevalence, 3),
     sampled_pct = round(100 * prevalence_sampled, 2),
-    pct_future_bog = round(pct_future_bog, 1)
+    pct_future_bog = round(pct_future_bog, 1),
+    pct_future_bog_ssp126 = round(pct_future_bog_ssp126, 1)
   ) |>
   select(dataset, temp_band, moist_band, n_train, n_bog, prevalence_pct, sampled_pct,
-         pct_future_bog) |>
+         pct_future_bog, pct_future_bog_ssp126) |>
   as.data.frame() |>
   print(row.names = FALSE)
 
