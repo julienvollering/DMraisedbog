@@ -1,9 +1,10 @@
 # Decision table: "Study system, question and design" (M14), with the schematic figure
 
-Status (2026-12-28): **draft, for JV.** Before: **504** words; guide 250. Methods + Results are 5,412 against 5,300,
+Status (2026-12-28): **decided by JV and applied**, 504 -> 219 words; the figure is Figure 1. Label differences between the blocks stay out of
+panel A (one neutral clause in the caption). No outside read yet. Before: **504** words; guide 250. Methods + Results are 5,412 against 5,300,
 so the budget is met if this section ends at about 390 words or fewer.
 
-Figure sketch: `ms/figures/fig_design.png`, section `## fig-design` in `ms/make_figures.R`. It is **not in `ms.qmd` yet**.
+Figure sketch: `ms/figures/fig_design.png`, section `## fig-design` in `ms/make_figures.R`. In `ms.qmd` as `@fig-design`.
 
 Placement: **B** body, **F** carried by the figure, **I** to the Introduction (moved verbatim into its notes),
 **X** cut (said elsewhere, or self-evident).
