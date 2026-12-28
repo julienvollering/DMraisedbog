@@ -401,6 +401,10 @@ stopifnot(
   "a sensitivity (raw TraCE21k, bio18) changes a scenario's conclusion at the old edge of the core t0 band (Results say none does)" = all(
     c(S("ch_ssp370_raw_unprec_band_hi"), S("ch_ssp370_bio18_unprec_band_hi")) > 0.9,
     c(S("ch_ssp126_raw_unprec_band_hi"), S("ch_ssp126_bio18_unprec_band_hi")) < 0.5
+  ),
+  "SSP1-2.6: the precedent at the old edge of the core t0 band is not thin (density region, own past)" = all(
+    c(CH("ssp126", "delta", "band_hi_density"), CH("ssp126", "epoch2", "band_hi_density")) > 0.4,
+    c(CH("ssp126", "delta", "band_hi_own"), CH("ssp126", "epoch2", "band_hi_own")) > 0.9
   )
 )
 ## Loss criteria and the footprint check (pl2_calibrationCheck.R)

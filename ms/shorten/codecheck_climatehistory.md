@@ -26,14 +26,20 @@ The text matches the code on: pixel unit, both records and their baselines, offs
 ratio and additive precipitation, the 1 mm floor, the deglaciation cap, the pooled hull,
 and the t0 sweep.
 
-## Open points for JV
+## Decided by JV (2026-12-28)
 
-1. **S2 Text defines a comparison it never reports**: the hull of today's raised-bog cells
-   ("Its reference counterpart ..."). Computed: 7% of pixels inside it under SSP3-7.0, 98%
-   under SSP1-2.6. Quote the shares or drop the sentence.
-2. **The density sensitivity does change the SSP1-2.6 picture**, and Results do not say so.
-   They name only the two sensitivities that agree. At t0 = 6 ka the unprecedented share is
-   7% and 11% by the hull, but 71% and 43% by the 95% density region (S7 Table). S2 Text
-   does say that this measure leans towards "unprecedented".
-3. **A caveat is not in the text**: 168 of the 614 pixels lie below 150 m, where the ground
+1. **Reference hull** (today's Norwegian and European raised-bog cells): S2 Text defined it but
+   no share was reported. Sentence dropped, with the code that computed it and
+   `climatehistory_reference.csv`. For the record, the share of pixels inside it was 98% under
+   SSP1-2.6 (33% for the Norwegian cells alone) and 7% under SSP3-7.0 (0.2%).
+2. **The SSP1-2.6 precedent is thin**: Results now say so, next to the hull shares. At t0 = 6 ka
+   7% (TraCE21k) and 11% (EPOCH-2) of pixels are outside the hull, but 71% and 43% are outside
+   the 95% density region and 92% and 97% are warmer than their own past. Guarded in `_setup.R`.
+   Of the pixels inside the hull but outside the density region, 99% and 81% have a real past
+   climate of some bog pixel within 0.25 °C and 10% precipitation: rare, not an artefact of the hull
+   (one-off check, not in the pipeline).
+
+## Open point for JV
+
+1. **A caveat is not in the text**: 168 of the 614 pixels lie below 150 m, where the ground
    may have emerged from the sea after deglaciation, so their past may start too early.

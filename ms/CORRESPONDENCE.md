@@ -88,7 +88,7 @@ These are intermediate layers one script writes for another, or checks:
 - `_archive/<date>/`: outputs nothing uses any more, moved by `tools/archive_outputs.R`; each
   folder's `LOG.csv` says which script wrote a file and why it was moved.
 - No longer used on this branch, left in place on 2026-12-22. `main` still reads
-  `pl0/eu_domain_5km.tif`, `pl2/confusion_cv_topfeature.csv` and `pl2/climatehistory_offset.csv`,
-  so they can go once this branch is merged. `pl2/partition_topfeature.tif`,
+  `pl0/eu_domain_5km.tif`, `pl2/confusion_cv_topfeature.csv`, `pl2/climatehistory_offset.csv` and
+  `pl2/climatehistory_reference.csv`, so they can go once this branch is merged. `pl2/partition_topfeature.tif`,
   `pl0/epm_coverage_5km.tif` and `pl0/epm_map_cat_5km.tif` have no known writer and may be layers
   in a QGIS project.

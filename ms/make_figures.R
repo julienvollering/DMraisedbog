@@ -631,11 +631,6 @@ ch_cov <- read_csv(
   show_col_types = FALSE
 ) |>
   mutate(scenario = factor(SCEN_LAB[scenario], levels = SCEN_LAB))
-ch_ref <- read_csv(
-  "output/pl2/climatehistory_reference.csv",
-  show_col_types = FALSE
-) |>
-  mutate(scenario = factor(SCEN_LAB[scenario], levels = SCEN_LAB))
 ch_pix <- read_csv(
   "output/pl2/climatehistory_pixels.csv",
   show_col_types = FALSE
@@ -1050,6 +1045,17 @@ for (ssp in names(SCEN_LAB)) {
       u$t0 <= T0_OUTER[2]
     ])
   }
+  if (ssp == "ssp126") {
+    # how thin the precedent is at the old edge of the core band: outside the 95% density region
+    # of the pooled past, and warmer than the pixel's own past
+    for (rec in names(REC_LAB)) {
+      cv <- ch_cov |>
+        filter(scenario == lab, version == rec, axes == "primary", t0 == T0_BAND[2])
+      key <- paste0("ch_", ssp, "_", rec, "_unprec_band_hi_")
+      numbers[[paste0(key, "density")]] <- 1 - cv$coverage[cv$definition == "3 pooled density"]
+      numbers[[paste0(key, "own")]] <- 1 - cv$coverage[cv$definition == "1 own past"]
+    }
+  }
   # sensitivities at the old edge of the core band (guarded in _setup.R; S7 Table carries the full grid)
   sens <- ch_cov |> filter(scenario == lab, t0 == T0_BAND[2])
   numbers[[paste0("ch_", ssp, "_raw_unprec_band_hi")]] <-
@@ -1066,10 +1072,6 @@ for (ssp in names(SCEN_LAB)) {
         sens$axes == "bio18" &
         sens$definition == "2 pooled hull"
     ]
-  # NOT REPORTED: S2 Text defines this hull without quoting a share (codecheck_climatehistory.md)
-  numbers[[paste0("ch_", ssp, "_ref_hull")]] <- ch_ref$coverage[
-    ch_ref$scenario == lab & ch_ref$definition == "2 pooled hull"
-  ]
 }
 
 ## fig-skill, S3 Fig and S5 Table: skill along bio10 ####
