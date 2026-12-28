@@ -224,7 +224,6 @@ We fitted one random forest (the production model) to the pooled three-class fra
 Each tree was grown on a class-balanced subsample [@chenUsingRandomForest2004], so that the `r pc(fr("raised bog") / n_all)` of cells that are raised bogs count as much as either abundant class.
 The predicted class of a cell is the most probable of the three, which for a balanced forest needs no separately tuned threshold.
 We used the default settings [@valaviPredictivePerformancePresenceonly2022; @ludwigAssessingImprovingTransferability2023] (S1 Text).
-The data block (Norway or Europe) was not a predictor, because a forest could learn "Europe" as a shortcut for "warm".
 
 Because of the balancing, the forest's raised-bog probability is not the chance that a cell in the landscape is a raised bog; we treat it as a score that ranks cells and, with the two other scores, decides the predicted class.
 
@@ -390,7 +389,7 @@ The fading shows how plausible each $t_0$ is for a typical raised-bog cell (S2 T
 
 ## Cross-validated skill
 
-Leave-one-partition-out folds, each trained on four of the five partitions and so on four fifths of the raised-bog cells, ranked raised-bog cells above the others with an AUC of `r f2(cvv("lopo", "all", "auc_bog"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
+Leave-one-partition-out folds, each trained on four of the five partitions, ranked raised-bog cells above the others with an AUC of `r f2(cvv("lopo", "all", "auc_bog"))` and recovered `r pc(cvv("lopo", "all", "recall_bog"))` of raised-bog cells, while calling `r pc(cvv("lopo", "all", "fpr_bog"))` of absence cells raised bog (@tbl-cv).
 The three interior folds, which test the forest inside its own temperature range, ranked raised bogs better (AUC `r f2(S("lopo_interior_auc_bog"))`) and recovered more of them (`r pc(S("lopo_interior_recall_bog"))`), but also called more absence cells raised bog (`r pc(S("lopo_interior_fpr_bog"))`).
 The forest trained without the warmest partition ranked raised-bog cells against the absence cells almost no better than chance (AUC `r f2(S("lopo_auc_bog_warmest"))`).
 The warm-truncation forests, scored only on cells warmer than their training data, recovered `r pc(cvv("truncation", "all", "recall_bog"))` of raised-bog cells at a false-positive rate of `r pc(cvv("truncation", "all", "fpr_bog"))` and an AUC of `r f2(cvv("truncation", "all", "auc_bog"))`.
@@ -433,10 +432,10 @@ It was higher again between 17.00 and 17.75 °C (`r pc(min(warm_recall))`--`r pc
 Whether the forest would recognise a raised bog warmer than `r f2(S("axis_ref_edge_bio10"))` °C cannot be tested.
 
 The `r n0(S("n_polygons_scenario"))` mapped raised bogs move along this gradient from a median bio10 of `r f1(S("lyngstad_bio10_cur_median"))` °C today to `r f1(S("lyngstad_bio10_mild_median"))` °C under SSP1-2.6 and `r f1(S("lyngstad_bio10_fut_median"))` °C under SSP3-7.0.
-Under SSP1-2.6 all of them stay within the temperature range of the training raised bogs, so the production forest does not have to extrapolate in temperature, and the interior folds are the matching test.
-Those folds cover only about 15 to 16 °C, however, and `r pc(S("lyngstad_share_above16_mild"))` of the mapped raised bogs end up warmer than that.
-Between 16 °C and the warmest training raised bog, skill was tested only with warm-truncation forests, each scored on cells warmer than all its training data.
-The production forest was trained on raised bogs from this range, so those forests faced a harder test than it does under SSP1-2.6, and their low recall need not apply to it.
+Under SSP1-2.6 all of them stay within the temperature range of the training raised bogs, so the production forest does not have to extrapolate in temperature.
+The interior folds test this case, but only up to 16 °C, and `r pc(S("lyngstad_share_above16_mild"))` of the mapped raised bogs end up warmer than that.
+Above 16 °C we could test only the warm-truncation forests, which missed most raised bogs between 16 and 17 °C.
+Those forests had never seen raised bogs that warm, however; the production forest has, so it may miss fewer.
 Under SSP3-7.0, `r pc(S("lyngstad_share_in_fpr_peak_fut"))` of them fall in the range where the forests call raised bog liberally (17.50--18.25 °C), and `r pc(S("lyngstad_share_beyond_fpr_peak_fut"))` end up beyond it, where the forests call fewer cells raised bog and recall cannot be tested.
 The projected loss is therefore not explained by a forest that turns to absence as soon as it leaves its training range, but the skill behind it is incompletely known where it matters most.
 
@@ -489,7 +488,7 @@ Their climate, not their location, sets them apart: present-day growing degree d
 Few of the mapped raised bogs have restoration work, and most of those are no longer predicted raised bog under either scenario.
 Completed or planned restoration work lies inside `r n0(S("rp_n_restored"))` of the polygons, of which `r n0(S("rp_n_restored_kept_mild"))` stay raised bog under SSP1-2.6 and none under SSP3-7.0 (S10 Table).
 The raised bogs that keep their predicted class under SSP1-2.6 are, if anything, more often protected than those that lose it under both scenarios (`r n0(S("rp_n_persist_protected"))` of `r n0(S("rp_n_persist"))` against `r n0(S("rp_n_lost_protected"))` of `r n0(S("rp_n_lost"))`; tests in S3 Text).
-Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the bogs that keep it are unprotected.
+Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the bogs that are predicted to persist are unprotected.
 
 ![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
 (B) The same polygons (centroids) in the survey area: those still predicted raised bog under SSP1-2.6 (amber) and those predicted raised bog under neither scenario (red).
