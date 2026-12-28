@@ -113,7 +113,7 @@ The climate occupancy analysis uses SSP3-7.0 only.
 The Norwegian and European training data were labelled by the same logic from different sources (Training data).
 (B) The analysis along the mean temperature of the warmest quarter (bio10).
 Absences and the cross-validation continue into colder climates than shown.
-Mapped raised bogs: the `r n0(S("n_polygons_scenario"))` polygons, with bars from the 10th to the 90th percentile and circles at the median, today and in 2071--2100.
+Norwegian raised bogs: the `r n0(S("n_polygons_scenario"))` mapped polygons, with bars from the 10th to the 90th percentile and circles at the median, today and in 2071--2100.
 Each cross-validation line is one forest, with the climates it was trained on (grey) and tested on (purple).
 Shaded: warmer than any raised bog in the training data.](figures/fig_design.png){#fig-design}
 

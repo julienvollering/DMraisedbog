@@ -161,7 +161,7 @@ ds_lab <- bind_rows(
 )
 ds_head <- tibble(
   y = c(20, 15, 11),
-  label = c("Training data (full range)", "Mapped raised bogs (middle 80% and median)", "Cross-validation forests")
+  label = c("Training data (full range)", "Norwegian raised bogs, today and in the future (middle 80% and median)", "Cross-validation forests")
 )
 clip_lo <- function(x) pmax(x, DS_AXIS[1])
 p_ds_axis <- ggplot() +
