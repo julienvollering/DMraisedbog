@@ -398,7 +398,7 @@ COL_2A <- c(
   "other peatland" = CLASS_COL[["other peatland"]],
   "raised bog, Europe" = "#8fc29b",
   "raised bog, Norway" = "#1f4d2d",
-  "raised bog, Norway, future climate" = CLASS_COL[[
+  "raised bog, Norway, 2071\u20132100 (SSP3-7.0)" = CLASS_COL[[
     "raised bog, future climate"
   ]]
 )
@@ -414,7 +414,7 @@ pts <- bind_rows(
     filter(response == "bog", dataset == "EU") |>
     mutate(group = "raised bog, Europe"),
   no_bog_now |> mutate(group = "raised bog, Norway"),
-  future_bog |> mutate(group = "raised bog, Norway, future climate")
+  future_bog |> mutate(group = "raised bog, Norway, 2071\u20132100 (SSP3-7.0)")
 ) |>
   mutate(group = factor(group, levels = names(COL_2A))) |>
   filter(gsp <= GSP_MAX_PLAUSIBLE)
@@ -424,7 +424,7 @@ p2a <- ggplot(pts, aes(bio10, gsp, colour = group)) +
     data = bog_moves,
     aes(x = bio10, y = gsp, xend = bio10_fut, yend = gsp_fut),
     inherit.aes = FALSE,
-    colour = COL_2A[["raised bog, Norway, future climate"]],
+    colour = COL_2A[["raised bog, Norway, 2071\u20132100 (SSP3-7.0)"]],
     alpha = 0.04,
     linewidth = 0.25
   ) +
