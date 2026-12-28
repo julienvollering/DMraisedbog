@@ -11,7 +11,7 @@ Materials and methods,A model-free description of climate occupancy,200
 Materials and methods,The climate history of today's raised bogs,300
 Materials and methods,The model,150
 Materials and methods,Partitions and cross-validation arms,200
-Materials and methods,Skill as a function of warming beyond the training bogs,200
+Materials and methods,Skill along the temperature gradient,200
 Materials and methods,Area of applicability,120
 Materials and methods,Projection,250
 Materials and methods,Which raised bogs persist under the milder scenario,80
@@ -21,7 +21,7 @@ Results,Training data,120
 Results,"Where the future takes today's raised bogs, and what is observed there",350
 Results,The future against the bogs' own past,330
 Results,Cross-validated skill,220
-Results,Skill against warming beyond the training bogs,300
+Results,Skill along the temperature gradient,300
 Results,Projected change at the mapped raised bogs,280
 Results,A milder scenario,250
 Results,Reliability of the projection where it is read,200

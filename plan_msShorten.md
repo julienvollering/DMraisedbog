@@ -1,6 +1,11 @@
 # Plan: shorten Methods and Results and make them readable
 
-Status (2026-12-17): **pilot closed (570 -> 355 words, budget 250); budget rule decided
+Status (2026-12-28): **resumed on a new branch `ms-shorten` from `main`, after the skill revision and
+the restoration work were merged. Recounted: Methods 4,182 against 2,900, Results 2,070 against
+2,400, together 952 over (table and budget check in section 3). Waiting for JV on the budget
+check; then M9 + M10, M11, M12, M15, and M14 last.**
+
+Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
 (option A, section 0). Results: decision table for "A milder scenario" (536 against 250)
 decided (`ms/shorten/ledger_milder.md`), rewritten, two outside-reader passes, JV cold read
 and closed (536 -> 267); denominators unified across Results (563 mapped polygons in the projection domain). "Reliability of the projection where it is read" closed (266 -> 221; `ms/shorten/ledger_reliability.md`). "Where the future takes today's raised bogs, and what is observed there" closed (405 -> 363; `ms/shorten/ledger_occupancy.md`; Fig 2 redrawn). "The future against the bogs' own past" closed (231 -> 235 on the corrected count; 383 on the old one; `ms/shorten/ledger_history.md`); EPOCH-2 precipitation kept in the documented unit (mm/day), since the plausible alternatives do not change the conclusions. **Word counts before 2026-12-14 overcounted Results:** `tools/ms_wordcount.R` skipped only the first line of a figure caption (fixed in 1031f3b; Results about 490 words too high, Methods unaffected); Results is now about 1,640 against 2,400, and the before -> after numbers recorded for earlier Results sections are on the old count. "Cross-validated skill" (R4) closed (258 -> 217; `ms/shorten/ledger_cvskill.md`). Results is now 1,634 against 2,400. "Skill against warming beyond the training bogs" (R5) closed (186 -> 282; `ms/shorten/ledger_skillwarming.md`). Results is now 1,730 against 2,400. "Projected change at the mapped raised bogs" (R6) closed (253 -> 231; `ms/shorten/ledger_projchange.md`): newly suitable area added, footprint comparison cut to a clause, closing sentence to Discussion (v), Fig 5 C-D redrawn (any-cell rule). Results is now 1,708 against 2,400. "Training data" (R7) closed (97 -> 107; `ms/shorten/ledger_training.md`; Fig 1 redrawn: 563 polygons, A cropped and larger, no points in B, 7.5 x 6 in). **All Results sections are closed: Results 1,718 against 2,400.** Section 4 decided (JV, 2026-12-14): only the schematic figure adopted. "Projection and reliability mapping" (M1) closed (610 -> 457; `ms/shorten/ledger_projmapping.md`); reference-forest details to the S8 Table note, land definition to S1 Text. Methods is now 4,736 against 2,900. "The climate history of today's raised bogs" (M2) closed (605 -> 442 after a third outside-reader round; `ms/shorten/ledger_climatehistory.md`); open for JV, not blocking: the size of the averaging bias (how far a 30-year mean can rise above a centennial or millennial slice mean; neither record resolves it). Methods is now 4,570 against 2,900. "A model-free description of climate occupancy" (M3, retitled by JV) closed (406 -> 276; `ms/shorten/ledger_modelfree.md`). Methods is now 4,440 against 2,900. "Area of applicability" (M4) closed (307 -> 178; `ms/shorten/ledger_aoa.md`); the departures from Meyer to S1 Text, one clause in the body. Methods is now 4,311 against 2,900. M5 (Europe: raised-bog records, 357 words, budget 200): rewritten and through two outside-reader rounds (357 -> 348; `ms/shorten/ledger_europe.md`); S2 Fig added (7110 sites over the mire regions). **Then JV decided to restructure the whole training-data block (Norway, Europe, Why three classes, Labels): see section 4a.** **Training block closed (JV, 2026-12-18): 1,125 -> 959** (`ms/shorten/ledger_trainingblock.md`; final outside read's points not taken up, listed there). Methods is now 4,160 against 2,900. 4a done (2026-12-18): step 6 sweep found "non-bog" in four places plus the Fig 4 image, and "defaults to absence" in the prediction sense (A1-A7 in `ledger_trainingblock.md`; JV: A1-A5 to "absence", Fig 4 redrawn; A6-A7 kept); step 8 moved budget.csv and the tables to the new headings. "Software" (M6) closed (190 -> 27; `ms/shorten/ledger_software.md`): package list to a main-text table (@tbl-software), citations filled in by JV. Counter fixed 2026-12-18: multi-line HTML comments were counted (Predictors 283 -> 266). Methods is now 3,980 against 2,900. "Predictors" (M7) closed (266 -> 268; `ms/shorten/ledger_predictors.md`): GCM justified, collinearity sentence (JV), why terrain and palaeoclimate; S1 Table now has a chunk, but the PLOS PDF drops every Supplement table. **Rendering (JV, 2026-12-18): Typst, not LaTeX or the PLOS template; Supplement in its own file. Done on branch `ms-typst`:** `ms/supplement.qmd` (S1-S9 Table, S1-S2 Text, S1-S2 Fig), shared `ms/_setup.R`, APA citations (`ms/apa.csl`, the parent of GCB's style), line numbers and double spacing (`ms/_typst_header.typ`), one author per row (`ms/typst-template.typ`), automatic table widths (`ms/table-widths.lua`). The Supplement cites main-text Figure 3 and Table 2 by number, typed by hand. Methods is now 3,982 against 2,900. **M9 + M10 together (JV, 2026-12-21; 296 + 262 = 558 against 400): decided by JV, rewritten, outside reader twice (558 -> 545; `ms/shorten/ledger_cvarms.md`). JV's edits committed (95e136f); metrics made consistent (f0d724f). **Paused 2026-12-21: the skill curves pool metrics across forests (`plan_skillRevision.md`); M9/M10, R1, R5 resume after its stage 6.** Found: the offset bins hold equal numbers of raised-bog *scores*, not cells (932 = 1,864 x 4 forests / 8), also in the @fig-skill caption and S5 Table; every bin is scored by exactly four forests; S2 Table still has no chunk. **For M10 also:** say the skill curves are recall, false-positive rate and AUC per bin (M1's outside reader did not know). **For M10 (Methods):** say why each offset bin is scored by only some of the five forests (a forest never scores its own partition, so the warmest-partition forest is missing from the warm bin). **For M9:** "five equal groups of 373" cannot hold for 1,864 cells (373 or 372). A new session should read
@@ -140,31 +145,62 @@ order of words over budget, largest first, as counted by `tools/ms_wordcount.R` 
 order are noted in the table. Recount before each new section; if the order changes much,
 update this table.
 
-| # | Section | Words | Budget | Over | Note |
-|---|---|---|---|---|---|
-| | **Results** | | | | Part total is already 143 under budget: these are mainly readability passes |
-| R1 | Reliability of the projection where it is read | 266 | 200 | 66 | Done (221) |
-| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 350 | 55 | Done (363) |
-| R3 | The future against the bogs' own past | 383 | 330 | 53 | Done (235, corrected count) |
-| R4 | Cross-validated skill | 258 | 220 | 38 | Done (217). Norwegian other-peat recall is text no claim needs (`claims.md`) |
-| R5 | Skill against warming beyond the training bogs | 295 | 300 | -5 | Done (282, corrected count) |
-| R6 | Projected change at the mapped raised bogs | 265 | 280 | -15 | Done (231) |
-| R7 | Training data | 97 | 120 | -23 | Done (107) |
-| | **Methods** | | | | Decide the structural options (section 4) first |
-| M1 | Projection and reliability mapping | 610 | 250 | 360 | Done (457) |
-| M2 | The climate history of today's raised bogs | 605 | 300 | 305 | Done (442) |
-| M3 | A model-free description of climate occupancy | 406 | 200 | 206 | Done (276) |
-| M4 | Area of applicability | 307 | 120 | 187 | Cite Meyer for the method, keep the departures (`claims.md`, C6). Done (178) |
-| M5 | Europe: raised-bog records from the typical raised bog region | 357 | 200 | 157 | Merged into the training block (4a); now "Europe block", done (356) |
-| M6 | Software | 190 | 50 | 140 | Stays in the body (section 4: no move); cut in place. Done (27): package table in the body, outside the count |
-| M7 | Predictors | 283 (266 on the fixed count) | 150 | 116 | Done (268) |
-| M8 | Norway: a complete aerial-photo inventory | 303 | 200 | 103 | Merged into the training block (4a); now "Norway block", done (222) |
-| M9 | Partitions and cross-validation arms | 296 | 200 | 96 | With M10, one ledger (`ledger_cvarms.md`) |
-| M10 | Skill as a function of warming beyond the training bogs | 262 | 200 | 62 | With M9, one ledger (`ledger_cvarms.md`) |
-| M11 | Which raised bogs persist under the milder scenario | 138 | 80 | 58 | |
-| M12 | The model | 204 | 150 | 54 | |
-| M13 | Why three classes | 120 | 100 | 20 | Merged into the training block (4a); now "Three classes", done (188). The pilot is now "Land-use screen and climate-stratified draw (both blocks)" (193 against 250) |
-| M14 | Study system, question and design | 453 (475 on 2026-12-18) | 250 | 203 | Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
+| # | Section (current heading) | Start | Now | Budget | Over now | Note |
+|---|---|---|---|---|---|---|
+| | **Results** | 2,257 | **2,070** | **2,400** | **-330** | Subsection budgets add up to 2,050, reserve 350 |
+| R1 | Reliability of the projection where it is read | 266 | 134 | 200 | -66 | Done (221); 134 after the skill revision |
+| R2 | Where the future takes today's raised bogs, and what is observed there | 405 | 264 | 350 | -86 | Done (363 on the old count) |
+| R3 | The future against the bogs' own past | 383 | 270 | 330 | -60 | Done (235, corrected count); +35 on 2026-12-28 (the SSP1-2.6 precedent is thin) |
+| R4 | Cross-validated skill | 258 | 222 | 220 | 2 | Done (217) |
+| R5 | Skill along the temperature gradient (was: Skill against warming beyond the training bogs) | 295 | 338 | 300 | 38 | Done (282); rewritten in the skill revision, with JV's edits |
+| R6 | Projected change at the mapped raised bogs | 265 | 231 | 280 | -49 | Done (231) |
+| R7 | Training data | 97 | 107 | 120 | -13 | Done (107) |
+| R8 | A milder scenario | 536 | 504 | 250 | 254 | Done (267 on the old count, 202 on this one); then +302 for restoration and protection, not through this workflow |
+| | **Methods** | 4,865 | **4,182** | **2,900** | **1,282** | Subsection budgets add up to 2,700, reserve 200 |
+| M1 | Projection (was: Projection and reliability mapping) | 610 | 382 | 250 | 132 | Done (457); 382 after the skill revision |
+| M2 | The climate history of today's raised bogs | 605 | 442 | 300 | 142 | Done (442) |
+| M3 | A model-free description of climate occupancy | 406 | 276 | 200 | 76 | Done (276) |
+| M4 | Area of applicability | 307 | 148 | 120 | 28 | Done (178); 148 after the skill revision |
+| M5 | Europe block | 357 | 357 | 200 | 157 | Done in the training block (4a) |
+| M6 | Software | 190 | 27 | 50 | -23 | Done (27) |
+| M7 | Predictors | 283 | 279 | 150 | 129 | Done (268); +11 on 2026-12-22 (palaeoclimate sampling) |
+| M8 | Norway block | 303 | 222 | 200 | 22 | Done in the training block (4a) |
+| M9 | Partitions and cross-validation arms | 296 | 300 | 200 | 100 | **Open.** Rewritten in the skill revision, with JV's edits; no outside read recorded since. With M10 |
+| M10 | Skill along the temperature gradient (was: Skill as a function of warming beyond the training bogs) | 262 | 273 | 200 | 73 | **Open.** As M9 |
+| M11 | Which raised bogs persist under the milder scenario | 138 | 138 | 80 | 58 | **Open.** Not started |
+| M12 | The model | 204 | 207 | 150 | 57 | **Open.** Not started |
+| M13 | Three classes | 120 | 188 | 100 | 88 | Done in the training block (4a) |
+| M14 | Study system, question and design | 453 | 504 | 250 | 254 | **Open.** Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
+| M15 | Restoration and protection of the mapped raised bogs | - | 246 | none | - | **Open.** New on 2026-12-21, never budgeted |
+| pilot | Land-use screen and climate-stratified draw (both blocks) | 570 | 193 | 250 | -57 | Done in the training block (4a) |
+
+"Start" is the count when the section order was set (2026-12-11; the pilot and R8 from the progress
+table, section 5), partly on the old counting rules. "Now" is `tools/ms_wordcount.R` on `main` at 38ffea0
+(2026-12-28).
+
+**Budget check (2026-12-28).**
+
+| Part | Now | Budget | Over |
+|---|---|---|---|
+| Methods | 4,182 | 2,900 | 1,282 |
+| Results | 2,070 | 2,400 | -330 |
+| **Methods + Results** | **6,252** | **5,300** | **952** |
+| Introduction (notes, not drafted; 381 on `ms-introduction`) | 70 | 900 | |
+| Discussion (notes, not drafted) | 885 | 1,800 | |
+| Body, with Introduction and Discussion at budget | 8,952 | 8,000 | 952 |
+
+- **The open sections cannot close the gap alone.** The closed Methods sections hold 2,514 words,
+  which leaves 386 of the 2,900 for the open ones (M9-M12 and M14: 1,422; M15: 246). With M9-M12
+  and M14 all cut to their guides (880), Methods + Results would be 5,710, still 410 over. That is optimistic:
+  the closed Methods sections ended 38% over their guides.
+- **Restoration and protection is the largest unbudgeted item:** 548 words (M15 246, R8 302), and no
+  claim in `claims.md` depends on it.
+- **Proposed, for JV to decide:** (a) cut restoration and protection to about 150 words in the body
+  (Methods about 50, Results about 100) and move the rest to the Supplement, or add it as a claim and give it a
+  budget; with (a) and the open sections at their guides, Methods + Results would be about 5,310.
+  (b) Let Methods use the 330 words Results does not need (the 5,300 total holds, the split does not).
+  (c) If the open sections overrun their guides as the closed ones did (about 335 words), reopen the closed sections
+  furthest over (Europe block, M2, M1, M7) or raise the total.
 
 Done: Labels, land-use screen and absence draw (pilot); A milder scenario (Results); Reliability (Results); Where the future takes today's raised bogs (Results); The future against the bogs' own past (Results); Cross-validated skill (Results); Skill against warming (Results); Projected change (Results); Training data (Results); Projection and reliability mapping (Methods, M1); The climate history of today's raised bogs (Methods, M2); A model-free description of climate occupancy (Methods, M3); Area of applicability (Methods, M4); Training data: three classes in two blocks (Methods, M5 + M8 + M13 + pilot, restructured); Software (Methods, M6); Predictors (Methods, M7).
 
