@@ -108,6 +108,118 @@ numbers$n_survey_projects <- nrow(projects)
 # Presences_EU holds one point per 250 m presence cell (D1), before the land-use screen
 numbers$n_eu_presence_cells <- nrow(eu_pres)
 
+## fig-design: the lines of evidence and the temperature axis ####
+
+# A schematic (A) over a data panel (B). B puts everything that is read along bio10 on one axis:
+# the training data, the mapped raised bogs now and in 2071-2100, and what each
+# cross-validation forest is trained and tested on. Ranges are read from pipeline outputs.
+part_d <- read_csv("output/pl2/modeling_frame_regional_partitioned_topfeature.csv",
+  col_select = c(dataset, response, bio10, any_of(c("partition", "scenario"))),
+  show_col_types = FALSE)
+if ("scenario" %in% names(part_d)) part_d <- filter(part_d, scenario == "current")
+DS_AXIS <- c(10.5, 21.6)
+TRAIN_COL <- "#8c8c8c"
+TEST_COL <- "#6a51a3"
+ds_rng <- function(d) tibble(lo = min(d$bio10), hi = max(d$bio10))
+is_no <- grepl("^no", part_d$dataset, ignore.case = TRUE)
+is_bog <- part_d$response == "bog"
+stopifnot(any(is_no), any(!is_no), sum(is_bog) == 1864)
+ds_bog_max <- max(part_d$bio10[is_bog])
+
+ds_poly <- read_csv("output/pl2/scenario_comparison_polygons.csv", show_col_types = FALSE)
+ds_q <- function(x, label, y, col) {
+  tibble(y = y, label = label, lo = quantile(x, 0.1), mid = median(x), hi = quantile(x, 0.9), col = col)
+}
+ds_train <- bind_rows(
+  bind_cols(tibble(y = 19, label = "Raised bogs, Norway", col = CLASS_COL[["raised bog"]]), ds_rng(part_d[is_no & is_bog, ])),
+  bind_cols(tibble(y = 18, label = "Raised bogs, Europe", col = CLASS_COL[["raised bog"]]), ds_rng(part_d[!is_no & is_bog, ])),
+  bind_cols(tibble(y = 17, label = "Absences, Norway", col = "#b8b8b8"), ds_rng(part_d[is_no & !is_bog, ])),
+  bind_cols(tibble(y = 16, label = "Absences, Europe", col = "#b8b8b8"), ds_rng(part_d[!is_no & !is_bog, ]))
+)
+# "Today" in the blue of fig-skill (SCEN_COL_ALL)
+ds_map <- bind_rows(
+  ds_q(ds_poly$bio10_current, "Today", 14, "#7a9cc6"),
+  ds_q(ds_poly$bio10_mild, "2071\u20132100, SSP1-2.6", 13, SCEN_COL[["SSP1-2.6"]]),
+  ds_q(ds_poly$bio10_harsh, "2071\u20132100, SSP3-7.0", 12, SCEN_COL[["SSP3-7.0"]])
+)
+# Cross-validation: one thin line per forest, the cells it is tested on in colour
+ds_part <- read_csv(file.path(TBL_DIR, "tbl_partitions.csv"), show_col_types = FALSE) |>
+  arrange(partition)
+ds_top <- max(part_d$bio10)
+ds_cuts <- sort(unique(as.numeric(sub("^truncation:below-", "", grep(
+  "^truncation:below-",
+  read_csv("output/pl2/error_profiles_bio10_by_forest.csv", show_col_types = FALSE)$model,
+  value = TRUE
+)))))
+stopifnot(nrow(ds_part) == 5, length(ds_cuts) == 5)
+ds_lopo <- tibble(y = 10 - 0.42 * (0:4), lo = c(-Inf, ds_part$axis_min[-1]), hi = c(ds_part$axis_max[-5], ds_top))
+ds_trunc <- tibble(y = 7 - 0.42 * (0:4), lo = ds_cuts, hi = ds_top)
+ds_cv <- bind_rows(ds_lopo, ds_trunc) |> mutate(lo = pmax(lo, DS_AXIS[1]))
+ds_lab <- bind_rows(
+  select(ds_train, y, label), select(ds_map, y, label),
+  tibble(y = c(mean(ds_lopo$y), mean(ds_trunc$y)), label = c("Leave one partition out\n(5 forests)", "Warm truncation\n(5 forests)"))
+)
+ds_head <- tibble(
+  y = c(20, 15, 11),
+  label = c("Training data (full range)", "Mapped raised bogs (middle 80% and median)", "Cross-validation forests")
+)
+clip_lo <- function(x) pmax(x, DS_AXIS[1])
+p_ds_axis <- ggplot() +
+  annotate("rect", xmin = ds_bog_max, xmax = DS_AXIS[2], ymin = 4.7, ymax = 20.5, fill = "#f3f1ee") +
+  geom_vline(xintercept = ds_bog_max, colour = "grey35", linewidth = 0.35, linetype = "22") +
+  geom_segment(data = ds_train, aes(x = clip_lo(lo), xend = hi, y = y, yend = y, colour = I(col)), linewidth = 2.6) +
+  geom_segment(data = ds_map, aes(x = lo, xend = hi, y = y, yend = y, colour = I(col)), linewidth = 2.6) +
+  geom_point(data = ds_map, aes(x = mid, y = y, fill = I(col)), shape = 21, size = 2.6, colour = "white", stroke = 0.8) +
+  geom_segment(data = ds_cv, aes(x = DS_AXIS[1], xend = ds_top, y = y, yend = y), colour = TRAIN_COL, linewidth = 0.5) +
+  # a warm-truncation forest sees nothing warmer than its cutoff; a partition-out forest does
+  geom_segment(data = ds_cv, aes(x = lo, xend = hi, y = y, yend = y), colour = TEST_COL, linewidth = 1.7) +
+  geom_text(data = ds_lab, aes(x = DS_AXIS[1] - 0.15, y = y, label = label), hjust = 1, size = 2.7, lineheight = 0.9, colour = "grey20") +
+  geom_text(data = ds_head, aes(x = DS_AXIS[1] - 4.3, y = y, label = label), hjust = 0, size = 2.8, fontface = "bold", colour = "grey10") +
+  annotate("text", x = ds_bog_max + 0.1, y = 20, label = "warmer than any\ntraining raised bog", hjust = 0, vjust = 0.5, size = 2.6, lineheight = 0.9, colour = "grey25") +
+  annotate("segment", x = 11.2, xend = 11.6, y = 4.2, yend = 4.2, colour = TRAIN_COL, linewidth = 0.5) +
+  annotate("text", x = 11.7, y = 4.2, label = "trained on", hjust = 0, size = 2.6, colour = "grey20") +
+  annotate("segment", x = 13.4, xend = 13.8, y = 4.2, yend = 4.2, colour = TEST_COL, linewidth = 1.7) +
+  annotate("text", x = 13.9, y = 4.2, label = "tested on", hjust = 0, size = 2.6, colour = "grey20") +
+  scale_x_continuous(breaks = seq(12, 20, 2)) +
+  coord_cartesian(xlim = DS_AXIS, ylim = c(3.9, 20.5), expand = FALSE, clip = "off") +
+  labs(x = "Mean temperature of the warmest quarter, bio10 (\u00b0C)", y = NULL) +
+  theme_ms +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank(), plot.margin = margin(18, 6, 4, 150))
+
+# A: the three lines of evidence. Coordinates are in arbitrary units (0-100 wide).
+ds_box <- tribble(
+  ~xmin, ~xmax, ~ymin, ~ymax, ~fill, ~head, ~body,
+  0, 28, 50, 100, "#edf3ee", "Training data", "Raised bog, other peatland and\nnon-peat cells (250 m) in Norway\nand Europe, current climate",
+  0, 28, 0, 29, "#edf3ee", "Past climate", "at Norway's raised bogs, from\ntwo Holocene records",
+  36, 74, 71, 100, "#f6f6f6", "Climate occupancy (no model)", "How common are raised bogs today\nin the climates the future brings?",
+  36, 74, 35.5, 64.5, "#f6f6f6", "Random forest (tested as in B)", "Where will the climate still support\na raised bog?",
+  36, 74, 0, 29, "#f6f6f6", "Climate history (no model)", "Have today's raised bogs already\nlived through such a climate?",
+  82, 100, 30, 70, "#fbeeea", "Future climate", "2071\u20132100,\nSSP3-7.0 and\nSSP1-2.6"
+)
+ds_arrow <- tribble(
+  ~x, ~xend, ~y, ~yend,
+  28, 35.4, 85, 85,
+  28, 35.4, 60, 52,
+  28, 35.4, 14.5, 14.5,
+  82, 74.6, 63, 80,
+  82, 74.6, 50, 50,
+  82, 74.6, 37, 20
+)
+p_ds_flow <- ggplot() +
+  geom_segment(data = ds_arrow, aes(x = x, xend = xend, y = y, yend = yend), colour = "grey35", linewidth = 0.4, arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
+  geom_rect(data = ds_box, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = I(fill)), colour = "grey55", linewidth = 0.3) +
+  geom_text(data = ds_box, aes(x = xmin + 1.2, y = ymax - 4.5, label = head), hjust = 0, vjust = 1, size = 2.9, fontface = "bold", colour = "grey10") +
+  geom_text(data = ds_box, aes(x = xmin + 1.2, y = ymax - 13, label = body), hjust = 0, vjust = 1, size = 2.6, lineheight = 0.95, colour = "grey20") +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-1, 101), expand = FALSE, clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(16, 6, 4, 6))
+
+p_design <- wrap_elements(full = p_ds_flow) / wrap_elements(full = p_ds_axis) +
+  plot_layout(heights = c(1, 2)) +
+  plot_annotation(tag_levels = "A") &
+  theme(plot.tag = element_text(face = "bold", size = 10))
+save_fig(p_design, "fig_design", 7.5, 6.6)
+
 ## fig-studyarea ####
 
 # fig-studyarea shows the mapped polygons the Results count: the one polygon with no cell that

@@ -5,7 +5,8 @@ the restoration work were merged. Recounted: Methods 4,182 against 2,900, Result
 2,400, together 952 over (table and budget check in section 3). JV decided the budget check the same
 day (section 3). Restoration and protection (M15 and part of R8) cut 548 -> 145 and decided by JV. M9 + M10 rewritten from
 JV's decisions (573 -> 398 after one outside read) and M11 + M12 (345 -> 196),
-read and edited by JV; now 112 over. Next: M14, the last section, with the schematic figure; then
+read and edited by JV; now 112 over. Now M14, the last section: figure sketch
+(`ms/figures/fig_design.png`) and decision table (`ms/shorten/ledger_studysystem.md`), waiting for JV; then
 recount and decide which closed sections to reopen.**
 
 Earlier status (2026-12-17 to 2026-12-21): **pilot closed (570 -> 355 words, budget 250); budget rule decided
@@ -173,7 +174,7 @@ update this table.
 | M11 | Which raised bogs persist under the milder scenario | 138 | 87 | 80 | 7 | Rewritten with M12 (`ledger_model.md`, applied as drafted). JV read and edited; closed without an outside read |
 | M12 | The model | 204 | 109 | 150 | -41 | As M11 |
 | M13 | Three classes | 120 | 188 | 100 | 88 | Done in the training block (4a) |
-| M14 | Study system, question and design | 453 | 504 | 250 | 254 | **Open.** Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
+| M14 | Study system, question and design | 453 | 504 | 250 | 254 | **Open:** figure sketch and decision table (`ledger_studysystem.md`) waiting for JV. Last, out of order: it introduces what the other Methods sections keep, and the schematic figure (section 4, adopted) replaces much of it |
 | M15 | Restoration and protection of the mapped raised bogs | 246 | 71 | 50 | 21 | Rewritten (246 -> 71), the rest in S3 Text; JV decided (`ledger_restoration.md`). Outside read once; closed |
 | pilot | Land-use screen and climate-stratified draw (both blocks) | 570 | 193 | 250 | -57 | Done in the training block (4a) |
 
