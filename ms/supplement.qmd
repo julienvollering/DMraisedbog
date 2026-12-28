@@ -99,6 +99,7 @@ Elevation outside Norway was fetched with the elevatr package as zoom-10 terrain
 
 *Random forest settings.* The production model has 1,000 trees, each grown on a class-balanced subsample drawn without replacement: three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency.
 The cross-validation forests were grown in the same way.
+The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
 All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
 These defaults depend on the package version.
 
