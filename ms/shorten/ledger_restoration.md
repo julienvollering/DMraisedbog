@@ -3,7 +3,7 @@
 Status (2026-12-28): **decided by JV and applied** (P6, P11 and P14 cut altogether, with the guard and
 study numbers only they used). 548 -> 145 words (Methods 246 -> 63, Results
 302 -> 82) against about 150, as JV decided on the budget check (`plan_msShorten.md`, section 3).
-The full text is in S3 Text (new). No outside read yet.
+The full text is in S3 Text (new). One outside read, below.
 
 Placement: **B** body, **S** Supplement (S3 Text). No claim in `claims.md` depends on this text; the
 body keeps the two findings a reader would look for: where the restoration work is, and whether the
@@ -30,3 +30,10 @@ bogs that persist are protected.
 
 **Cold-read questions for JV (optional):** Are the bogs that persist better protected than those that
 are lost? What share of them has no protection?
+
+## Outside reader (step 4)
+
+**Round 1** (2026-12-28). Fixed: "persist" and "lost" had no criterion (now "keep their predicted class");
+"being restored" against "completed or planned". Not taken up: 108 + 433 is not 563 (S10 Table has the other rows); the outcome
+of the tests (P9 keeps it in S3 Text); no rule for when a bog counts as restored (P3 keeps it in S3 Text).
+

@@ -232,15 +232,15 @@ It is a score that ranks cells and, together with the two other scores, decides 
 
 ### Partitions and cross-validation arms
 
-A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which moves Norway's raised bogs into summers warmer than the training bogs [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
+A random cross-validation would test the model on cells with near-identical neighbours in training and say nothing about the projection, which under SSP3-7.0 moves most of Norway's raised bogs into summers warmer than any training bog [@meyerPredictingUnknownSpace2021; @linnenbrinkKNNDMCVKfold2024].
 We therefore partitioned the training frame along warmest-quarter temperature (bio10).
 The `r n0(fr("raised bog"))` raised-bog cells were sorted on bio10 and cut into five equal groups, and the other cells were assigned by the same cuts, so that cells warmer than the warmest training bog fall in partition 5 (S2 Table).
 
 The random forest was cross-validated in two arms.
-The *leave-one-partition-out* arm trained on four partitions and tested on the fifth.
-Each of its forests keeps four fifths of the raised-bog cells, so its skill is quoted as the estimate of production skill.
-The three folds that hold out an interior partition test the forest inside its own temperature range, the case closest to SSP1-2.6; the two that hold out an end partition make it extrapolate.
-The *warm-truncation* arm, closest to SSP3-7.0, extends the gradient at its warm end: each of its `r length(TRUNC_CUTS)` forests trained on every cell colder than a cutoff inside the warmest partition (`r f2(min(TRUNC_CUTS))`--`r f2(max(TRUNC_CUTS))` °C) and was tested on every warmer cell.
+The *leave-one-partition-out* arm trained five forests, each on four partitions, and tested each on the fifth.
+Each forest keeps four fifths of the raised-bog cells, and together they test every cell once, so their mean skill is quoted as the estimate of production skill.
+The three forests tested on an interior partition stay inside their own temperature range, the case closest to SSP1-2.6; the two tested on an end partition have to extrapolate.
+The *warm-truncation* arm, closest to SSP3-7.0, tests forests in climates warmer than any they were trained on: each of its `r length(TRUNC_CUTS)` forests trained on every cell colder than a cutoff inside the warmest partition (`r f2(min(TRUNC_CUTS))`--`r f2(max(TRUNC_CUTS))` °C) and was tested on every warmer cell.
 
 ### Skill along the temperature gradient
 
@@ -248,8 +248,8 @@ The projection is read at the mapped raised bogs, whose future temperatures cove
 We therefore also grouped the held-out cells by bio10 into bins of `r f2(S("skill_bio10_bin"))` °C and computed recall and the false-positive rate (defined in @tbl-cv) in each bin, within each forest first and then averaged over the forests.
 The three interior leave-one-partition-out forests cover about 15 to 16 °C, and the five warm-truncation forests the temperatures above; bins with few raised bogs are marked as thin (S5 Table).
 
-Skill can also be assigned to each mapped cell by its similarity to the training data [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023].
-We used bio10 instead, because the false-positive rates of these eight forests followed it more closely than they followed two measures of distance from the training data (S3 Fig).
+The skill at a mapped cell can also be read off its similarity to the training data [@meyerPredictingUnknownSpace2021; @ludwigAssessingImprovingTransferability2023].
+We read it off bio10 instead, because the false-positive rates of these eight forests followed it more closely than they followed two measures of distance from the training data (S3 Fig).
 
 ### Area of applicability
 
@@ -281,7 +281,7 @@ Neighbouring polygons mostly share their fate, so a forest can separate the grou
 
 ## Restoration and protection of the mapped raised bogs
 
-To see where restoration and protection meet the raised bogs that persist and those that are lost, we overlaid the mapped raised-bog polygons with the national registers of mire restoration and of protected areas (snapshots of 21 December 2026).
+To see where restoration and protection meet the raised bogs that keep their predicted class under SSP1-2.6 and those that lose it under both scenarios, we overlaid the mapped raised-bog polygons with the national registers of mire restoration and of protected areas (snapshots of 21 December 2026).
 A polygon counted as protected if at least half of its area lay in a protected area (other rules and tests in S3 Text).
 
 ## Software
@@ -485,10 +485,10 @@ Although SSP1-2.6 lowers the raised-bog scores less than SSP3-7.0, scores still 
 The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but on the map they are interleaved with those lost (@fig-scenarios B).
 Their climate, not their location, sets them apart: present-day growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and a forest given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out (S9 Table).
 
-Few of the mapped raised bogs are being restored, and most of those lose the class under both scenarios.
+Few of the mapped raised bogs have restoration work, and most of those are no longer predicted raised bog under either scenario.
 Completed or planned restoration work lies inside `r n0(S("rp_n_restored"))` of the polygons, of which `r n0(S("rp_n_restored_kept_mild"))` stay raised bog under SSP1-2.6 and none under SSP3-7.0 (S10 Table).
-The raised bogs that persist under SSP1-2.6 are, if anything, more often protected than those lost under both scenarios (`r n0(S("rp_n_persist_protected"))` of `r n0(S("rp_n_persist"))` against `r n0(S("rp_n_lost_protected"))` of `r n0(S("rp_n_lost"))`; tests in S3 Text).
-Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the persisting bogs are unprotected.
+The raised bogs that keep their predicted class under SSP1-2.6 are, if anything, more often protected than those that lose it under both scenarios (`r n0(S("rp_n_persist_protected"))` of `r n0(S("rp_n_persist"))` against `r n0(S("rp_n_lost_protected"))` of `r n0(S("rp_n_lost"))`; tests in S3 Text).
+Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the bogs that keep it are unprotected.
 
 ![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
 (B) The same polygons (centroids) in the survey area: those still predicted raised bog under SSP1-2.6 (amber) and those predicted raised bog under neither scenario (red).

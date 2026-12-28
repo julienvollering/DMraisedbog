@@ -1,7 +1,7 @@
 # Decision table: "Partitions and cross-validation arms" (M9) and "Skill along the temperature gradient" (M10)
 
 Status (2026-12-28): **decided by JV and applied**, 573 -> 339 words (M9 195, M10 144). The AUC, recall and
-false-positive rate are defined in the @tbl-cv caption only (G11). Outside read still to do. Replaces `ledger_cvarms.md`, which was decided on the
+false-positive rate are defined in the @tbl-cv caption only (G11). One outside read, below. Replaces `ledger_cvarms.md`, which was decided on the
 pairwise-arm text that the skill revision has since rewritten; JV's answers there are kept where they
 still apply. Before: M9 300 + M10 273 = **573** words; guides 200 + 200 = 400.
 
@@ -71,6 +71,29 @@ usually add 10-30% (385-455). Nothing new goes to the Supplement.
 
 1. Which cross-validation arm speaks to which scenario?
 2. Why is skill shown along bio10 and not as one number?
+
+## Outside reader (step 4)
+
+**Round 1** (2026-12-28; (a) sure, (b) fairly sure). Understood: which arm goes with which scenario, and why
+skill is shown along bio10. Fixed: "extends the gradient at its warm end" read as the opposite of removing warm data;
+the "so" behind production skill (now also: together the forests test every cell once, which is what the warm-truncation
+arm does not do; added to JV's G6 wording) and which mean is meant; one fold = one forest; "warmer than the training
+bogs" holds under SSP3-7.0 only; "used bio10 instead" for what.
+
+**Open, for JV:**
+- O1 (a), against G11: the metrics are defined too late. M10 uses recall and the false-positive rate, and Results
+  opens with the AUC, before the @tbl-cv caption.
+- O2 (b), Results *Cross-validated skill* (closed): 68% against 22% false positives above the warmest bog is
+  unexplained. Checked: the forest without the warmest partition and the truncation forest cut at 15.95 °C have nearly
+  the same training data and call 68% and 59%; the other four truncation forests call 9-19%. The mean (22%) describes none
+  of them, and "does not simply default to absence" rests mostly on the two forests trained on the coldest range.
+- O3 (a), partly fixed: the interior folds are "closest to SSP1-2.6", but 76% of the mapped bogs end up warmer than
+  they cover. Results says so; Methods gives only the range (15 to 16 °C).
+- O4 (b): why the two end-partition forests are not in the bins is not said (the warmest one nearly repeats a
+  truncation forest).
+
+**Not taken up:** no number for "thin" (Fig 4 caption and S5 Table have it); macro AUC and G-mean in the caption;
+the paragraph on similarity could go to the Supplement (H7 and H8 keep it).
 
 ## Where the text is
 
