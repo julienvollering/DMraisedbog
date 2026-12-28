@@ -157,11 +157,11 @@ ds_trunc <- tibble(y = 7 - 0.42 * (0:4), lo = ds_cuts, hi = ds_top)
 ds_cv <- bind_rows(ds_lopo, ds_trunc) |> mutate(lo = pmax(lo, DS_AXIS[1]))
 ds_lab <- bind_rows(
   select(ds_train, y, label), select(ds_map, y, label),
-  tibble(y = c(mean(ds_lopo$y), mean(ds_trunc$y)), label = c("Leave one partition out\n(5 forests)", "Warm truncation\n(5 forests)"))
+  tibble(y = c(mean(ds_lopo$y), mean(ds_trunc$y)), label = c("Leave one partition out\n(5 RFs)", "Warm truncation\n(5 RFs)"))
 )
 ds_head <- tibble(
   y = c(20, 15, 11),
-  label = c("Training data (full range)", "Norwegian raised bogs (middle 80% and median)", "Cross-validation forests")
+  label = c("Training data (full range)", "Norwegian raised bogs (middle 80% and median)", "Cross-validation RFs")
 )
 clip_lo <- function(x) pmax(x, DS_AXIS[1])
 p_ds_axis <- ggplot() +
@@ -192,7 +192,7 @@ ds_box <- tribble(
   0, 28, 50, 100, "#edf3ee", "Training data", "Raised bog, other peatland and\nnon-peat cells (250 m) in Norway\nand Europe, current climate",
   0, 28, 0, 29, "#edf3ee", "Past climate", "at Norway's raised bogs, from\ntwo Holocene records",
   36, 74, 71, 100, "#f6f6f6", "Climate occupancy (no model)", "How common are raised bogs today\nin the climates the future brings?",
-  36, 74, 35.5, 64.5, "#f6f6f6", "Random forest", "Where will the climate still support\na raised bog? (tested with cross-validation)",
+  36, 74, 35.5, 64.5, "#f6f6f6", "Random forest (RF)", "Where will the climate still support\na raised bog? (tested with cross-validation)",
   36, 74, 0, 29, "#f6f6f6", "Climate history (no model)", "Have today's raised bogs already\nlived through such a climate?",
   82, 100, 30, 70, "#fbeeea", "Future climate", "2071\u20132100,\nSSP3-7.0 and\nSSP1-2.6"
 )
@@ -1329,8 +1329,8 @@ save_fig(p4a + p4b + plot_layout(guides = "collect") & theme(legend.position = "
 # (bio10, offset) or 0.1 (DI) bins, the forests of fig-skill; deviance explained by the
 # single-axis GAM (with forest random effect) in each panel. FPR only: recall cannot
 # tell the axes apart, its rows sit in two clusters.
-axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the forest's\nwarmest training raised bog (°C)",
-              DI = "DI to the forest's training data")
+axis_lab <- c(bio10 = "absolute bio10 (°C)", offset = "offset beyond the RF's\nwarmest training raised bog (°C)",
+              DI = "DI to the RF's training data")
 ab <- ep$axis_bins |> mutate(axis = factor(axis_lab[axis], levels = axis_lab))
 dev_txt <- ac |>
   filter(forests == "main", metric == "fpr") |>
@@ -1342,7 +1342,7 @@ p_axes <- ggplot(ab, aes(value, fpr_bog, group = model, colour = ref_edge)) +
   geom_text(data = dev_txt, aes(x = -Inf, y = Inf, label = label), inherit.aes = FALSE,
             hjust = -0.05, vjust = 1.3, size = 2.3) +
   facet_wrap(~axis, scales = "free_x", strip.position = "bottom") +
-  scale_colour_viridis_c(name = "forest's warmest\ntraining raised bog (°C)") +
+  scale_colour_viridis_c(name = "RF's warmest\ntraining raised bog (°C)") +
   coord_cartesian(ylim = c(0, 1)) +
   labs(x = NULL, y = "false-positive rate") +
   theme_ms +

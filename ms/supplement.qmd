@@ -97,10 +97,10 @@ Filling before interpolation matters: the Norwegian surface (GDAL warp) and the 
 The pipeline also stops if any value implies a growing-season precipitation above 100,000 mm.
 Elevation outside Norway was fetched with the elevatr package as zoom-10 terrain tiles, whose ground resolution over the domain is `r f1(min(dem_res$tile_ground_res_m), 0)`--`r f1(max(dem_res$tile_ground_res_m), 0)` m, averaged to exactly the 250 m grid, and slope was then computed at 250 m, the order used for the Norwegian 50 m terrain model.
 
-*Random forest settings.* The production model has 1,000 trees, each grown on a class-balanced subsample drawn without replacement: three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency.
-The cross-validation forests were grown in the same way.
-The data block (Norway or Europe) was never a predictor: a forest allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
-All forests were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
+*Random forest (RF) settings.* The production model has 1,000 trees, each grown on a class-balanced subsample drawn without replacement: three times the number of raised-bog cells, drawn with probability inversely proportional to class frequency.
+The cross-validation RFs were grown in the same way.
+The data block (Norway or Europe) was never a predictor: an RF allowed to split on it could learn "Europe" as a shortcut for "warm" instead of learning the climate.
+All RFs were fitted with randomForestSRC 3.6.2 at its defaults for classification, which for 43 predictors are: 7 variables tried at each split (the square root of the number of predictors, rounded up), a terminal node size of 1, the Gini splitting rule, and 10 randomly drawn split points per variable (`nsplit = 10`) rather than an exhaustive search over all split points.
 These defaults depend on the package version.
 
 *Dissimilarity index.* We departed from the original method in three ways.
@@ -108,7 +108,7 @@ Only the 32 climate predictors entered the distance: terrain and palaeoclimate d
 The weights were the importance of each predictor for the raised-bog class (how many more raised-bog cells are misclassified when cells are sent to the wrong side of every split on that predictor), so that the distance stresses what separates raised bog from the rest rather than peatland from non-peat.
 For the threshold we kept the original method's outlier fence (the upper quartile plus 1.5 times the interquartile range of the held-out cells' distances to the training cells of their fold), and computed it over all five leave-one-partition-out folds, in which every training cell is held out once.
 A cell inside it is therefore no more dissimilar from its training data than nearly all held-out cells were from theirs.
-Weights, standardisation and the mean distance between training cells were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are randomForestSRC's out-of-bag "anti" importance for the raised-bog class, as the median over five balanced forests fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
+Weights, standardisation and the mean distance between training cells were frozen once from the pooled training frame and reused for every fold and for the projection: the weights are randomForestSRC's out-of-bag "anti" importance for the raised-bog class, as the median over five balanced RFs fitted to the frame with different seeds, and the standardisation is the frame's mean and standard deviation of each predictor.
 The raised-bog column was used rather than the overall one because the balanced sample puts raised-bog cells out of bag in few trees, so the overall importance is driven by errors between the two abundant classes and measures what separates peatland from non-peat more than what separates raised bog from the rest.
 Projected cells were measured against the whole training frame.
 Terrain and palaeoclimate, left out of the distance, carry `r pc(static_share)` of the raised-bog-class importance.
@@ -205,7 +205,7 @@ rd("tables", "tblS_predictors.csv") |>
 The 43 predictors, in order of importance over all classes.
 *Changes*: whether the predictor changes in the future (2071--2100); those that do enter the dissimilarity index, and terrain and palaeoclimate, which are the same in every scenario, do not.
 *Shift (SD)*: the mean change from current to 2071--2100 climate (SSP3-7.0) at the Norwegian training cells, in standard deviations of the predictor in the pooled training frame.
-*Importance*: the "anti" importance in the production forest, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when cells are sent to the wrong side of every split on the predictor).
+*Importance*: the "anti" importance in the production RF, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when cells are sent to the wrong side of every split on the predictor).
 Built by ms/make_figures.R as ms/tables/tblS_predictors.csv.
 
 # S2 Table. Partitions {#s2-table}
@@ -292,10 +292,10 @@ cv |>
 
 Means over folds.
 The leave-one-partition-out and warm-truncation arms are described in Methods.
-The two others are sensitivities whose forests saw narrower parts of the gradient: the cumulative arm trained on the coldest one to four partitions and tested on the warmer ones (and the mirror image from the warm end), and the pairwise arm trained on one partition and tested on each of the other four.
+The two others are sensitivities whose RFs saw narrower parts of the gradient: the cumulative arm trained on the coldest one to four partitions and tested on the warmer ones (and the mirror image from the warm end), and the pairwise arm trained on one partition and tested on each of the other four.
 The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean are undefined there and the false-positive rate is the informative column.
-In the leave-one-partition-out arm, the forests called raised bog more readily in Norway than in Europe: they recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe.
-Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the forest (S1 Table).
+In the leave-one-partition-out arm, the RFs called raised bog more readily in Norway than in Europe: they recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe.
+Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the RF (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
 
 # S4 Table. Prevalence of raised bog across the full climate grid, by block {#s4-table}
@@ -321,11 +321,11 @@ occ |>
 
 # S5 Table. Held-out skill along the temperature gradient, by bin of bio10 {#s5-table}
 The bins of Figure 5<!-- main-text number, update by hand -->.
-Each metric is the mean over the forests in the bin, with the range between them in brackets.
-Raised bogs and absences are the most held-out cells any one forest scored in the bin, not a sum over forests, because the forests score largely the same cells.
-A forest enters recall with at least `r S("skill_thin_min")` raised-bog cells, the false-positive rate (FPR) with at least `r S("skill_min_neg")` absence cells, and the AUC with both; an asterisk marks thin bins, where no forest holds `r S("skill_min_pos")` raised-bog cells.
-Above 20 °C the forests part: the one trained on the coldest range (below `r f2(min(TRUNC_CUTS))` °C) called `r pc(S("fpr_above20_highest_forest"))` of absence cells raised bog, the four others at most `r pc(S("fpr_above20_second_forest"))`, so the mean there describes none of them.
-The last two columns give the cumulative arm (S3 Table) in the same bins: its forests include some trained only on the coldest partitions, which call most warm cells raised bog, so both of its rates are higher in the warm bins.
+Each metric is the mean over the RFs in the bin, with the range between them in brackets.
+Raised bogs and absences are the most held-out cells any one RF scored in the bin, not a sum over RFs, because the RFs score largely the same cells.
+An RF enters recall with at least `r S("skill_thin_min")` raised-bog cells, the false-positive rate (FPR) with at least `r S("skill_min_neg")` absence cells, and the AUC with both; an asterisk marks thin bins, where no RF holds `r S("skill_min_pos")` raised-bog cells.
+Above 20 °C the RFs part: the one trained on the coldest range (below `r f2(min(TRUNC_CUTS))` °C) called `r pc(S("fpr_above20_highest_forest"))` of absence cells raised bog, the four others at most `r pc(S("fpr_above20_second_forest"))`, so the mean there describes none of them.
+The last two columns give the cumulative arm (S3 Table) in the same bins: its RFs include some trained only on the coldest partitions, which call most warm cells raised bog, so both of its rates are higher in the warm bins.
 
 ```{r}
 #| label: supp-bins
@@ -341,7 +341,7 @@ sb |>
   ) |>
   transmute(
     `bio10 (°C)` = sub(" to ", "–", bio10_range),
-    Forests = pmax(n_forests_recall, n_forests_fpr),
+    RFs = pmax(n_forests_recall, n_forests_fpr),
     `Raised bogs` = format(n_bog, big.mark = ",", trim = TRUE),
     Absences = format(n_absence, big.mark = ",", trim = TRUE),
     `Recall` = paste0(recall_bog, ifelse(thin & recall_bog != "-", "*", "")),
@@ -356,7 +356,7 @@ sb |>
 # S6 Table. The two scenarios over mainland Norway (250 m cells, argmax class) {#s6-table}
 The bio10 rows refer to the cells predicted raised bog today.
 Areas are of the screened projection domain: lakes, glaciers, built-up land and cropland that fail the land-use and water screen are outside it, as they are outside the training data.
-Areas are areas of cells *predicted* to be each class, not estimates of raised-bog extent: the forest is fitted under a rebalanced prior and over-calls raised bog relative to its prevalence in the landscape (inside the survey footprint the cells predicted raised bog cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area).
+Areas are areas of cells *predicted* to be each class, not estimates of raised-bog extent: the RF is fitted under a rebalanced prior and over-calls raised bog relative to its prevalence in the landscape (inside the survey footprint the cells predicted raised bog cover `r f1(cal_fp$pred_to_mapped_ratio, 0)` times the mapped area).
 The comparison between scenarios, not the level, is the result.
 Percentages in parentheses are changes against current climate.
 Per mapped raised-bog polygon, the raised-bog score changes on average by `r f2(S("polygon_pbog_change_mean_mild"))` under SSP1-2.6 and `r f2(S("polygon_pbog_change_mean_harsh"))` under SSP3-7.0.
@@ -467,12 +467,12 @@ ch_tbl |>
 Two populations: the `r n0(cr(POP_MAP, "current", FLIP, "n_population"))` mapped raised-bog cells in the survey footprint, and the `r n0(cr(POP_ARG, "current", FLIP, "n_population"))` cells over mainland Norway predicted raised bog today.
 Values are percentages of each population.
 *Class*: still predicted raised bog.
-*Score at least cut*: raised-bog score at or above the cut; the reference cut (`r f2(ref_p10)`) is the 10th percentile of the out-of-bag score at the mapped raised bogs under current climate, from a `r n0(cal_ref$ntree)`-tree forest with the production settings (Methods).
+*Score at least cut*: raised-bog score at or above the cut; the reference cut (`r f2(ref_p10)`) is the 10th percentile of the out-of-bag score at the mapped raised bogs under current climate, from a `r n0(cal_ref$ntree)`-tree RF with the production settings (Methods).
 Inside the projection domain every mapped raised-bog cell is a training cell (`r n0(cal_fp$n_mapped_bog)`; the mapped cells that fail the land-use screen are outside both), so these reference scores were out-of-bag.
 The balanced sample draws nearly every raised-bog cell into every tree.
 An out-of-bag score averages only the trees that left the cell out, so at a raised-bog cell it rests on about `r n0(cal_trees$oob_trees_production[cal_trees$response == "bog"])` of the 1,000 production trees on average, too few for a stable percentile, and a cell drawn into every tree has none.
-The out-of-bag scores were therefore taken from a second forest with the same data and settings but `r n0(cal_ref$ntree)` trees, which leaves a raised-bog cell out of about `r n0(cal_ref$oob_trees_per_bog_row)` trees on average and differs from the production forest only by Monte-Carlo error.
-It supplied these scores alone: the projections average all trees of the production forest at every cell, so they do not have this shortage, and a forest of that size would be far costlier to apply across Norway.
+The out-of-bag scores were therefore taken from a second RF with the same data and settings but `r n0(cal_ref$ntree)` trees, which leaves a raised-bog cell out of about `r n0(cal_ref$oob_trees_per_bog_row)` trees on average and differs from the production RF only by Monte-Carlo error.
+It supplied these scores alone: the projections average all trees of the production RF at every cell, so they do not have this shortage, and an RF of that size would be far costlier to apply across Norway.
 Cells are of the screened projection domain (as in S6 Table).
 The other cuts show how the result depends on where the cut is put.
 Lowering the cut for the future alone would favour persistence, so we also applied each cut to today's map as well: of the cells that reach the cut today, `r pc(swp(POP_SAME, HARSH, 0.3) / 100)` still reach it under SSP3-7.0 at a cut of 0.3, `r pc(swp(POP_SAME, HARSH, 0.2) / 100)` at 0.2 and `r pc(swp(POP_SAME, HARSH, 0.1) / 100)` at 0.1.
@@ -517,8 +517,8 @@ bind_rows(
 ```
 
 # S9 Table. How well each predictor set separates the polygons still predicted raised bog under SSP1-2.6 from those that become non-peat {#s9-table}
-Values are AUCs of a class-weighted random forest (500 trees) under leave-block-out cross-validation, by block size (complete-linkage clusters of polygon centroids; numbers of blocks in the header).
-A polygon's nearest neighbour is in the same group in `r pc(pers_nn$same_group_obs)` of cases against `r pc(pers_nn$same_group_perm_mean)` under random labels (median distance `r f1(pers_nn$median_nn_dist_km)` km), so small blocks still let the forest recognise places.
+Values are AUCs of a class-weighted RF (500 trees) under leave-block-out cross-validation, by block size (complete-linkage clusters of polygon centroids; numbers of blocks in the header).
+A polygon's nearest neighbour is in the same group in `r pc(pers_nn$same_group_obs)` of cases against `r pc(pers_nn$same_group_perm_mean)` under random labels (median distance `r f1(pers_nn$median_nn_dist_km)` km), so small blocks still let the RF recognise places.
 Each polygon is represented by the means of its predictors over its cells; the few polygons that become other peatland are left out.
 Change: future minus current value of each climate predictor.
 Static: terrain and palaeoclimate.
@@ -587,14 +587,14 @@ rp_tbl |>
 ![One point per site in the end-2021 release, coloured by the best data quality of its 7110 record; mire regions after @tannebergerMiresEuropeRegional2021, with the northern fen (III), typical raised bog (IV) and Atlantic bog (V) regions shaded.
 European presences were taken only inside region IV (Methods).](figures/figS_natura7110.png)
 
-# S3 Fig. The forests' false-positive rates along three axes {#s3-fig}
+# S3 Fig. The RFs' false-positive rates along three axes {#s3-fig}
 
-![Each line is one of the eight forests of Figure 5, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the forest was trained on.
+![Each line is one of the eight RFs of Figure 5, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the RF was trained on.
 Lines that coincide on an axis show that the error follows it.
-For each axis we fitted a binomial additive model to the held-out absence cells (called raised bog or not), with a smooth of the axis and a random effect of forest, and compared the deviance explained.
-Bio10 explained `r pc(S("axis_main_fpr_bio10_dev"))`, the offset beyond the warmest training raised bog `r pc(S("axis_main_fpr_offset_dev"))` and the DI `r pc(S("axis_main_fpr_DI_dev"))`, so the false positives of these forests follow the temperature gradient more closely than they follow similarity to the training data.
-The advantage of bio10 holds for forests extended towards warmer climates; over all arms and both directions, the offset did as well.
-Over the forests of all four arms, the same models explained `r pc(S("axis_all_fpr_bio10_dev"))` (bio10), `r pc(S("axis_all_fpr_offset_dev"))` (offset) and `r pc(S("axis_all_fpr_DI_dev"))` (DI); over their cells warmer than the forest's warmest training raised bog only, `r pc(S("axis_warm_side_fpr_bio10_dev"))`, `r pc(S("axis_warm_side_fpr_offset_dev"))` and `r pc(S("axis_warm_side_fpr_DI_dev"))`.](figures/fig_skill_axes.png)
+For each axis we fitted a binomial additive model to the held-out absence cells (called raised bog or not), with a smooth of the axis and a random effect of RF, and compared the deviance explained.
+Bio10 explained `r pc(S("axis_main_fpr_bio10_dev"))`, the offset beyond the warmest training raised bog `r pc(S("axis_main_fpr_offset_dev"))` and the DI `r pc(S("axis_main_fpr_DI_dev"))`, so the false positives of these RFs follow the temperature gradient more closely than they follow similarity to the training data.
+The advantage of bio10 holds for RFs extended towards warmer climates; over all arms and both directions, the offset did as well.
+Over the RFs of all four arms, the same models explained `r pc(S("axis_all_fpr_bio10_dev"))` (bio10), `r pc(S("axis_all_fpr_offset_dev"))` (offset) and `r pc(S("axis_all_fpr_DI_dev"))` (DI); over their cells warmer than the RF's warmest training raised bog only, `r pc(S("axis_warm_side_fpr_bio10_dev"))`, `r pc(S("axis_warm_side_fpr_offset_dev"))` and `r pc(S("axis_warm_side_fpr_DI_dev"))`.](figures/fig_skill_axes.png)
 
 # References
 
