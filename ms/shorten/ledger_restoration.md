@@ -1,6 +1,7 @@
 # Decision table: restoration and protection (M15, and the restoration part of R8)
 
-Status (2026-12-28): **rewritten, waiting for JV.** 548 -> 145 words (Methods 246 -> 63, Results
+Status (2026-12-28): **decided by JV and applied** (P6, P11 and P14 cut altogether, with the guard and
+study numbers only they used). 548 -> 145 words (Methods 246 -> 63, Results
 302 -> 82) against about 150, as JV decided on the budget check (`plan_msShorten.md`, section 3).
 The full text is in S3 Text (new). No outside read yet.
 

@@ -1761,12 +1761,8 @@ save_tbl(tbl_rp, "tbl_restoration_protection")
 rp_persist <- rp_cls |> filter(fate_group == "persists under SSP1-2.6")
 rp_lost <- rp_cls |> filter(fate_group == "lost under both")
 rp_restored <- rp_cls |> filter(restored_in)
-rp_completed <- rp_cls |> filter(n_in_completed > 0)
 
-# Restoration register
-numbers$rp_share_actions_in_bog <- rp("share_actions_in_raised_bog")
-numbers$rp_georef_median_m <- rp("median_point_to_action_m", "completed")
-# Raised bogs with completed or planned work in them, by fate
+# Restoration register: raised bogs with completed or planned work in them, by fate
 numbers$rp_n_restored <- nrow(rp_restored)
 numbers$rp_n_restored_kept_mild <- sum(rp_restored$fate_group == "persists under SSP1-2.6", na.rm = TRUE)
 numbers$rp_n_restored_kept_harsh <- sum(rp_restored$class_harsh == "bog")
@@ -1777,8 +1773,6 @@ numbers$rp_n_candidate_projects_in <- rp("projects_in", "candidate")
 numbers$rp_n_candidate_projects_beside <- rp("projects_beside", "candidate")
 numbers$rp_n_candidate_projects_on_lost <- rp("candidate_projects_in_or_beside", "lost under both")
 # Protection, persisting against lost
-numbers$rp_n_protected <- sum(rp_cls$protected)
-numbers$rp_n_protected_not_reserve <- sum(rp_cls$protected & rp_cls$prot_type != "nature reserve")
 numbers$rp_n_persist <- nrow(rp_persist)
 numbers$rp_n_persist_protected <- sum(rp_persist$protected)
 numbers$rp_n_lost <- nrow(rp_lost)
@@ -1806,9 +1800,6 @@ numbers$rp_value_mean_lost <- rp("value_mean", "lost under both")
 numbers$rp_value_wilcox_p <- rp("value_wilcox_p")
 numbers$rp_value_region_coef <- rp("value_region_coef")
 numbers$rp_value_region_se <- rp("value_region_se")
-# Restored bogs and protection
-numbers$rp_n_completed <- nrow(rp_completed)
-numbers$rp_n_completed_reserve <- sum(rp_completed$prot_type == "nature reserve")
 
 ## tbl-frame: training frame ####
 

@@ -347,10 +347,6 @@ stopifnot(
     "rp_n_namdalen_protected"
   ) ==
     0,
-  "a protected raised bog is not in a nature reserve (the prose says every one is)" = S(
-    "rp_n_protected_not_reserve"
-  ) ==
-    0,
   "the persisting raised bogs are not rated of higher conservation value (the prose says they are; 1 = highest)" = S(
     "rp_value_mean_persist"
   ) <
