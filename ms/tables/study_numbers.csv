@@ -18,6 +18,13 @@ future_bog_bio10_min,14.762579917907717
 future_bog_bio10_median,19.049999237060547
 future_bog_bio10_max,20.149999618530273
 future_bog_share_above_pooled_bog_max,0.8951612903225806
+future_bog_bio10_median_mild,16.74656867980957
+future_bog_share_above_pooled_bog_max_mild,0
+future_bog_share_above_no_bog_max,0.9829749103942652
+future_bog_share_above_no_bog_max_mild,0.6917562724014337
+no_bog_gsp_median,590.9665832519531
+future_bog_gsp_median,741.0325927734375
+future_bog_gsp_median_mild,641.6341247558594
 otherpeat_flat_share_NO,0.21974910394265232
 otherpeat_flat_share_EU,0.6996791443850268
 ch_n_pixels,614
@@ -89,6 +96,7 @@ prod_oob_fpr_beyond,0
 prod_oob_n_beyond,4109
 lyngstad_pbog_change_median,-0.8550000190734863
 lyngstad_share_declining,0.9893428063943162
+lyngstad_pbog_change_median_mild,-0.6407500021159649
 n_polygons_scenario,563
 n_bog_today_polygons,543
 n_bog_kept_mild,108

@@ -2,8 +2,8 @@
 
 # PURPOSE: Of the Lyngstad polygons predicted raised bog today, compares those still predicted bog under SSP1-2.6 with those that become non-peat: per-predictor differences, and how well each predictor set separates the two groups under leave-block-out CV.
 
-# REPORTED IN: Methods, "Which raised bogs persist under the milder scenario"; Results, "A
-# milder scenario"; S9 Table. Not reported, tagged below: the univariate table except gdd10,
+# REPORTED IN: Methods, "Which raised bogs persist"; Results, "Which raised bogs
+# persist, and their protection"; S9 Table. Not reported, tagged below: the univariate table except gdd10,
 # the checks on pooling over block forests, the within-block AUC, and the plots.
 
 # pl2_compareScenarios.R finds that ~19% of the polygons predicted bog today stay bog under

@@ -3,7 +3,7 @@
 # PURPOSE: Reads the production projection against the Lyngstad survey footprint, where raised bog is mapped completely, to say how far the predicted class over-calls raised bog, and applies a lenient and a strict criterion for loss under each scenario.
 
 # REPORTED IN: Methods, "Projection"; Results, "Projected change at the mapped raised bogs"
-# (predicted against mapped area) and "A milder scenario"; S8 Table. History:
+# (predicted against mapped area, both loss criteria); S8 Table. History:
 # plan_calibration_check.md. An earlier version also computed prior-shifted (calibrated)
 # probabilities and a criterion on them; not reported, removed 2026-12-22 (git has it).
 

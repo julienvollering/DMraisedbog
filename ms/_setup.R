@@ -161,8 +161,37 @@ fut <- function(b, g) {
   fut_grid$future_bog_pct[fut_grid$bio10_band == b & fut_grid$gsp_band == g] /
     100
 }
-fut_wet <- sum(fut_grid$future_bog_pct[fut_grid$gsp_band == WET]) / 100
 MID <- "500-650"
+# The same cells under SSP1-2.6: the share that moves into the 16-18 degC band
+fut_grid_mild <- occ |> distinct(bio10_band, gsp_band, future_bog_pct_ssp126)
+fut_mild <- function(b) {
+  sum(fut_grid_mild$future_bog_pct_ssp126[fut_grid_mild$bio10_band == b]) / 100
+}
+fut_mild_16_18 <- fut_mild("16-18")
+# Design-weighted prevalence at 16-18 degC over that at 14-16 degC, within one block and band
+warm_ratio <- function(blk, g) {
+  oc(blk, "16-18", g, "prevalence_pct") / oc(blk, "14-16", g, "prevalence_pct")
+}
+stopifnot(
+  # GUARDS: where SSP1-2.6 takes the raised-bog cells, and what the two blocks show there
+  # (Results, Where the future takes...; Projected change; Discussion (i), (ii))
+  "SSP1-2.6 moves raised-bog cells above 18 degC (the prose says none)" =
+    fut_mild(">18") == 0 && S("future_bog_share_above_pooled_bog_max_mild") == 0,
+  "SSP1-2.6 no longer moves most raised-bog cells to 16-18 degC" = fut_mild_16_18 > 0.5,
+  "raised bogs are rarer in Europe at 16-18 than at 14-16 degC (the prose says no rarer)" =
+    all(vapply(unique(occ$gsp_band), \(g) warm_ratio("Europe", g), numeric(1)) >= 0.99),
+  "raised bogs are not rarer in Norway at 16-18 than at 14-16 degC" =
+    all(vapply(unique(occ$gsp_band), \(g) warm_ratio("Norway", g), numeric(1)) < 0.9),
+  "500-650 mm is not the moisture band that receives the most cells under SSP1-2.6" = local({
+    m <- fut_grid_mild[fut_grid_mild$bio10_band == "16-18", ]
+    m$gsp_band[which.max(m$future_bog_pct_ssp126)] == MID
+  }),
+  "most raised-bog cells are not warmer than any Norwegian raised bog today under both scenarios" =
+    min(S("future_bog_share_above_no_bog_max_mild"), S("future_bog_share_above_no_bog_max")) > 0.5,
+  "growing-season precipitation does not rise at the raised-bog cells under both scenarios" =
+    S("no_bog_gsp_median") < S("future_bog_gsp_median_mild") &&
+      S("future_bog_gsp_median_mild") < S("future_bog_gsp_median")
+)
 # Share of the future raised-bog cells that land in grid cells holding at most one
 # European raised-bog cell today (the prose: "at most one raised bog").
 fut_sparse <- occ |>
@@ -234,13 +263,10 @@ tr_n <- function(cur = NULL, fut = NULL) {
 # chance" by the leave-one-partition-out forest
 stopifnot(abs(S("lopo_auc_bog_warmest") - 0.5) < 0.1)
 pr <- rd("tables", "tblS_predictors.csv")
-# Study system: "almost all" mapped raised bogs move into warmer summers than any of them has
-# today under SSP3-7.0, and the training data cover all their projected bio10
+# Study system: the training data cover all the projected bio10 of the mapped raised bogs
 local({
   p <- rd(OUT, "pl2", "scenario_comparison_polygons.csv")
   stopifnot(
-    "fewer than 95% of the mapped bogs become warmer than the warmest of them today" =
-      mean(p$bio10_harsh > max(p$bio10_current)) > 0.95,
     "the training data no longer cover the projected bio10 of the mapped bogs" =
       max(S("eu_absence_bio10_max"), S("no_train_bio10_max")) > max(p$bio10_harsh, p$bio10_mild)
   )
@@ -261,13 +287,6 @@ local({
       shift("bio10") >= 0.8 && shift("bio10") < 1
   )
 })
-stopifnot(
-  # GUARD: the prose says growing-season precipitation "rises"
-  "gsp no longer rises under SSP3-7.0 (the prose says it rises)" = shift(
-    "gsp"
-  ) >
-    0
-)
 # Skill along the gradient, Discussion (ii), S5 Table: the production RF "almost never"
 # calls absences raised bog above 17.50 degC; and the warm-truncation RFs "were trained on
 # no cells" warmer than any training raised bog
@@ -283,7 +302,7 @@ mild_16_17 <- local({
   mean(x >= 16 & x < 17)
 })
 recall_16_17 <- vapply(c(16, 16.25, 16.5, 16.75), fb, numeric(1), "recall_bog")
-# A milder scenario: the polygons kept and lost under SSP1-2.6 "occur largely in the same
+# Which raised bogs persist, and their protection: the polygons kept and lost under SSP1-2.6 "occur largely in the same
 # regions" (survey regions that hold both groups)
 local({
   d <- rd(OUT, "pl2", "bog_restoration_protection.csv")
@@ -301,7 +320,7 @@ n_out <- function(scn) {
 }
 relL <- rd(OUT, "pl2", "reliability_at_lyngstad.csv")
 rL <- function(scn, col) relL[[col]][relL$scenario == scn]
-## The milder scenario (SSP1-2.6) against the primary one (SSP3-7.0)
+## The two scenarios side by side: SSP1-2.6 (MILD) and SSP3-7.0 (HARSH)
 MILD <- "ssp126"
 HARSH <- "ssp370"
 sc_clim <- rd(OUT, "pl2", "scenario_comparison_climate.csv")
@@ -312,8 +331,28 @@ sca <- function(s, cls, col = "argmax_km2") {
 }
 sc_cells <- rd(OUT, "pl2", "scenario_comparison_persistence_cells.csv")
 trs <- rd("tables", "tbl_transitions_scenarios.csv")
+# Polygons that go from class `cur` to class `fut` under a scenario
+tr_sc <- function(cur, fut, s) {
+  sum(trs[[paste0("n_", s)]][trs$class_current == cur & trs$class_future == fut])
+}
 stopifnot(
-  # GUARDS: claims the milder-scenario prose relies on
+  # GUARDS: claims the prose on the two scenarios relies on
+  "the polygon transitions do not add up to the raised-bog polygons of today" =
+    sum(trs$n_ssp126[trs$class_current == "raised bog"]) == S("n_bog_today_polygons") &&
+      tr_sc("raised bog", "raised bog", MILD) == S("n_bog_kept_mild") &&
+      tr_sc("raised bog", "raised bog", HARSH) == S("n_bog_kept_harsh"),
+  "SSP1-2.6 no longer takes most polygons predicted raised bog today out of the class" =
+    S("n_bog_kept_mild") < 0.5 * S("n_bog_today_polygons"),
+  "the lost polygons do not mostly become non-peat, or more than a few become other peatland" =
+    tr_sc("raised bog", "non-peat", MILD) > 0.7 * S("n_bog_today_polygons") &&
+      tr_sc("raised bog", "other peatland", MILD) < 0.1 * S("n_bog_today_polygons") &&
+      tr_sc("raised bog", "other peatland", HARSH) < 0.02 * S("n_bog_today_polygons"),
+  "a future cell exceeds the applicability threshold under SSP1-2.6 (the prose says none)" =
+    n_out("future_ssp126") == 0 && rL("future_ssp126", "pct_outside_aoa") == 0,
+  "the share of raised-bog cells in the figure caption and in the text differ" = isTRUE(all.equal(
+    sh("future_ssp126", "bog") / sh("current", "bog") - 1,
+    sca(MILD, "bog", "argmax_change_pct") / 100, tolerance = 0.02
+  )),
   "SSP1-2.6 does not warm the raised-bog cells less than SSP3-7.0" = scc(
     MILD,
     "shift_bog_cells"
@@ -526,7 +565,7 @@ stopifnot(
   ) -
     S("n_polygons_scenario") ==
     1,
-  "the polygons of the milder-scenario prose are not those of tbl-transitions" = S(
+  "the polygons of the scenario prose are not those of tbl-transitions" = S(
     "n_polygons_scenario"
   ) ==
     sum(rd("tables", "tbl_transitions.csv")$n_polygons),

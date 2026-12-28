@@ -2,7 +2,8 @@
 
 # PURPOSE: Compares the production projection under the milder scenario with the primary one: climate shift, area by class, and which present-day bog stays bog (the cells and Lyngstad polygons that "still stand a chance").
 
-# REPORTED IN: Methods, "Projection"; Results, "A milder scenario"; tbl-transitions; fig-scenarios; S6
+# REPORTED IN: Methods, "Projection"; Results, "Projected change at the mapped raised bogs" and
+# "Which raised bogs persist, and their protection"; tbl-transitions; S1 Fig; S6
 # Table; S8 Table (the class criterion is checked against the persistence table). ms/make_figures.R
 # counts the polygon transitions and score changes from scenario_comparison_polygons.csv.
 
@@ -208,7 +209,7 @@ poly <- poly_all |>
   filter(!is.na(class_current), !is.na(class_mild), !is.na(class_harsh))
 
 # One row per classified polygon, ID = row of the lyngstad-MTYPE_A layer (the order
-# pl2_interpret.R binds its predictions in). ms/make_figures.R draws the scenario figure
+# pl2_interpret.R binds its predictions in). ms/make_figures.R draws S1 Fig (C)
 # and the transition table from this file.
 write_csv(poly, "output/pl2/scenario_comparison_polygons.csv", append = FALSE)
 

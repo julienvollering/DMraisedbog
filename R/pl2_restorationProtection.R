@@ -1,9 +1,9 @@
 # Restoration and protection of the raised bogs, against their projected fate ####
 
-# PURPOSE: Reads the mire-restoration register and the protected areas against the fate of each mapped raised bog in the scenario figure, and writes one per-bog table and one summary.
+# PURPOSE: Reads the mire-restoration register and the protected areas against the fate of each mapped raised bog in S1 Fig (C), and writes one per-bog table and one summary.
 #
-# REPORTED IN: Methods, "Restoration and protection of the mapped raised bogs"; Results, "A
-# milder scenario"; S10 Table. Not reported: the logistic regression with bog size, the
+# REPORTED IN: Methods, "Restoration and protection of the mapped raised bogs"; Results, "Which
+# raised bogs persist, and their protection"; S10 Table. Not reported: the logistic regression with bog size, the
 # overlap and area shares, the counts by region and project status, and the name check. They
 # stay in the long summary as checks on the reported contrasts. History:
 # plan_restorationProtection.md.
@@ -17,7 +17,7 @@
 # actions fall in one), so this describes where restoration and protection meet the
 # raised bogs; it does not evaluate the programme.
 #
-# Fate. The polygon fate of the scenario figure: polygon-mean class probabilities, argmax,
+# Fate. The polygon fate of S1 Fig (C): polygon-mean class probabilities, argmax,
 # under current climate, SSP1-2.6 and SSP3-7.0 (pl2_compareScenarios.R). A polygon
 # "persists under SSP1-2.6" if it is raised bog today and under SSP1-2.6 (whatever it is
 # under SSP3-7.0), and is "lost under both" if it is raised bog today and under neither.

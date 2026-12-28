@@ -22,9 +22,7 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 | `fig-occupancy` | `figures/fig_occupancy.png` | A: `pl2/modeling_frame_regional.csv`; B-C: `pl2/occupancy_grid.csv` | `pl2_createModelingFrame`; `pl2_exploreOccupancy` |
 | `fig-climatehistory` | `figures/fig_climatehistory.png` | `pl2/climatehistory_{series,future,pixels,coverage}.csv` | `pl2_exploreClimateHistory` |
 | `fig-skill` | `figures/fig_skill_bio10.png` | `pl2/error_profiles.rds`; scenario bands: `pl2/reliability_*.tif` | `pl2_fitErrorProfiles`; `pl2_mapReliability` |
-| `fig-projection` | `figures/fig_projection.png` | `pl2/rf_local_pred_brf.tif` | `pl2_predict` |
-| `fig-scenarios` | `figures/fig_scenarios.png` | `pl2/scenario_comparison_polygons.csv` | `pl2_compareScenarios` |
-| `fig-reliability` | `figures/fig_reliability.png` | `pl2/reliability_future.tif` | `pl2_mapReliability` |
+| `fig-projection` | `figures/fig_projection.png` | `pl2/rf_local_pred_brf.tif`, `pl2/rf_local_pred_brf_ssp126.tif`; falls in the caption: `pl2/scenario_comparison_area.csv` | `pl2_predict`; `pl2_compareScenarios` |
 | `tbl-software` | typed in `ms.qmd` | session info at the end of each `output/logs/*.html` | all |
 | `tbl-frame` | `tables/tbl_frame.csv` | `pl2/modeling_frame_summary.csv` | `pl2_createModelingFrame` |
 | `tbl-cv` | `tables/tbl_cv.csv` | `pl2/metrics_cv_topfeature.csv`; AUC from `pl2/predictions_cv_topfeature.csv` | `pl2_evaluate` |
@@ -53,7 +51,7 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 | S8 Table (loss criteria) | | `pl2/scenario_comparison_criteria*.csv`, `pl2/calibration_{reference,oob_trees}.csv` | `pl2_calibrationCheck` |
 | S9 Table (what separates) | | `pl2/persistence_*.csv` | `pl2_persistenceSeparation` |
 | S10 Table (protection) | `tables/tbl_restoration_protection.csv` | `pl2/bog_restoration_protection.csv`, `pl2/restoration_protection_summary.csv` | `pl2_restorationProtection`; registers from `pl0_collateRestorationProtection` |
-| S1 Fig (change per polygon) | `figures/fig_lyngstad_change.png` | `pl2/lyngstad_predictions.gpkg` | `pl2_interpret` |
+| S1 Fig (change per polygon) | `figures/fig_lyngstad_change.png` | `pl2/scenario_comparison_polygons.csv`; positions: `pl2/lyngstad_predictions.gpkg` | `pl2_compareScenarios`; `pl2_interpret` |
 | S2 Fig (Natura 2000) | `figures/figS_natura7110.png` | `data/Natura2000_end2021_rev1_gpkg/`, `data/Tanneberger/` | drawn from raw data |
 | S3 Fig (three axes) | `figures/fig_skill_axes.png` | `pl2/error_profiles.rds` | `pl2_fitErrorProfiles` |
 
@@ -62,7 +60,8 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 | Text | Read from | Script |
 |---|---|---|
 | Results, *Projected change*: predicted against mapped raised-bog area | `pl2/calibration_footprint.csv` | `pl2_calibrationCheck` |
-| Results, *Projected change*: score change at the mapped bogs | `pl2/lyngstad_predictions.gpkg` | `pl2_interpret` |
+| Results, *Projected change*: score change at the mapped bogs | `pl2/lyngstad_predictions.gpkg` (SSP3-7.0), `pl2/scenario_comparison_polygons.csv` (SSP1-2.6) | `pl2_interpret`, `pl2_compareScenarios` |
+| Methods, *Study system*, and Results, *Where the future takes*: climate of today's raised-bog cells under SSP1-2.6 | `pl2/occupancy_future_bog_cells.csv` | `pl2_exploreOccupancy` |
 | Results, *Reliability*: cells and bogs outside the area of applicability | `pl2/reliability_summary.csv`, `pl2/reliability_at_lyngstad.csv` | `pl2_mapReliability` |
 | Results, *Where the future takes*: one-degree squares of warm evidence | `pl2/occupancy_warm_evidence_cells.csv` | `pl2_exploreOccupancy` |
 
@@ -75,8 +74,7 @@ These are intermediate layers one script writes for another, or checks:
 - Labels and candidate cells of the training data: `presence_coords_regional.csv`,
   `absence_coords_regional.csv`, `pl0/epm_boglike_250m.tif`, `pl0/epm_coverage_250m.tif`,
   `pl0/epm_map_cat_250m.tif`, `pl0/eu_exclusion_mask_250m.tif`, `pl0/eu_absence_coords.csv`.
-- The model and its map under SSP1-2.6: `pl2/model_production_brf.rds`,
-  `pl2/rf_local_pred_brf_ssp126.tif`.
+- The model: `pl2/model_production_brf.rds` (read for the S5 Table note only).
 - Caches, slow to rebuild: every `*_parts` folder, indexed by `pl0/landuse_parts_index.csv`.
 - Bookkeeping: `run_manifest.csv`, `pipeline_settings.csv`, `logs/`, `_previous/` (last run's
   summaries, for RUNALL's comparison), `audit_digest.html`.

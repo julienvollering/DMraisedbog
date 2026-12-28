@@ -355,6 +355,25 @@ numbers$future_bog_bio10_median <- median(future_bog$bio10)
 numbers$future_bog_bio10_max <- max(future_bog$bio10)
 numbers$future_bog_share_above_pooled_bog_max <-
   mean(future_bog$bio10 > max(bog_tr$bio10))
+# The same cells under SSP1-2.6, from pl2_exploreOccupancy.R: the modelling frame holds SSP3-7.0
+# only. Numbers without a suffix are SSP3-7.0, `_mild` SSP1-2.6.
+bog_cells <- read_csv("output/pl2/occupancy_future_bog_cells.csv", show_col_types = FALSE)
+future_bog_mild <- bog_cells |> filter(scenario == "ssp126")
+stopifnot(
+  nrow(future_bog_mild) == nrow(future_bog),
+  isTRUE(all.equal(
+    sort(bog_cells$bio10[bog_cells$scenario == "ssp370"]), sort(future_bog$bio10)
+  ))
+)
+numbers$future_bog_bio10_median_mild <- median(future_bog_mild$bio10)
+numbers$future_bog_share_above_pooled_bog_max_mild <-
+  mean(future_bog_mild$bio10 > max(bog_tr$bio10))
+no_bog_max <- max(bog_tr$bio10[bog_tr$dataset == "NO"])
+numbers$future_bog_share_above_no_bog_max <- mean(future_bog$bio10 > no_bog_max)
+numbers$future_bog_share_above_no_bog_max_mild <- mean(future_bog_mild$bio10 > no_bog_max)
+numbers$no_bog_gsp_median <- median(bog_tr$gsp[bog_tr$dataset == "NO"])
+numbers$future_bog_gsp_median <- median(future_bog$gsp)
+numbers$future_bog_gsp_median_mild <- median(future_bog_mild$gsp)
 otherpeat <- train |> filter(response == "otherpeat")
 numbers$otherpeat_flat_share_NO <- mean(
   otherpeat$slope[otherpeat$dataset == "NO"] < 1
@@ -568,7 +587,9 @@ save_tbl(
       prevalence_pct = signif(100 * prevalence, 3),
       prevalence_sampled_pct = round(100 * prevalence_sampled, 2),
       n_future_bog = n_future_bog,
-      future_bog_pct = round(pct_future_bog, 1)
+      future_bog_pct = round(pct_future_bog, 1),
+      n_future_bog_ssp126 = n_future_bog_ssp126,
+      future_bog_pct_ssp126 = round(pct_future_bog_ssp126, 1)
     ),
   "tbl_occupancy"
 )
@@ -1399,101 +1420,74 @@ tbl_bio10 <- ep$bio10_bins |>
   )
 save_tbl(tbl_bio10, "tbl_bio10_bins")
 
-## fig-projection: projected class probabilities over Norway ####
+## fig-projection: projected scores and classes over Norway, by scenario ####
 
-# Panels A-B: scores averaged over 2 km display blocks. Panels C-D: the class is decided
-# per 250 m cell first, and a block is shown raised bog if any of its cells is predicted
-# raised bog (otherwise its most probable class from the averaged scores). Taking the
-# most probable class of the averaged scores alone hides the scattered future raised-bog
-# cells: they are a median 3 of 64 cells in the blocks that hold any.
-pred250_fig <- rast("output/pl2/rf_local_pred_brf.tif")
-pred <- aggregate(pred250_fig, fact = AGG, fun = "mean", na.rm = TRUE)
-any_bog <- c(
-  aggregate(
-    app(
-      pred250_fig[[c("current_nonpeat", "current_otherpeat", "current_bog")]],
-      which.max
-    ) ==
-      3,
-    fact = AGG,
-    fun = "max",
-    na.rm = TRUE
-  ),
-  aggregate(
-    app(
-      pred250_fig[[c("future_nonpeat", "future_otherpeat", "future_bog")]],
-      which.max
-    ) ==
-      3,
-    fact = AGG,
-    fun = "max",
-    na.rm = TRUE
-  )
+# Columns: today, SSP1-2.6, SSP3-7.0. Panels A-C: scores averaged over 2 km display blocks.
+# Panels D-F: the class is decided per 250 m cell first, and a block is shown raised bog if any of
+# its cells is predicted raised bog (otherwise its most probable class from the averaged scores).
+# Taking the most probable class of the averaged scores alone hides the scattered future
+# raised-bog cells: they are a median 3 of 64 cells in the blocks that hold any. The rule
+# understates the falls in raised-bog area, and differently per scenario, so the caption gives
+# the falls at 250 m (JV, 2026-12-28).
+CLS <- c("nonpeat", "otherpeat", "bog")
+pred250 <- c(
+  rast("output/pl2/rf_local_pred_brf.tif"),
+  rast("output/pl2/rf_local_pred_brf_ssp126.tif")
 )
-names(any_bog) <- c("current_anybog", "future_anybog")
-pred_df <- as.data.frame(c(pred, any_bog), xy = TRUE) |>
-  mutate(
-    current_class = c("nonpeat", "otherpeat", "bog")[
-      max.col(
-        cbind(current_nonpeat, current_otherpeat, current_bog),
-        ties.method = "first"
-      )
-    ],
-    future_class = c("nonpeat", "otherpeat", "bog")[
-      max.col(
-        cbind(future_nonpeat, future_otherpeat, future_bog),
-        ties.method = "first"
-      )
-    ],
-    current_class = ifelse(current_anybog == 1, "bog", current_class),
-    future_class = ifelse(future_anybog == 1, "bog", future_class),
-    current_class = factor(CLASS_LAB[current_class], levels = CLASS_LAB),
-    future_class = factor(CLASS_LAB[future_class], levels = CLASS_LAB)
-  )
+PROJ <- c( # layer prefix -> column heading
+  current = "1981\u20132010",
+  future_ssp126 = "2071\u20132100, SSP1-2.6",
+  future = "2071\u20132100, SSP3-7.0"
+)
+# Most probable class (1-3, in the order of CLS) per 250 m cell and scenario
+cls250 <- rast(lapply(names(PROJ), function(s) app(pred250[[paste0(s, "_", CLS)]], which.max)))
+names(cls250) <- names(PROJ)
 
-prob_map <- function(col, title) {
-  ggplot() +
-    geom_raster(data = pred_df, aes(x, y, fill = .data[[col]])) +
-    scale_fill_viridis_c(limits = c(0, 1), name = "raised-bog\nscore") +
-    geom_sf(data = footprint, fill = NA, colour = "white", linewidth = 0.2) +
-    coord_sf(expand = FALSE) +
-    labs(title = title) +
-    theme_map
-}
-class_map <- function(col, title) {
-  ggplot() +
-    geom_raster(data = pred_df, aes(x, y, fill = .data[[col]])) +
-    scale_fill_manual(
-      values = CLASS_COL,
-      name = "predicted class",
-      drop = FALSE
-    ) +
-    geom_sf(data = footprint, fill = NA, colour = "black", linewidth = 0.2) +
-    coord_sf(expand = FALSE) +
-    labs(title = title) +
-    theme_map
-}
+pred_df <- bind_rows(lapply(names(PROJ), function(s) {
+  score <- aggregate(pred250[[paste0(s, "_", CLS)]], fact = AGG, fun = "mean", na.rm = TRUE)
+  names(score) <- CLS
+  any_bog <- aggregate(cls250[[s]] == 3, fact = AGG, fun = "max", na.rm = TRUE)
+  names(any_bog) <- "any_bog"
+  as.data.frame(c(score, any_bog), xy = TRUE) |>
+    mutate(
+      scenario = s,
+      class = CLS[max.col(cbind(nonpeat, otherpeat, bog), ties.method = "first")],
+      class = factor(CLASS_LAB[ifelse(any_bog == 1, "bog", class)], levels = CLASS_LAB)
+    )
+}))
 
-p4 <- (prob_map("current_bog", "A  1981-2010") |
-  prob_map("future_bog", "B  2071-2100")) /
-  (class_map("current_class", "C  1981-2010") |
-    class_map("future_class", "D  2071-2100")) +
-  plot_layout(guides = "collect") &
-  theme(legend.position = "right")
-save_fig(p4, "fig_projection", 7.5, 8.2)
+proj_map <- function(s, fill, scale, outline, tag) {
+  ggplot() +
+    geom_raster(data = filter(pred_df, scenario == s), aes(x, y, fill = {{ fill }})) +
+    scale +
+    geom_sf(data = footprint, fill = NA, colour = outline, linewidth = 0.2) +
+    coord_sf(expand = FALSE) +
+    labs(title = paste0(tag, "  ", PROJ[[s]])) +
+    theme_map +
+    theme(plot.title = element_text(size = 8.5))
+}
+score_scale <- scale_fill_viridis_c(
+  limits = c(0, 1),
+  name = "raised-bog score",
+  guide = guide_colourbar(barwidth = unit(4, "cm"), barheight = unit(0.3, "cm"), title.vjust = 1)
+)
+class_scale <- scale_fill_manual(values = CLASS_COL, name = "predicted class", drop = FALSE)
+score_maps <- Map(\(s, t) proj_map(s, bog, score_scale, "white", t), names(PROJ), c("A", "B", "C"))
+class_maps <- Map(\(s, t) proj_map(s, class, class_scale, "black", t), names(PROJ), c("D", "E", "F"))
+
+p4 <- wrap_plots(c(score_maps, class_maps), nrow = 2, guides = "collect") &
+  theme(legend.position = "bottom")
+save_fig(p4, "fig_projection", 7.5, 7.7)
 
 # Share of the projection domain in each class, current and future, for the text. Computed
 # at the native 250 m grid, not on the 2 km display aggregate.
-pred250 <- rast("output/pl2/rf_local_pred_brf.tif")
-class_share <- bind_rows(lapply(c("current", "future"), function(scn) {
-  lyr <- paste0(scn, "_", c("nonpeat", "otherpeat", "bog"))
-  maj <- app(pred250[[lyr]], which.max)
-  n <- freq(maj)
+class_share <- bind_rows(lapply(names(PROJ), function(scn) {
+  n <- freq(cls250[[scn]])
   tibble(
     scenario = scn,
-    class = c("nonpeat", "otherpeat", "bog"),
+    class = CLS,
     mean_probability = unname(unlist(global(
-      pred250[[lyr]],
+      pred250[[paste0(scn, "_", CLS)]],
       "mean",
       na.rm = TRUE
     ))),
@@ -1505,22 +1499,19 @@ save_tbl(class_share, "tbl_domain_class_share")
 
 # Predicted class today against 2071-2100 (SSP3-7.0) per 250 m cell of the domain: the
 # cells predicted raised bog in the future but not today are the "newly suitable" ones.
-cls <- c("nonpeat", "otherpeat", "bog")
-cls_now <- app(pred250[[paste0("current_", cls)]], which.max)
-cls_fut <- app(pred250[[paste0("future_", cls)]], which.max)
 domain_transitions <- as.data.frame(
-  crosstab(c(cls_now, cls_fut)),
+  crosstab(cls250[[c("current", "future")]]),
   responseName = "n_cells"
 ) |>
   setNames(c("class_current", "class_future", "n_cells")) |>
   mutate(
-    class_current = cls[as.integer(as.character(class_current))],
-    class_future = cls[as.integer(as.character(class_future))],
+    class_current = CLS[as.integer(as.character(class_current))],
+    class_future = CLS[as.integer(as.character(class_future))],
     km2 = n_cells * 0.0625
   )
 save_tbl(domain_transitions, "tbl_domain_transitions")
 
-## S1 Fig and tbl-transitions (SSP3-7.0): change at the mapped raised bogs ####
+## S1 Fig and tbl-transitions: change at the mapped raised bogs, by scenario ####
 
 lyng_pred <- st_read(
   "output/pl2/lyngstad_predictions.gpkg",
@@ -1531,107 +1522,10 @@ lyng_pts <- lyng_pred |>
   mutate(geom = st_centroid(st_geometry(lyng_pred))) |>
   st_set_geometry("geom")
 
-# One polygon has no cell that passes the land-use screen, so it has no prediction to plot.
-p5a <- lyng_pred |>
-  filter(!is.na(prob_bog_current), !is.na(prob_bog_future)) |>
-  ggplot(aes(prob_bog_current, prob_bog_future)) +
-  geom_abline(slope = 1, intercept = 0, linetype = 3, colour = "grey40") +
-  geom_point(size = 0.9, alpha = 0.6, colour = "#2b6a3f") +
-  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
-  labs(
-    title = "A",
-    x = "P(raised bog), 1981-2010",
-    y = "P(raised bog), 2071-2100"
-  ) +
-  theme_ms
-
-norway_crop <- norway |>
-  st_set_agr("constant") |>
-  st_crop(st_bbox(no_grid))
-p5b <- ggplot() +
-  geom_sf(
-    data = norway_crop,
-    fill = "grey95",
-    colour = "grey60",
-    linewidth = 0.2
-  ) +
-  geom_sf(data = footprint, fill = NA, colour = "grey30", linewidth = 0.2) +
-  geom_sf(data = lyng_pts, aes(colour = prob_bog_future), size = 0.8) +
-  scale_colour_viridis_c(limits = c(0, 1), name = "P(raised bog)\n2071-2100") +
-  coord_sf(
-    xlim = c(
-      st_bbox(footprint)["xmin"] - 50000,
-      st_bbox(footprint)["xmax"] + 50000
-    ),
-    ylim = c(
-      st_bbox(footprint)["ymin"] - 50000,
-      st_bbox(footprint)["ymax"] + 50000
-    ),
-    expand = FALSE
-  ) +
-  labs(title = "B") +
-  theme_map
-save_fig(
-  p5a + p5b + plot_layout(widths = c(1, 1.1)),
-  "fig_lyngstad_change",
-  7.5,
-  4.2
-)
-
-tbl_trans <- lyng_pred |>
-  st_drop_geometry() |>
-  filter(!is.na(transition)) |>
-  count(class_current, class_future, name = "n_polygons") |>
-  mutate(
-    class_current = CLASS_LAB[class_current],
-    class_future = CLASS_LAB[class_future],
-    share_pct = round(100 * n_polygons / sum(n_polygons), 1)
-  ) |>
-  arrange(desc(n_polygons))
-save_tbl(tbl_trans, "tbl_transitions")
-
-pb <- lyng_pred |> st_drop_geometry()
-numbers$lyngstad_pbog_change_median <- median(pb$change_bog, na.rm = TRUE)
-numbers$lyngstad_share_declining <- mean(pb$change_bog < 0, na.rm = TRUE)
-
-## fig-reliability: reliability layers over the future domain ####
-
-# No skill is mapped: A, how far each cell is beyond the warmest
-# training raised bog; B, the dissimilarity index the area of applicability is cut on.
-rel_agg <- aggregate(rel_fut[[c("offset", "DI")]], fact = AGG, fun = "mean", na.rm = TRUE)
-rel_df <- as.data.frame(rel_agg, xy = TRUE)
-
-p6a <- ggplot() +
-  geom_raster(data = rel_df, aes(x, y, fill = offset)) +
-  scale_fill_gradient2(
-    low = "#2166ac",
-    mid = "grey95",
-    high = "#b2182b",
-    midpoint = 0,
-    name = "bio10 offset beyond\nthe warmest training\nraised bog (°C)"
-  ) +
-  geom_sf(data = footprint, fill = NA, colour = "black", linewidth = 0.2) +
-  coord_sf(expand = FALSE) +
-  labs(title = "A") +
-  theme_map
-p6b <- ggplot() +
-  geom_raster(data = rel_df, aes(x, y, fill = DI)) +
-  scale_fill_viridis_c(
-    limits = c(0, ep$aoa_threshold),
-    name = "dissimilarity\nindex (scale ends\nat the threshold)",
-    na.value = "red"
-  ) +
-  geom_sf(data = footprint, fill = NA, colour = "white", linewidth = 0.2) +
-  coord_sf(expand = FALSE) +
-  labs(title = "B") +
-  theme_map
-save_fig(p6a + p6b, "fig_reliability", 7.5, 3.6)
-
-## fig-scenarios and tbl-transitions: the milder scenario ####
-
 # Polygon-level comparison written by pl2_compareScenarios.R (ID = row of the Lyngstad
-# layer). The SSP3-7.0 classes must be the ones pl2_interpret.R wrote, or the two legs
-# are not comparable.
+# layer; the one polygon with no cell that passes the land-use screen is not in it). The
+# SSP3-7.0 classes must be the ones pl2_interpret.R wrote, or the two scenarios are not
+# comparable.
 poly_sc <- read_csv(
   "output/pl2/scenario_comparison_polygons.csv",
   show_col_types = FALSE
@@ -1643,59 +1537,30 @@ stopifnot(
 )
 today_bog <- poly_sc |> filter(class_current == "bog")
 
-# A: what the polygons predicted raised bog today become, per scenario.
-outcome <- bind_rows(
-  today_bog |> count(outcome = class_mild) |> mutate(scenario = "SSP1-2.6"),
-  today_bog |> count(outcome = class_harsh) |> mutate(scenario = "SSP3-7.0")
-) |>
-  group_by(scenario) |>
-  mutate(share = n / sum(n)) |>
-  ungroup() |>
-  mutate(
-    outcome = factor(
-      CLASS_LAB[outcome],
-      levels = CLASS_LAB[c("bog", "otherpeat", "nonpeat")]
-    ),
-    scenario = factor(scenario, levels = c("SSP3-7.0", "SSP1-2.6"))
-  )
-p7a <- ggplot(outcome, aes(share, scenario, fill = outcome)) +
-  geom_col(width = 0.6, position = position_stack(reverse = TRUE)) +
-  geom_text(
-    data = filter(outcome, share >= 0.04),
-    aes(label = n),
-    position = position_stack(vjust = 0.5, reverse = TRUE),
-    size = 2.6,
-    colour = "white"
-  ) +
-  scale_fill_manual(
-    values = CLASS_COL,
-    name = "predicted class\nin 2071-2100"
-  ) +
-  scale_x_continuous(labels = scales::percent, expand = c(0, 0)) +
-  labs(
-    title = "A",
-    x = sprintf(
-      "share of the %d polygons predicted raised bog today",
-      nrow(today_bog)
-    ),
-    y = NULL
-  ) +
-  theme_ms +
-  theme(
-    axis.text.y = element_text(
-      colour = SCEN_COL[c("SSP3-7.0", "SSP1-2.6")],
-      face = "bold"
-    ),
-    legend.position = "bottom"
-  ) +
-  guides(fill = guide_legend(nrow = 3))
+# A, B: the score today against each future.
+score_plot <- function(col, scenario, tag) {
+  ggplot(poly_sc, aes(pbog_current, .data[[col]])) +
+    geom_abline(slope = 1, intercept = 0, linetype = 3, colour = "grey40") +
+    geom_point(size = 0.8, alpha = 0.5, colour = SCEN_COL[[scenario]]) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    labs(
+      title = paste0(tag, "  ", scenario),
+      x = "raised-bog score, 1981\u20132010",
+      y = "raised-bog score, 2071\u20132100"
+    ) +
+    theme_ms
+}
+ps1_a <- score_plot("pbog_mild", "SSP1-2.6", "A")
+ps1_b <- score_plot("pbog_harsh", "SSP3-7.0", "B")
 
-# B: where the polygons that keep the class are.
+# C: where the polygons that keep the class are, with the four fates of S10 Table. Most of the
+# polygons lie in the south-east, so the map is zoomed on that window; the inset, placed over
+# Sweden where it hides nothing, shows them all.
 persist_lab <- c(
   both = "raised bog under both scenarios",
   mild = "raised bog under SSP1-2.6 only",
   harsh = "raised bog under SSP3-7.0 only",
-  none = "not raised bog under either"
+  none = "raised bog under neither"
 )
 map_sc <- lyng_pts |>
   mutate(ID = row_number()) |>
@@ -1714,45 +1579,82 @@ map_sc <- lyng_pts |>
   ) |>
   mutate(persist = factor(persist_lab[persist], levels = persist_lab)) |>
   arrange(desc(persist)) # kept polygons are drawn last, on top
-stopifnot(!anyNA(map_sc$persist))
-p7b <- ggplot() +
-  geom_sf(
-    data = norway_crop,
-    fill = "grey95",
-    colour = "grey60",
-    linewidth = 0.2
+stopifnot(!anyNA(map_sc$persist), nrow(map_sc) == nrow(today_bog))
+ZOOM <- c(xmin = 4318000, xmax = 4545000, ymin = 3962000, ymax = 4210000)
+norway_crop <- norway |>
+  st_set_agr("constant") |>
+  st_crop(st_bbox(no_grid))
+fate_map <- function(size, xlim, ylim) {
+  ggplot() +
+    geom_sf(data = norway_crop, fill = "grey95", colour = "grey60", linewidth = 0.2) +
+    geom_sf(data = footprint, fill = NA, colour = "grey30", linewidth = 0.2) +
+    geom_sf(data = map_sc, aes(colour = persist), size = size, alpha = 0.8) +
+    scale_colour_manual(
+      values = c(
+        "#2b6a3f",
+        SCEN_COL[["SSP1-2.6"]],
+        "#6a3d9a",
+        SCEN_COL[["SSP3-7.0"]]
+      ) |>
+        setNames(persist_lab),
+      name = "predicted raised bog today, and in 2071\u20132100",
+      drop = FALSE
+    ) +
+    coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
+    theme_map
+}
+fp_bb <- st_bbox(footprint)
+ps1_inset <- fate_map(
+  0.15,
+  c(fp_bb["xmin"] - 30000, fp_bb["xmax"] + 30000),
+  c(fp_bb["ymin"] - 30000, fp_bb["ymax"] + 30000)
+) +
+  annotate(
+    "rect",
+    xmin = ZOOM["xmin"], xmax = ZOOM["xmax"], ymin = ZOOM["ymin"], ymax = ZOOM["ymax"],
+    fill = NA, colour = "black", linewidth = 0.35
   ) +
-  geom_sf(data = footprint, fill = NA, colour = "grey30", linewidth = 0.2) +
-  geom_sf(data = map_sc, aes(colour = persist), size = 0.9, alpha = 0.8) +
-  scale_colour_manual(
-    values = c(
-      "#2b6a3f",
-      SCEN_COL[["SSP1-2.6"]],
-      "#6a3d9a",
-      SCEN_COL[["SSP3-7.0"]]
-    ) |>
-      setNames(persist_lab),
-    name = "polygons predicted raised\nbog today",
-    drop = TRUE
-  ) +
-  coord_sf(
-    xlim = c(
-      st_bbox(footprint)["xmin"] - 50000,
-      st_bbox(footprint)["xmax"] + 50000
-    ),
-    ylim = c(
-      st_bbox(footprint)["ymin"] - 50000,
-      st_bbox(footprint)["ymax"] + 50000
-    ),
-    expand = FALSE
-  ) +
-  labs(title = "B") +
-  theme_map +
-  theme(legend.position = "bottom") +
-  guides(
-    colour = guide_legend(nrow = 4, override.aes = list(size = 2, alpha = 1))
+  theme(
+    legend.position = "none",
+    plot.margin = margin(0, 0, 0, 0),
+    plot.background = element_blank(),
+    panel.background = element_rect(fill = "white", colour = "grey40", linewidth = 0.3)
   )
-save_fig(p7a + p7b + plot_layout(widths = c(1, 1.1)), "fig_scenarios", 7.5, 4.6)
+ps1_c <- fate_map(1, ZOOM[c("xmin", "xmax")], ZOOM[c("ymin", "ymax")]) +
+  labs(title = "C") +
+  theme(
+    legend.position = "bottom",
+    panel.border = element_rect(fill = NA, colour = "grey40", linewidth = 0.3)
+  ) +
+  guides(
+    colour = guide_legend(
+      ncol = 2, title.position = "top", override.aes = list(size = 2, alpha = 1)
+    )
+  ) +
+  inset_element(ps1_inset, left = 0.7, bottom = 0.01, right = 0.99, top = 0.54)
+save_fig(
+  ((ps1_a / ps1_b) | ps1_c) + plot_layout(widths = c(1, 1.8)),
+  "fig_lyngstad_change",
+  7.5,
+  4.9
+)
+
+tbl_trans <- lyng_pred |>
+  st_drop_geometry() |>
+  filter(!is.na(transition)) |>
+  count(class_current, class_future, name = "n_polygons") |>
+  mutate(
+    class_current = CLASS_LAB[class_current],
+    class_future = CLASS_LAB[class_future],
+    share_pct = round(100 * n_polygons / sum(n_polygons), 1)
+  ) |>
+  arrange(desc(n_polygons))
+save_tbl(tbl_trans, "tbl_transitions")
+
+pb <- lyng_pred |> st_drop_geometry()
+numbers$lyngstad_pbog_change_median <- median(pb$change_bog, na.rm = TRUE)
+numbers$lyngstad_share_declining <- mean(pb$change_bog < 0, na.rm = TRUE)
+numbers$lyngstad_pbog_change_median_mild <- median(poly_sc$pbog_mild - poly_sc$pbog_current)
 
 # The transition table with the two scenarios side by side, one row per
 # (class today, class under the scenario) that occurs under either.
@@ -1828,7 +1730,7 @@ numbers$polygon_pbog_max_harsh <- max(poly_sc$pbog_harsh)
 ## S10 Table: restoration and protection of the mapped raised bogs ####
 
 # From R/pl2_restorationProtection.R: one row per mapped
-# raised-bog polygon (ID = row of the Lyngstad layer) with its fate in the scenario figure,
+# raised-bog polygon (ID = row of the Lyngstad layer) with its fate as in S1 Fig (C),
 # its protection and the restoration projects in and beside it, and a long summary with
 # the register checks and the protection tests. Numbers for the text and S10 Table; no
 # figure.
@@ -1845,7 +1747,7 @@ rp <- function(quantity, group = "all") {
   stopifnot(length(v) == 1)
   v
 }
-# GUARD: the fates must be those of the scenario figure, or the two cannot be read together.
+# GUARD: the fates must be those of S1 Fig (C), or the two cannot be read together.
 rp_chk <- inner_join(rp_bogs, poly_sc, by = "ID", suffix = c("", "_sc"))
 stopifnot(
   nrow(rp_bogs) == nrow(bogs),
@@ -1855,9 +1757,9 @@ stopifnot(
   identical(rp_chk$class_harsh, rp_chk$class_harsh_sc)
 )
 
-# The four fates of the scenario figure (B), plus the polygons not raised bog today. The
-# one polygon with no cell in the projection domain has no fate and is left out, as in the
-# scenario figure and its table.
+# The four fates of S1 Fig (C), plus the polygons not raised bog today. The
+# one polygon with no cell in the projection domain has no fate and is left out, as in S1 Fig
+# and tbl-transitions.
 rp_fate_lab <- c(
   "raised bog under both" = "Raised bog under both scenarios",
   "raised bog under SSP1-2.6 only" = "Raised bog under SSP1-2.6 only",

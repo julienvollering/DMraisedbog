@@ -3,8 +3,8 @@
 # PURPOSE: Computes, for every projection cell, its dissimilarity index on the frozen ruler, its bio10 offset beyond the warmest training raised bog, and the area-of-applicability mask.
 
 # REPORTED IN: Methods, "Area of applicability"; Results, "Reliability of the projection where it
-# is read" and "A milder scenario"; fig-reliability; the bio10 bands of
-# fig-skill (offset + reference).
+# is read" (cells and bogs beyond the applicability threshold); S6 Table; the bio10 bands of
+# fig-skill (offset + reference). No reliability map is reported.
 
 # pl2_predict.R says WHAT the model predicts at each cell; this says how far each cell is
 # from what the model learned from, on two scales: DI, the multivariate distance the area of
@@ -231,7 +231,7 @@ write_csv(lyng_tbl, "output/pl2/reliability_at_lyngstad.csv", append = FALSE)
 
 ## Figures ####
 
-# In the knitted log only; fig-reliability is built by ms/make_figures.R.
+# In the knitted log only; not reported.
 for (nm in names(maps)) {
   plot(maps[[nm]][["DI"]], main = paste("Dissimilarity index —", nm))
   plot(maps[[nm]][["offset"]], main = paste("bio10 offset beyond the warmest training bog (C) —", nm))

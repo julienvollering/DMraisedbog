@@ -56,17 +56,18 @@ abstract: |
   end of that window; (2) we pooled a complete aerial-photo inventory of Norwegian raised
   bogs with European raised-bog records and mapped peatland, so the model could learn where
   raised bogs stop on the warm side; (3) a three-class model (raised bog, other peatland,
-  non-peat) projects that 96% of mapped Norwegian raised bogs lose climatic suitability by
-  2071-2100 under SSP3-7.0, and a milder scenario (SSP1-2.6) shows how much of that loss
-  is avoided and which bogs keep their climate (a range: 8% of today's raised-bog-like cells
-  by class, none by the score of the mapped bogs; under SSP3-7.0 practically none by
-  class and none by score); (4) the same direction follows without any model, from the
-  design-corrected prevalence of raised bogs in the climates the future brings,
-  though on few European bogs; (5) it also follows
-  in time: under SSP3-7.0 nearly all of Norway's raised bogs face a climate that none of
-  their sites has had in the last 8,000 years (two independent palaeoclimate records),
-  whereas most of the SSP1-2.6 climate was lived through during the Holocene thermal
-  maximum, by bogs that are at least 5,000--6,000 years old; (6) cross-validation
+  non-peat) takes nearly all of the bogs it recognises today out of the raised-bog class by
+  2071-2100 under high warming (SSP3-7.0: 540 of 543) and four in five under strong mitigation
+  (SSP1-2.6: 435 of 543); by a strict criterion (the score most mapped bogs have today) none
+  persists under either; (4) without any model, the design-corrected prevalence of raised bogs
+  in the climates the future brings points the same way under SSP3-7.0, though on few European
+  bogs; under SSP1-2.6 raised bogs are no rarer at those temperatures in Europe than in cooler
+  climates, but rarer in Norway, on few bogs; (5) in time, most of the SSP1-2.6 climate was
+  lived through during the Holocene thermal maximum, by bogs that are at least 5,000--6,000
+  years old, whereas under SSP3-7.0 nearly all of Norway's raised bogs face a climate that none
+  of their sites has had in the last 8,000 years (two independent palaeoclimate records); so the
+  lines of evidence agree under high warming, and under strong mitigation the outcome is open;
+  (6) cross-validation
   organised along the warming axis shows how far the model can be trusted and where it
   cannot.
 author-summary: |
@@ -98,7 +99,7 @@ Their distribution in Europe is confined to a band of climate that is cool enoug
 
 Norway holds the north-western edge of the typical raised bog region, so its raised bogs sit at the cool end of the band of climate that raised bogs occupy.
 We asked which of Norway's mapped typical raised bogs will still have a climate that supports a raised bog at the end of this century.
-Under a high-warming scenario (SSP3-7.0), almost all of them move into warmer summers than any of them has today, so a model trained on Norwegian data alone would have to extrapolate.
+By the end of the century, most of their area has warmer summers than any of them has today, under a strong-mitigation scenario (SSP1-2.6: `r pc(S("future_bog_share_above_no_bog_max_mild"))` of the 250 m cells) as well as a high-warming one (SSP3-7.0: `r pc(S("future_bog_share_above_no_bog_max"))`), so a model trained on Norwegian data alone would have to extrapolate.
 We therefore pooled Norwegian and European data, which together cover all the summer temperatures projected for these bogs (@fig-design (B)).
 
 Three lines of evidence address the question (@fig-design (A)): how common raised bogs are today in the climates the future brings, where a random forest (RF) predicts a climate that still supports them, and whether today's raised bogs have already lived through such a climate.
@@ -110,7 +111,6 @@ Of the predictors that change with the scenario, the six most important for rais
 We used bio10 because it is simple to interpret and shifts by almost one standard deviation under SSP3-7.0.
 
 ![**Design of the study.** (A) The three lines of evidence, the question each asks and the data it uses.
-The climate occupancy analysis uses SSP3-7.0 only.
 The Norwegian and European training data were labelled by the same logic from different sources (Training data).
 (B) The analysis along the mean temperature of the warmest quarter (bio10).
 Absences and the cross-validation continue into colder climates than shown.
@@ -173,7 +173,7 @@ This samples the rare cold and warm climates at far higher rates than the common
 Each cell carried 43 predictors (S1 Table; extraction in S1 Text): 32 climate variables, two terrain variables and nine palaeoclimate variables.
 
 The climate variables were the 19 standard bioclimatic variables of CHELSA V2.1 [@kargerClimatologiesHighResolution2017; @kargerCHELSAV21Technical2021] and 13 CHELSA-BIOCLIM+ variables (growing-season, frost, snow and productivity indices) [@brunGlobalClimaterelatedPredictors2022; @kargerBIOCLIMNovelSet2022].
-Current climate is the 1981--2010 mean; future climate is the 2071--2100 mean under two scenarios: SSP3-7.0, a high-warming pathway and the focus of the analysis, and SSP1-2.6, a strong-mitigation pathway that shows how much the projected loss depends on the degree of warming.
+Current climate is the 1981--2010 mean; future climate is the 2071--2100 mean under two scenarios, a strong-mitigation pathway (SSP1-2.6) and a high-warming pathway (SSP3-7.0).
 Both come from one climate model, GFDL-ESM4, which has the lowest climate sensitivity (warming per doubling of CO~2~) of the five climate models in CHELSA [@tokarskaWarmingTrendConstrains2020], so its projected warming is, if anything, understated.
 Collinearity among the 32 climate variables does not harm predictive accuracy within a maintained correlation structure [@dormannCollinearityReviewMethods2013; @foxAssessingAccuracyStability2017], although measures of variable importance may be affected [@gregoruttiCorrelationVariableImportance2017]. 
 
@@ -184,13 +184,13 @@ They are the same in every scenario, so the projection changes only through clim
 
 ## A model-free description of climate occupancy
 
-Before fitting any model, we asked two questions of the training data alone, under the high-warming scenario (SSP3-7.0).
+Before fitting any model, we asked two questions of the training data alone, under each scenario.
 First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the bio10 of the pooled training cells (@fig-occupancy (A))?
 Second, among the training cells that have such a climate today, how common are raised bogs?
 The second question reads the same evidence the model learns from, but its answer does not depend on how a model extrapolates.
 
 For the second question we cross-tabulated the training cells of each block separately on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (< 500, 500--650 and > 650 mm).
-In each combination of bands of this occupancy grid we estimated the prevalence of raised bog (@fig-occupancy (B)), next to the share of the Norwegian raised-bog cells whose future climate falls there (@fig-occupancy (C)).
+In each combination of bands of this occupancy grid we estimated the prevalence of raised bog (@fig-occupancy (B)), next to the share of the Norwegian raised-bog cells whose future climate falls there (@fig-occupancy (C) for SSP3-7.0, S4 Table for both scenarios).
 The absence draw distorts prevalence on purpose (above), so raised-bog cells were given weight 1 and each absence was weighted by the number of candidate cells it stands for in its block, class and 1 °C stratum, which counts the absences in proportion to their frequency in the landscape (S4 Table); the share of raised bogs among the weighted cells of all three classes is the *design-weighted prevalence*.
 Prevalence was compared across temperature bands within one block, never between the blocks, because Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records.
 Temperature is the axis the projection travels; growing-season precipitation is a separate axis because raised bogs are fed by precipitation alone, so a warm and dry analogue would say little about a warm and wet future.
@@ -275,9 +275,10 @@ Every mapped raised-bog cell in the projection domain is a training cell, and an
 We also used these scores at the training cells in the survey footprint, where raised bog is mapped completely, to compare the area the present-day map calls raised bog with the mapped area.
 Future scores need no such correction, because a cell's future climate is not in the training data.
 
-## Which raised bogs persist under the milder scenario
+## Which raised bogs persist
 
-To ask whether the polygons still predicted raised bog under SSP1-2.6 (`r n0(pers_n$n[pers_n$y])`) differ systematically from those that become non-peat (`r n0(pers_n$n[!pers_n$y])`), we measured how well the predictors separate the two groups, as an AUC: for each predictor alone, and for RFs trained on sets of predictors and cross-validated (S9 Table).
+Enough polygons stay raised bog to compare them with the others only under SSP1-2.6.
+There we measured how well the predictors separate the polygons still predicted raised bog (`r n0(pers_n$n[pers_n$y])`) from those that become non-peat (`r n0(pers_n$n[!pers_n$y])`), as an AUC: for each predictor alone, and for RFs trained on sets of predictors and cross-validated (S9 Table).
 Neighbouring polygons mostly share their fate, so an RF can separate the groups by recognising places; we therefore held out spatial blocks of polygons, up to `r max(PS_KM)` km across, and read the separation from the largest blocks.
 
 ## Restoration and protection of the mapped raised bogs
@@ -351,12 +352,18 @@ tf |>
 
 ## Where the future takes today's raised bogs, and what is observed there
 
-Under SSP3-7.0, the median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median"))` °C (future range `r f1(S("future_bog_bio10_min"))`--`r f1(S("future_bog_bio10_max"))` °C), so that `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f2(S("pooled_bog_bio10_max"))` °C, a European one).
-Growing-season precipitation rises too, by `r f2(shift("gsp"))` standard deviations on average over the Norwegian training cells.
+The median bio10 at the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells rises from `r f1(S("no_bog_bio10_median"))` °C to `r f1(S("future_bog_bio10_median_mild"))` °C under SSP1-2.6 and `r f1(S("future_bog_bio10_median"))` °C under SSP3-7.0.
+Under SSP3-7.0, `r pc(S("future_bog_share_above_pooled_bog_max"))` of them become warmer than the warmest raised bog in the pooled training data (`r f2(S("pooled_bog_bio10_max"))` °C, a European one); under SSP1-2.6 none do.
+Growing-season precipitation rises too (median `r n0(S("no_bog_gsp_median"))` mm today, `r n0(S("future_bog_gsp_median_mild"))` and `r n0(S("future_bog_gsp_median"))` mm).
 
-The climates the bogs are moving into are already sampled, by the European block; Norway does not reach 18 °C today, so what is observed there is read in Europe alone, on a grid of temperature and moisture bands (@fig-occupancy (B, C); both blocks in S4 Table).
-`r cap1(pc(fut_wet))` of today's raised-bog cells move into the wettest band of the grid (growing-season precipitation above 650 mm), where the design-weighted prevalence of raised bog in Europe is `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold lower in the > 18 °C band than in the adjacent 16--18 °C band.
-In total, `r pc(fut_sparse)` of today's raised-bog cells land where the grid holds only a single raised bog today.
+Under SSP1-2.6, `r pc(fut_mild_16_18)` of today's raised-bog cells move into the 16--18 °C band and none above 18 °C (S4 Table).
+The two blocks disagree about this band.
+In Europe, raised bogs are no rarer there than at 14--16 °C.
+In Norway, where the inventory is complete, they are `r f1(1 / warm_ratio("Norway", MID), 0)`-fold rarer in the moisture band that receives the most cells (500--650 mm), but on only `r n0(oc("Norway", "16-18", MID, "n_bog"))` raised-bog cells.
+
+Under SSP3-7.0, `r pc(fut(">18", WET))` of the cells move into the warmest and wettest climates of the grid (above 18 °C and 650 mm; @fig-occupancy (B, C)), which Norway does not have today.
+In Europe, the design-weighted prevalence of raised bog is `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold lower there than in the adjacent 16--18 °C band.
+In total, `r pc(fut_sparse)` of the cells land where the grid holds only a single raised bog today.
 
 The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach about `r f1(aud_bio10("large sites, discarded")[["max"]] - aud_bio10("large sites with Q11, retained")[["max"]])` °C further into warm summers than the sites that were used (S1 Text).
 The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^, because we confined it to the typical raised bog region (@fig-studyarea (A)).
@@ -370,15 +377,15 @@ Dotted lines are the bands of panels B and C.
 ## The future against the bogs' own past
 
 Both palaeoclimate records, the climate-model simulation (TraCE21k) and the pollen-based reconstruction (EPOCH-2), put the warmest summers the bogs have lived through in the Holocene thermal maximum, and EPOCH-2 puts them warmer (@fig-climatehistory (A)).
-Under SSP3-7.0 the future lies almost entirely beyond both records.
 @fig-climatehistory (A) shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, $t_0$).
-Under SSP3-7.0, `r ch_rng("ssp370", "annot")` of bog pixels (the range spans the two records) face an unprecedented climate even if the bogs are assumed to be `r S("ch_ssp370_t0_annot")` ka old, the oldest age in the outer range (@fig-climatehistory (B)).
 
 Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
-If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of pixels face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the bogs' past reaches back into the Holocene thermal maximum, `r ch_rng("ssp126", "band_hi")` do.
+If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of bog pixels (the range spans the two records) face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the bogs' past reaches back into the Holocene thermal maximum, `r ch_rng("ssp126", "band_hi")` do.
 The two records differ most in the younger half of the plausible range (`r S("ch_t0_band_lo")`--`r S("ch_t0_band_hi")` ka): there TraCE21k's past already includes single warm centuries that EPOCH-2's millennial means average away, so fewer pixels are unprecedented under TraCE21k (@fig-climatehistory (B)).
 Once the Holocene thermal maximum is included, the two records agree.
 This precedent is thin, however: at `r S("ch_t0_band_hi")` ka, `r ch_rng("ssp126", "band_hi_density")` of pixels fall outside the most typical 95% of the bogs' pooled past, and `r ch_rng("ssp126", "band_hi_own")` face summers warmer than any in their own past (S7 Table).
+
+Under SSP3-7.0 the future summers lie almost entirely beyond both records (@fig-climatehistory (A)), and `r ch_rng("ssp370", "annot")` of bog pixels face an unprecedented climate even if the bogs are assumed to be `r S("ch_ssp370_t0_annot")` ka old, the oldest age in the outer range (@fig-climatehistory (B)).
 Neither scenario's conclusion changes with raw TraCE21k values instead of anomalies, or with warmest-quarter precipitation (bio18) instead of annual precipitation (S7 Table).
 
 ![**The climate history of today's raised bogs against their 2071--2100 climate.** (A) Mean temperature of the warmest quarter (bio10) at the `r n0(S("ch_n_pixels"))` palaeoclimate pixels that hold Norway's mapped raised bogs, added as anomalies to the 1981--2010 climate of each pixel.
@@ -448,13 +455,16 @@ Shaded bands: 10th--90th percentile of bio10 at the `r n0(S("n_polygons_scenario
 
 ## Projected change at the mapped raised bogs
 
-Under current climate `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` mapped raised-bog polygons are predicted raised bog (@fig-projection (A, C)).
+Under current climate `r n0(tr_n(cur = "raised bog"))` of the `r n0(sum(trans$n_polygons))` mapped raised-bog polygons are predicted raised bog (@fig-projection (A, D)).
 These polygons are training data, so this is the starting point of the projection, not a test of the model (that is the cross-validation above).
-Under the SSP3-7.0 climate of 2071--2100, `r n0(tr_n(cur = "raised bog", fut = "non-peat"))` of these `r n0(tr_n(cur = "raised bog"))` are predicted non-peat, `r n0(tr_n(cur = "raised bog", fut = "other peatland"))` other peatland and `r n0(tr_n(cur = "raised bog", fut = "raised bog"))` raised bog (@tbl-transitions; @fig-projection (B, D)).
-The mapped raised bogs are thus not projected to become another kind of peatland but to move into climates where the model predicts no peatland at all.
-Their raised-bog score (the RF's probability for that class, read as a score; Methods) falls at `r pc(S("lyngstad_share_declining"))` of all `r n0(sum(trans$n_polygons))` polygons, by a median of `r f2(-S("lyngstad_pbog_change_median"))` on its 0--1 scale (S1 Fig).
+Of these `r n0(S("n_bog_today_polygons"))`, `r n0(S("n_bog_kept_mild"))` are still predicted raised bog in 2071--2100 under SSP1-2.6 and `r n0(S("n_bog_kept_harsh"))` under SSP3-7.0; most of the others become non-peat (`r n0(tr_sc("raised bog", "non-peat", MILD))` and `r n0(tr_sc("raised bog", "non-peat", HARSH))`) and few other peatland (`r n0(tr_sc("raised bog", "other peatland", MILD))` and `r n0(tr_sc("raised bog", "other peatland", HARSH))`; @tbl-transitions, @fig-projection (E, F)).
+Under SSP3-7.0, the mapped raised bogs are thus not projected to become another kind of peatland but to move into climates where the model predicts no peatland at all.
+The predicted class is the lenient criterion for loss; by the strict one (a raised-bog score that nine in ten mapped raised-bog cells reach today), no polygon persists under either scenario.
+The raised-bog score (the RF's probability for that class, read as a score; Methods) falls at `r pc(S("polygon_share_declining_mild"))` of all `r n0(S("n_polygons_scenario"))` polygons under SSP1-2.6 and `r pc(S("lyngstad_share_declining"))` under SSP3-7.0, by a median of `r f2(-S("lyngstad_pbog_change_median_mild"))` and `r f2(-S("lyngstad_pbog_change_median"))` on its 0--1 scale (@fig-projection (B, C), S1 Fig).
 
-Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls under SSP3-7.0 from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and that of other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
+Under SSP1-2.6 the RF thus rules out most of the polygons at temperatures where raised bogs are no rarer in Europe than in cooler climates, though they are rarer in Norway (above).
+
+Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future_ssp126", "bog"), 1)` under SSP1-2.6 and `r pc(sh("future", "bog"), 1)` under SSP3-7.0, and that of other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future_ssp126", "otherpeat"))` and `r pc(sh("future", "otherpeat"))`.
 In the survey footprint, the cells predicted raised bog today cover about `r n0(round(cal_fp$pred_to_mapped_ratio, -2))` times the mapped raised-bog area (S6 Table), so these shares are of raised-bog-like climate, not of raised bog.
 Of the `r n0(sum(fut_bog$n_cells))` cells predicted raised bog in 2071--2100 under SSP3-7.0, `r pc(fut_from("otherpeat"))` are predicted other peatland today and `r pc(fut_from("nonpeat"))` non-peat.
 
@@ -471,16 +481,15 @@ trs |>
   kable(align = "llrr")
 ```
 
-![**Projected class scores over mainland Norway under SSP3-7.0.** Raised-bog score under (A) 1981--2010 and (B) 2071--2100 climate, and the predicted (highest-scoring) class under (C) 1981--2010 and (D) 2071--2100.
-Rasters aggregated to 2 km for display: scores are averaged, and a 2 km block is shown raised bog if any of its 250 m cells is predicted raised bog (otherwise its most probable class), so the raised-bog area is overstated in both C and D; outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
+![**Projected raised-bog score and class over mainland Norway.** Raised-bog score under (A) 1981--2010 climate and 2071--2100 climate under (B) SSP1-2.6 and (C) SSP3-7.0, and (D--F) the predicted (highest-scoring) class under the same climates, which is the lenient criterion for loss.
+At the temperatures SSP1-2.6 brings to most of today's raised-bog cells, raised bogs are no rarer in Europe than in cooler climates (S4 Table), so the loss in (E) is less certain than that in (F).
+Rasters aggregated to 2 km for display: scores are averaged, and a 2 km block is shown raised bog if any of its 250 m cells is predicted raised bog (otherwise its most probable class).
+This overstates the raised-bog area and understates its fall, which over the 250 m cells is `r f1(-sca(MILD, "bog", "argmax_change_pct"), 0)`% under SSP1-2.6 and `r f1(-sca(HARSH, "bog", "argmax_change_pct"), 0)`% under SSP3-7.0.
+Outlines show the survey footprint.](figures/fig_projection.png){#fig-projection}
 
-## A milder scenario
+## Which raised bogs persist, and their protection
 
-Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_polygons_scenario"))` (`r n0(S("n_bog_kept_mild"))` of `r n0(S("n_polygons_scenario"))`) of the mapped raised-bog polygons by the lenient criterion (predicted class; @tbl-transitions, @fig-scenarios), to none by the strict criterion (a raised-bog score that nine in ten mapped raised-bog cells reach today).
-On the temperature gradient, SSP1-2.6 is not an extrapolation for the mapped bogs, whereas SSP3-7.0 takes `r pc(S("lyngstad_share_beyond_edge"))` of them beyond the warmest training bog (@fig-skill; cell-level climate shifts and class areas in S6 Table).
-
-Although SSP1-2.6 lowers the raised-bog scores less than SSP3-7.0, scores still fall by some amount at `r pc(S("polygon_share_declining_mild"))` of the polygons.
-The polygons still predicted raised bog are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but both groups occur largely in the same regions (@fig-scenarios B).
+The polygons still predicted raised bog under SSP1-2.6 are the cooler ones today (median bio10 `r f1(S("kept_bio10_current_median"))` against `r f1(S("nonpeat_bio10_current_median"))` °C for those that become non-peat), but both groups occur largely in the same regions (S1 Fig (C)).
 Their climate, not their location, sets them apart: present-day growing degree days above 10 °C (gdd10) alone rank them with an AUC of `r f2(pu("gdd10"))`, and an RF given only gdd10 keeps a cross-validated AUC of `r f2(ps("gdd10_only", max(PS_KM)))` when `r max(PS_KM)` km blocks are held out (S9 Table).
 
 Few of the mapped raised bogs have restoration work, and most of those are no longer predicted raised bog under either scenario.
@@ -488,32 +497,24 @@ Completed or planned restoration work lies inside `r n0(S("rp_n_restored"))` of 
 The raised bogs that keep their predicted class under SSP1-2.6 are, if anything, more often protected than those that lose it under both scenarios (`r n0(S("rp_n_persist_protected"))` of `r n0(S("rp_n_persist"))` against `r n0(S("rp_n_lost_protected"))` of `r n0(S("rp_n_lost"))`; tests in S3 Text).
 Still, `r pc(1 - S("rp_n_persist_protected") / S("rp_n_persist"))` of the bogs that are predicted to persist are unprotected.
 
-![**What the two scenarios do to the mapped raised bogs.** (A) Predicted class in 2071--2100 of the `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today, under SSP1-2.6 and SSP3-7.0 (numbers are polygons).
-(B) The same polygons (centroids) in the survey area: those still predicted raised bog under SSP1-2.6 (amber) and those predicted raised bog under neither scenario (red).
-The `r n0(S("n_bog_kept_harsh"))` polygons still predicted raised bog under SSP3-7.0 are shown in green (under both scenarios) and purple (under SSP3-7.0 only).](figures/fig_scenarios.png){#fig-scenarios}
-
 ## Reliability of the projection where it is read
 
-By the dissimilarity index, which measures closeness to training cells of any class, the SSP3-7.0 projection hardly leaves the training data: `r n0(n_out("future"))` of the `r n0(rl("future", "n_cells"))` future cells exceed the applicability threshold (SSP1-2.6: `r n0(n_out("future_ssp126"))`), and none of the `r n0(rL("future", "n_polygons"))` mapped raised bogs do.
-Their future climate lies among non-peat and other-peatland cells, beyond the training raised bogs (@fig-occupancy (A)).
-On the temperature gradient, most of the mapped raised bogs lie beyond the warmest training bog (@fig-skill, @fig-reliability (A)).
-In other words, the projection is supported by labelled cells of the two other classes, but it is an extrapolation with respect to raised bogs.
-Its skill at the mapped raised bogs under SSP3-7.0 can therefore not be fully estimated: recall, which tells whether a projected loss is real, cannot be tested for most of them.
-
-![**Reliability layers over the 2071--2100 projection domain (SSP3-7.0).** (A) Warmest-quarter temperature relative to the warmest raised bog in the training data; red: warmer.
-(B) Dissimilarity index to the training data of all classes; the colour scale ends at the applicability threshold (`r f2(S("aoa_threshold"))`), which `r n0(n_out("future"))` cells exceed (not visible at this scale).
-Rasters aggregated to 2 km.](figures/fig_reliability.png){#fig-reliability}
+By the dissimilarity index, which measures closeness to training cells of any class, neither projection leaves the training data to any extent: of the `r n0(rl("future", "n_cells"))` future cells, none exceed the applicability threshold under SSP1-2.6 and `r n0(n_out("future"))` do under SSP3-7.0, and none of the mapped raised bogs do under either.
+With respect to raised bogs the scenarios differ.
+Under SSP1-2.6 the mapped bogs stay within the temperatures of the training raised bogs.
+Under SSP3-7.0 most lie beyond them, among non-peat and other-peatland cells (@fig-occupancy (A), @fig-skill), so the projection is supported by labelled cells of the two other classes but is an extrapolation with respect to raised bogs.
+Recall, which tells whether a projected loss is real, cannot be tested for most of them.
 
 # Discussion
 
 TODO(JV): not drafted.
-Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the projected loss under SSP3-7.0 rests on warm places where raised bog is absent today: the production RF was trained on `r n0(sum(np_warm$drawn) + sum(op_warm$drawn))` absence cells warmer than `r min(np_warm$bio10_from)` °C and almost never calls absence cells that warm raised bog (S5 Table). RFs trained without such cells behave unevenly beyond their training range (@fig-skill): just beyond it they missed most raised bogs and called few absences raised bog, near 18 °C they called absences raised bog liberally, and further out most of them did so less. The loss is not certain: `r pc(S("lyngstad_share_beyond_edge"))` of the mapped bogs end up warmer than any training raised bog, where recall cannot be tested, and the one RF that keeps calling raised bog above 20 °C shows that behaviour far out depends on which warm cells were in training (S5 Table). Skill in the hard part of SSP3-7.0 thus rests on incomplete lines of evidence that each fail differently, and @fig-skill should be given limited weight: recall between 16.75 °C and the warmest raised bog rests on few bogs, which is also why skill is read off the gradient and not mapped.
-Under SSP1-2.6 the evidence is better but not complete: the mapped bogs stay inside the training range, so the interior folds are the fair test and the AUC and recall over all leave-one-partition-out folds understate it (two of the five extrapolate), but `r pc(S("lyngstad_share_above16_mild"))` of the bogs end up above 16 °C, where only extrapolating RFs were tested. Some of the projected loss under SSP1-2.6 could therefore be raised bogs that the RF misses rather than raised bogs that are lost: `r pc(mild_16_17)` of the mapped bogs end up at 16--17 °C, where those RFs recovered only `r pc(min(recall_16_17))`--`r pc(max(recall_16_17))` of the raised bogs. The production RF was trained on raised bogs that warm and should miss fewer, but the cross-validation does not show how many.
+Points the Results are written to support: (i) three lines of evidence that fail in different ways (plan_climateHistory.md 8.1): the model-free, design-corrected occupancy table supports the conclusion in space, the model adds the map, and the climate history carries it in time; they share the projected future climate but not the reference for precedent, so their agreement is not circular. Under SSP3-7.0 all three agree. Under SSP1-2.6 they do not, and the outcome is open: the RF takes most of the bogs out of the class, but at the temperatures they reach raised bogs are no rarer in Europe than in cooler climates, only in Norway, and there on `r n0(oc("Norway", "16-18", MID, "n_bog"))` and `r n0(oc("Norway", "16-18", WET, "n_bog"))` raised-bog cells in the two moister bands; the climate history depends on the bogs' age (viii). Why the RF sides with the Norwegian pattern is not known, so do not give a reason. The occupancy line is the weakest of the three and should be presented as such: weighted back to the landscape, the European wet column drops `r f1(oc("Europe", "16-18", WET, "prevalence_pct") / oc("Europe", ">18", WET, "prevalence_pct"), 0)`-fold above 18 °C, but on `r n0(oc("Europe", ">18", WET, "n_bog"))` raised-bog cell(s), in a European record whose completeness may vary with climate and whose presence rule left out large sites reaching `r f1(aud_bio10("large sites, discarded")[["max"]])` °C; it is read within the European block only, since Norway does not reach 18 °C; (ii) the projected loss under SSP3-7.0 rests on warm places where raised bog is absent today: the production RF was trained on `r n0(sum(np_warm$drawn) + sum(op_warm$drawn))` absence cells warmer than `r min(np_warm$bio10_from)` °C and almost never calls absence cells that warm raised bog (S5 Table). RFs trained without such cells behave unevenly beyond their training range (@fig-skill): just beyond it they missed most raised bogs and called few absences raised bog, near 18 °C they called absences raised bog liberally, and further out most of them did so less. The loss is not certain: `r pc(S("lyngstad_share_beyond_edge"))` of the mapped bogs end up warmer than any training raised bog, where recall cannot be tested, and the one RF that keeps calling raised bog above 20 °C shows that behaviour far out depends on which warm cells were in training (S5 Table). Skill in the hard part of SSP3-7.0 thus rests on incomplete lines of evidence that each fail differently, and @fig-skill should be given limited weight: recall between 16.75 °C and the warmest raised bog rests on few bogs, which is also why skill is read off the gradient and not mapped.
+Under SSP1-2.6 the evidence is better but not complete: the mapped bogs stay inside the training range, so the interior folds are the fair test and the AUC and recall over all leave-one-partition-out folds understate it (two of the five extrapolate), but `r pc(S("lyngstad_share_above16_mild"))` of the bogs end up above 16 °C, where only extrapolating RFs were tested. Some of the projected loss under SSP1-2.6 could therefore be raised bogs that the RF misses rather than raised bogs that are lost: `r pc(mild_16_17)` of the mapped bogs end up at 16--17 °C, where those RFs recovered only `r pc(min(recall_16_17))`--`r pc(max(recall_16_17))` of the raised bogs. The production RF was trained on raised bogs that warm and should miss fewer, but the cross-validation does not show how many, so it cannot settle the disagreement with the occupancy of Europe (i).
 The loss does not hinge on the class rule either: with the same score cut today and in the future, `r pc(swp(POP_SAME, HARSH, 0.2) / 100)` of the cells keep the label at a cut of 0.2 and `r pc(swp(POP_SAME, HARSH, 0.1) / 100)` at 0.1 (S8 Table); skill followed the temperature gradient more than similarity to the training data, which suggests that overlap of the classes in climate space sets how hard the call is, while dissimilarity measures how far the model extrapolates (not a general claim against similarity-based reliability: over all arms the axes were about even); (iii) formation versus persistence: occurrence-based evidence says which climates maintain raised bogs today, existing bogs are landforms with self-maintaining hydrology, so the projection is a loss of climatic suitability as currently expressed, not a disappearance date (notebook 2026-08-21; @joostenMiresPeatlandsEurope2017 p. 135); (iv) the warm evidence is European, southern and geographically clustered; (v) one climate model (two scenarios).
-Under the milder one, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
+Under SSP1-2.6, "still stand a chance" is a range: about a fifth of the polygons and `r fp(cr(POP_ARG, MILD, FLIP))` of today's raised-bog cells keep the class, but practically none keep a score as high as most mapped bogs have today (S8 Table).
 The class is the lenient end, and the strict end is likely too strict for persistence (existing bogs persist outside the climates where they form; see iii).
 Under SSP3-7.0 the class keeps a handful of polygons (`r n0(S("n_bog_kept_harsh"))`) and `r fp(cr(POP_ARG, HARSH, FLIP))` of the cells, and the strict criterion none.
-Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the RF is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the Holocene thermal maximum, which is where "still stand a chance" belongs; survival of the Holocene thermal maximum is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and change in the Holocene thermal maximum was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the Holocene thermal maximum [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; $t_0$ is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
+Also say that the predicted class over-calls raised bog about `r f1(cal_fp$pred_to_mapped_ratio, 0)`-fold in the footprint, so areas are of raised-bog-like climate (plan_calibration_check.md). Moved verbatim from Results ("Projected change"): "The map therefore shows where the climate resembles that of raised bogs, not where raised bogs are: the other controls on where a raised bog forms, such as local hydrology, are not in the model."; (vi) the other-peatland weakness in Norway is a terrain-source confound, not a climatic one; (vii) the absence draw, equal per 1 °C stratum, samples the rare cold and warm strata at far higher rates than the common middle; the occupancy table is design-weighted for this, but the RF is not, so the draw over-represents warm absences relative to the landscape and may sharpen the model's warm edge (spec-diff P3; design weights in the fit or a sensitivity refit were not done); (viii) the climate history sharpens (iii) by scenario: under SSP3-7.0 loss of suitability and loss of the bog cannot be told apart on any of the three lines, because no site among today's bogs has had that climate in at least 8 ka; under SSP1-2.6 they can come apart, because bogs that are 5--6 ka old lived through comparable summers in the Holocene thermal maximum, which is where "still stand a chance" belongs, together with the European occupancy at 16--18 °C (i); survival of the Holocene thermal maximum is not survival unchanged (bog pines record dry surfaces, @edvardssonHoloceneClimateChange2013) and change in the Holocene thermal maximum was slow and at preindustrial CO2; (ix) palaeoclimate caveats: TraCE21k understates the Holocene thermal maximum [@kargerCHELSATraCE21kHighresolution1thinspkm2023], which is why a pollen-based record runs alongside it and not instead of it; centennial and millennial means bias toward "unprecedented"; $t_0$ is an assumption carried by the figure, and the only dated Norwegian central-dome onset (6.4--5.9 ka) sits at the old edge of the plausible range.
 
 # Data availability
 

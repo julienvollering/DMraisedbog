@@ -160,7 +160,7 @@ The sites are fixed: bogs that existed in warmer places and have since disappear
 
 # S3 Text. Restoration and protection of the mapped raised bogs {#s3-text}
 
-*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (Figure 7<!-- main-text number, update by hand -->), in snapshots taken on 21 December 2026.
+*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (S1 Fig (C)), in snapshots taken on 21 December 2026.
 The County Governors' (Statsforvalteren) register of mire restoration holds restoration projects, each placed as a single point, and the restoration actions mapped under them (dams, blocked ditches, breach dams, restored peat cuttings and reprofiled ground).
 Project names are not unique, so each action was linked to its nearest project point within 3 km.
 A project counted as in a raised bog if its point or any of its actions lay inside a mapped raised-bog polygon, and as beside one if it was not in one but within 250 m.
@@ -305,7 +305,7 @@ This weakness lies on the flat-versus-steep axis, not on the climatic axis the s
 
 # S4 Table. Prevalence of raised bog across the full climate grid, by block {#s4-table}
 Design-weighted prevalence weights each absence by the number of candidate cells of its class in its block and 1 °C stratum over the number drawn there; sampled prevalence is the raw share of raised-bog cells in the training frame, which the stratified draw distorts.
-The last column is the share of today's Norwegian raised-bog cells whose 2071--2100 climate under SSP3-7.0 falls in the band, which depends on the climate cell only and is repeated in both blocks.
+The last two columns are the shares of today's Norwegian raised-bog cells whose 2071--2100 climate falls in the band under each scenario, which depend on the climate cell only and are repeated in both blocks.
 
 ```{r}
 #| label: supp-occupancy-full
@@ -319,9 +319,10 @@ occ |>
     `Raised bog` = n0(n_bog),
     `Prevalence, design-weighted` = sprintf("%.3f%%", prevalence_pct),
     `Prevalence, sampled` = sprintf("%.2f%%", prevalence_sampled_pct),
-    `Today's raised-bog cells, 2071–2100` = sprintf("%.1f%%", future_bog_pct)
+    `Today's raised-bog cells, SSP1-2.6` = sprintf("%.1f%%", future_bog_pct_ssp126),
+    `Today's raised-bog cells, SSP3-7.0` = sprintf("%.1f%%", future_bog_pct)
   ) |>
-  kable(align = "lllrrrrr")
+  kable(align = "lllrrrrrr")
 ```
 
 # S5 Table. Held-out skill along the temperature gradient, by bin of bio10 {#s5-table}
@@ -560,7 +561,7 @@ pers_sep |>
 ```
 
 # S10 Table. Protection, conservation value and restoration of the mapped raised bogs, by their fate under the two scenarios {#s10-table}
-Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in Figure 7 (B)<!-- main-text number, update by hand --> of the main text, with the polygons not predicted raised bog today in a row of their own).
+Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in S1 Fig (C), with the polygons not predicted raised bog today in a row of their own).
 *Protected*: at least half of the polygon's area lies in a protected area (Norwegian Environment Agency, all forms of protection; snapshot 21 December 2026); *Proposed*: not protected, but at least half of it lies in an area proposed for protection.
 *Value*: mean conservation value from the Lyngstad survey, rated per raised-bog part from 1 (highest) to 5 (lowest) and averaged over the parts of each polygon by area.
 *Restoration*: polygons with a completed or planned project of the County Governors' (Statsforvalteren) mire-restoration register in them (the project's point or any of its mapped actions inside the polygon), and in or within 250 m of them.
@@ -586,8 +587,9 @@ rp_tbl |>
 
 # S1 Fig. Change at the `r n0(S("n_polygons_scenario"))` mapped raised bogs {#s1-fig}
 
-![(A) Polygon-mean raised-bog score under current against future climate (dotted line: no change).
-(B) The polygons coloured by their 2071--2100 raised-bog score.](figures/fig_lyngstad_change.png)
+![(A, B) Polygon-mean raised-bog score under 1981--2010 climate against 2071--2100 climate, under (A) SSP1-2.6 and (B) SSP3-7.0 (dotted line: no change).
+(C) The `r n0(S("n_bog_today_polygons"))` polygons predicted raised bog today (centroids), by their predicted class under the two scenarios, in south-eastern Norway, where most of them lie; the inset shows all of them, with the outline of the main map.
+Black outlines: the survey footprint.](figures/fig_lyngstad_change.png)
 
 # S2 Fig. Natura 2000 sites reporting active raised bog (habitat 7110), over the mire regions of Europe {#s2-fig}
 
