@@ -46,9 +46,17 @@ some 170-200 under the budget. The Introduction gains about 60 words (T1, T2) in
 
 1. **Figure number.** As the first figure cited it becomes Figure 1 and all the others move up by one. The five
    main-text figure numbers typed by hand in `supplement.qmd` move with it. Agreed?
+
+> JV: Agreed. 
+
 2. **B's scenario bars.** They show the projected warming in Methods, before Results. It is an input to the model, not a finding, and the
    panel makes its point only with them. Keep?
+
+> Keep.
+
 3. **Anything missing from A?** The occupancy analysis uses SSP3-7.0 only; the caption can say so.
+
+> JV: Unsure whether we should mention the label differences between blocks in the top left box of A. It could highlight the quality of the Norway data, but draw into question the pooling. Separately, I dont love the "tested as in B" wording for the RF box; perhaps just "tested with cross-validation" or "tested by partitioning".
 
 ## Cold-read questions for JV (optional), on the figure alone
 
