@@ -83,14 +83,25 @@ bogs" holds under SSP3-7.0 only; "used bio10 instead" for what.
 **Open, for JV:**
 - O1 (a), against G11: the metrics are defined too late. M10 uses recall and the false-positive rate, and Results
   opens with the AUC, before the @tbl-cv caption.
+
+> JV: Okay, a short sentence in Methods for all three
+
 - O2 (b), Results *Cross-validated skill* (closed): 68% against 22% false positives above the warmest bog is
   unexplained. Checked: the forest without the warmest partition and the truncation forest cut at 15.95 °C have nearly
   the same training data and call 68% and 59%; the other four truncation forests call 9-19%. The mean (22%) describes none
   of them, and "does not simply default to absence" rests mostly on the two forests trained on the coldest range.
+
+> JV: Report a range for the truncation arm (9-59%?), and soften the sentence about defaulting to absence.
+
 - O3 (a), partly fixed: the interior folds are "closest to SSP1-2.6", but 76% of the mapped bogs end up warmer than
   they cover. Results says so; Methods gives only the range (15 to 16 °C).
+
+> JV: Leave as is
+
 - O4 (b): why the two end-partition forests are not in the bins is not said (the warmest one nearly repeats a
   truncation forest).
+
+> JV: Leave as is
 
 **Not taken up:** no number for "thin" (Fig 4 caption and S5 Table have it); macro AUC and G-mean in the caption;
 the paragraph on similarity could go to the Supplement (H7 and H8 keep it).
