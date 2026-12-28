@@ -377,7 +377,7 @@ Dotted lines are the bands of panels B and C.
 ## The future against the bogs' own past
 
 Both palaeoclimate records, the climate-model simulation (TraCE21k) and the pollen-based reconstruction (EPOCH-2), put the warmest summers the bogs have lived through in the Holocene thermal maximum, and EPOCH-2 puts them warmer (@fig-climatehistory (A)).
-@fig-climatehistory (A) shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, $t_0$).
+That panel shows summer temperature alone; the shares reported below judge summer warmth and annual precipitation together, and call a pixel's future climate *unprecedented* if no site among today's raised bogs has had that combination since the bogs became raised bogs (their assumed age, $t_0$).
 
 Under SSP1-2.6, whether the future is unprecedented depends on how old the bogs are.
 If they became raised bogs `r S("ch_t0_band_lo")` ka ago, `r ch_rng("ssp126", "band_lo")` of bog pixels (the range spans the two records) face an unprecedented climate; at `r S("ch_t0_band_hi")` ka, when the bogs' past reaches back into the Holocene thermal maximum, `r ch_rng("ssp126", "band_hi")` do.
