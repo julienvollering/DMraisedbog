@@ -41,6 +41,7 @@ The reasons for past changes are in `ms/shorten/codecheck_*.md`.
 | S1 Text, *Dissimilarity index* | | `pl2/weights_feature_data_partitioning.csv`, `pl2/di_ruler_production.rds`, threshold in `pl2/error_profiles.rds` | `pl2_weightFeaturesDataPartitioning`, `pl2_freezeDIRuler`, `pl2_fitErrorProfiles` |
 | S1 Text, *Projection domain* | | `ar50_250m_land_EPSG3035.tif` | `pl0_buildAR50landMask` |
 | S2 Text | `tables/tbl_climatehistory.csv` | `pl2/climatehistory_*.csv` | `pl2_exploreClimateHistory`; inputs from `pl0_prepareCHELSATraceSeries`, `pl0_prepareEPOCH2`, `pl0_prepareBaselineOffsets` |
+| S3 Text (restoration, protection) | `tables/tbl_restoration_protection.csv` | `pl2/restoration_protection_summary.csv` | `pl2_restorationProtection`; registers from `pl0_collateRestorationProtection` |
 | S1 Table (predictors) | `tables/tblS_predictors.csv` | importance: `pl2/variable_importance_brf.csv`; shift: `pl2/weights_feature_data_partitioning.csv` | `pl2_predict`; `pl2_weightFeaturesDataPartitioning` |
 | S2 Table (partitions) | `tables/tbl_partitions.csv` | `pl2/modeling_frame_regional_partitioned_topfeature.csv` | `pl2_partitionDataByTopFeature` |
 | S3 Table (skill in full) | `tables/tbl_cv.csv` | as `tbl-cv` | `pl2_evaluate` |
