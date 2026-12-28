@@ -299,6 +299,7 @@ TODO(JV): archive a release (Zenodo) and cite it.
 | FNN | Nearest-neighbour searches for the dissimilarity index | 1.1.4.1 | @beygelzimerFNNFastNearest2024 |
 | elevatr | Elevation outside Norway | 0.99.1 | @hollisterElevatrAccessElevation2025 |
 | rnaturalearth | Country boundaries | 1.2.0 | @massicotteRnaturalearthWorldMap2026 |
+| mgcv | Additive models of the false-positive rates (S3 Fig) | 1.9-4 | TODO(JV): cite |
 | MASS | Kernel bandwidths (climate-history sensitivity, S2 Text) | 7.3-66 | @ripleyModernAppliedStatistics2002 |
 | tidyverse | Data handling | 2.0.0 | @wickhamWelcomeTidyverse2019 |
 
@@ -358,7 +359,7 @@ The climates the bogs are moving into are already sampled, by the European block
 In total, `r pc(fut_sparse)` of the future raised-bog cells land where the grid holds only a single raised bog today.
 
 The low prevalence above 18 °C rests on few raised-bog cells, and it partly reflects which European records qualified as presences: the large protected sites without a plot record, which were not used, reach about `r f1(aud_bio10("large sites, discarded")[["max"]] - aud_bio10("large sites with Q11, retained")[["max"]])` °C further into warm summers than the sites that were used (S1 Text).
-The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^ (@fig-studyarea (A)), because we confined it to the typical raised bog region.
+The warm cells also come from a small part of central Europe: the European domain is warmer than 18 °C over about `r n0(round(warm_km2, -2))` km^2^, because we confined it to the typical raised bog region (@fig-studyarea (A)).
 
 ![**The climate the projection moves into (SSP3-7.0), and what is observed there.** (A) Training cells in the space of warmest-quarter temperature and growing-season precipitation (15,000 cells drawn at random from each absence class; all `r n0(fr("raised bog"))` raised-bog cells).
 Raised-bog cells are light green in Europe and dark green in Norway; faint lines lead each of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells to its 2071--2100 climate under SSP3-7.0 (red).
@@ -432,7 +433,7 @@ Under SSP1-2.6 all of them stay within the temperature range of the training rai
 The interior folds test this case, but only up to 16 °C, and `r pc(S("lyngstad_share_above16_mild"))` of the mapped raised bogs end up warmer than that.
 Above 16 °C we could test only the warm-truncation RFs, which missed most raised bogs between 16 and 17 °C.
 Those RFs had never seen raised bogs that warm, however; the production RF has, so it may miss fewer.
-Under SSP3-7.0, `r pc(S("lyngstad_share_in_fpr_peak_fut"))` of them fall in the range where the RFs call raised bog liberally (17.50--18.25 °C), and `r pc(S("lyngstad_share_beyond_fpr_peak_fut"))` end up beyond it, where the RFs call fewer cells raised bog and recall cannot be tested.
+Under SSP3-7.0, `r pc(S("lyngstad_share_in_fpr_peak_fut"))` of the mapped raised bogs fall in the range where the RFs call raised bog liberally (17.50--18.25 °C), and `r pc(S("lyngstad_share_beyond_fpr_peak_fut"))` end up beyond it, where the RFs call fewer cells raised bog and recall cannot be tested.
 The projected loss is therefore not explained by an RF that turns to absence as soon as it leaves its training range, but the skill behind it is incompletely known where it matters most.
 
 ![**Cross-validated skill along the temperature gradient.** Each point is one RF's value in a bin of `r f2(S("skill_bio10_bin"))` °C of warmest-quarter temperature (bio10); the line is the mean over the RFs in the bin.
@@ -454,7 +455,7 @@ The SSP1-2.6 column of @tbl-transitions is compared in the next subsection.
 
 Over mainland Norway (without the lakes, glaciers, built-up land and cropland left out of the training data), the share of 250 m cells predicted raised bog falls under SSP3-7.0 from `r pc(sh("current", "bog"), 1)` to `r pc(sh("future", "bog"), 1)`, and that of other peatland from `r pc(sh("current", "otherpeat"))` to `r pc(sh("future", "otherpeat"))`.
 In the survey footprint, the cells predicted raised bog today cover about `r n0(round(cal_fp$pred_to_mapped_ratio, -2))` times the mapped raised-bog area (S6 Table), so these shares are of raised-bog-like climate, not of raised bog.
-Of the `r n0(sum(fut_bog$n_cells))` cells predicted raised bog in 2071--2100 under SSP3-7.0, their predicted class today is `r pc(fut_from("otherpeat"))` other peatland and `r pc(fut_from("nonpeat"))` non-peat.
+Of the `r n0(sum(fut_bog$n_cells))` cells predicted raised bog in 2071--2100 under SSP3-7.0, `r pc(fut_from("otherpeat"))` are predicted other peatland today and `r pc(fut_from("nonpeat"))` non-peat.
 
 ```{r}
 #| label: tbl-transitions
@@ -474,7 +475,7 @@ Rasters aggregated to 2 km for display: scores are averaged, and a 2 km block is
 
 ## A milder scenario
 
-Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_polygons_scenario"))` (`r n0(S("n_bog_kept_mild"))` of `r n0(S("n_polygons_scenario"))`) of the mapped raised-bog polygons by the lenient criterion (predicted class; @tbl-transitions, @fig-scenarios), to none by the strict criterion (a raised-bog score that nine in ten mapped raised bogs reach today).
+Under SSP1-2.6, how many of today's raised bogs persist depends on the criterion for loss: from `r pc(S("n_bog_kept_mild") / S("n_polygons_scenario"))` (`r n0(S("n_bog_kept_mild"))` of `r n0(S("n_polygons_scenario"))`) of the mapped raised-bog polygons by the lenient criterion (predicted class; @tbl-transitions, @fig-scenarios), to none by the strict criterion (a raised-bog score that nine in ten mapped raised-bog cells reach today).
 Unlike SSP3-7.0, SSP1-2.6 keeps the mapped bogs within the summer warmth (bio10) of the pooled training bogs: none of them lie beyond the warmest training bog (SSP3-7.0: `r pc(S("lyngstad_share_beyond_edge"))`; @fig-skill), so on this axis the SSP1-2.6 projection is not an extrapolation for raised bogs (cell-level climate shifts and class areas in S6 Table).
 
 Although SSP1-2.6 lowers the raised-bog scores less than SSP3-7.0, scores still fall by some amount at `r pc(S("polygon_share_declining_mild"))` of the polygons.

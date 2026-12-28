@@ -10,7 +10,11 @@ format:
       x: 2.5cm
       y: 2.5cm
     fontsize: 11pt
-    include-in-header: _typst_header.typ
+    include-in-header:
+      - _typst_header.typ
+      # The heading above each figure names it (S1 Fig, ...): no second "Figure 1:" label.
+      - text: |
+          #show figure.caption: it => align(left, it.body)
     template-partials:
       - typst-template.typ
     linestretch: 2
@@ -206,7 +210,6 @@ The 43 predictors, in order of importance over all classes.
 *Changes*: whether the predictor changes in the future (2071--2100); those that do enter the dissimilarity index, and terrain and palaeoclimate, which are the same in every scenario, do not.
 *Shift (SD)*: the mean change from current to 2071--2100 climate (SSP3-7.0) at the Norwegian training cells, in standard deviations of the predictor in the pooled training frame.
 *Importance*: the "anti" importance in the production RF, over all classes and for the raised-bog class (how many more cells, or raised-bog cells, are misclassified when cells are sent to the wrong side of every split on the predictor).
-Built by ms/make_figures.R as ms/tables/tblS_predictors.csv.
 
 # S2 Table. Partitions {#s2-table}
 
@@ -227,7 +230,7 @@ part |>
   kable(align = "rllrrrrr")
 ```
 
-Range on bio10 and class composition of the five cross-validation partitions (ms/tables/tbl_partitions.csv).
+Range on bio10 and class composition of the five cross-validation partitions.
 The raised-bog cells were sorted on bio10 and cut into five groups of equal size; the other cells were assigned to the partition whose bog range they fell in, with the cuts midway between adjacent bog groups and the two end partitions open-ended.
 Partition 5 therefore also holds every cell warmer than the warmest training raised bog.
 
@@ -293,7 +296,7 @@ cv |>
 Means over folds.
 The leave-one-partition-out and warm-truncation arms are described in Methods.
 The two others are sensitivities whose RFs saw narrower parts of the gradient: the cumulative arm trained on the coldest one to four partitions and tested on the warmer ones (and the mirror image from the warm end), and the pairwise arm trained on one partition and tested on each of the other four.
-The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean are undefined there and the false-positive rate is the informative column.
+The rows of test cells warmer or colder on bio10 than every raised bog in the training frame contain no raised bogs, so raised-bog recall and AUC and the G-mean (the geometric mean of the recalls of the three classes) are undefined there and the false-positive rate is the informative column.
 In the leave-one-partition-out arm, the RFs called raised bog more readily in Norway than in Europe: they recovered `r pc(cvv("lopo", "NO", "recall_bog"))` of Norwegian raised-bog cells at a false-positive rate of `r pc(cvv("lopo", "NO", "fpr_bog"))`, against `r pc(cvv("lopo", "EU", "recall_bog"))` at `r pc(cvv("lopo", "EU", "fpr_bog"))` in Europe.
 Norwegian other peatland was recovered less well than European (leave-one-partition-out: `r pc(cvv("lopo", "NO", "recall_otherpeat"))` against `r pc(cvv("lopo", "EU", "recall_otherpeat"))`), plausibly because mapped peatland is flatter in Europe (`r pc(S("otherpeat_flat_share_EU"))` of European other-peatland cells have a slope below 1°, against `r pc(S("otherpeat_flat_share_NO"))` of Norwegian ones) and slope is the most important predictor in the RF (S1 Table).
 This weakness lies on the flat-versus-steep axis, not on the climatic axis the study turns on.
@@ -522,6 +525,7 @@ A polygon's nearest neighbour is in the same group in `r pc(pers_nn$same_group_o
 Each polygon is represented by the means of its predictors over its cells; the few polygons that become other peatland are left out.
 Change: future minus current value of each climate predictor.
 Static: terrain and palaeoclimate.
+The present-day gdd10 of the polygons, used on its own without an RF, ranks the two groups with an AUC of `r f2(pu("gdd10"))`.
 
 ```{r}
 #| label: supp-persistence
