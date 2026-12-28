@@ -40,7 +40,7 @@ What the rest of the paper already carries:
 | G8 | Interior folds are the most relevant to SSP1-2.6, and why | C6 | B as a clause; the reason X | Results gives the reason next to the numbers | ok |
 | G9 | Warm truncation is the most relevant to SSP3-7.0, and why | C5, C6 | B as a clause; the reason X | As G8 | ok |
 | G10 | Warm truncation: five forests, each trained below a cutoff (15.95-17.00 °C) and tested on every warmer cell | C5 | B | The design itself | ok |
-| G11 | AUC, recall and false-positive rate defined, for raised bog against the other two classes | C5 | B, shortened | Defined once in Methods; the caption repeats two of them | ok |
+| G11 | AUC, recall and false-positive rate defined, for raised bog against the other two classes | C5 | B, shortened | Defined once in Methods; the caption repeats two of them | X, maybe redefine all three in caption? |
 
 ## M10 Skill along the temperature gradient
 
@@ -63,6 +63,8 @@ usually add 10-30% (385-455). Nothing new goes to the Supplement.
 1. **G6, wording.** Proposed: "each forest keeps four fifths of the raised-bog cells, so its skill is
    quoted as the estimate of production skill". Is that enough of a reason, or should the text also
    say that the fold without the coldest partition trains on far fewer absence cells?
+
+> JV: Enough of a reason.
 
 ## Cold-read questions for JV (optional)
 
