@@ -116,9 +116,7 @@ scripts <- c(scripts_pl0, scripts_pl2)
 
 # Set to a stage (scripts_pl2) or a slice for a targeted run; `scripts` runs everything.
 # Named rather than indexed so inserting a script upstream cannot silently repoint it.
-# Spec-diff rerun (plan_specdiffFixes.md): from pl0_prepareCHELSATrace.R onward; the three
-# survey/download scripts above it are untouched by the fixes. Restore `scripts` after.
-to_run <- scripts[match("R/pl0_prepareCHELSATrace.R", scripts):length(scripts)]
+to_run <- scripts
 
 ## Snapshot of the previous run's summaries ####
 
