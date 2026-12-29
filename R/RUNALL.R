@@ -116,7 +116,9 @@ scripts <- c(scripts_pl0, scripts_pl2)
 
 # Set to a stage (scripts_pl2) or a slice for a targeted run; `scripts` runs everything.
 # Named rather than indexed so inserting a script upstream cannot silently repoint it.
-to_run <- scripts
+# Full rerun of 2026-12-29, resumed: the first seven scripts finished before the run was
+# stopped (disk nearly full). Restore `scripts` after.
+to_run <- scripts[match("R/pl0_buildAR50landMask.R", scripts):length(scripts)]
 
 ## Snapshot of the previous run's summaries ####
 
