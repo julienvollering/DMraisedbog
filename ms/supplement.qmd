@@ -1,5 +1,5 @@
 ---
-title: "Supporting information for: Projecting the loss of climatic suitability for Norway's typical raised bogs with warm-flank evidence from Europe"
+title: "Supporting information for: Norway's typical raised bogs face future climates that are unprecedented in space and time for this peatland type"
 format:
   # Typst, not LaTeX (JV, 2026-12-18). GCB initial submission (notebook.md 2026-12-18):
   # numbered lines, double spacing encouraged, Supporting information in a separate file
@@ -160,7 +160,7 @@ The sites are fixed: bogs that existed in warmer places and have since disappear
 
 # S3 Text. Restoration and protection of the mapped raised bogs {#s3-text}
 
-*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (S1 Fig (C)), in snapshots taken on 21 December 2026.
+*Registers.* We read two national registers against the fate of each mapped raised-bog polygon under the two scenarios (S1 Fig), in snapshots taken on 21 December 2026.
 The County Governors' (Statsforvalteren) register of mire restoration holds restoration projects, each placed as a single point, and the restoration actions mapped under them (dams, blocked ditches, breach dams, restored peat cuttings and reprofiled ground).
 Project names are not unique, so each action was linked to its nearest project point within 3 km.
 A project counted as in a raised bog if its point or any of its actions lay inside a mapped raised-bog polygon, and as beside one if it was not in one but within 250 m.
@@ -568,7 +568,7 @@ pers_sep |>
 ```
 
 # S10 Table. Protection, conservation value and restoration of the mapped raised bogs, by their fate under the two scenarios {#s10-table}
-Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in S1 Fig (C), with the polygons not predicted raised bog today in a row of their own).
+Numbers of mapped raised-bog polygons, by the polygon's predicted class under the two scenarios (as in S1 Fig, with the polygons not predicted raised bog today in a row of their own).
 *Protected*: at least half of the polygon's area lies in a protected area (Norwegian Environment Agency, all forms of protection; snapshot 21 December 2026); *Proposed*: not protected, but at least half of it lies in an area proposed for protection.
 *Value*: mean conservation value from the Lyngstad survey, rated per raised-bog part from 1 (highest) to 5 (lowest) and averaged over the parts of each polygon by area.
 *Restoration*: polygons with a completed or planned project of the County Governors' (Statsforvalteren) mire-restoration register in them (the project's point or any of its mapped actions inside the polygon), and in or within 250 m of them.
@@ -605,7 +605,7 @@ European presences were taken only inside region IV (Methods).](figures/figS_nat
 
 # S3 Fig. The RFs' false-positive rates along three axes {#s3-fig}
 
-![Each line is one of the eight RFs of Figure 5, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the RF was trained on.
+![Each line is one of the eight RFs of Figure 5<!-- main-text number, update by hand -->, in bins of 0.25 °C (bio10, offset) or 0.1 (dissimilarity index, DI) holding at least `r S("skill_min_neg")` absence cells, coloured by the warmest raised bog the RF was trained on.
 Lines that coincide on an axis show that the error follows it.
 For each axis we fitted a binomial additive model to the held-out absence cells (called raised bog or not), with a smooth of the axis and a random effect of RF, and compared the deviance explained.
 Bio10 explained `r pc(S("axis_main_fpr_bio10_dev"))`, the offset beyond the warmest training raised bog `r pc(S("axis_main_fpr_offset_dev"))` and the DI `r pc(S("axis_main_fpr_DI_dev"))`, so the false positives of these RFs follow the temperature gradient more closely than they follow similarity to the training data.
