@@ -50,7 +50,7 @@ affiliations:
     city: Sogndal
     country: Norway
   - id: aff2
-    name: NTNU University Museum, Norwegian University of Science and Technology
+    name: Norwegian Institute for Nature Research
     city: Trondheim
     country: Norway
 bibliography: Repeat-raisedbogDM.bib
