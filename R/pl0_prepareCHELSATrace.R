@@ -26,7 +26,7 @@ source("R/config.R")
 # under it until late. The first version of this script went further astray and read glz
 # as an ice thickness (glz <= 10 m), which coded 45% of Norwegian land as glaciated today
 # and gave two thirds of Norwegian absences 0 years and 0 K (spec diff P1,
-# review/specdiff_report.md). The mechanism the predictor stands for is the time the
+# 2026-12-07). The mechanism the predictor stands for is the time the
 # ground has been free for peat to form, which is set by the passage of the ice margin.
 # Stroeven et al. (2016, Quat. Sci. Rev. 147:91-121) map that margin from landforms and
 # dates as isochrones every 1 ka from 22 to 13 ka, at 12.7 ka, and every 0.1 ka from

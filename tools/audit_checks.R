@@ -3,10 +3,10 @@
 # Read-only: this file computes checks and small tables from what the last pipeline run
 # left under output/, and writes nothing. tools/audit_digest.qmd sources it and displays
 # the result; it can also be run on its own (Rscript --vanilla tools/audit_checks.R) for
-# the pass/fail table alone. Plan: plan_qualityControl.md, Part B.
+# the pass/fail table alone.
 #
 # Two roots, because a worktree has the code but not the (gitignored, shared) outputs:
-#   AUDIT_CODE_ROOT  where R/, ms/ and review/ are read from   (default ".")
+#   AUDIT_CODE_ROOT  where R/, ms/ and tools/ are read from    (default ".")
 #   AUDIT_DATA_ROOT  where output/ is read from               (default: the code root)
 #
 # Every check is one row of `checks`: pass, warn, fail, or error (the check itself could
@@ -902,9 +902,7 @@ ms_path <- file.path(code_root, "ms/ms.qmd")
 # text by as many spaces, so a position in the stripped line is a position in the
 # original, and the numbers left can be marked in place.
 #
-# Each number left is traced, first match wins. (The spec diff's stated-parameter table,
-# review/ms_parameters.csv, used to be a first tier here and fed checks M1/M1b; it was
-# retired because it is a one-off record whose line numbers go stale as ms.qmd is edited.)
+# Each number left is traced, first match wins:
 #   registry   a value in output/pipeline_settings.csv (not for whole numbers up to 10,
 #              which would match by accident)
 #   cited      the sentence carries a citation, so the number is probably the source's
