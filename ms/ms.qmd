@@ -554,15 +554,20 @@ Supporting information is in a separate file (supplement.qmd).
 Thank you to Franziska Tanneberger for kindly sharing the map of the European mire regions.
 We thank the County Governors (Statsforvalteren) for permission to use their register of mire restoration.
 
-This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map) and the Norwegian Environment Agency (protected areas, Naturbase). It also contains data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0) distributed by: the Norwegian Mapping Authority (DEM)
+This work contains data under the Norwegian licence for Open Government data (NLOD) distributed by: NIBIO (AR50 land-resource map) and the Norwegian Environment Agency (protected areas, Naturbase). 
+It also contains data under the Creative Commons Attribution 4.0 International licence (CC BY 4.0) distributed by: the Norwegian Mapping Authority (DEM)
 
 TODO(JV).
 
 ## Use of Generative AI
 
-This manuscript has been produced with substantial use of large language models (LLMs), in particular products from Anthropic PBC (primarily *Claude Opus*, various version numbers). The LLMs were used in different ways, including through agent-based workflows, primarily to: explore methodological approaches, write code, draft and edit text, and to review coherence between analytical outputs and the manuscript. JV was the primary user of the LLMs, and therefore performed the oversight aimed to ensure the validity and utility of the generated content. In particular, we used the following oversight strategies: i) methodological approaches were explored, evaluated, and selected in an iterative process that engaged directly with data and outputs; ii) analytical reproducibility was ensured by using outputs from deterministic code only; iii) key outputs from the code, including intermediate outputs, were reviewed for plausibility and internal consistency; iv) manuscript text, including citations, was reviewed and edited carefully to maintain close concordance with the authors' own understanding and intent. 
+This manuscript has been produced with substantial use of large language models (LLMs), in particular products from Anthropic PBC (primarily *Claude Opus*, various version numbers). 
+The LLMs were used in different ways, including through agent-based workflows, primarily to: explore methodological approaches, write code, draft and edit text, and to review coherence between analytical outputs and the manuscript. 
+JV was the primary user of the LLMs, and therefore performed the oversight aimed to ensure the validity and utility of the generated content. 
+In particular, we used the following oversight strategies: i) methodological approaches were explored, evaluated, and selected in an iterative process that engaged directly with data and outputs; ii) analytical reproducibility was ensured by using outputs from deterministic code only; iii) key outputs from the code, including intermediate outputs, were reviewed for plausibility and internal consistency; iv) manuscript text, including citations, was reviewed and edited carefully to maintain close concordance with the authors' own understanding and intent. 
 
-All authors take full responsibility for the content of this publication. The authors strive to follow the recommendations in the European Commission's *Living guidelines on the responsible use of generative AI in research* (2026 v.4).
+All authors take full responsibility for the content of this publication. 
+The authors strive to follow the recommendations in the European Commission's *Living guidelines on the responsible use of generative AI in research* (2026 v.4).
 
 # References
 
