@@ -220,7 +220,11 @@ part |>
   transmute(
     Partition = partition,
     `bio10, all cells (°C)` = sprintf("%.2f--%.2f", bio10_min, bio10_max),
-    `bio10, raised bogs (°C)` = sprintf("%.2f--%.2f", bog_bio10_min, bog_bio10_max),
+    `bio10, raised bogs (°C)` = sprintf(
+      "%.2f--%.2f",
+      bog_bio10_min,
+      bog_bio10_max
+    ),
     `Raised bog` = n0(n_bog),
     `Other peatland` = n0(n_otherpeat),
     `Non-peat` = n0(n_nonpeat),
@@ -319,7 +323,10 @@ occ |>
     `Raised bog` = n0(n_bog),
     `Prevalence, design-weighted` = sprintf("%.3f%%", prevalence_pct),
     `Prevalence, sampled` = sprintf("%.2f%%", prevalence_sampled_pct),
-    `Today's raised-bog cells, SSP1-2.6` = sprintf("%.1f%%", future_bog_pct_ssp126),
+    `Today's raised-bog cells, SSP1-2.6` = sprintf(
+      "%.1f%%",
+      future_bog_pct_ssp126
+    ),
     `Today's raised-bog cells, SSP3-7.0` = sprintf("%.1f%%", future_bog_pct)
   ) |>
   kable(align = "lllrrrrrr")
