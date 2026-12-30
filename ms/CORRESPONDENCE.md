@@ -11,7 +11,7 @@ files directly for the inline values, and stops the render if a claim no longer 
 `make_figures.R` has one section per item, named by the same labels as here.
 
 Paths: `pl0/` and `pl2/` are under `output/`; scripts are under `R/`.
-The reasons for past changes are in `ms/shorten/codecheck_*.md`.
+What is still open is in `ms/OPEN_POINTS.md`.
 
 ## Figures and tables in the main text
 
