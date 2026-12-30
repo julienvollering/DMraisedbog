@@ -56,8 +56,8 @@ someone may need later belongs in `notebook.md` first.
 Stages: `pl0_` shared upstream (raw data, predictor stacks, the two labelled training
 blocks), `pl2_` the production pipeline, `pl3_` reliability mapping (parallel to pl2, not
 nested). **There is no `pl1_`** — those were the retired hierarchical cascade; the
-pl2/pl3 names are kept so existing references in `notebook.md` and
-`plan_EUintegration.md` stay valid.
+pl2/pl3 names are kept so existing references in `notebook.md` and the script headers stay
+valid.
 
 ### Key Data Files
 - `data/DMraisedbog.gpkg`: Main GeoPackage of processed spatial layers
@@ -84,8 +84,8 @@ pl2/pl3 names are kept so existing references in `notebook.md` and
 **One pooled model, not a nested cascade.** European and Norwegian data are row-bound into
 a single training frame with a shared 3-class response (`nonpeat` / `otherpeat` / `bog`),
 and a `dataset` column that is bookkeeping only and must never enter a model as a
-predictor. The hierarchical `rf_global` covariate was retired — see
-`plan_EUintegration.md` section 1.1.
+predictor. The hierarchical `rf_global` covariate was retired — see the header of
+`R/RUNALL.R`.
 
 1. **Learner**: one balanced 3-class `rfsrc()` (`case.wt = make.wt(y)`,
    `sampsize = make.size(y)`), argmax labels, no threshold to optimise. RFQ is two-class
@@ -98,7 +98,7 @@ predictor. The hierarchical `rf_global` covariate was retired — see
    the production fit
 5. **Skill is computed within one fitted model, then aggregated across models**; never over
    held-out predictions pooled from several models, which can show skill no model has
-   (`plan_skillRevision.md`). Use `skill_by_model()` / `aggregate_skill()` in
+   (test: `tools/check_skill_aggregation.R`). Use `skill_by_model()` / `aggregate_skill()` in
    `R/functions.R`; the low-level metric functions refuse rows from more than one model when
    given `model`. Figures of cross-validated skill show each model's value.
 
@@ -137,14 +137,31 @@ predictor. The hierarchical `rf_global` covariate was retired — see
   line of the sentence it introduces. When editing, put a new sentence on a new line
   rather than reflowing the paragraph. `tools/semantic_linebreaks.py <file>` reflows a
   file this way (it leaves YAML, code chunks, chunk options and HTML comments alone).
+- **Manuscript wording (JV).** The reader is a peatland or vegetation ecologist who has read
+  SDM papers but never fitted a random forest.
+  - Technical terms allowed in the body, each defined at first use: cross-validation, recall,
+    AUC, extrapolation, bio10, gdd10, offset from the training bogs, dissimilarity index,
+    area of applicability, design-weighted prevalence, SSP1-2.6 / SSP3-7.0, and "RF" for the
+    model (never "forest", which is the ecosystem). Not argmax, simplex or VIMP. Any other
+    term: plain words, the Supplement, or ask JV.
+  - Write the full name near its abbreviation in each section, not only at first use.
+  - No conditionals in inline R: write the fixed word ("none") and guard it in `ms/_setup.R`.
+  - Body: what a reader needs to trust a claim (the *what* and *why*). Supplement: what it
+    takes to repeat the work (the *how*). Code only: seeds, tree counts, arguments.
+  - The claims the paper argues are in `ms/shorten/claims.md`, the word budget in
+    `ms/shorten/budget.csv` (count: `tools/ms_wordcount.R`).
 
 ## Deliverables
 
 - **Do not create shareable artifacts unless explicitly asked.** Written output belongs in
   the repo as plain files — `notebook.md` for dated project state, a markdown file at the
-  root for standing references (e.g. `plan_EUintegration.md`), knitted HTML in `output/logs/`
-  for script output. Deliver in the terminal and in the repo; publishing to an external
+  root for a plan while it is being worked on, knitted HTML in `output/logs/` for script
+  output. Deliver in the terminal and in the repo; publishing to an external
   host is opt-in, on request only.
+- **Finished plans and one-off reviews are deleted, not kept.** Before deleting one, move
+  what is still open to `ms/OPEN_POINTS.md` (or `notebook.md`). Git keeps the rest: a
+  `History: plan_x.md` line in a script, or a file named in an old notebook entry, can be
+  read with `git show "$(git log -1 --diff-filter=D --format=%h -- <path>)~1:<path>"`.
 
 ## Git Workflow for Agents
 
