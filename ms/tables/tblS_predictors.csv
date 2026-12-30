@@ -1,44 +1,44 @@
 predictor,description,source,changes_under_scenario,in_distance_metric,projected_shift_sd,importance_all,importance_bog
-slope,Slope,DTM50 (Norway); AWS terrain tiles via elevatr (Europe),no,no,0,0.309,0.0401
-elevation,Elevation,DTM50 (Norway); AWS terrain tiles via elevatr (Europe),no,no,-0,0.0244,0.0324
-gst,Growing season mean temperature,CHELSA V2.1 bioclim+,yes,yes,0.64,0.0121,0.0341
-bio10,Mean temperature of the warmest quarter,CHELSA V2.1 bioclim,yes,yes,0.87,0.012,0.0315
-gdd0,Growing degree days above 0 °C,CHELSA V2.1 bioclim+,yes,yes,0.87,0.0118,0.028
-ngd10,Days with mean temperature above 10 °C,CHELSA V2.1 bioclim+,yes,yes,0.78,0.0114,0.0261
-paleo_years_icefreeland,"Years since deglaciation (22,000 outside the ice sheets; NA under present-day ice)",Stroeven et al. 2016 isochrones (Fennoscandia); Seguinot et al. 2018 simulation (Alps),no,no,-0,0.0114,0.023
-gdd10,Growing degree days above 10 °C,CHELSA V2.1 bioclim+,yes,yes,0.88,0.0111,0.0293
-bio04,Temperature seasonality,CHELSA V2.1 bioclim,yes,yes,-0.25,0.0111,0.0148
-bio02,Mean diurnal temperature range,CHELSA V2.1 bioclim,yes,yes,-0.24,0.0111,0.0133
-gdd5,Growing degree days above 5 °C,CHELSA V2.1 bioclim+,yes,yes,0.87,0.0105,0.028
-bio03,Isothermality,CHELSA V2.1 bioclim,yes,yes,-0.11,0.01,0.0181
-bio08,Mean temperature of the wettest quarter,CHELSA V2.1 bioclim,yes,yes,0.08,0.0099,0.0129
-paleo_bio12_sum_icefree,"Sum of annual precipitation over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0096,0.014
-gsp,Growing season precipitation,CHELSA V2.1 bioclim+,yes,yes,1.03,0.0087,0.0152
-paleo_bio01_mean_icefree,"Mean of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0081,0.0244
-fcf,Frost change frequency,CHELSA V2.1 bioclim+,yes,yes,-0.54,0.0079,0.0212
-bio05,Maximum temperature of the warmest month,CHELSA V2.1 bioclim,yes,yes,0.8,0.0077,0.0243
-paleo_bio12_mean_16ka,"Mean of annual precipitation over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0077,0.0165
-paleo_bio12_sum_16ka,"Sum of annual precipitation over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,0,0.0077,0.015
-paleo_bio01_sum_16ka,"Sum of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0075,0.0167
-paleo_bio12_mean_icefree,"Mean of annual precipitation over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0074,0.0101
-gsl,Growing season length,CHELSA V2.1 bioclim+,yes,yes,0.77,0.0073,0.0143
-paleo_bio01_mean_16ka,"Mean of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0071,0.0183
-bio18,Precipitation of the warmest quarter,CHELSA V2.1 bioclim,yes,yes,-0.01,0.007,0.0126
-bio17,Precipitation of the driest quarter,CHELSA V2.1 bioclim,yes,yes,0.22,0.0068,0.0125
-bio09,Mean temperature of the driest quarter,CHELSA V2.1 bioclim,yes,yes,0.73,0.0066,0.0125
-ngd5,Days with mean temperature above 5 °C,CHELSA V2.1 bioclim+,yes,yes,0.83,0.0065,0.0185
-bio12,Annual precipitation,CHELSA V2.1 bioclim,yes,yes,0.21,0.0064,0.0141
-scd,Snow cover days,CHELSA V2.1 bioclim+,yes,yes,-0.74,0.0063,0.0167
+slope,Slope,DTM50 (Norway); AWS terrain tiles via elevatr (Europe),no,no,0,0.3093,0.04
+elevation,Elevation,DTM50 (Norway); AWS terrain tiles via elevatr (Europe),no,no,-0,0.0242,0.0326
+bio10,Mean temperature of the warmest quarter,CHELSA V2.1 bioclim,yes,yes,0.87,0.0119,0.0316
+paleo_years_icefreeland,"Years since deglaciation (22,000 outside the ice sheets; NA under present-day ice)",Stroeven et al. 2016 isochrones (Fennoscandia); Seguinot et al. 2018 simulation (Alps),no,no,-0,0.0118,0.0229
+gdd10,Growing degree days above 10 °C,CHELSA V2.1 bioclim+,yes,yes,0.88,0.0116,0.0292
+ngd10,Days with mean temperature above 10 °C,CHELSA V2.1 bioclim+,yes,yes,0.78,0.0116,0.0261
+gdd0,Growing degree days above 0 °C,CHELSA V2.1 bioclim+,yes,yes,0.87,0.0115,0.0278
+gst,Growing season mean temperature,CHELSA V2.1 bioclim+,yes,yes,0.64,0.0113,0.0337
+bio02,Mean diurnal temperature range,CHELSA V2.1 bioclim,yes,yes,-0.24,0.0113,0.0133
+bio04,Temperature seasonality,CHELSA V2.1 bioclim,yes,yes,-0.25,0.011,0.0147
+gdd5,Growing degree days above 5 °C,CHELSA V2.1 bioclim+,yes,yes,0.87,0.0104,0.0279
+bio03,Isothermality,CHELSA V2.1 bioclim,yes,yes,-0.11,0.0102,0.018
+bio08,Mean temperature of the wettest quarter,CHELSA V2.1 bioclim,yes,yes,0.08,0.0096,0.0128
+paleo_bio12_sum_icefree,"Sum of annual precipitation over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0091,0.0139
+gsp,Growing season precipitation,CHELSA V2.1 bioclim+,yes,yes,1.03,0.009,0.0154
+paleo_bio01_mean_icefree,"Mean of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.008,0.0242
+fcf,Frost change frequency,CHELSA V2.1 bioclim+,yes,yes,-0.54,0.008,0.0214
+bio05,Maximum temperature of the warmest month,CHELSA V2.1 bioclim,yes,yes,0.8,0.0079,0.0243
+paleo_bio01_sum_16ka,"Sum of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0076,0.0167
+paleo_bio01_mean_16ka,"Mean of annual mean temperature (°C) over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0075,0.0182
+paleo_bio12_sum_16ka,"Sum of annual precipitation over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,0,0.0074,0.0152
+paleo_bio12_mean_16ka,"Mean of annual precipitation over the centennial slices from 16 ka to present, one every 500 years","CHELSA-TraCE21k, derived",no,no,-0,0.0072,0.0167
+gsl,Growing season length,CHELSA V2.1 bioclim+,yes,yes,0.77,0.0072,0.0142
+bio18,Precipitation of the warmest quarter,CHELSA V2.1 bioclim,yes,yes,-0.01,0.0069,0.0126
+paleo_bio12_mean_icefree,"Mean of annual precipitation over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0069,0.01
+bio09,Mean temperature of the driest quarter,CHELSA V2.1 bioclim,yes,yes,0.73,0.0066,0.0122
+ngd5,Days with mean temperature above 5 °C,CHELSA V2.1 bioclim+,yes,yes,0.83,0.0065,0.0183
+bio12,Annual precipitation,CHELSA V2.1 bioclim,yes,yes,0.21,0.0064,0.0139
+scd,Snow cover days,CHELSA V2.1 bioclim+,yes,yes,-0.74,0.0063,0.0164
 bio16,Precipitation of the wettest quarter,CHELSA V2.1 bioclim,yes,yes,0.19,0.0063,0.0147
-bio13,Precipitation of the wettest month,CHELSA V2.1 bioclim,yes,yes,0.35,0.0063,0.0115
-bio19,Precipitation of the coldest quarter,CHELSA V2.1 bioclim,yes,yes,0.13,0.0062,0.0088
-paleo_bio01_sum_icefree,"Sum of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.0059,0.0173
-bio01,Annual mean temperature,CHELSA V2.1 bioclim,yes,yes,0.89,0.0058,0.016
-ngd0,Days with mean temperature above 0 °C,CHELSA V2.1 bioclim+,yes,yes,0.85,0.0058,0.0146
-bio07,Annual temperature range,CHELSA V2.1 bioclim,yes,yes,-0.35,0.0058,0.0125
-swe,Snow water equivalent,CHELSA V2.1 bioclim+,yes,yes,-0.39,0.0057,0.0202
-bio14,Precipitation of the driest month,CHELSA V2.1 bioclim,yes,yes,0.22,0.0056,0.0106
-bio15,Precipitation seasonality,CHELSA V2.1 bioclim,yes,yes,-0.02,0.005,0.0207
-bio11,Mean temperature of the coldest quarter,CHELSA V2.1 bioclim,yes,yes,0.95,0.005,0.0178
-npp,Potential net primary productivity,CHELSA V2.1 bioclim+,yes,yes,0.98,0.0045,0.0124
-bio06,Minimum temperature of the coldest month,CHELSA V2.1 bioclim,yes,yes,0.95,0.0041,0.0213
+bio17,Precipitation of the driest quarter,CHELSA V2.1 bioclim,yes,yes,0.22,0.0063,0.0124
+bio19,Precipitation of the coldest quarter,CHELSA V2.1 bioclim,yes,yes,0.13,0.0063,0.0087
+ngd0,Days with mean temperature above 0 °C,CHELSA V2.1 bioclim+,yes,yes,0.85,0.0062,0.0151
+bio13,Precipitation of the wettest month,CHELSA V2.1 bioclim,yes,yes,0.35,0.0062,0.0117
+paleo_bio01_sum_icefree,"Sum of annual mean temperature (°C) over the centennial slices since deglaciation, one every 500 years","CHELSA-TraCE21k, windowed by the deglaciation age",no,no,-0,0.006,0.0176
+bio01,Annual mean temperature,CHELSA V2.1 bioclim,yes,yes,0.89,0.0057,0.016
+bio07,Annual temperature range,CHELSA V2.1 bioclim,yes,yes,-0.35,0.0057,0.0125
+bio14,Precipitation of the driest month,CHELSA V2.1 bioclim,yes,yes,0.22,0.0057,0.0107
+swe,Snow water equivalent,CHELSA V2.1 bioclim+,yes,yes,-0.39,0.0056,0.0204
+bio11,Mean temperature of the coldest quarter,CHELSA V2.1 bioclim,yes,yes,0.95,0.0053,0.0177
+bio15,Precipitation seasonality,CHELSA V2.1 bioclim,yes,yes,-0.02,0.0048,0.0206
+npp,Potential net primary productivity,CHELSA V2.1 bioclim+,yes,yes,0.98,0.0044,0.0123
+bio06,Minimum temperature of the coldest month,CHELSA V2.1 bioclim,yes,yes,0.95,0.0038,0.0214
