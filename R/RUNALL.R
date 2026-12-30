@@ -234,7 +234,7 @@ if (length(unused_scripts) > 0) {
 # inputs, settings that must agree across the blocks, row counts at each handoff, the
 # design's invariants, predictor distributions, the manuscript's stated parameters, and
 # the summary diff above. Read-only over output/; takes about a minute. The checks are in
-# tools/audit_checks.R (plan_qualityControl.md, Part B).
+# tools/audit_checks.R.
 # Quarto writes the HTML next to the .qmd; it is moved, not copied, to output/ so that the
 # only copy is the shared one.
 digest_status <- system2("quarto", c("render", "tools/audit_digest.qmd"))
