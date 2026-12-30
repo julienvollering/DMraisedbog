@@ -84,14 +84,7 @@ source("_setup.R")
 
 # Introduction
 
-TODO(JV): Introduction not drafted.
-Points the Methods and Results are written to connect to: raised bogs as ombrotrophic landforms with a climatically bounded distribution [@joostenMiresPeatlandsEurope2017; @gallego-salaBioclimaticEnvelopeModel2010; @parviainenClimateEnvelopesMire2007]; the "typical raised bog" region of Europe and its Norwegian outpost [@tannebergerMiresEuropeRegional2021]; the complete Norwegian inventory from aerial-photo interpretation [@lyngstadFlybildetolkingAvHogmyr2012; @lyngstadKartleggingAvTypisk2015]; the management question (restoration prioritisation, @miljodirektoratetPlanRestaureringAv2020); and the modelling problem that a Norwegian-only model cannot see the warm edge of the niche because Norway does not contain it.
-
-<!-- TODO(JV): A section introducing the three massif types in the Norway survey (not ridge raised bog A6), and their relationship to Atlantic raised bogs and blanket bogs. -->
-
-Moved from Methods (Study system), to be worked in:
-Typical raised bogs are domed, ombrotrophic peat landforms whose surface is fed only by precipitation.
-Their distribution in Europe is confined to a band of climate that is cool enough to limit decomposition but productive enough for *Sphagnum* peat to accumulate; on the cold and wet side they give way to fens, aapa mires and blanket bogs, and on the warm and dry side to forest, heath and farmland [@joostenMiresPeatlandsEurope2017; @tannebergerMiresEuropeRegional2021].
+TODO(JV): Introduction drafting on git branch.
 
 # Materials and methods
 
