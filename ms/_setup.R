@@ -287,6 +287,17 @@ local({
       shift("bio10") >= 0.8 && shift("bio10") < 1
   )
 })
+# Model-free description: growing-season precipitation "showed higher variable importance in
+# the RF than annual precipitation (S1 Table)". S1 Table has two importance columns and the
+# prose names neither, so it must hold in both
+local({
+  imp <- function(v, col) pr[[col]][pr$predictor == v]
+  stopifnot(
+    "growing-season precipitation is not more important than annual precipitation in both columns of S1 Table" =
+      imp("gsp", "importance_all") > imp("bio12", "importance_all") &&
+        imp("gsp", "importance_bog") > imp("bio12", "importance_bog")
+  )
+})
 # Skill along the gradient, Discussion (ii), S5 Table: the production RF "almost never"
 # calls absences raised bog above 17.50 degC; and the warm-truncation RFs "were trained on
 # no cells" warmer than any training raised bog
