@@ -209,15 +209,6 @@ stopifnot(
   ) ==
     0
 )
-# Area of the European domain warmer than 18 degC: candidate cells of the absence draw in
-# the 1 degC strata above 18 (both absence classes) plus the raised-bog cells there, at
-# 250 m (0.0625 km^2 a cell). The landscape the warm training cells were drawn from.
-warm_km2 <- (rd(OUT, "pl0", "eu_absence_allocation.csv") |>
-  filter(bio10_from >= 18) |>
-  pull(available) |>
-  sum() +
-  sum(occ$n_bog[occ$block == "Europe" & occ$bio10_band == ">18"])) *
-  0.0625
 stopifnot(
   # GUARD: within the European block, the wet > 18 degC cell has the lowest weighted
   # prevalence of the wet column outside the cold band (the prose reads a drop into it)
