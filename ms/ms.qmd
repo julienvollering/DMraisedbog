@@ -54,8 +54,8 @@ abstract: |
   TODO(JV): abstract (max 300 words). Suggested skeleton: (1) raised bogs are landforms
   sustained by a narrow climatic window, and Norway's typical raised bogs sit at the cool
   end of that window; (2) we pooled a complete aerial-photo inventory of Norwegian raised
-  bogs with European raised-bog records and mapped peatland, so the model could learn where
-  raised bogs stop on the warm side; (3) a three-class model (raised bog, other peatland,
+  bogs with European raised-bog records and mapped peatland, so a model could learn where
+  raised bogs stop on the warm side; (3) a three-class random forest (raised bog, other peatland,
   non-peat) takes nearly all of the bogs it recognises today out of the raised-bog class by
   2071-2100 under high warming (SSP3-7.0: 540 of 543) and four in five under strong mitigation
   (SSP1-2.6: 435 of 543); by a strict criterion (the score most mapped bogs have today) none
@@ -67,9 +67,8 @@ abstract: |
   years old, whereas under SSP3-7.0 nearly all of Norway's raised bogs face a climate that none
   of their sites has had in the last 8,000 years (two independent palaeoclimate records); so the
   lines of evidence agree under high warming, and under strong mitigation the outcome is open;
-  (6) cross-validation
-  organised along the warming axis shows how far the model can be trusted and where it
-  cannot.
+  (6) cross-validation organised along the warming axis shows how far the model can be trusted 
+  and where it cannot.
 author-summary: |
   TODO(JV): author summary (150-200 words, first person; not used by PLOS ONE).
 bibliography: Repeat-raisedbogDM.bib
@@ -93,7 +92,7 @@ Note that "raised bog" is used to mean "typical raised bog" throughout, unless o
 
 Norway holds the north-western edge of the typical raised bog region, and its raised bogs sit nearer the cool end of climates that typical raised bogs occupy in Europe.
 We asked which of Norway's mapped typical raised bogs will still have a climate that supports a raised bog at the end of this century.
-By 2100, most of their area has warmer summers than any of them has today --- under a strong-mitigation scenario (SSP1-2.6: `r pc(S("future_bog_share_above_no_bog_max_mild"))`) or a high-warming scenario (SSP3-7.0: `r pc(S("future_bog_share_above_no_bog_max"))`) --- so a model trained on Norwegian data alone would have to extrapolate.
+By 2100, most of their area has warmer summers than any of them has today --- under a strong-mitigation scenario (SSP1-2.6: `r pc(S("future_bog_share_above_no_bog_max_mild"))`) or a high-warming scenario (SSP3-7.0: `r pc(S("future_bog_share_above_no_bog_max"))`) --- so a classifier trained on Norwegian data alone would have to extrapolate.
 We therefore pooled Norwegian and European data, which together cover all the summer temperatures projected for these bogs ([@fig-design]B).
 
 Three lines of evidence address the question ([@fig-design]A): how common raised bogs are today in the climates the future brings, where a random forest (RF) predicts a climate that still supports them, and whether today's raised bogs have already lived through such a climate.
@@ -117,7 +116,7 @@ Shaded: warmer than any raised bog in the training data.](figures/fig_design.png
 ### Three classes
 
 Broadly speaking, a raised bog is climatically intermediate between colder and wetter conditions in other peatland types and warmer and drier conditions that do not support peatland [@parviainenClimateEnvelopesMire2007; @vanderveldeEmergingForestPeatland2021].
-A binary model of raised bog against everything else would lump these two opposite flanks into one negative class, and could not say which direction a bog's climate is moving.
+A binary classifier of raised bog against everything else would lump these two opposite flanks into one negative class, and could not say which direction a bog's climate is moving.
 While we expected most raised bog climates to move towards the non-peat flank under warming, they could plausibly move towards the other-peatland flank with changes in precipitation.
 We therefore labelled every training cell, on a 250 m grid in the European equal-area projection (EPSG:3035), as one of three classes: *raised bog*, *other peatland* or *non-peat*.
 A cell of either of the other two classes is an *absence* of raised bog.
@@ -179,20 +178,22 @@ They are held constant into the future, so the projection changes only through c
 
 ## A model-free description of climate occupancy
 
-Before fitting any model, we asked two questions of the training data alone, under each scenario.
-First, where does the 2071--2100 bio10 of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the bio10 of the pooled training cells ([@fig-occupancy]A)?
+Before fitting any RF, we asked two questions of the training data alone, under each scenario.
+First, where does the 2071--2100 climate of the `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells lie relative to the climate of the pooled training cells ([@fig-occupancy]A)?
 Second, among the training cells that have such a climate today, how common are raised bogs?
-The second question reads the same evidence the model learns from, but its answer does not depend on how a model extrapolates.
+The second question reads the same evidence the RF learns from, but its answer does not depend on how the RF extrapolates.
 
 For the second question we cross-tabulated the training cells of each block separately on bio10 (< 14, 14--16, 16--18 and > 18 °C) and growing-season precipitation (< 500, 500--650 and > 650 mm).
 In each combination of bands of this occupancy grid we estimated the prevalence of raised bog ([@fig-occupancy]B), next to the share of the Norwegian raised-bog cells whose future climate falls there ([@fig-occupancy]C for SSP3-7.0, S4 Table for both scenarios).
-The absence draw distorts prevalence on purpose (above), so raised-bog cells were given weight 1 and each absence was weighted by the number of candidate cells it stands for in its block, class and 1 °C stratum, which counts the absences in proportion to their frequency in the landscape (S4 Table); the share of raised bogs among the weighted cells of all three classes is the *design-weighted prevalence*.
-Prevalence was compared across temperature bands within one block, never between the blocks, because Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records.
-Temperature is the axis the projection travels; growing-season precipitation is a separate axis because raised bogs are fed by precipitation alone, so a warm and dry analogue would say little about a warm and wet future.
+Our absence draw took a different share of the candidate cells from each stratum (above), so each absence was weighted by the number of candidates divided by the number drawn in its block, class and 1 °C stratum, and each raised-bog cell by 1.
+The weights in a combination of bands add up to an estimate of its candidate cells, and the share of raised bogs among the weighted cells of all three classes is the *design-weighted prevalence*.
+It describes the land eligible for training, not the whole survey footprint or region: cells excluded by the land-use screen, as mixed peatland, or as lying in or beside a known bog are not counted.
+Prevalence was compared across temperature bands within one block and precipitation band, never between the blocks, because Norway's raised bogs are a complete inventory and Europe's a selection of qualifying protected-area records.
+We used growing-season precipitation rather than annual precipitation because it is more relevant to bog growth (supported by variable importance in S1 Table).
 
 ## The climate history of today's raised bogs
 
-The occupancy grid compares the future with the climates where raised bogs occur today (space-for-time), but a raised bog is a landform built over millennia, and the climate it has already lived through is also informative about its ability to persist.
+The occupancy grid compares the future with the climates where raised bogs occur today (space-for-time), but a raised bog is a landform built over millennia, and the climate it has already lived through is also informative about climatic suitability and the ecosystem's ability to persist.
 
 The `r n0(fr("raised bog", "Norway"))` Norwegian raised-bog cells (250 m) fall in `r n0(S("ch_n_pixels"))` pixels of the 30 arc-second palaeoclimate grid, which were the unit of analysis.
 Climate was described by bio10 and annual precipitation (bio12), because growing-season precipitation is not available from the two palaeoclimate records we used.
